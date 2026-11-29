@@ -13,11 +13,13 @@ import {
 import { dueOnError, earliestNextDueOn, nextDueOnError } from '../../domain/new-task'
 import { roundProgress } from '../../domain/progress'
 import type { TaskRename } from '../../domain/rename-task'
+import type { FrequencyChangeSaved } from '../../domain/change-frequency'
 import type { PartsChange } from '../../domain/edit-parts'
 import {
   describeFrequency,
   partDisplayName,
   taskDisplayName,
+  type Frequency,
   type LocalDate,
   type Task,
 } from '../../domain/task'
@@ -30,9 +32,18 @@ import {
   setTaskNextDueOn,
 } from '../../storage/tasks'
 import { DueOnForm } from './DueOnForm'
+import { FrequencyForm } from './FrequencyForm'
 import { MoveWeekendForm } from './MoveWeekendForm'
 import { PartsForm } from './PartsForm'
 import { RenameForm } from './RenameForm'
+
+// La tarjeta de una tarea: su frecuencia y cuándo toca (US-28 y US-29). Sin partes, el botón
+// para marcarla como hecha (US-30). Con partes, lo que se lleva de la vuelta y, al desplegarlas,
+// cada una con su peso y su botón, y «Marcar todo como hecho» (US-39). En el menú de tres
+// puntos: «Poner fecha» o «Cambiar fecha» (US-38 y US-41), «Mover a otro finde» (US-42),
+// «Cambiar frecuencia» (US-53), «Cambiar nombre» (US-54) y «Cambiar partes» (US-51).
+/** Los formularios de la tarjeta. */
+type Editing = 'dueOn' | 'frequency' | 'name' | 'parts'
 
 export function TaskItem({
   task,
@@ -46,6 +57,7 @@ export function TaskItem({
   onMovedWeekend,
   onRenamed,
   onPartsChanged,
+  onFrequencyChanged,
   onStale,
 }: {
   task: Task
@@ -72,6 +84,11 @@ export function TaskItem({
    * ha completado la vuelta, el día (US-51).
    */
   onPartsChanged: (taskId: string, change: PartsChange, newPartIds: string[], completedOn: LocalDate | null) => void
+  /**
+   * Se ha cambiado la frecuencia (ya guardado), con lo que ha puesto la base de datos: desde
+   * qué día cuenta, si toca hoy, la última vez y adónde han pasado las partes hechas (US-53).
+   */
+  onFrequencyChanged: (taskId: string, frequency: Frequency, saved: FrequencyChangeSaved) => void
   /** La lista no está al día (se marcó en otro dispositivo): hay que volver a cargarla. */
   onStale: () => void
 }) {
@@ -119,7 +136,8 @@ export function TaskItem({
     next?.focus()
   }, [saving, task.partCompletions])
 
-  const [editing, setEditing] = useState<'dueOn' | 'name' | 'parts' | null>(null)
+  // El formulario abierto (uno cada vez). Al cerrarlo, el foco vuelve al menú de la tarjeta.
+  const [editing, setEditing] = useState<Editing | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [partsOpen, setPartsOpen] = useState(false)
   const menuArea = useRef<HTMLDivElement>(null)
@@ -207,6 +225,10 @@ export function TaskItem({
             <button type="button" aria-label={dueAction.label} onClick={() => openForm('dueOn')}>
               <LineIcon name="calendar" />
               {dueAction.text}
+            </button>
+            <button type="button" aria-label={t.tasks.changeFrequencyLabel(name)} onClick={() => openForm('frequency')}>
+              <LineIcon name="repeat" />
+              {t.tasks.changeFrequency}
             </button>
             <button type="button" aria-label={t.tasks.renameLabel(name)} onClick={() => openForm('name')}>
               <LineIcon name="pencil" />
@@ -333,6 +355,16 @@ export function TaskItem({
           taskName={name}
           options={moveWeekendOptions(task, round, today)}
           onSaved={(saturday) => onMovedWeekend(task.id, saturday)}
+          onClose={closeForm}
+        />
+      )}
+      {editing === 'frequency' && (
+        <FrequencyForm
+          task={task}
+          taskName={name}
+          round={round}
+          today={today}
+          onSaved={(changed, saved) => onFrequencyChanged(task.id, changed, saved)}
           onClose={closeForm}
         />
       )}

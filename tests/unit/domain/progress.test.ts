@@ -19,6 +19,7 @@ const surfaces = (partCompletions: Task['partCompletions'] = []): Task => ({
     { id: 'bedroom', name: 'Dormitorio', defaultKey: null, weight: 25 },
   ],
   createdOn: '2026-10-01',
+  frequencySince: '2026-10-01',
   cancelledOn: null,
   lastCompletedOn: null,
   partCompletions,
@@ -37,8 +38,8 @@ describe('roundProgress: cuánto llevo de la vuelta', () => {
   it('suma los pesos de las partes hechas en esta vuelta', () => {
     const progress = roundProgress(
       surfaces([
-        { partId: 'kitchen', startsOn: '2026-11-14' },
-        { partId: 'bedroom', startsOn: '2026-11-14' },
+        { partId: 'kitchen', startsOn: '2026-11-14', completedOn: '2026-11-14' },
+        { partId: 'bedroom', startsOn: '2026-11-14', completedOn: '2026-11-14' },
       ]),
       weekend,
     )
@@ -48,7 +49,7 @@ describe('roundProgress: cuánto llevo de la vuelta', () => {
   })
 
   it('las partes hechas en otra vuelta no cuentan', () => {
-    const progress = roundProgress(surfaces([{ partId: 'kitchen', startsOn: '2026-11-07' }]), weekend)
+    const progress = roundProgress(surfaces([{ partId: 'kitchen', startsOn: '2026-11-07', completedOn: '2026-11-07' }]), weekend)
     expect(progress.percent).toBe(0)
     expect(progress.remaining).toHaveLength(3)
   })
@@ -56,17 +57,17 @@ describe('roundProgress: cuánto llevo de la vuelta', () => {
   it('en una puntual, la vuelta no tiene fecha', () => {
     const noDate: Round = { startsOn: null, dueBy: null }
     const task = surfaces([
-      { partId: 'living', startsOn: null },
-      { partId: 'kitchen', startsOn: '2026-11-14' },
+      { partId: 'living', startsOn: null, completedOn: '2026-11-14' },
+      { partId: 'kitchen', startsOn: '2026-11-14', completedOn: '2026-11-14' },
     ])
     expect(roundProgress(task, noDate).percent).toBe(25)
   })
 
   it('cuenta con los pesos de ahora, y cada parte una sola vez', () => {
     const task = surfaces([
-      { partId: 'kitchen', startsOn: '2026-11-14' },
-      { partId: 'kitchen', startsOn: '2026-11-14' },
-      { partId: 'ya-no-existe', startsOn: '2026-11-14' },
+      { partId: 'kitchen', startsOn: '2026-11-14', completedOn: '2026-11-14' },
+      { partId: 'kitchen', startsOn: '2026-11-14', completedOn: '2026-11-14' },
+      { partId: 'ya-no-existe', startsOn: '2026-11-14', completedOn: '2026-11-14' },
     ])
     expect(roundProgress(task, weekend).percent).toBe(50)
   })

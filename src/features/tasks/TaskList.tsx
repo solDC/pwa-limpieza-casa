@@ -22,6 +22,7 @@ export function TaskList({ householdId, active }: { householdId?: string; active
     moveWeekend,
     rename,
     changeParts,
+    changeFrequency,
     refresh,
     reloadAfterAdding,
   } = useTasks()
@@ -106,6 +107,7 @@ export function TaskList({ householdId, active }: { householdId?: string; active
               onMovedWeekend={moveWeekend}
               onRenamed={rename}
               onPartsChanged={changeParts}
+              onFrequencyChanged={changeFrequency}
               onStale={refresh}
             />
           ))}
