@@ -18,10 +18,10 @@ Para empezar de cero, lo más fácil es entrar con otra cuenta (`+prueba2`, `+pr
 
 ## Ver las tareas de una cuenta
 
-Qué tareas tiene, cuándo se crearon, el primer finde de las de cada 15 días y el de las semanales movidas (US-42), la fecha de las puntuales (US-38), el día elegido para la próxima vez en las de cada N días (US-41 y US-50), cada cuántos días, desde cuándo cuenta la frecuencia si se ha cambiado (US-53) y cuándo se hicieron por última vez.
+Qué tareas tiene, cuándo se crearon, el primer finde de las de cada 15 días y el de las semanales movidas (US-42), la fecha de las puntuales (US-38), el día elegido para la próxima vez en las de cada N días (US-41 y US-50), cada cuántos días, desde cuándo cuenta la frecuencia si se ha cambiado (US-53), cuándo se hicieron por última vez y si se cancelaron (US-32).
 
 ```sql
-select t.name, t.frequency, t.interval_days, t.created_on, t.frequency_changed_on, t.biweekly_start_on, t.weekly_start_on, t.due_on, t.next_due_on,
+select t.name, t.cancelled_on, t.frequency, t.interval_days, t.created_on, t.frequency_changed_on, t.biweekly_start_on, t.weekly_start_on, t.due_on, t.next_due_on,
   (select max(r.completed_on) from public.task_rounds r where r.task_id = t.id) as last_completed_on
 from public.tasks t
 join public.household_members m on m.household_id = t.household_id
@@ -41,13 +41,13 @@ join public.tasks t on t.id = p.task_id
 join public.household_members m on m.household_id = t.household_id
 join auth.users u on u.id = m.user_id
 where u.email = 'mariasol.dc+prueba1@gmail.com' and u.email like '%+prueba%'
-  and t.name = 'Superficies'
+  and t.cancelled_on is null and t.name = 'Superficies'
 order by p.position;
 ```
 
 ## Dejar todas las tareas sin hacer
 
-Borra lo que se ha marcado como hecho. Las puntuales vuelven a aparecer. También olvida el día elegido para la próxima vez en las de cada N días (US-41). No devuelve las partes quitadas (US-51), que siguen archivadas, ni deshace el cambio de finde de una tarea movida (US-42) ni el cambio de frecuencia (US-53), que sigue contando desde el día del cambio: para tener las tareas como al principio, entra con otra cuenta. También vacía el histórico (US-31): solo quedan las vueltas de fin de semana pasadas, como «No completada».
+Borra lo que se ha marcado como hecho. Las puntuales vuelven a aparecer. También olvida el día elegido para la próxima vez en las de cada N días (US-41). No devuelve las partes quitadas (US-51), que siguen archivadas, ni deshace el cambio de finde de una tarea movida (US-42) ni el cambio de frecuencia (US-53), que sigue contando desde el día del cambio, ni recupera las tareas canceladas (US-32; para eso, «Recuperar una tarea cancelada»): para tener las tareas como al principio, entra con otra cuenta. También vacía el histórico (US-31): solo quedan las vueltas de fin de semana pasadas, como «No completada».
 
 ```sql
 delete from public.task_rounds r
@@ -82,7 +82,7 @@ set created_on = (now() at time zone 'Europe/Madrid')::date - 5
 from public.household_members m, auth.users u
 where t.household_id = m.household_id and m.user_id = u.id
   and u.email = 'mariasol.dc+prueba1@gmail.com' and u.email like '%+prueba%'
-  and t.name = 'Baño';
+  and t.cancelled_on is null and t.name = 'Baño';
 ```
 
 ## Que la cuenta se creara hace unas semanas
@@ -112,7 +112,7 @@ from public.tasks t
 join public.household_members m on m.household_id = t.household_id
 join auth.users u on u.id = m.user_id
 where u.email = 'mariasol.dc+prueba1@gmail.com' and u.email like '%+prueba%'
-  and t.name = 'Baño' and t.frequency = 'interval';
+  and t.cancelled_on is null and t.name = 'Baño' and t.frequency = 'interval';
 ```
 
 ## Que una puntual tuviera fecha hace unos días
@@ -125,7 +125,20 @@ set due_on = (now() at time zone 'Europe/Madrid')::date - 2
 from public.household_members m, auth.users u
 where t.household_id = m.household_id and m.user_id = u.id
   and u.email = 'mariasol.dc+prueba1@gmail.com' and u.email like '%+prueba%'
-  and t.name = 'Limpiar juntas' and t.frequency = 'one_off';
+  and t.cancelled_on is null and t.name = 'Limpiar juntas' and t.frequency = 'one_off';
+```
+
+## Recuperar una tarea cancelada
+
+La app deja deshacer la cancelación desde el histórico, en «Cancelada» (US-32). Esta consulta hace lo mismo sin buscarla allí, para repetir la prueba de cancelarla. A diferencia de la app, **no comprueba el nombre**: si ya hay otra tarea con ese nombre en la lista (por ejemplo, una creada después de cancelarla), renómbrala antes, o quedarán dos con el mismo. Si hay varias canceladas con ese nombre, las recupera todas.
+
+```sql
+update public.tasks t set cancelled_on = null
+from public.household_members m
+join auth.users u on u.id = m.user_id
+where m.household_id = t.household_id
+  and u.email = 'mariasol.dc+prueba1@gmail.com' and u.email like '%+prueba%'
+  and t.name = 'Baño' and t.cancelled_on is not null;
 ```
 
 ## Borrar una cuenta de prueba

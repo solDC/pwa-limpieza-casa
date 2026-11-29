@@ -6,6 +6,7 @@ import type { TaskRename } from '../../domain/rename-task'
 import type { Frequency, LocalDate, Task } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
 import { setTaskDueOn, setTaskNextDueOn } from '../../storage/tasks'
+import { CancelTaskForm } from './CancelTaskForm'
 import { DueOnForm } from './DueOnForm'
 import { FrequencyForm } from './FrequencyForm'
 import { MoveWeekendForm } from './MoveWeekendForm'
@@ -16,7 +17,7 @@ import type { TaskForm } from './TaskMenu'
 /**
  * El formulario abierto en la tarjeta de una tarea, el que se ha elegido en su menú: la fecha
  * de una puntual o de una de cada N días (US-38 y US-41), el finde de una de fin de semana
- * (US-42), la frecuencia (US-53), el nombre (US-54) o las partes (US-51).
+ * (US-42), la frecuencia (US-53), el nombre (US-54), las partes (US-51) o cancelarla (US-32).
  */
 export function TaskFormSlot({
   form,
@@ -30,6 +31,7 @@ export function TaskFormSlot({
   onFrequencyChanged,
   onRenamed,
   onPartsChanged,
+  onCancelled,
   onClose,
   onStale,
 }: {
@@ -45,6 +47,8 @@ export function TaskFormSlot({
   onFrequencyChanged: (frequency: Frequency, saved: FrequencyChangeSaved) => void
   onRenamed: (rename: TaskRename) => void
   onPartsChanged: (change: PartsChange, newPartIds: string[], completedOn: LocalDate | null) => void
+  /** Se ha cancelado la tarea (US-32): sale de la lista. */
+  onCancelled: () => void
   onClose: () => void
   onStale: () => void
 }) {
@@ -101,6 +105,10 @@ export function TaskFormSlot({
       )
     case 'name':
       return <RenameForm task={task} otherTasks={otherTasks} onSaved={onRenamed} onClose={onClose} onStale={onStale} />
+    case 'cancel':
+      return (
+        <CancelTaskForm taskId={task.id} taskName={name} onCancelled={onCancelled} onClose={onClose} onStale={onStale} />
+      )
     case 'parts':
       return (
         <PartsForm task={task} taskName={name} round={round} onSaved={onPartsChanged} onClose={onClose} onStale={onStale} />

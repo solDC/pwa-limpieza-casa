@@ -1,18 +1,48 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LineIcon } from '../../components/LineIcon'
 import { ErrorMessage } from '../../components/ErrorMessage'
 import { describeHistoryDay, describeOutcome, describeWeekendDays } from '../../domain/history'
+import { errorCode, type ErrorCode } from '../../domain/errors'
 import { taskDisplayName } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
 import { useToday } from '../../hooks/use-today'
+import { restoreTask, StaleTaskError } from '../../storage/tasks'
 import { useHistory } from './use-history'
 
 // US-31 · «Histórico»: cómo acabó cada vuelta de las tareas, agrupado por día, de lo más
-// reciente a lo más antiguo, de 4 en 4 semanas («Ver más»).
-export function HistoryScreen() {
+// reciente a lo más antiguo, de 4 en 4 semanas («Ver más»). US-32 · El día en que se cancela
+// una tarea sale «Cancelada», con «Deshacer»: al deshacerlo, el histórico y «Qué toca» se ponen
+// al día (`onTasksChanged`).
+export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }) {
   const { language, t } = useLanguage()
   const today = useToday()
-  const { state, openedOn, loadMore } = useHistory(today)
+  const { state, openedOn, loadMore, reload } = useHistory(today)
+  // Qué tarea se está deshaciendo y, si ha fallado, por qué. El aviso sale bajo el título, porque
+  // la entrada puede desaparecer al volver a cargar.
+  const [undoing, setUndoing] = useState<string | null>(null)
+  const [undoError, setUndoError] = useState<ErrorCode | null>(null)
+
+  async function handleUndo(taskId: string, action: () => Promise<void>) {
+    setUndoing(taskId)
+    setUndoError(null)
+    try {
+      await action()
+      onTasksChanged()
+      // Los botones siguen desactivados hasta que llega el histórico nuevo, para no pulsar dos
+      // veces lo que ya se ha deshecho.
+      await reload()
+    } catch (error) {
+      setUndoError(errorCode(error, 'saveFailed'))
+      if (error instanceof StaleTaskError) {
+        onTasksChanged()
+        await reload()
+      }
+    } finally {
+      setUndoing(null)
+      // El foco, al título: lo deshecho sale del histórico, y el aviso (si falla) está debajo.
+      headingRef.current?.focus({ preventScroll: true })
+    }
+  }
 
   // Al abrirla, el foco va al título, para que los lectores de pantalla sepan dónde están.
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -36,6 +66,7 @@ export function HistoryScreen() {
         {t.history.title}
       </h2>
       <p className="muted history-range">{t.history.range(state.status === 'loaded' ? state.weeks : 4)}</p>
+      {undoError && <ErrorMessage>{t.errors[undoError]}</ErrorMessage>}
 
       {state.status === 'loading' && <p className="muted">{t.history.loading}</p>}
       {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}
@@ -50,15 +81,26 @@ export function HistoryScreen() {
                 {describeHistoryDay(day, openedOn, language)}
               </h3>
               <ul role="list" className="history-list">
-                {entries.map(({ task, outcome }) => (
+                {entries.map(({ task, outcome, restore }) => (
                   <li key={`${task.id}-${outcome.status}`} className="card history-entry">
                     <span className="history-task">{taskDisplayName(task, language)}</span>
                     <span className={`history-status history-${outcome.status}`}>
                       <LineIcon name={outcome.status === 'completed' ? 'check' : outcome.status === 'partial' ? 'partial' : 'cross'} />
                       {describeOutcome(outcome, language)}
                     </span>
-                    {outcome.status !== 'completed' && (
+                    {(outcome.status === 'partial' || outcome.status === 'notCompleted') && (
                       <span className="muted">{describeWeekendDays(outcome.weekend, language)}</span>
+                    )}
+                    {restore && (
+                      <button
+                        type="button"
+                        className="button-secondary history-undo"
+                        aria-label={t.history.restoreLabel(taskDisplayName(task, language))}
+                        onClick={() => handleUndo(task.id, () => restoreTask(task.id))}
+                        disabled={undoing !== null}
+                      >
+                        {undoing === task.id ? t.history.undoing : t.history.undo}
+                      </button>
                     )}
                   </li>
                 ))}

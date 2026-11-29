@@ -38,14 +38,18 @@ type TaskRow = {
   one_off_completions: CompletionRow[]
 }
 
-/** Tareas no canceladas del hogar, en orden y con sus partes. */
-export async function listTasks(): Promise<Task[]> {
-  const { data, error } = await getSupabase()
+/**
+ * Tareas no canceladas del hogar, en orden y con sus partes. Con `includeCancelled`, también
+ * las canceladas (US-32): el histórico sigue mostrando sus vueltas.
+ */
+export async function listTasks({ includeCancelled = false }: { includeCancelled?: boolean } = {}): Promise<Task[]> {
+  let query = getSupabase()
     .from('tasks')
     .select(
       'id, household_id, name, default_key, frequency, interval_days, biweekly_start_on, weekly_start_on, due_on, next_due_on, created_on, frequency_changed_on, cancelled_on, task_parts (id, name, default_key, weight, position), task_rounds (completed_on, starts_on), task_part_completions (part_id, starts_on, completed_on), one_off_completions:task_part_completions (part_id, starts_on, completed_on)',
     )
-    .is('cancelled_on', null)
+  if (!includeCancelled) query = query.is('cancelled_on', null)
+  const { data, error } = await query
     // Las partes quitadas (archivadas, US-51) ya no son de la tarea.
     .is('task_parts.archived_on', null)
     .order('position')
@@ -92,7 +96,8 @@ export async function completeTask(task: Task, round: Round): Promise<LocalDate>
   // Códigos de error de PostgreSQL de las reglas de task_rounds.
   // 23505: ya hay una vuelta igual, o una del mismo día.
   // 23514: la vuelta no incluye el día de hoy, porque la fecha del dispositivo va mal.
-  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate }, 'saveFailed')
+  // 22023: la tarea se ha cancelado en otro dispositivo (US-32): hay que volver a cargar la lista.
+  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate, '22023': staleTask }, 'saveFailed')
   return (data as { completed_on: string }).completed_on
 }
 
@@ -116,10 +121,29 @@ export async function completeParts(task: Task, round: Round, partIds: string[])
     )
     .select('completed_on')
   // Los mismos códigos que en `completeTask`: 23505, la parte ya estaba hecha en esta vuelta
-  // (o la tarea ya se ha terminado hoy); 23514, la fecha del dispositivo va mal.
-  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate }, 'saveFailed')
+  // (o la tarea ya se ha terminado hoy); 23514, la fecha del dispositivo va mal; 22023, la
+  // tarea se ha cancelado en otro dispositivo (US-32).
+  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate, '22023': staleTask }, 'saveFailed')
   if (!data?.length) throw new AppError('saveFailed')
   return (data as { completed_on: string }[])[0].completed_on
+}
+
+/**
+ * US-32 · Cancela una tarea: deja de salir en «Qué toca», sin borrarse (su histórico sigue).
+ * 22023: ya estaba cancelada (en otro dispositivo): hay que volver a cargar la lista.
+ */
+export async function cancelTask(taskId: string): Promise<void> {
+  const { error } = await getSupabase().rpc('cancel_task', { target_task_id: taskId })
+  throwOnError(error, { '22023': staleTask }, 'saveFailed')
+}
+
+/**
+ * US-32 · Deshace la cancelación de una tarea: vuelve a salir en «Qué toca», como estaba.
+ * 22023: ya no estaba cancelada (en otro dispositivo); 23505: ya hay otra tarea con su nombre.
+ */
+export async function restoreTask(taskId: string): Promise<void> {
+  const { error } = await getSupabase().rpc('restore_task', { target_task_id: taskId })
+  throwOnError(error, { '22023': staleTask, '23505': duplicateTaskName }, 'saveFailed')
 }
 
 /**

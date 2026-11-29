@@ -18,6 +18,7 @@ export type TasksState =
  * - `markCompleted`: una tarea se ha marcado como hecha (ya guardada).
  * - `markPartsDone`: se han marcado partes de una tarea (ya guardadas); si eran las que
  *   faltaban, la vuelta queda terminada.
+ * - `removeTask`: se ha cancelado una tarea (ya guardado, US-32): sale de la lista.
  * - `undoPart`: se ha deshecho una parte hecha de la vuelta (ya guardado, US-44).
  * - `changeDueOn`: se ha puesto, cambiado o quitado la fecha de una puntual (US-38), o se ha
  *   cambiado cuándo toca la próxima vez una de cada N días (US-41), ya guardada.
@@ -90,6 +91,13 @@ export function useTasks() {
     changeTask(taskId, (task) => withPartsDone(task, round, partIds, completedOn))
   }
 
+  function removeTask(taskId: string) {
+    localChanges.current += 1
+    setState((current) =>
+      current.status === 'loaded' ? { ...current, tasks: current.tasks.filter((task) => task.id !== taskId) } : current,
+    )
+  }
+
   function undoPart(taskId: string, round: Round, partId: string) {
     changeTask(taskId, (task) => withPartUndone(task, round, partId))
   }
@@ -137,6 +145,7 @@ export function useTasks() {
     rename,
     markCompleted,
     markPartsDone,
+    removeTask,
     undoPart,
     changeDueOn,
     refresh: () => load({ keepOnError: true }),

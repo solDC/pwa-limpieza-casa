@@ -49,7 +49,7 @@ Lo que viene después del MVP. Las «Nice to have» están descritas más abajo,
 
 | ID | Historia | Prioridad | Estado | Issue |
 |---|---|---|---|---|
-| US-32 | Cancelar una tarea | Nice to have | Pendiente | [#41](https://github.com/solDC/pwa-limpieza-casa/issues/41) |
+| US-32 | Cancelar una tarea | Must have | Hecha | [#41](https://github.com/solDC/pwa-limpieza-casa/issues/41) |
 | US-46 | Marcar como hecha en un día anterior | Nice to have | Pendiente | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
 | US-53 | Cambiar cada cuánto toca una tarea | Must have | Hecha | [#93](https://github.com/solDC/pwa-limpieza-casa/issues/93) |
 | US-55 | La lista se pone al día al volver a la app | Nice to have | Pendiente | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
@@ -89,7 +89,7 @@ Tener más de una casa. Están descritas en la sección «Backlog».
   | **Completada** | Se han hecho la tarea entera o todas sus partes |
   | **Parcial (X %)** | Se acaba el plazo con algunas partes hechas; X es la suma de sus pesos |
   | **No completada** | Se acaba el plazo sin hacer nada |
-  | **Cancelada** | Se cancela la tarea con la vuelta en curso (US-40) |
+  | **Cancelada** | Se cancela la tarea con la vuelta en curso (US-40; hoy, la US-32 muestra «Cancelada» el día en que se cancela la tarea, no como estado de la vuelta) |
   | **Saltada** | Me la salto a propósito, por ejemplo un finde que no estoy en casa (US-49) |
 
 - **Frecuencias:**
@@ -202,14 +202,15 @@ para avanzar poco a poco y que la app sepa cuánto llevo.
 
 *Depende de la US-30. Las partes salen plegadas bajo la barra de progreso, y se abren al pulsarla. Cada parte tiene su botón «Marcar»; hecha, dice «✓ Hecha» y tiene «Deshacer» (US-44). Las tareas con partes se marcan enteras con «Marcar todo como hecho», que marca las partes que faltan. Una vuelta que se queda a medias no se arrastra: la siguiente empieza con todo por hacer.*
 
-### US-32 · Cancelar una tarea (Nice to have)
+### US-32 · Cancelar una tarea (Must have)
 Como usuario,
 quiero cancelar una tarea que ya no hago,
 para que deje de aparecer sin perder su histórico.
 - La app pide confirmación antes de cancelar.
 - Una tarea cancelada deja de aparecer en «Qué toca».
+- En el histórico, la tarea sale como «Cancelada» el día en que se canceló, con «Deshacer»: al deshacerlo, vuelve a «Qué toca» como estaba.
 
-*Que su histórico siga viéndose es la US-40 (backlog).*
+*Se decidió al implementarla: «Cancelar tarea» va al final del menú de tres puntos, y la confirmación se abre en la tarjeta, con el foco en «No». Las vueltas pasadas de una tarea cancelada siguen en el histórico, como hasta el día en que se canceló (sin sus vueltas no completadas posteriores; si la vuelta en curso tenía partes hechas, sale como Parcial al acabar su plazo, hasta que la US-40 le dé el estado Cancelada); su nombre queda libre para otra tarea. El tercer criterio se añadió al probarla, a petición de Sol: «Deshacer» no se puede si ya hay otra tarea en la lista con su nombre (lo dice), y las vueltas que no se hicieron mientras estuvo cancelada cuentan como no hechas. «Deshacer» no tiene límite de tiempo: una cancelación antigua se busca con «Ver más», y la tarea vuelve como estaba. Lo que queda de la US-40 (backlog) es el estado **Cancelada** de la vuelta en curso; de la US-45, una lista de las canceladas y recuperarlas como recién creadas (sin las vueltas no hechas mientras estuvieron canceladas): hay que decidir si sigue teniendo sentido junto a «Deshacer».*
 
 ### US-33 · Añadir una tarea (Must have)
 Como usuario,
@@ -422,8 +423,8 @@ Como usuario,
 quiero que al cancelar una tarea su vuelta en curso y todas las anteriores sigan en el histórico,
 para no perder lo que hice.
 - Al cancelar una tarea, su vuelta en curso se cierra con el estado **Cancelada** y aparece en el histórico.
-- Las vueltas anteriores de esa tarea siguen en el histórico, con su estado.
-- En el histórico se ve que esa tarea está cancelada.
+- Las vueltas anteriores de esa tarea siguen en el histórico, con su estado (ya lo hace la US-32).
+- En el histórico se ve que esa tarea está cancelada (ya lo hace la US-32: «Cancelada» el día en que se canceló).
 
 *Depende de la US-31 y de la US-32.*
 
@@ -457,7 +458,7 @@ para volver a hacerla sin crearla de nuevo.
 - Su próxima vuelta se calcula como si se acabara de crear: las de «cada N días», desde el día en que se recupera.
 - Si falla el guardado, la app lo dice y la tarea sigue cancelada.
 
-*Depende de la US-32.*
+*Depende de la US-32, que ya deja deshacer la cancelación desde su entrada «Cancelada» del histórico, sin límite de tiempo, y la tarea vuelve como estaba. Lo que añadiría esta: la lista de canceladas y recuperarlas como recién creadas. Revisar si sigue haciendo falta.*
 
 ### US-47 · Avisos de error visibles · [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67)
 Como usuario de la app en el móvil,

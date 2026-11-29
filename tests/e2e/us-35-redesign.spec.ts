@@ -102,6 +102,6 @@ test('en el escritorio, el menú de la última tarea se ve entero sin desplazar 
   await last.scrollIntoViewIfNeeded()
   await openTaskActions(last)
   const options = last.locator('.task-menu').getByRole('button')
-  await expect(options).toHaveCount(4)
+  await expect(options).toHaveCount(5)
   for (const option of await options.all()) await expect(option).toBeInViewport({ ratio: 1 })
 })
