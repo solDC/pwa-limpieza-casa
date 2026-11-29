@@ -81,7 +81,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-56 | Volver con el botón atrás | Backlog | Pendiente | [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106) |
 | US-55 | La lista se pone al día al volver a la app | Backlog | Pendiente | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
 | US-46 | Marcar como hecha en un día anterior | Backlog | Pendiente | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
-| US-58 | Detalle de cada vuelta en el histórico | Backlog | Pendiente | — |
+| US-58 | Detalle de cada vuelta en el histórico | Backlog | Pendiente | [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115) |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Pendiente | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
@@ -494,7 +494,7 @@ para que la app cuente bien aunque me acuerde de marcarla tarde.
 
 *Depende de la US-30.*
 
-### US-58 · Detalle de cada vuelta en el histórico
+### US-58 · Detalle de cada vuelta en el histórico · [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115)
 Como usuario,
 quiero ver en el histórico más datos de cada vuelta,
 para saber para cuándo era, cuándo la hice y qué partes hice.
