@@ -83,8 +83,9 @@ const STATUS_ORDER: Record<RoundOutcome['status'], number> = {
 
 /**
  * El histórico de los días de `from` a `to`, de lo más reciente a lo más antiguo; dentro de
- * cada día, por estado y en el orden de las tareas (`tasks`). Solo de esas tareas: las que no
- * están (canceladas) no salen.
+ * cada día, por estado y en el orden de las tareas (`tasks`). Solo de esas tareas (también las
+ * canceladas, US-32, con sus vueltas hasta el día en que se cancelaron): las que no se pasan no
+ * salen.
  * - **Completadas:** cada vuelta terminada, el día en que se terminó.
  * - **Parciales:** cada vuelta de fin de semana con alguna parte hecha que no se terminó, el
  *   día en que acabó su plazo (el viernes), con la suma de los pesos de sus partes hechas al
@@ -218,7 +219,7 @@ function notCompletedRounds(
 
 /**
  * Agrupa las vueltas por día, de lo más reciente a lo más antiguo; dentro de cada día, por
- * estado y en el orden de las tareas. Solo de esas tareas: las que no están (canceladas) no salen.
+ * estado y en el orden de las tareas. Solo de esas tareas: las que no se pasan no salen.
  */
 function groupByDay(found: FoundRound[], tasks: HistoryTask[]): HistoryDay[] {
   const byId = new Map(tasks.map((task, position) => [task.id, { task, position }]))

@@ -9,8 +9,9 @@ import { uniqueEmail } from './helpers/mailbox'
 // Dos criterios se prueban en tests/integration/tasks.test.ts y no aquí, porque no se
 // pueden provocar desde el navegador:
 // - «Mi hogar, que ya existe, también las recibe»: ocurre al aplicar la migración.
-// - «Si cancelo una, no vuelve a aparecer»: cancelar llega con la US-32. Aquí se comprueba
-//   la parte visible, que al volver a abrir la app no hay duplicados.
+// - «Si cancelo una, no vuelve a aparecer»: lo comprueban tests/integration/tasks.test.ts y,
+//   desde la app, us-32-cancel-task.spec.ts. Aquí se comprueba la parte visible, que al volver
+//   a abrir la app no hay duplicados.
 
 const defaultTasks = [
   { name: 'Superficies', frequency: 'Semanal, en fin de semana' },

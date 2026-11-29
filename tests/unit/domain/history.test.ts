@@ -181,7 +181,7 @@ describe('qué sale en el histórico', () => {
     expect(result.map((day) => day.day)).toEqual(['2026-11-10'])
   })
 
-  it('las tareas que no están (canceladas) no salen', () => {
+  it('las tareas que no se pasan no salen', () => {
     const rounds = [{ taskId: 'cancelled', startsOn: null, completedOn: '2026-11-22' }]
     expect(days([interval], rounds)).toEqual([])
   })

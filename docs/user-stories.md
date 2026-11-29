@@ -209,7 +209,7 @@ para que deje de aparecer sin perder su histórico.
 - La app pide confirmación antes de cancelar.
 - Una tarea cancelada deja de aparecer en «Qué toca».
 
-*Se decidió al implementarla: «Cancelar tarea» va al final del menú de tres puntos, y la confirmación se abre en la tarjeta, con el foco en «No». Las vueltas pasadas de una tarea cancelada siguen en el histórico, como hasta el día en que se canceló (sin sus vueltas no completadas posteriores); su nombre queda libre para otra tarea. Lo que queda de la US-40 (backlog) es el estado **Cancelada** de la vuelta en curso y ver en el histórico que la tarea está cancelada. Recuperarla es la US-45.*
+*Se decidió al implementarla: «Cancelar tarea» va al final del menú de tres puntos, y la confirmación se abre en la tarjeta, con el foco en «No». Las vueltas pasadas de una tarea cancelada siguen en el histórico, como hasta el día en que se canceló (sin sus vueltas no completadas posteriores; si la vuelta en curso tenía partes hechas, sale como Parcial al acabar su plazo, hasta que la US-40 le dé el estado Cancelada); su nombre queda libre para otra tarea. Lo que queda de la US-40 (backlog) es el estado **Cancelada** de la vuelta en curso y ver en el histórico que la tarea está cancelada. Recuperarla es la US-45.*
 
 ### US-33 · Añadir una tarea (Must have)
 Como usuario,
