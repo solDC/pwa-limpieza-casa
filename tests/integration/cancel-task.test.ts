@@ -52,10 +52,43 @@ describe('US-32 · cancelar una tarea', () => {
   })
 
   it('su nombre queda libre para otra tarea', async () => {
-    await asUser(db, ana, async (query) => {
+    const tasks = await asUser(db, ana, async (query) => {
       await cancel(query, await taskId(query, 'Baño'))
       await query(`select public.create_task($1, 'Baño', 'interval', 3, null, '{}', '{}')`, [anaHousehold])
+      const { rows } = await query(
+        `select count(*) filter (where cancelled_on is null)::int as active, count(*)::int as all
+         from public.tasks where household_id = $1 and name = 'Baño'`,
+        [anaHousehold],
+      )
+      return rows[0]
     })
+    expect(tasks).toEqual({ active: 1, all: 2 })
+  })
+
+  it('una tarea cancelada ya no se marca como hecha, ni entera ni por partes (aunque otro dispositivo no lo sepa)', async () => {
+    await expect(
+      asUser(db, ana, async (query) => {
+        const id = await taskId(query, 'Baño')
+        await cancel(query, id)
+        await query(
+          `insert into public.task_rounds (household_id, task_id, starts_on) values ($1, $2, (now() at time zone 'Europe/Madrid')::date)`,
+          [anaHousehold, id],
+        )
+      }),
+    ).rejects.toMatchObject({ code: '22023' })
+    await expect(
+      asUser(db, ana, async (query) => {
+        const id = await taskId(query, 'Superficies')
+        const part = (await query('select id from public.task_parts where task_id = $1 order by position limit 1', [id])).rows[0].id
+        await cancel(query, id)
+        await query(
+          `insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by)
+           select $1, $2, $3, d - ((extract(dow from d)::int + 1) % 7), d - ((extract(dow from d)::int + 1) % 7) + 6
+           from (select (now() at time zone 'Europe/Madrid')::date as d) as madrid`,
+          [anaHousehold, id, part],
+        )
+      }),
+    ).rejects.toMatchObject({ code: '22023' })
   })
 
   it('no se cancela dos veces, y una cancelada ya no se cambia', async () => {

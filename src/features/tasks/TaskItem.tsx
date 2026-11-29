@@ -8,7 +8,7 @@ import { roundProgress } from '../../domain/progress'
 import type { TaskRename } from '../../domain/rename-task'
 import { describeFrequency, taskDisplayName, type Frequency, type LocalDate, type Task } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
-import { AlreadyDoneError, completeParts, completeTask } from '../../storage/tasks'
+import { AlreadyDoneError, completeParts, completeTask, StaleTaskError } from '../../storage/tasks'
 import { TaskFormSlot } from './TaskFormSlot'
 import { TaskMenu, type TaskForm } from './TaskMenu'
 import { TaskPartsPanel } from './TaskPartsPanel'
@@ -83,7 +83,7 @@ export function TaskItem({
       await action()
     } catch (saveError) {
       setError(errorCode(saveError, 'saveFailed'))
-      if (saveError instanceof AlreadyDoneError) onStale()
+      if (saveError instanceof AlreadyDoneError || saveError instanceof StaleTaskError) onStale()
     } finally {
       setSavingTarget(null)
     }

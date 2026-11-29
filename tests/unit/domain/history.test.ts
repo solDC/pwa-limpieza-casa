@@ -216,6 +216,27 @@ describe('US-32 · las tareas canceladas', () => {
   })
 })
 
+describe('US-32 · las tareas canceladas, casos límite', () => {
+  it('cancelada el viernes de plazo: esa vuelta aún tenía plazo, no sale como no completada', () => {
+    const cancelled: HistoryTask = { ...weekly, cancelledOn: '2026-11-20' }
+    const result = days([cancelled], [{ taskId: 'weekly', startsOn: '2026-10-31', completedOn: '2026-10-31' }])
+    expect(result.map(({ day }) => day)).toEqual(['2026-11-13', '2026-10-31'])
+  })
+
+  it('la vuelta en curso a medias al cancelarla sale como parcial al acabar su plazo (su estado Cancelada es la US-40)', () => {
+    const cancelled: HistoryTask = { ...weekly, cancelledOn: '2026-11-15' }
+    const result = days(
+      [cancelled],
+      [{ taskId: 'weekly', startsOn: '2026-10-31', completedOn: '2026-10-31' }],
+      [{ taskId: 'weekly', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 50, removedOn: null }],
+    )
+    expect(result[0]).toEqual({
+      day: '2026-11-20',
+      entries: [{ task: cancelled, outcome: { status: 'partial', percent: 50, weekend: '2026-11-14' } }],
+    })
+  })
+})
+
 describe('US-53 · con la frecuencia cambiada', () => {
   it('las vueltas de antes del cambio salen con la frecuencia de antes; las de después, con la nueva', () => {
     // Semanal hasta el lunes 16, cuando pasó a cada 3 días.

@@ -96,7 +96,8 @@ export async function completeTask(task: Task, round: Round): Promise<LocalDate>
   // Códigos de error de PostgreSQL de las reglas de task_rounds.
   // 23505: ya hay una vuelta igual, o una del mismo día.
   // 23514: la vuelta no incluye el día de hoy, porque la fecha del dispositivo va mal.
-  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate }, 'saveFailed')
+  // 22023: la tarea se ha cancelado en otro dispositivo (US-32): hay que volver a cargar la lista.
+  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate, '22023': staleTask }, 'saveFailed')
   return (data as { completed_on: string }).completed_on
 }
 
@@ -120,8 +121,9 @@ export async function completeParts(task: Task, round: Round, partIds: string[])
     )
     .select('completed_on')
   // Los mismos códigos que en `completeTask`: 23505, la parte ya estaba hecha en esta vuelta
-  // (o la tarea ya se ha terminado hoy); 23514, la fecha del dispositivo va mal.
-  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate }, 'saveFailed')
+  // (o la tarea ya se ha terminado hoy); 23514, la fecha del dispositivo va mal; 22023, la
+  // tarea se ha cancelado en otro dispositivo (US-32).
+  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate, '22023': staleTask }, 'saveFailed')
   if (!data?.length) throw new AppError('saveFailed')
   return (data as { completed_on: string }[])[0].completed_on
 }
