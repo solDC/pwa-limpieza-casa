@@ -319,7 +319,7 @@ para entender qué toca y qué he hecho sin traducir nada.
 Como usuario,
 quiero cambiar la frecuencia de una tarea que ya existe (por ejemplo, de cada N días a semanal en fin de semana, de semanal a cada 15 días, o de cada 7 días a cada 10),
 para adaptarla cuando cambia cómo la hago.
-- En «Tus tareas», cada tarea tiene «Cambiar frecuencia», con las cuatro frecuencias y lo que pide cada una, como al crearla (US-33): los días en las de cada N días, el primer finde en las de cada 15 días y la fecha opcional en las puntuales. También sirve para cambiar solo el número de días.
+- En «Qué toca», el menú de cada tarea tiene «Cambiar frecuencia», con las cuatro frecuencias y lo que pide cada una, como al crearla (US-33): los días en las de cada N días, el primer finde en las de cada 15 días y la fecha opcional en las puntuales. También sirve para cambiar solo el número de días.
 - Al guardar, la tarea muestra la frecuencia nueva y cuándo toca con ella; con «Cancelar», se queda como estaba.
 - La frecuencia nueva empieza sin retraso, como una tarea nueva (US-48). En las de cada N días, la próxima toca N días después de la última vez que se hizo; si ese día ya ha pasado, o nunca se ha hecho, toca hoy.
 - Si la vuelta en curso estaba a medias, sigue con sus partes hechas: a una de fin de semana, la vuelta es la de este finde (en las de cada 15 días, si se elige este finde como el primero); a una de cada N días o puntual, la vuelta de ahora, y los N días se cuentan desde que se termine.
