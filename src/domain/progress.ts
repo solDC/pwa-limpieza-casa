@@ -53,6 +53,20 @@ export function withPartsDone(
 }
 
 /**
+ * US-44 · La tarea después de deshacer una parte hecha en esa vuelta: vuelve a estar sin
+ * hacer, y el progreso baja su peso. Las vueltas terminadas no se deshacen así (se deshacen
+ * enteras, US-43): esta vuelta está abierta.
+ */
+export function withPartUndone<T extends Pick<Task, 'partCompletions'>>(task: T, round: Round, partId: string): T {
+  return {
+    ...task,
+    partCompletions: task.partCompletions.filter(
+      (completion) => !(completion.partId === partId && completion.startsOn === round.startsOn),
+    ),
+  }
+}
+
+/**
  * La tarea después de terminar su vuelta ese día (la tarea entera o su última parte): la
  * próxima vez se cuenta desde ese día. En las de cada N días, se olvida el día elegido para
  * la próxima vez (US-41), como hace la base de datos.
