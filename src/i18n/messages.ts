@@ -57,6 +57,9 @@ const es = {
     emptyMore: 'Nada en las 4 semanas anteriores.',
     more: 'Ver más',
     loadingMore: 'Cargando…',
+    undo: 'Deshacer',
+    undoLabel: (name: string) => `Deshacer ${name}`,
+    undoing: 'Deshaciendo…',
   },
 
   tasks: {
@@ -223,6 +226,9 @@ const en: Messages = {
     emptyMore: 'Nothing in the previous 4 weeks.',
     more: 'See more',
     loadingMore: 'Loading…',
+    undo: 'Undo',
+    undoLabel: (name: string) => `Undo ${name}`,
+    undoing: 'Undoing…',
   },
 
   tasks: {

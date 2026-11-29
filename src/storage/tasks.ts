@@ -123,6 +123,16 @@ export async function completeParts(task: Task, round: Round, partIds: string[])
 }
 
 /**
+ * US-43 · Deshace la última vuelta completada de una tarea (la que empieza `startsOn`; `null`
+ * en una puntual), con las partes marcadas el día en que se terminó. 22023: ya no es la última,
+ * o la tarea se ha cancelado (en otro dispositivo): hay que volver a cargar.
+ */
+export async function undoRound(taskId: string, startsOn: LocalDate | null): Promise<void> {
+  const { error } = await getSupabase().rpc('undo_round', { target_task_id: taskId, round_starts_on: startsOn })
+  throwOnError(error, { '22023': staleTask }, 'saveFailed')
+}
+
+/**
  * Añade una tarea al hogar (US-33), con sus partes, de una vez: si falla, no se guarda
  * nada. La base de datos pone el día de creación (hoy en Madrid) y la pone al final.
  */

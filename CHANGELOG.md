@@ -6,6 +6,13 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 
 ## [Unreleased]
 
+### Added
+- **US-43 · Deshacer una tarea marcada como hecha** (#62). En el histórico, la última vuelta completada de cada tarea tiene «Deshacer». Al deshacerla, la vuelta sale del histórico y, en «Qué toca», la tarea vuelve a estar como antes de marcarla, con su «Toca:» de antes; una puntual vuelve a salir. Así, una tarea marcada por error no cuenta como hecha.
+  - Solo la última vuelta de cada tarea: deshacer una anterior cambiaría cuándo tocan las siguientes. En una tarea con partes, quedan sin hacer las marcadas el día en que se terminó la vuelta; las de días anteriores siguen hechas.
+  - El día elegido para la próxima vez de una de cada N días (US-41) no vuelve: se borra al marcarla, y toca otra vez según la última vez que se hizo.
+  - Si falla el guardado, lo dice y la vuelta sigue completada; si ya se había deshecho en otro dispositivo, el histórico y «Qué toca» se ponen al día.
+  - **En la base de datos** (migración nueva): la función `undo_round`, que borra la última vuelta completada de una tarea del hogar del usuario (no cancelada) y sus partes marcadas ese día. La app sigue sin poder borrar directamente en `task_rounds` ni en `task_part_completions`.
+
 ## [0.2.0] - 2026-11-29
 
 El MVP terminado: entrar, las tareas de la casa con sus frecuencias y partes, marcarlas, cambiarlas y el histórico; más el rediseño «Hogar tranquilo» y cambiar la frecuencia de una tarea (US-53), la primera historia del MMP.

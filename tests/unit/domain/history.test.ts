@@ -19,6 +19,7 @@ const weekly: HistoryTask = {
   frequency: { kind: 'weekendWeekly', startOn: null },
   createdOn: '2026-11-01',
   frequencySince: '2026-11-01',
+  lastCompletedOn: null,
 }
 const interval: HistoryTask = {
   id: 'interval',
@@ -27,6 +28,7 @@ const interval: HistoryTask = {
   frequency: { kind: 'interval', days: 3, nextDueOn: null },
   createdOn: '2026-11-01',
   frequencySince: '2026-11-01',
+  lastCompletedOn: null,
 }
 const oneOff: HistoryTask = {
   id: 'one-off',
@@ -35,6 +37,7 @@ const oneOff: HistoryTask = {
   frequency: { kind: 'oneOff', dueOn: null },
   createdOn: '2026-11-01',
   frequencySince: '2026-11-01',
+  lastCompletedOn: null,
 }
 const today = '2026-11-23'
 const days = (tasks: HistoryTask[], rounds = [] as Parameters<typeof historyDays>[1], parts = [] as Parameters<typeof historyDays>[2]) =>
@@ -195,6 +198,26 @@ describe('qué sale en el histórico', () => {
       ['third', 'completed'],
       ['other', 'partial'],
       ['weekly', 'notCompleted'],
+    ])
+  })
+})
+
+describe('US-43 · deshacer la última vuelta completada', () => {
+  it('solo la última vuelta completada de cada tarea se puede deshacer, con su vuelta', () => {
+    const done: HistoryTask = { ...interval, lastCompletedOn: '2026-11-22' }
+    const oneOffDone: HistoryTask = { ...oneOff, lastCompletedOn: '2026-11-23' }
+    const result = days(
+      [done, oneOffDone],
+      [
+        { taskId: 'interval', startsOn: '2026-11-10', completedOn: '2026-11-12' },
+        { taskId: 'interval', startsOn: '2026-11-20', completedOn: '2026-11-22' },
+        { taskId: 'one-off', startsOn: null, completedOn: '2026-11-23' },
+      ],
+    )
+    expect(result).toEqual([
+      { day: '2026-11-23', entries: [{ task: oneOffDone, outcome: { status: 'completed' }, undo: { startsOn: null } }] },
+      { day: '2026-11-22', entries: [{ task: done, outcome: { status: 'completed' }, undo: { startsOn: '2026-11-20' } }] },
+      { day: '2026-11-12', entries: [{ task: done, outcome: { status: 'completed' } }] },
     ])
   })
 })

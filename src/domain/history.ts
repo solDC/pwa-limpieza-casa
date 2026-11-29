@@ -35,7 +35,11 @@ export type RoundOutcome =
   | { status: 'partial'; percent: number; weekend: LocalDate }
   | { status: 'notCompleted'; weekend: LocalDate }
 
-export type HistoryTask = Pick<Task, 'id' | 'name' | 'defaultKey' | 'frequency' | 'createdOn' | 'frequencySince'>
+/** Una tarea del histórico. `lastCompletedOn`: su última vuelta, la que se puede deshacer (US-43). */
+export type HistoryTask = Pick<
+  Task,
+  'id' | 'name' | 'defaultKey' | 'frequency' | 'createdOn' | 'frequencySince' | 'lastCompletedOn'
+>
 
 /**
  * US-53 · Una frecuencia que tuvo una tarea antes de la actual (una fila de
@@ -48,7 +52,11 @@ export type FrequencyPeriod = {
   endsOn: LocalDate
 }
 
-export type HistoryEntry = { task: HistoryTask; outcome: RoundOutcome }
+/**
+ * Una vuelta del histórico. `undo`: si es la última vuelta completada de su tarea, se puede
+ * deshacer (US-43), con la vuelta (cuándo empezaba; `null` en una puntual).
+ */
+export type HistoryEntry = { task: HistoryTask; outcome: RoundOutcome; undo?: { startsOn: LocalDate | null } }
 
 /** Lo de un día: las completadas ese día y las de fin de semana cuyo plazo acabó ese día. */
 export type HistoryDay = { day: LocalDate; entries: HistoryEntry[] }
@@ -113,8 +121,11 @@ export function historyDays(
   return groupByDay(found, tasks)
 }
 
-/** Una vuelta del histórico, antes de agruparlas por día: de qué tarea, qué día y cómo acabó. */
-type FoundRound = { taskId: string; day: LocalDate; outcome: RoundOutcome }
+/**
+ * Una vuelta del histórico, antes de agruparlas por día: de qué tarea, qué día y cómo acabó (y,
+ * en las completadas, cuándo empezaba).
+ */
+type FoundRound = { taskId: string; day: LocalDate; outcome: RoundOutcome; startsOn?: LocalDate | null }
 
 /** Los días del histórico que se piden (`from` a `to`) y hoy. */
 type HistoryRange = { from: LocalDate; to: LocalDate; today: LocalDate }
@@ -132,7 +143,12 @@ function inRange(day: LocalDate, { from, to }: HistoryRange): boolean {
 function completedRounds(rounds: CompletedRound[], range: HistoryRange): FoundRound[] {
   return rounds
     .filter((round) => inRange(round.completedOn, range))
-    .map((round) => ({ taskId: round.taskId, day: round.completedOn, outcome: { status: 'completed' } }))
+    .map((round) => ({
+      taskId: round.taskId,
+      day: round.completedOn,
+      outcome: { status: 'completed' },
+      startsOn: round.startsOn,
+    }))
 }
 
 /**
@@ -217,9 +233,15 @@ function notCompletedRounds(
  */
 function groupByDay(found: FoundRound[], tasks: HistoryTask[]): HistoryDay[] {
   const byId = new Map(tasks.map((task, position) => [task.id, { task, position }]))
-  const items = found.flatMap(({ taskId, day, outcome }) => {
+  const items = found.flatMap(({ taskId, day, outcome, startsOn }) => {
     const known = byId.get(taskId)
-    return known ? [{ day, position: known.position, entry: { task: known.task, outcome } }] : []
+    if (!known) return []
+    // US-43 · La última vuelta completada de la tarea se puede deshacer.
+    const last = outcome.status === 'completed' && known.task.lastCompletedOn === day
+    const entry: HistoryEntry = last
+      ? { task: known.task, outcome, undo: { startsOn: startsOn ?? null } }
+      : { task: known.task, outcome }
+    return [{ day, position: known.position, entry }]
   })
   items.sort(
     (a, b) =>

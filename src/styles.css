@@ -694,6 +694,11 @@ body:has(.update-dialog[open]) {
   margin: 0;
 }
 
+.history-undo {
+  margin-left: auto;
+  font-size: 0.875rem;
+}
+
 .history-entry .muted {
   font-size: 0.875rem;
 }
