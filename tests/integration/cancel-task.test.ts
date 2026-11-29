@@ -109,6 +109,45 @@ describe('US-32 · cancelar una tarea', () => {
   })
 })
 
+describe('US-32 · deshacer la cancelación', () => {
+  it('la tarea vuelve a estar como antes, sin cancelar', async () => {
+    const cancelledOn = await asUser(db, ana, async (query) => {
+      const id = await taskId(query, 'Baño')
+      await cancel(query, id)
+      await query('select public.restore_task($1)', [id])
+      return (await query('select cancelled_on from public.tasks where id = $1', [id])).rows[0].cancelled_on
+    })
+    expect(cancelledOn).toBeNull()
+  })
+
+  it('no si no está cancelada, ni si ya hay otra tarea con su nombre', async () => {
+    await expect(
+      asUser(db, ana, async (query) => query('select public.restore_task($1)', [await taskId(query, 'Baño')])),
+    ).rejects.toMatchObject({ code: '22023' })
+    await expect(
+      asUser(db, ana, async (query) => {
+        const id = await taskId(query, 'Baño')
+        await cancel(query, id)
+        await query(`select public.create_task($1, 'Baño', 'interval', 3, null, '{}', '{}')`, [anaHousehold])
+        await query('select public.restore_task($1)', [id])
+      }),
+    ).rejects.toMatchObject({ code: '23505' })
+  })
+
+  it('nadie deshace la cancelación de una tarea de otro hogar', async () => {
+    const id = (await db.query('select id from public.tasks where household_id = $1 and name = $2', [anaHousehold, 'Baño'])).rows[0].id
+    await db.query(`update public.tasks set cancelled_on = (now() at time zone 'Europe/Madrid')::date where id = $1`, [id])
+    try {
+      await expect(asUser(db, bruno, (query) => query('select public.restore_task($1)', [id]))).rejects.toMatchObject({ code: '42501' })
+      await expect(asUser(db, null, (query) => query('select public.restore_task($1)', [id]))).rejects.toMatchObject({ code: '42501' })
+      const { rows } = await db.query('select cancelled_on from public.tasks where id = $1', [id])
+      expect(rows[0].cancelled_on).not.toBeNull()
+    } finally {
+      await db.query('update public.tasks set cancelled_on = null where id = $1', [id])
+    }
+  })
+})
+
 describe('US-32 · seguridad', () => {
   it('nadie cancela una tarea de otro hogar, y sin sesión tampoco', async () => {
     const id = (await db.query('select id from public.tasks where household_id = $1 and name = $2', [anaHousehold, 'Baño'])).rows[0].id

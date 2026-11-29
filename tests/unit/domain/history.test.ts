@@ -210,9 +210,31 @@ describe('US-32 · las tareas canceladas', () => {
     const cancelled: HistoryTask = { ...weekly, cancelledOn: '2026-11-17' }
     const result = days([cancelled], [{ taskId: 'weekly', startsOn: '2026-10-31', completedOn: '2026-10-31' }])
     expect(result.map(({ day, entries }) => [day, entries[0].outcome.status])).toEqual([
+      ['2026-11-17', 'cancelled'],
       ['2026-11-13', 'notCompleted'],
       ['2026-10-31', 'completed'],
     ])
+  })
+})
+
+describe('US-32 · el día en que se cancela una tarea', () => {
+  it('sale como «Cancelada», y se puede deshacer', () => {
+    const cancelled: HistoryTask = { ...interval, cancelledOn: '2026-11-22' }
+    const result = days([cancelled, weekly], [{ taskId: 'weekly', startsOn: '2026-11-21', completedOn: '2026-11-22' }])
+    expect(result[0]).toEqual({
+      day: '2026-11-22',
+      entries: [
+        { task: weekly, outcome: { status: 'completed' } },
+        { task: cancelled, outcome: { status: 'cancelled' }, restore: true },
+      ],
+    })
+    expect(describeOutcome({ status: 'cancelled' }, 'es')).toBe('Cancelada')
+    expect(describeOutcome({ status: 'cancelled' }, 'en')).toBe('Cancelled')
+  })
+
+  it('si se canceló fuera de los días que se piden, no sale', () => {
+    const cancelled: HistoryTask = { ...interval, cancelledOn: '2026-10-01' }
+    expect(days([cancelled])).toEqual([])
   })
 })
 
@@ -220,7 +242,7 @@ describe('US-32 · las tareas canceladas, casos límite', () => {
   it('cancelada el viernes de plazo: esa vuelta aún tenía plazo, no sale como no completada', () => {
     const cancelled: HistoryTask = { ...weekly, cancelledOn: '2026-11-20' }
     const result = days([cancelled], [{ taskId: 'weekly', startsOn: '2026-10-31', completedOn: '2026-10-31' }])
-    expect(result.map(({ day }) => day)).toEqual(['2026-11-13', '2026-10-31'])
+    expect(result.map(({ day }) => day)).toEqual(['2026-11-20', '2026-11-13', '2026-10-31'])
   })
 
   it('la vuelta en curso a medias al cancelarla sale como parcial al acabar su plazo (su estado Cancelada es la US-40)', () => {

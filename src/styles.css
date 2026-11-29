@@ -711,6 +711,15 @@ body:has(.update-dialog[open]) {
   margin: 0;
 }
 
+.history-undo {
+  margin-left: auto;
+  font-size: 0.875rem;
+}
+
+.history-cancelled {
+  color: var(--color-text-muted);
+}
+
 .history-entry .muted {
   font-size: 0.875rem;
 }

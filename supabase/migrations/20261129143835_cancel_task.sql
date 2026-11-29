@@ -9,7 +9,10 @@
 -- el hogar. Una tarea cancelada ya no se marca como hecha (ni entera ni por partes), aunque
 -- otro dispositivo tenga la lista sin poner al día: lo rechaza la base de datos.
 --
--- Compatible con la versión anterior de la app: añade una función y la comprobación al marcar,
+-- La cancelación se deshace desde el histórico con restore_task, que la vuelve a poner en «Qué
+-- toca» como estaba (si su nombre sigue libre).
+--
+-- Compatible con la versión anterior de la app: añade funciones y la comprobación al marcar,
 -- que solo rechaza lo que ya no debería pasar.
 
 -- Cancela hoy (en Madrid) una tarea no cancelada del hogar del usuario.
@@ -50,6 +53,45 @@ $$;
 -- Solo la app con sesión (comprueba ella misma que la tarea es del hogar del usuario).
 revoke execute on function public.cancel_task(uuid) from public, anon;
 grant execute on function public.cancel_task(uuid) to authenticated;
+
+-- Deshace la cancelación de una tarea del hogar del usuario: vuelve a salir en «Qué toca», como
+-- estaba. Las vueltas que no se hicieron mientras estuvo cancelada cuentan como no hechas.
+-- Errores:
+-- - 42501: la tarea no existe o es de otro hogar.
+-- - 22023: no está cancelada (ya se ha recuperado en otro dispositivo).
+-- - 23505: ya hay otra tarea en la lista con ese nombre (US-54).
+create function public.restore_task(target_task_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  target public.tasks;
+begin
+  perform pg_advisory_xact_lock(hashtextextended(target_task_id::text, 0));
+
+  select * into target
+  from public.tasks
+  where id = target_task_id and public.is_household_member(household_id)
+  for update;
+
+  if not found then
+    raise exception using errcode = '42501', message = 'No existe esa tarea en tu hogar.';
+  end if;
+
+  if target.cancelled_on is null then
+    raise exception using errcode = '22023', message = 'Esa tarea no está cancelada.';
+  end if;
+
+  perform public.check_task_name_free(target.household_id, target.name, target.id);
+
+  update public.tasks set cancelled_on = null where id = target_task_id;
+end;
+$$;
+
+revoke execute on function public.restore_task(uuid) from public, anon;
+grant execute on function public.restore_task(uuid) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Una tarea cancelada ya no se marca

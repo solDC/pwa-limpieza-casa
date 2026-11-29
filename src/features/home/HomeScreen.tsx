@@ -28,6 +28,8 @@ export function HomeScreen({ session }: { session: Session }) {
   const [signOutError, setSignOutError] = useState<ErrorCode | null>(null)
   const [showHistory, setShowHistory] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
+  // US-32 y US-43 · Cambia al deshacer algo en el histórico: «Qué toca» se vuelve a cargar.
+  const [tasksVersion, setTasksVersion] = useState(0)
   const settingsArea = useRef<HTMLDivElement>(null)
   const settingsButton = useRef<HTMLButtonElement>(null)
   // Ajustes se cierra con Escape, al tocar fuera o al salir con Tab, como el menú de una tarea.
@@ -119,13 +121,17 @@ export function HomeScreen({ session }: { session: Session }) {
           </button>
         </nav>
       </div>
-      {showHistory && <HistoryScreen />}
+      {showHistory && <HistoryScreen onTasksChanged={() => setTasksVersion((current) => current + 1)} />}
       <div hidden={showHistory} onFocusCapture={(event) => {
         if (event.target instanceof HTMLElement) previousFocus.current = event.target
       }}>
         {state.status === 'loading' && <p className="muted">{t.home.loadingHousehold}</p>}
         {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}
-        <TaskList householdId={state.status === 'loaded' ? state.household?.id : undefined} active={!showHistory} />
+        <TaskList
+          householdId={state.status === 'loaded' ? state.household?.id : undefined}
+          active={!showHistory}
+          version={tasksVersion}
+        />
       </div>
     </Screen>
   )

@@ -46,6 +46,8 @@ export function useHistory(today: LocalDate) {
   const periods = useRef<FrequencyPeriod[]>([])
   const pages = useRef(0)
   const mounted = useRef(true)
+  // US-32 y US-43 · Al deshacer algo en el histórico, se vuelve a cargar (desde las últimas 4 semanas).
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     mounted.current = true
@@ -71,7 +73,7 @@ export function useHistory(today: LocalDate) {
     return () => {
       mounted.current = false
     }
-  }, [openedOn])
+  }, [openedOn, version])
 
   function loadMore() {
     if (state.status !== 'loaded' || state.loadingMore) return
@@ -105,5 +107,5 @@ export function useHistory(today: LocalDate) {
       })
   }
 
-  return { state, openedOn, loadMore }
+  return { state, openedOn, loadMore, reload: () => setVersion((current) => current + 1) }
 }

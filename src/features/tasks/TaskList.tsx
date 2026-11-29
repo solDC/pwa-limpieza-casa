@@ -12,7 +12,16 @@ import { useToday } from '../../hooks/use-today'
 // (US-27), primero las retrasadas, luego las de hoy, las puntuales y las de más adelante
 // (US-29, src/domain/agenda.ts), y «Añadir tarea» (US-33), que abre el formulario encima.
 // `householdId` es el hogar donde se añaden (hasta que se carga, no se puede añadir).
-export function TaskList({ householdId, active }: { householdId?: string; active: boolean }) {
+export function TaskList({
+  householdId,
+  active,
+  version,
+}: {
+  householdId?: string
+  active: boolean
+  /** Cambia cuando algo de fuera ha cambiado las tareas (deshacer en el histórico, US-32 y US-43). */
+  version: number
+}) {
   const { t } = useLanguage()
   const {
     state,
@@ -32,6 +41,11 @@ export function TaskList({ householdId, active }: { householdId?: string; active
   // la base de datos lo comprueba igual.
   const tasks = state.status === 'loaded' ? state.tasks : []
   const today = useToday()
+  // Si se ha deshecho algo en el histórico, la lista se vuelve a cargar.
+  useEffect(() => {
+    if (version > 0) refresh()
+    // Solo cuando cambia `version` (refresh es una función nueva en cada render).
+  }, [version])
   const [adding, setAdding] = useState(false)
   // Si una tarea nueva se ha guardado pero la lista no se ha podido poner al día.
   const [reloadFailed, setReloadFailed] = useState(false)

@@ -1,18 +1,45 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LineIcon } from '../../components/LineIcon'
 import { ErrorMessage } from '../../components/ErrorMessage'
 import { describeHistoryDay, describeOutcome, describeWeekendDays } from '../../domain/history'
+import { errorCode, type ErrorCode } from '../../domain/errors'
 import { taskDisplayName } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
 import { useToday } from '../../hooks/use-today'
+import { restoreTask, StaleTaskError } from '../../storage/tasks'
 import { useHistory } from './use-history'
 
 // US-31 · «Histórico»: cómo acabó cada vuelta de las tareas, agrupado por día, de lo más
-// reciente a lo más antiguo, de 4 en 4 semanas («Ver más»).
-export function HistoryScreen() {
+// reciente a lo más antiguo, de 4 en 4 semanas («Ver más»). US-32 · El día en que se cancela
+// una tarea sale «Cancelada», con «Deshacer»: al deshacerlo, el histórico y «Qué toca» se ponen
+// al día (`onTasksChanged`).
+export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }) {
   const { language, t } = useLanguage()
   const today = useToday()
-  const { state, openedOn, loadMore } = useHistory(today)
+  const { state, openedOn, loadMore, reload } = useHistory(today)
+  // Qué tarea se está recuperando y, si ha fallado, cuál y por qué.
+  const [restoring, setRestoring] = useState<string | null>(null)
+  const [restoreError, setRestoreError] = useState<{ taskId: string; error: ErrorCode } | null>(null)
+
+  async function handleRestore(taskId: string) {
+    setRestoring(taskId)
+    setRestoreError(null)
+    try {
+      await restoreTask(taskId)
+      reload()
+      onTasksChanged()
+      // El foco, al título: la cancelación deshecha sale del histórico.
+      headingRef.current?.focus({ preventScroll: true })
+    } catch (error) {
+      setRestoreError({ taskId, error: errorCode(error, 'saveFailed') })
+      if (error instanceof StaleTaskError) {
+        reload()
+        onTasksChanged()
+      }
+    } finally {
+      setRestoring(null)
+    }
+  }
 
   // Al abrirla, el foco va al título, para que los lectores de pantalla sepan dónde están.
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -50,16 +77,28 @@ export function HistoryScreen() {
                 {describeHistoryDay(day, openedOn, language)}
               </h3>
               <ul role="list" className="history-list">
-                {entries.map(({ task, outcome }) => (
+                {entries.map(({ task, outcome, restore }) => (
                   <li key={`${task.id}-${outcome.status}`} className="card history-entry">
                     <span className="history-task">{taskDisplayName(task, language)}</span>
                     <span className={`history-status history-${outcome.status}`}>
                       <LineIcon name={outcome.status === 'completed' ? 'check' : outcome.status === 'partial' ? 'partial' : 'cross'} />
                       {describeOutcome(outcome, language)}
                     </span>
-                    {outcome.status !== 'completed' && (
+                    {(outcome.status === 'partial' || outcome.status === 'notCompleted') && (
                       <span className="muted">{describeWeekendDays(outcome.weekend, language)}</span>
                     )}
+                    {restore && (
+                      <button
+                        type="button"
+                        className="button-secondary history-undo"
+                        aria-label={t.history.restoreLabel(taskDisplayName(task, language))}
+                        onClick={() => handleRestore(task.id)}
+                        disabled={restoring !== null}
+                      >
+                        {restoring === task.id ? t.history.undoing : t.history.undo}
+                      </button>
+                    )}
+                    {restore && restoreError?.taskId === task.id && <ErrorMessage>{t.errors[restoreError.error]}</ErrorMessage>}
                   </li>
                 ))}
               </ul>

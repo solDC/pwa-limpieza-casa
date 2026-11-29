@@ -34,6 +34,8 @@ export type RoundOutcome =
   | { status: 'completed' }
   | { status: 'partial'; percent: number; weekend: LocalDate }
   | { status: 'notCompleted'; weekend: LocalDate }
+  // US-32 · El día en que se canceló la tarea.
+  | { status: 'cancelled' }
 
 /** Una tarea del histórico, también las canceladas (US-32): sus vueltas, hasta que se cancelaron. */
 export type HistoryTask = Pick<
@@ -52,7 +54,8 @@ export type FrequencyPeriod = {
   endsOn: LocalDate
 }
 
-export type HistoryEntry = { task: HistoryTask; outcome: RoundOutcome }
+/** Una vuelta del histórico. `restore`: es la cancelación de la tarea, que se puede deshacer (US-32). */
+export type HistoryEntry = { task: HistoryTask; outcome: RoundOutcome; restore?: true }
 
 /** Lo de un día: las completadas ese día y las de fin de semana cuyo plazo acabó ese día. */
 export type HistoryDay = { day: LocalDate; entries: HistoryEntry[] }
@@ -79,6 +82,7 @@ const STATUS_ORDER: Record<RoundOutcome['status'], number> = {
   completed: 0,
   partial: 1,
   notCompleted: 2,
+  cancelled: 3,
 }
 
 /**
@@ -114,6 +118,7 @@ export function historyDays(
     ...completedRounds(rounds, range),
     ...partial,
     ...notCompletedRounds(tasks, periods, rounds, completed, withParts, range),
+    ...cancelledTasks(tasks, range),
   ]
   return groupByDay(found, tasks)
 }
@@ -217,6 +222,15 @@ function notCompletedRounds(
   return found
 }
 
+/** US-32 · Las tareas canceladas, el día en que se cancelaron. */
+function cancelledTasks(tasks: HistoryTask[], range: HistoryRange): FoundRound[] {
+  return tasks.flatMap((task) =>
+    task.cancelledOn !== null && inRange(task.cancelledOn, range)
+      ? [{ taskId: task.id, day: task.cancelledOn, outcome: { status: 'cancelled' } as RoundOutcome }]
+      : [],
+  )
+}
+
 /**
  * Agrupa las vueltas por día, de lo más reciente a lo más antiguo; dentro de cada día, por
  * estado y en el orden de las tareas. Solo de esas tareas: las que no se pasan no salen.
@@ -225,7 +239,10 @@ function groupByDay(found: FoundRound[], tasks: HistoryTask[]): HistoryDay[] {
   const byId = new Map(tasks.map((task, position) => [task.id, { task, position }]))
   const items = found.flatMap(({ taskId, day, outcome }) => {
     const known = byId.get(taskId)
-    return known ? [{ day, position: known.position, entry: { task: known.task, outcome } }] : []
+    if (!known) return []
+    const entry: HistoryEntry =
+      outcome.status === 'cancelled' ? { task: known.task, outcome, restore: true } : { task: known.task, outcome }
+    return [{ day, position: known.position, entry }]
   })
   items.sort(
     (a, b) =>
@@ -261,6 +278,8 @@ export function describeOutcome(outcome: RoundOutcome, language: Language): stri
       return text.partial(outcome.percent)
     case 'notCompleted':
       return text.notCompleted
+    case 'cancelled':
+      return text.cancelled
   }
 }
 
@@ -277,6 +296,7 @@ const HISTORY_TEXTS = {
     today: 'Hoy',
     yesterday: 'Ayer',
     completed: 'Completada',
+    cancelled: 'Cancelada',
     partial: (percent: number) => `Parcial (${percent} %)`,
     notCompleted: 'No completada',
     weekend: (days: string) => `Finde del ${days}`,
@@ -285,6 +305,7 @@ const HISTORY_TEXTS = {
     today: 'Today',
     yesterday: 'Yesterday',
     completed: 'Completed',
+    cancelled: 'Cancelled',
     partial: (percent: number) => `Partial (${percent}%)`,
     notCompleted: 'Not completed',
     weekend: (days: string) => `Weekend of ${days}`,

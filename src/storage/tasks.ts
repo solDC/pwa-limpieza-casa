@@ -138,6 +138,15 @@ export async function cancelTask(taskId: string): Promise<void> {
 }
 
 /**
+ * US-32 · Deshace la cancelación de una tarea: vuelve a salir en «Qué toca», como estaba.
+ * 22023: ya no estaba cancelada (en otro dispositivo); 23505: ya hay otra tarea con su nombre.
+ */
+export async function restoreTask(taskId: string): Promise<void> {
+  const { error } = await getSupabase().rpc('restore_task', { target_task_id: taskId })
+  throwOnError(error, { '22023': staleTask, '23505': duplicateTaskName }, 'saveFailed')
+}
+
+/**
  * US-44 · Deshace una parte hecha en la vuelta que se muestra (abierta: sin terminar y con
  * plazo). 22023: ya no está hecha en una vuelta abierta (se ha cambiado en otro dispositivo):
  * hay que volver a cargar la lista.
