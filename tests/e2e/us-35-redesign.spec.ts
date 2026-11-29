@@ -69,10 +69,9 @@ test('Ajustes se cierra con Escape, al tocar fuera y al salir con Tab, y el foco
   await expect(signOut).toBeHidden()
   await expect(settings).toBeFocused()
 
-  // Al tocar fuera (abajo de la pantalla: en el móvil, el panel tapa lo que tiene debajo).
+  // Al tocar fuera: en el título de la última tarea (en el móvil, el panel tapa las primeras).
   await openSettings(page)
-  const { height } = page.viewportSize()!
-  await page.mouse.click(10, height - 10)
+  await page.getByRole('list', { name: 'Tus tareas' }).getByRole('heading', { level: 3 }).last().click()
   await expect(signOut).toBeHidden()
 
   await openSettings(page)

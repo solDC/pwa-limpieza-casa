@@ -37,9 +37,9 @@ export function TaskPartsPanel({
         className="progress-toggle"
         aria-expanded={open}
         aria-controls={panelId}
-        // El nombre lleva el % que se ve, para que también se pueda pulsar por voz («50 %»).
+        // El nombre lleva el % que se ve, para que también se pueda pulsar por voz («50 %»). Al
+        // cambiar, lo dice el aviso de abajo («Llevas 75 %»), sin repetirlo en el botón.
         aria-label={`${t.tasks.parts} · ${progress.percent} %`}
-        aria-describedby={canMark ? `${panelId}-progress` : undefined}
         onClick={() => setOpen(!open)}
       >
         <progress aria-hidden="true" max={100} value={progress.percent} />

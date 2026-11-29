@@ -155,6 +155,8 @@ test.describe('US-54 · Cambiar el nombre de una tarea y de sus partes', () => {
     await signIn(page, uniqueEmail())
     await openSettings(page)
     await languageButton(page, 'English').click()
+    // Se cierra Ajustes, que en el móvil tapa la primera tarea.
+    await page.keyboard.press('Escape')
     const card = taskInEnglish(page, 'Surfaces')
     await openTaskActions(card)
     await card.getByRole('button', { name: 'Rename Surfaces' }).click()
@@ -169,6 +171,7 @@ test.describe('US-54 · Cambiar el nombre de una tarea y de sus partes', () => {
     // En castellano: la tarea y las otras partes se siguen traduciendo; la renombrada, no.
     await openSettings(page)
     await languageButton(page, 'Español').click()
+    await page.keyboard.press('Escape')
     await openTaskParts(task(page, 'Superficies'))
     await expect(taskParts(task(page, 'Superficies'))).toHaveText([
       /^Cocina 50 %/,

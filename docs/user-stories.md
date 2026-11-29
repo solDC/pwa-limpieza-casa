@@ -314,7 +314,7 @@ para entender qué toca y qué he hecho sin traducir nada.
 - Las tareas por defecto y sus partes se ven en el idioma elegido («Superficies» / «Surfaces»); las que añado yo, como las escribí (y también las que renombro, US-54).
 - El email para entrar llega en el idioma de la cuenta: el de la app al darse de alta y, después, el último elegido dentro de la app.
 
-*La interfaz y la app instalada se llaman «My House Cleaning» en ambos idiomas.*
+*La interfaz, la app instalada y el email para entrar se llaman «My House Cleaning» en ambos idiomas.*
 
 ### US-53 · Cambiar cada cuánto toca una tarea (Must have)
 Como usuario,
@@ -370,12 +370,12 @@ Las historias US-04 a US-25 eran del MVP original, más amplio. Así quedan con 
 |---|---|
 | **Absorbidas** por las nuevas | US-05 Partes, US-09 a US-11 Frecuencias → US-28 · US-12 y US-13 Marcar → US-30 · US-16 a US-18 Qué toca → US-29 · US-25 Aviso si falla el guardado → US-30 |
 | **Sustituidas** | US-04 Crear → US-33 · US-07 Borrar → US-32 (cancelar, para conservar el histórico) · US-20 Historial → US-31 · US-22 y US-23 Datos de ejemplo → US-27 (mis tareas por defecto) |
-| **Descartadas** al revisarlas con INVEST | US-06 Editar una tarea (repartida entre la US-33, las de fechas US-38, US-41 y US-42, la US-51 para las partes, la US-53 para la frecuencia y la US-54 para los nombres) · US-08 Ver todas mis tareas (cumplida con «Tus tareas», US-27 y US-28) · US-14 Elegir cuándo lo hice · US-15 Deshacer · US-19 Pantalla vacía (con las tareas por defecto no hay hogar vacío) · US-21 Historial de una tarea |
+| **Descartadas** al revisarlas con INVEST | US-06 Editar una tarea (repartida entre la US-33, las de fechas US-38, US-41 y US-42, la US-51 para las partes, la US-53 para la frecuencia y la US-54 para los nombres) · US-08 Ver todas mis tareas (cumplida con «Qué toca», US-27 y US-28) · US-14 Elegir cuándo lo hice · US-15 Deshacer · US-19 Pantalla vacía (con las tareas por defecto no hay hogar vacío) · US-21 Historial de una tarea |
 | **Ya cumplida** | US-24 Instalar la app: la PWA ya se puede instalar |
 
 ## Backlog
 
-Para una versión futura.
+Para una versión futura. La US-35 (el rediseño) ya está hecha: se queda aquí con su texto, junto a la US-57, que sale de ella.
 
 ### US-35 · Épica: Rediseño de la interfaz · [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44)
 Como usuario,
@@ -401,7 +401,7 @@ Como usuario,
 quiero tener más de una casa y cambiar entre ellas,
 para llevar la limpieza de cada una.
 - Puedo crear otra casa, con un nombre; se crea con las tareas por defecto de la US-27.
-- Puedo cambiar de casa desde el Inicio, y la app recuerda la última que usé.
+- Puedo cambiar de casa desde la app (por ejemplo, en Ajustes), y la app recuerda la última que usé.
 - Cada casa tiene sus propias tareas y su histórico.
 
 *Para usar otras tareas en una casa nueva: cancelar las que no sirvan (US-32) y añadir las nuevas (US-33).*

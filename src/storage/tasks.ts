@@ -9,6 +9,8 @@ import { getSupabase } from './supabase-client'
 // Tareas del hogar (US-27 y US-33) y sus vueltas terminadas (US-30).
 // Las reglas RLS hacen que cada usuario solo vea y apunte las de su hogar.
 
+type CompletionRow = { part_id: string; starts_on: string | null; completed_on: string }
+
 type TaskRow = {
   id: string
   household_id: string
@@ -31,7 +33,9 @@ type TaskRow = {
   // Solo la última vuelta terminada.
   task_rounds: { completed_on: string; starts_on: string | null }[]
   // Las últimas partes hechas: como mucho, tantas como partes puede tener una tarea.
-  task_part_completions: { part_id: string; starts_on: string | null; completed_on: string }[]
+  task_part_completions: CompletionRow[]
+  /** Las partes hechas como puntual (US-53), aunque no estén entre las más recientes. */
+  one_off_completions: CompletionRow[]
 }
 
 /** Tareas no canceladas del hogar, en orden y con sus partes. */
@@ -39,7 +43,7 @@ export async function listTasks(): Promise<Task[]> {
   const { data, error } = await getSupabase()
     .from('tasks')
     .select(
-      'id, household_id, name, default_key, frequency, interval_days, biweekly_start_on, weekly_start_on, due_on, next_due_on, created_on, frequency_changed_on, cancelled_on, task_parts (id, name, default_key, weight, position), task_rounds (completed_on, starts_on), task_part_completions (part_id, starts_on, completed_on)',
+      'id, household_id, name, default_key, frequency, interval_days, biweekly_start_on, weekly_start_on, due_on, next_due_on, created_on, frequency_changed_on, cancelled_on, task_parts (id, name, default_key, weight, position), task_rounds (completed_on, starts_on), task_part_completions (part_id, starts_on, completed_on), one_off_completions:task_part_completions (part_id, starts_on, completed_on)',
     )
     .is('cancelled_on', null)
     // Las partes quitadas (archivadas, US-51) ya no son de la tarea.
@@ -53,6 +57,10 @@ export async function listTasks(): Promise<Task[]> {
     // doble de margen se ven siempre las de las partes que quedan.
     .order('created_at', { referencedTable: 'task_part_completions', ascending: false })
     .limit(MAX_PARTS * 2, { referencedTable: 'task_part_completions' })
+    // US-53 · También las hechas como puntual (su vuelta sin fecha), aunque sean antiguas: con
+    // ellas, la tarea no puede volver a ser puntual, y el formulario tiene que saberlo.
+    .is('one_off_completions.starts_on', null)
+    .limit(MAX_PARTS, { referencedTable: 'one_off_completions' })
   if (error) throw new AppError('tasksLoad')
   return (data as TaskRow[]).map(toTask)
 }
@@ -164,11 +172,11 @@ export async function renameTask(taskId: string, rename: TaskRename): Promise<vo
   throwOnError(error, { '23505': duplicateTaskName, '22023': staleParts }, 'saveFailed')
 }
 
-/** Las partes de la tarea han cambiado en otro dispositivo (US-51): hay que volver a cargarla. */
 /**
  * US-53 · La base de datos no deja cambiar así la frecuencia, aunque el formulario lo dejaba: la
  * tarea ha cambiado en otro dispositivo (cancelada, puntual ya hecha, ya tiene esa frecuencia o
- * ya no puede volver a puntual). Hay que volver a cargar la lista.
+ * ya no puede volver a puntual). Hay que volver a cargar la lista. (22023 también es una
+ * frecuencia que no existe o a la que le falta algo, pero eso ya lo impide el formulario.)
  */
 export class StaleTaskError extends AppError {
   constructor() {
@@ -177,6 +185,7 @@ export class StaleTaskError extends AppError {
   }
 }
 
+/** Las partes de la tarea han cambiado en otro dispositivo (US-51): hay que volver a cargarla. */
 export class StalePartsError extends AppError {
   constructor() {
     super('staleParts')
@@ -346,6 +355,18 @@ function lastCompletedOn(row: TaskRow): LocalDate | null {
   return row.frequency === 'one_off' && last.starts_on !== null ? null : last.completed_on
 }
 
+/** Las partes hechas recientes y las hechas como puntual, sin repetir ninguna. */
+function partCompletionsOf(row: TaskRow): Task['partCompletions'] {
+  const recent = row.task_part_completions
+  const seen = new Set(recent.map((completion) => `${completion.part_id}|${completion.starts_on}`))
+  const oneOff = row.one_off_completions.filter((completion) => !seen.has(`${completion.part_id}|${completion.starts_on}`))
+  return [...recent, ...oneOff].map((completion) => ({
+    partId: completion.part_id,
+    startsOn: completion.starts_on,
+    completedOn: completion.completed_on,
+  }))
+}
+
 function toTask(row: TaskRow): Task {
   return {
     id: row.id,
@@ -363,11 +384,7 @@ function toTask(row: TaskRow): Task {
     frequencySince: row.frequency_changed_on ?? row.created_on,
     cancelledOn: row.cancelled_on,
     lastCompletedOn: lastCompletedOn(row),
-    partCompletions: row.task_part_completions.map((completion) => ({
-      partId: completion.part_id,
-      startsOn: completion.starts_on,
-      completedOn: completion.completed_on,
-    })),
+    partCompletions: partCompletionsOf(row),
   }
 }
 

@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { addDays, dayOfWeek, formatDayMonth, formatShortDate } from '../../src/domain/dates'
 import { describeHistoryDay } from '../../src/domain/history'
 import { openTaskActions, openTaskParts, signIn, task, taskActions, todayInMadrid } from './helpers/app'
-import { addPastRound, setAllTasksCreatedOn } from './helpers/database'
+import { addOneOffPartCompletion, addPastRound, completeOneOffTask, setAllTasksCreatedOn } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-53 · Cambiar cada cuánto toca una tarea (#93)
@@ -230,6 +230,33 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
     const lastFriday = addDays(today, -((dayOfWeek(today) + 2) % 7) - (dayOfWeek(today) === 5 ? 7 : 0))
     const friday = page.getByRole('region', { name: describeHistoryDay(lastFriday, today, 'es'), exact: true })
     await expect(friday.getByRole('listitem').filter({ hasText: 'Superficies' })).toContainText('No completada')
+  })
+
+  test('si la tarea ha cambiado en otro dispositivo, no la cambia y la lista se pone al día', async ({ page }) => {
+    const email = await signInWithTasksFrom(page, 0)
+    const form = await openFrequencyForm(page, 'Cepillar suelo')
+    await form.getByLabel('Semanal, en fin de semana').check()
+    // Mientras, en otro dispositivo, la puntual se hace: ya no está en la lista.
+    await completeOneOffTask(email, 'Cepillar suelo')
+    await form.getByRole('button', { name: 'Guardar' }).click()
+
+    await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
+    await expect(task(page, 'Baño')).toBeVisible()
+  })
+
+  test('una tarea a la que se le quedaron partes hechas como puntual no vuelve a ser puntual: lo dice y no guarda', async ({
+    page,
+  }) => {
+    const email = await signInWithTasksFrom(page, 30)
+    await addOneOffPartCompletion(email, 'Superficies', 'Cocina', 20)
+    await page.reload()
+
+    const form = await openFrequencyForm(page, 'Superficies')
+    await form.getByLabel('Puntual').check()
+    await form.getByRole('button', { name: 'Guardar' }).click()
+    await expect(form.getByText('No puede volver a ser puntual: ya tiene partes hechas como puntual.')).toBeVisible()
+    await form.getByRole('button', { name: 'Cancelar' }).click()
+    await expect(task(page, 'Superficies')).toContainText('Semanal, en fin de semana')
   })
 
   test('si falta lo que pide la frecuencia, lo dice y no guarda; sin cambiar nada, «Guardar» lo cierra', async ({

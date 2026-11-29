@@ -298,3 +298,28 @@ export async function changePartsDuringRound(
     await db.end()
   }
 }
+
+/**
+ * US-53 · Apunta una parte de una tarea del hogar de ese usuario como hecha como puntual (en la
+ * vuelta sin fecha) hace unos días, como si la tarea hubiera sido puntual y se hubiera cambiado
+ * de frecuencia sin poder llevarse esa parte.
+ */
+export async function addOneOffPartCompletion(email: string, taskName: string, partName: string, daysAgo: number) {
+  const db = new pg.Client({ connectionString })
+  await db.connect()
+  try {
+    const { rowCount } = await db.query(
+      `insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by, completed_on)
+       select t.household_id, t.id, p.id, null, null, (now() at time zone 'Europe/Madrid')::date - $4::int
+       from public.tasks t
+       join public.household_members m on m.household_id = t.household_id
+       join auth.users u on u.id = m.user_id
+       join public.task_parts p on p.task_id = t.id and p.name = $3
+       where u.email = $1 and t.name = $2`,
+      [email, taskName, partName, daysAgo],
+    )
+    if (rowCount !== 1) throw new Error(`No se ha encontrado la parte «${partName}» de «${taskName}» de ${email}`)
+  } finally {
+    await db.end()
+  }
+}

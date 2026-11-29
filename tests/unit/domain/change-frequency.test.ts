@@ -112,7 +112,10 @@ describe('qué se guarda', () => {
       status: 'invalid',
       errors: { frequency: 'No puede volver a ser puntual: ya tiene partes hechas como puntual.' },
     })
-    expect(validateFrequencyChange(leftover, draft, 'en', today)).toMatchObject({ status: 'invalid' })
+    expect(validateFrequencyChange(leftover, draft, 'en', today)).toEqual({
+      status: 'invalid',
+      errors: { frequency: 'It can’t be a one-off again: it already has parts done as a one-off.' },
+    })
     // A otra frecuencia, sí.
     const toInterval = { ...draft, frequencyKind: 'interval' as const, intervalDays: '7' }
     expect(validateFrequencyChange(leftover, toInterval, 'es', today)).toMatchObject({ status: 'valid' })
