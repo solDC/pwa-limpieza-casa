@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, dayOfWeek, formatDayMonth, formatShortDate } from '../../src/domain/dates'
 import { describeHistoryDay } from '../../src/domain/history'
-import { signIn, task, todayInMadrid } from './helpers/app'
+import { openTaskActions, openTaskParts, signIn, task, taskActions, todayInMadrid } from './helpers/app'
 import { addPastRound, setAllTasksCreatedOn } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
@@ -18,6 +18,7 @@ function frequencyForm(page: Page, taskName: string) {
 }
 
 async function openFrequencyForm(page: Page, taskName: string) {
+  await openTaskActions(task(page, taskName))
   await page.getByRole('button', { name: `Cambiar frecuencia de ${taskName}` }).click()
   await expect(frequencyForm(page, taskName)).toBeVisible()
   return frequencyForm(page, taskName)
@@ -58,7 +59,7 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
 
     await expect(frequencyForm(page, 'Baño')).toBeHidden()
     await expect(task(page, 'Baño')).toContainText('Cada 3 días desde la última vez')
-    await expect(page.getByRole('button', { name: 'Cambiar frecuencia de Baño' })).toBeFocused()
+    await expect(taskActions(task(page, 'Baño'))).toBeFocused()
   })
 
   test('cambio una de cada N días a semanal: muestra la frecuencia nueva y cuándo toca, sin retraso', async ({
@@ -119,6 +120,7 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
 
   test('si la vuelta en curso estaba a medias, sus partes hechas no pasan a la vuelta nueva', async ({ page }) => {
     await signInWithTasksFrom(page, 30)
+    await openTaskParts(task(page, 'Superficies'))
     await task(page, 'Superficies').getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
     await expect(task(page, 'Superficies')).toContainText('Llevas 50 %')
 
@@ -130,6 +132,7 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
     const surfaces = task(page, 'Superficies')
     await expect(surfaces).toContainText('Cada 3 días desde la última vez')
     await expect(surfaces).toContainText('Llevas 0 %')
+    await openTaskParts(surfaces)
     await expect(surfaces.getByRole('button', { name: 'Marcar Cocina como hecha' })).toBeVisible()
     await page.reload()
     await expect(task(page, 'Superficies')).toContainText('Llevas 0 %')
@@ -148,6 +151,7 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
       completedOn: addDays(saturday, -7),
     })
     await page.reload()
+    await openTaskParts(task(page, 'Superficies'))
     await task(page, 'Superficies').getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
     await expect(task(page, 'Superficies')).toContainText('Llevas 50 %')
 
