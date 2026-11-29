@@ -19,6 +19,7 @@ const weekly: HistoryTask = {
   frequency: { kind: 'weekendWeekly', startOn: null },
   createdOn: '2026-11-01',
   frequencySince: '2026-11-01',
+  lastCompletedOn: null,
   cancelledOn: null,
 }
 const interval: HistoryTask = {
@@ -28,6 +29,7 @@ const interval: HistoryTask = {
   frequency: { kind: 'interval', days: 3, nextDueOn: null },
   createdOn: '2026-11-01',
   frequencySince: '2026-11-01',
+  lastCompletedOn: null,
   cancelledOn: null,
 }
 const oneOff: HistoryTask = {
@@ -37,6 +39,7 @@ const oneOff: HistoryTask = {
   frequency: { kind: 'oneOff', dueOn: null },
   createdOn: '2026-11-01',
   frequencySince: '2026-11-01',
+  lastCompletedOn: null,
   cancelledOn: null,
 }
 const today = '2026-11-23'
@@ -202,6 +205,26 @@ describe('qué sale en el histórico', () => {
   })
 })
 
+describe('US-43 · deshacer la última vuelta completada', () => {
+  it('solo la última vuelta completada de cada tarea se puede deshacer, con su vuelta', () => {
+    const done: HistoryTask = { ...interval, lastCompletedOn: '2026-11-22' }
+    const oneOffDone: HistoryTask = { ...oneOff, lastCompletedOn: '2026-11-23' }
+    const result = days(
+      [done, oneOffDone],
+      [
+        { taskId: 'interval', startsOn: '2026-11-10', completedOn: '2026-11-12' },
+        { taskId: 'interval', startsOn: '2026-11-20', completedOn: '2026-11-22' },
+        { taskId: 'one-off', startsOn: null, completedOn: '2026-11-23' },
+      ],
+    )
+    expect(result).toEqual([
+      { day: '2026-11-23', entries: [{ task: oneOffDone, outcome: { status: 'completed' }, undo: { startsOn: null } }] },
+      { day: '2026-11-22', entries: [{ task: done, outcome: { status: 'completed' }, undo: { startsOn: '2026-11-20' } }] },
+      { day: '2026-11-12', entries: [{ task: done, outcome: { status: 'completed' } }] },
+    ])
+  })
+})
+
 describe('US-32 · las tareas canceladas', () => {
   it('siguen sus vueltas, hasta el día en que se cancelaron: después, ninguna no completada', () => {
     // Semanal creada el domingo 1 (su primer finde, el del 31 oct-1 nov, hecho) y cancelada el
@@ -213,6 +236,17 @@ describe('US-32 · las tareas canceladas', () => {
       ['2026-11-17', 'cancelled'],
       ['2026-11-13', 'notCompleted'],
       ['2026-10-31', 'completed'],
+    ])
+  })
+})
+
+describe('US-43 · en una tarea cancelada', () => {
+  it('su última vuelta completada no se puede deshacer (la cancelación sí)', () => {
+    const cancelled: HistoryTask = { ...interval, lastCompletedOn: '2026-11-20', cancelledOn: '2026-11-22' }
+    const result = days([cancelled], [{ taskId: 'interval', startsOn: '2026-11-18', completedOn: '2026-11-20' }])
+    expect(result).toEqual([
+      { day: '2026-11-22', entries: [{ task: cancelled, outcome: { status: 'cancelled' }, restore: true }] },
+      { day: '2026-11-20', entries: [{ task: cancelled, outcome: { status: 'completed' } }] },
     ])
   })
 })

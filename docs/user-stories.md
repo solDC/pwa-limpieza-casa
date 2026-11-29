@@ -55,7 +55,7 @@ Lo que viene después del MVP. Las «Nice to have» están descritas más abajo,
 | US-55 | La lista se pone al día al volver a la app | Nice to have | Pendiente | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
 | US-56 | Volver con el botón atrás | Must have | Pendiente | [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106) |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Pendiente | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
-| US-43 | Deshacer una tarea marcada como hecha | Must have | Pendiente | [#62](https://github.com/solDC/pwa-limpieza-casa/issues/62) |
+| US-43 | Deshacer una tarea marcada como hecha | Must have | Hecha | [#62](https://github.com/solDC/pwa-limpieza-casa/issues/62) |
 | US-44 | Deshacer una parte marcada como hecha | Must have | Hecha | [#63](https://github.com/solDC/pwa-limpieza-casa/issues/63) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
@@ -434,10 +434,10 @@ quiero deshacer desde el histórico una tarea que marqué como hecha por error,
 para que la app no crea que la he limpiado.
 - En el histórico, la última vuelta completada de cada tarea tiene «Deshacer».
 - Al deshacer, la vuelta deja de estar completada y desaparece del histórico. En «Qué toca», la tarea vuelve a estar como antes de marcarla, con su «Toca:» de antes; una puntual vuelve a aparecer.
-- En una tarea con partes, quedan sin hacer las partes que se marcaron el día en que se terminó la vuelta; las de días anteriores siguen hechas.
+- En una tarea con partes, quedan sin hacer las partes que se marcaron el día en que se terminó la vuelta (o, si se terminó al quitar partes, el último día en que se marcaron); las de días anteriores siguen hechas.
 - Si falla el guardado, la app lo dice y la vuelta sigue completada.
 
-*Depende de la US-31. Solo la última vuelta de cada tarea: deshacer una anterior cambiaría cuándo tocan las siguientes. Una parte de la vuelta en curso se deshace en «Qué toca» (US-44).*
+*Depende de la US-31. Solo la última vuelta de cada tarea: deshacer una anterior cambiaría cuándo tocan las siguientes. No en una tarea cancelada (US-32). Una puntual no vuelve a la lista si ya hay otra tarea con su nombre (US-54): lo dice. Si era una vuelta de fin de semana con el plazo ya pasado, al deshacerla pasa en el histórico a «No completada» (o «Parcial», si quedan partes de días anteriores), y en «Qué toca» sale la vuelta siguiente. Una parte de la vuelta en curso se deshace en «Qué toca» (US-44). Se decidió al implementarla: el día elegido para la próxima vez de una de cada N días (US-41) no vuelve al deshacer, porque se borra al marcarla; toca otra vez según la última vez que se hizo.*
 
 ### US-44 · Deshacer una parte marcada como hecha (Must have) · [#63](https://github.com/solDC/pwa-limpieza-casa/issues/63)
 Como usuario,

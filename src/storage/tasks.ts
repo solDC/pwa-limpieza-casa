@@ -129,6 +129,17 @@ export async function completeParts(task: Task, round: Round, partIds: string[])
 }
 
 /**
+ * US-43 · Deshace la última vuelta completada de una tarea (la que empieza `startsOn`; `null`
+ * en una puntual), con las partes marcadas el día en que se terminó. 22023: ya no es la última,
+ * o la tarea se ha cancelado (en otro dispositivo): hay que volver a cargar. 23505: es una
+ * puntual y ya hay otra tarea en la lista con su nombre.
+ */
+export async function undoRound(taskId: string, startsOn: LocalDate | null): Promise<void> {
+  const { error } = await getSupabase().rpc('undo_round', { target_task_id: taskId, round_starts_on: startsOn })
+  throwOnError(error, { '22023': staleTask, '23505': duplicateTaskName }, 'saveFailed')
+}
+
+/**
  * US-32 · Cancela una tarea: deja de salir en «Qué toca», sin borrarse (su histórico sigue).
  * 22023: ya estaba cancelada (en otro dispositivo): hay que volver a cargar la lista.
  */

@@ -5,19 +5,20 @@ import { describeHistoryDay, describeOutcome, describeWeekendDays } from '../../
 import { errorCode, type ErrorCode } from '../../domain/errors'
 import { taskDisplayName } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
+import { restoreTask, StaleTaskError, undoRound } from '../../storage/tasks'
 import { useToday } from '../../hooks/use-today'
-import { restoreTask, StaleTaskError } from '../../storage/tasks'
 import { useHistory } from './use-history'
 
 // US-31 · «Histórico»: cómo acabó cada vuelta de las tareas, agrupado por día, de lo más
-// reciente a lo más antiguo, de 4 en 4 semanas («Ver más»). US-32 · El día en que se cancela
-// una tarea sale «Cancelada», con «Deshacer»: al deshacerlo, el histórico y «Qué toca» se ponen
+// reciente a lo más antiguo, de 4 en 4 semanas («Ver más»). US-43 · La última vuelta
+// completada de cada tarea tiene «Deshacer». US-32 · El día en que se cancela una tarea sale
+// «Cancelada», con «Deshacer». Al deshacer, el histórico y «Qué toca» se ponen
 // al día (`onTasksChanged`).
 export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }) {
   const { language, t } = useLanguage()
   const today = useToday()
   const { state, openedOn, loadMore, reload } = useHistory(today)
-  // Qué tarea se está deshaciendo y, si ha fallado, por qué. El aviso sale bajo el título, porque
+  // Qué tarea se está deshaciendo (una vuelta, US-43, o su cancelación, US-32) y, si ha fallado, por qué. El aviso sale bajo el título, porque
   // la entrada puede desaparecer al volver a cargar.
   const [undoing, setUndoing] = useState<string | null>(null)
   const [undoError, setUndoError] = useState<ErrorCode | null>(null)
@@ -81,7 +82,7 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                 {describeHistoryDay(day, openedOn, language)}
               </h3>
               <ul role="list" className="history-list">
-                {entries.map(({ task, outcome, restore }) => (
+                {entries.map(({ task, outcome, undo, restore }) => (
                   <li key={`${task.id}-${outcome.status}`} className="card history-entry">
                     <span className="history-task">{taskDisplayName(task, language)}</span>
                     <span className={`history-status history-${outcome.status}`}>
@@ -90,6 +91,17 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                     </span>
                     {(outcome.status === 'partial' || outcome.status === 'notCompleted') && (
                       <span className="muted">{describeWeekendDays(outcome.weekend, language)}</span>
+                    )}
+                    {undo && (
+                      <button
+                        type="button"
+                        className="button-secondary history-undo"
+                        aria-label={t.history.undoLabel(taskDisplayName(task, language))}
+                        onClick={() => handleUndo(task.id, () => undoRound(task.id, undo.startsOn))}
+                        disabled={undoing !== null}
+                      >
+                        {undoing === task.id ? t.history.undoing : t.history.undo}
+                      </button>
                     )}
                     {restore && (
                       <button

@@ -37,10 +37,13 @@ export type RoundOutcome =
   // US-32 · El día en que se canceló la tarea.
   | { status: 'cancelled' }
 
-/** Una tarea del histórico, también las canceladas (US-32): sus vueltas, hasta que se cancelaron. */
+/**
+ * Una tarea del histórico, también las canceladas (US-32): sus vueltas, hasta que se cancelaron.
+ * `lastCompletedOn`: su última vuelta, la que se puede deshacer (US-43).
+ */
 export type HistoryTask = Pick<
   Task,
-  'id' | 'name' | 'defaultKey' | 'frequency' | 'createdOn' | 'frequencySince' | 'cancelledOn'
+  'id' | 'name' | 'defaultKey' | 'frequency' | 'createdOn' | 'frequencySince' | 'lastCompletedOn' | 'cancelledOn'
 >
 
 /**
@@ -54,8 +57,17 @@ export type FrequencyPeriod = {
   endsOn: LocalDate
 }
 
-/** Una vuelta del histórico. `restore`: es la cancelación de la tarea, que se puede deshacer (US-32). */
-export type HistoryEntry = { task: HistoryTask; outcome: RoundOutcome; restore?: true }
+/**
+ * Una vuelta del histórico. `undo`: si es la última vuelta completada de su tarea, se puede
+ * deshacer (US-43), con la vuelta (cuándo empezaba; `null` en una puntual). `restore`: es la
+ * cancelación de la tarea, que se puede deshacer (US-32).
+ */
+export type HistoryEntry = {
+  task: HistoryTask
+  outcome: RoundOutcome
+  undo?: { startsOn: LocalDate | null }
+  restore?: true
+}
 
 /** Lo de un día: las completadas ese día y las de fin de semana cuyo plazo acabó ese día. */
 export type HistoryDay = { day: LocalDate; entries: HistoryEntry[] }
@@ -123,8 +135,11 @@ export function historyDays(
   return groupByDay(found, tasks)
 }
 
-/** Una vuelta del histórico, antes de agruparlas por día: de qué tarea, qué día y cómo acabó. */
-type FoundRound = { taskId: string; day: LocalDate; outcome: RoundOutcome }
+/**
+ * Una vuelta del histórico, antes de agruparlas por día: de qué tarea, qué día y cómo acabó (y,
+ * en las completadas, cuándo empezaba).
+ */
+type FoundRound = { taskId: string; day: LocalDate; outcome: RoundOutcome; startsOn?: LocalDate | null }
 
 /** Los días del histórico que se piden (`from` a `to`) y hoy. */
 type HistoryRange = { from: LocalDate; to: LocalDate; today: LocalDate }
@@ -142,7 +157,12 @@ function inRange(day: LocalDate, { from, to }: HistoryRange): boolean {
 function completedRounds(rounds: CompletedRound[], range: HistoryRange): FoundRound[] {
   return rounds
     .filter((round) => inRange(round.completedOn, range))
-    .map((round) => ({ taskId: round.taskId, day: round.completedOn, outcome: { status: 'completed' } }))
+    .map((round) => ({
+      taskId: round.taskId,
+      day: round.completedOn,
+      outcome: { status: 'completed' },
+      startsOn: round.startsOn,
+    }))
 }
 
 /**
@@ -237,11 +257,18 @@ function cancelledTasks(tasks: HistoryTask[], range: HistoryRange): FoundRound[]
  */
 function groupByDay(found: FoundRound[], tasks: HistoryTask[]): HistoryDay[] {
   const byId = new Map(tasks.map((task, position) => [task.id, { task, position }]))
-  const items = found.flatMap(({ taskId, day, outcome }) => {
+  const items = found.flatMap(({ taskId, day, outcome, startsOn }) => {
     const known = byId.get(taskId)
     if (!known) return []
-    const entry: HistoryEntry =
-      outcome.status === 'cancelled' ? { task: known.task, outcome, restore: true } : { task: known.task, outcome }
+    // US-43 · La última vuelta completada de la tarea se puede deshacer (si no está cancelada).
+    // US-32 · Su cancelación, también.
+    const last =
+      outcome.status === 'completed' && known.task.lastCompletedOn === day && known.task.cancelledOn === null
+    const entry: HistoryEntry = last
+      ? { task: known.task, outcome, undo: { startsOn: startsOn ?? null } }
+      : outcome.status === 'cancelled'
+        ? { task: known.task, outcome, restore: true }
+        : { task: known.task, outcome }
     return [{ day, position: known.position, entry }]
   })
   items.sort(
