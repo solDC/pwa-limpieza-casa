@@ -6,9 +6,9 @@ Contexto para la IA que trabaja en este repositorio. Léelo antes de cambiar nad
 
 PWA para organizar las tareas de mantenimiento del hogar: qué toca hoy, qué se ha retrasado y cuánto llevas de cada tarea. El detalle del producto y del modelo de tareas está en el `README.md`; el alcance del MVP, en `docs/user-stories.md` (historias con prioridad Must have / Nice to have).
 
-**Estado:** MVP en desarrollo. Hechas US-01 (entrar con enlace mágico), US-02 (hogar automático), US-03 (cerrar sesión), US-26 (entrar con código desde la app instalada), US-27 (mis tareas por defecto), US-28 (frecuencias), US-29 (qué toca), US-30 (marcar una tarea como hecha), US-31 (histórico de cada vuelta), US-33 (añadir una tarea), US-34 (elegir el peso de las partes), US-38 (poner fecha a una tarea puntual), US-39 (marcar una parte como hecha), US-41 (cambiar cuándo toca la próxima vez), US-42 (mover una tarea de fin de semana a otro finde), US-48 (las tareas nuevas no empiezan con retraso), US-50 (elegir desde qué día toca una tarea de cada N días), US-51 (cambiar las partes de una tarea), US-52 (la app en inglés y en castellano), US-53 (cambiar cada cuánto toca una tarea) y US-54 (cambiar el nombre de una tarea y de sus partes).
+**Estado:** MVP terminado; en marcha el MMP. Hecho el rediseño de la interfaz (US-35, «Hogar tranquilo»; su encargo, en `docs/design/hogar-tranquilo.md`). Hechas US-01 (entrar con enlace mágico), US-02 (hogar automático), US-03 (cerrar sesión), US-26 (entrar con código desde la app instalada), US-27 (mis tareas por defecto), US-28 (frecuencias), US-29 (qué toca), US-30 (marcar una tarea como hecha), US-31 (histórico de cada vuelta), US-33 (añadir una tarea), US-34 (elegir el peso de las partes), US-38 (poner fecha a una tarea puntual), US-39 (marcar una parte como hecha), US-41 (cambiar cuándo toca la próxima vez), US-42 (mover una tarea de fin de semana a otro finde), US-48 (las tareas nuevas no empiezan con retraso), US-50 (elegir desde qué día toca una tarea de cada N días), US-51 (cambiar las partes de una tarea), US-52 (la app en inglés y en castellano), US-53 (cambiar cada cuánto toca una tarea) y US-54 (cambiar el nombre de una tarea y de sus partes).
 
-**Nombre de la app:** «My House Cleaning» en ambos idiomas, también en la app instalada (`name` y `short_name` del manifiesto; el corto es el que propone el iPhone al instalarla, porque la etiqueta `apple-mobile-web-app-title` no le sirve).
+**Nombre de la app:** «My House Cleaning» en ambos idiomas, también en el email para entrar y en la app instalada (`name` y `short_name` del manifiesto; el corto es el que propone el iPhone al instalarla, porque la etiqueta `apple-mobile-web-app-title` no le sirve).
 
 ## Arquitectura
 
@@ -30,6 +30,8 @@ src/
 │                la app (app-update, el aviso de versión nueva). Cada una con sus
 │                componentes propios (SignInScreen.tsx…) y sus hooks (use-session.ts…).
 ├── components/  Componentes visuales comunes a varias pantallas (botones, tarjetas, avisos).
+├── hooks/       Hooks comunes a varias pantallas (useToday, useDismissable).
+├── assets/      Imágenes que importa la app (el logo).
 └── i18n/        Los textos de las pantallas en castellano y en inglés, y el idioma elegido.
 
 tests/
@@ -42,7 +44,7 @@ tests/
 
 - `domain/` **no importa** React, Supabase, `storage/`, `features/` ni APIs del navegador. Recibe datos y devuelve datos. Así se prueba de forma aislada.
 - `features/` usa `domain/` para la lógica, `storage/` para leer y guardar y `components/` para las piezas visuales comunes. No llama a Supabase directamente.
-- Un componente va en `components/` cuando lo usan **dos o más pantallas**; si solo lo usa una, se queda en su carpeta de `features/`.
+- Un componente va en `components/` cuando lo usan **dos o más pantallas**, y un hook, en `hooks/`; si solo lo usa una, se queda en su carpeta de `features/`.
 - `storage/` traduce entre las filas de la base de datos (`snake_case`) y los tipos de `domain/` (`camelCase`). Los fallos los lanza como `AppError` con un código (`src/domain/errors.ts`), no con una frase: el texto lo pone la pantalla en el idioma elegido. Para un fallo inesperado, cada pantalla dice cuál es el suyo (`errorCode(error, 'tasksLoad')`).
 
 ### Idiomas (US-52)
@@ -86,6 +88,8 @@ Los conceptos (tarea, partes, vuelta, frecuencias) están en «Conceptos» de `d
 - En local: `npx supabase db reset` aplica todas las migraciones desde cero. En la nube hay dos proyectos de Supabase, **producción** y **pruebas** (el de los despliegues de prueba de Vercel), y las aplica Sol desde la rama del PR: `npm run db:push:pruebas` al abrirlo y `npm run db:push:produccion` justo antes de fusionar (ver README, «Puesta en producción»). Avísale en el pull request cuando haya una migración nueva. Para preparar datos de una prueba a mano, `docs/test-data.md`.
 
 ## Cómo trabajar con Sol
+
+*`AGENTS.md` (para Codex) copia este apartado y remite a este archivo: si cambia uno, hay que cambiar el otro.*
 
 - **Con Sol se habla siempre en castellano:** respuestas, resúmenes, propuestas y preguntas, aunque el entorno o las herramientas den el texto en inglés.
 - **Nada se ejecuta sin la confirmación explícita de Sol.** Antes de cambiar archivos, se propone qué se va a hacer y se espera a que diga que sí.
