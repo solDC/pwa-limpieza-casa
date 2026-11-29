@@ -3,9 +3,11 @@ import {
   changeFrequencyWeekends,
   frequencyDraftOf,
   validateFrequencyChange,
+  weekendCarryStart,
   withFrequencyChanged,
 } from '../../../src/domain/change-frequency'
 import { currentRound } from '../../../src/domain/frequency'
+import { roundProgress } from '../../../src/domain/progress'
 import type { Frequency, Task } from '../../../src/domain/task'
 
 // US-53 · Cambiar cada cuánto toca una tarea (#93).
@@ -108,66 +110,122 @@ describe('qué se guarda', () => {
   })
 })
 
+const halfDoneParts = (completedOn: string, startsOn = '2026-11-21') => ({
+  parts: [
+    { id: 'a', name: 'A', defaultKey: null, weight: 50 },
+    { id: 'b', name: 'B', defaultKey: null, weight: 50 },
+  ],
+  partCompletions: [{ partId: 'a', startsOn, completedOn }],
+})
+
+describe('a qué vuelta de fin de semana pasan las partes hechas de la vuelta a medias', () => {
+  it('a la de este finde (de sábado a viernes), si se hicieron desde su sábado, aunque hoy sea entre semana', () => {
+    const halfDone = task(weekly, halfDoneParts('2026-11-21'))
+    for (const day of ['2026-11-21', '2026-11-22', '2026-11-23', '2026-11-27']) {
+      expect(weekendCarryStart(halfDone, currentRound(halfDone, day), day)).toBe('2026-11-21')
+    }
+  })
+
+  it('a ninguna si se hicieron antes de este finde, si este finde ya se hizo o si la tarea no existía ese finde', () => {
+    // De una de cada N días, hecha el viernes 20 (antes del sábado 21).
+    const before = task(every3, { ...halfDoneParts('2026-11-20', '2026-11-19') })
+    expect(weekendCarryStart(before, currentRound(before, today), today)).toBeNull()
+    // De una de cada N días hecha entera el sábado 21, con una parte de la siguiente el 22.
+    const doneThisWeek = task(every3, { lastCompletedOn: '2026-11-21', ...halfDoneParts('2026-11-22', '2026-11-24') })
+    expect(weekendCarryStart(doneThisWeek, currentRound(doneThisWeek, today), today)).toBeNull()
+    // Creada el lunes 23 (su primer finde aún no ha llegado).
+    const created = task(every3, { createdOn: '2026-11-23', frequencySince: '2026-11-23', ...halfDoneParts('2026-11-23', '2026-11-23') })
+    expect(weekendCarryStart(created, currentRound(created, today), today)).toBeNull()
+    // Sin partes hechas.
+    expect(weekendCarryStart(task(weekly), currentRound(task(weekly), today), today)).toBeNull()
+  })
+})
+
 describe('los findes que se ofrecen para empezar una de cada 15 días', () => {
   it('los dos próximos, como al crearla', () => {
     const round = currentRound(task(every3), today)!
     expect(changeFrequencyWeekends(task(every3), round, today)).toEqual(['2026-11-28', '2026-12-05'])
   })
 
-  it('en fin de semana, si la vuelta de este finde está a medias, desde el siguiente', () => {
-    const halfDone = task(weekly, {
-      parts: [
-        { id: 'a', name: 'A', defaultKey: null, weight: 50 },
-        { id: 'b', name: 'B', defaultKey: null, weight: 50 },
-      ],
-      partCompletions: [{ partId: 'a', startsOn: '2026-11-21' }],
-    })
-    const round = currentRound(halfDone, '2026-11-22')!
-    expect(changeFrequencyWeekends(halfDone, round, '2026-11-22')).toEqual(['2026-11-28', '2026-12-05'])
+  it('con la vuelta de este finde a medias, este finde (aunque hoy sea entre semana) y el siguiente', () => {
+    const halfDone = task(weekly, halfDoneParts('2026-11-21'))
+    expect(changeFrequencyWeekends(halfDone, currentRound(halfDone, today)!, today)).toEqual(['2026-11-21', '2026-11-28'])
     const untouched = task(weekly)
     expect(changeFrequencyWeekends(untouched, currentRound(untouched, '2026-11-22')!, '2026-11-22')).toEqual([
       '2026-11-21',
       '2026-11-28',
     ])
   })
+
+  it('si la vuelta a medias no puede pasar a este finde, desde el siguiente al suyo', () => {
+    // Una de cada N días con la vuelta del sábado 21 a medias desde el viernes 20.
+    const halfDone = task(every3, { lastCompletedOn: '2026-11-18', ...halfDoneParts('2026-11-20') })
+    expect(changeFrequencyWeekends(halfDone, currentRound(halfDone, '2026-11-22')!, '2026-11-22')).toEqual([
+      '2026-11-28',
+      '2026-12-05',
+    ])
+  })
 })
 
 describe('la tarea, ya cambiada', () => {
   it('con la frecuencia nueva, desde el día que dice la base de datos', () => {
-    const changed = withFrequencyChanged(task(weekly), { kind: 'interval', days: 7, nextDueOn: null }, today, '2026-11-23')
+    const changed = withFrequencyChanged(task(weekly), { kind: 'interval', days: 7, nextDueOn: null }, today, '2026-11-23', null)
     expect(changed.frequency).toEqual({ kind: 'interval', days: 7, nextDueOn: '2026-11-23' })
     expect(changed.frequencySince).toBe(today)
   })
 
   it('una de cada N días nunca hecha toca desde el día del cambio, sin retraso', () => {
-    const changed = withFrequencyChanged(task(weekly), { kind: 'interval', days: 7, nextDueOn: null }, today, null)
+    const changed = withFrequencyChanged(task(weekly), { kind: 'interval', days: 7, nextDueOn: null }, today, null, null)
     expect(currentRound(changed, today)).toEqual({ startsOn: today, dueBy: null })
   })
 
   it('una de fin de semana cambiada entre semana empieza el finde siguiente, sin retraso', () => {
-    const changed = withFrequencyChanged(task(every3), weekly, today, null)
+    const changed = withFrequencyChanged(task(every3), weekly, today, null, null)
     expect(currentRound(changed, today)).toEqual({ startsOn: '2026-11-28', dueBy: '2026-12-04' })
   })
 
-  it('a cada N días con la vuelta a medias: la nueva no empieza en la misma (aunque la última vez más N caiga ahí)', () => {
-    // Semanal, hecha el sábado 14; el sábado 21, la cocina; el domingo 22 pasa a cada 7 días.
-    // La última vez más 7 es el 21, la vuelta a medias: la nueva empieza el 22 (lo pone la base de datos).
+  it('con la vuelta a medias, sus partes hechas pasan a la vuelta nueva (como dice la base de datos)', () => {
+    // Semanal; el sábado 21, la cocina; el domingo 22 pasa a cada 7 días: la vuelta nueva
+    // empieza el 22 y se queda con la cocina.
     const halfDone = task(weekly, {
-      lastCompletedOn: '2026-11-14',
+      parts: [
+        { id: 'a', name: 'A', defaultKey: null, weight: 75 },
+        { id: 'b', name: 'B', defaultKey: null, weight: 25 },
+      ],
+      partCompletions: [{ partId: 'a', startsOn: '2026-11-21', completedOn: '2026-11-21' }],
+    })
+    const changed = withFrequencyChanged(halfDone, { kind: 'interval', days: 7, nextDueOn: null }, '2026-11-22', null, {
+      from: '2026-11-21',
+      to: '2026-11-22',
+    })
+    const round = currentRound(changed, '2026-11-22')!
+    expect(round).toEqual({ startsOn: '2026-11-22', dueBy: null })
+    expect(roundProgress(changed, round).percent).toBe(75)
+    // A puntual, a su vuelta sin fecha.
+    const oneOff = withFrequencyChanged(halfDone, { kind: 'oneOff', dueOn: null }, '2026-11-22', null, {
+      from: '2026-11-21',
+      to: null,
+    })
+    expect(roundProgress(oneOff, currentRound(oneOff, '2026-11-22')!).percent).toBe(75)
+  })
+
+  it('si no pasan, se quedan en la vuelta de antes, y la nueva empieza sin ellas', () => {
+    const halfDone = task(every3, {
+      lastCompletedOn: '2026-11-10',
       parts: [
         { id: 'a', name: 'A', defaultKey: null, weight: 50 },
         { id: 'b', name: 'B', defaultKey: null, weight: 50 },
       ],
-      partCompletions: [{ partId: 'a', startsOn: '2026-11-21' }],
+      partCompletions: [{ partId: 'a', startsOn: '2026-11-13', completedOn: '2026-11-14' }],
     })
-    const changed = withFrequencyChanged(halfDone, { kind: 'interval', days: 7, nextDueOn: null }, '2026-11-22', null)
-    expect(currentRound(changed, '2026-11-22')).toEqual({ startsOn: '2026-11-22', dueBy: null })
+    const changed = withFrequencyChanged(halfDone, weekly, today, null, null)
+    expect(roundProgress(changed, currentRound(changed, today)!).percent).toBe(0)
   })
 
   it('una puntual hecha con la frecuencia de antes no cuenta como hecha', () => {
     // También si se hizo hoy, el mismo día del cambio.
     const done = task(every3, { lastCompletedOn: today })
-    const changed = withFrequencyChanged(done, { kind: 'oneOff', dueOn: null }, today, null)
+    const changed = withFrequencyChanged(done, { kind: 'oneOff', dueOn: null }, today, null, null)
     expect(currentRound(changed, today)).toEqual({ startsOn: null, dueBy: null })
   })
 })

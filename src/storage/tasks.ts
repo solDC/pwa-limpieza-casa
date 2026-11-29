@@ -31,7 +31,7 @@ type TaskRow = {
   // Solo la última vuelta terminada.
   task_rounds: { completed_on: string; starts_on: string | null }[]
   // Las últimas partes hechas: como mucho, tantas como partes puede tener una tarea.
-  task_part_completions: { part_id: string; starts_on: string | null }[]
+  task_part_completions: { part_id: string; starts_on: string | null; completed_on: string }[]
 }
 
 /** Tareas no canceladas del hogar, en orden y con sus partes. */
@@ -39,7 +39,7 @@ export async function listTasks(): Promise<Task[]> {
   const { data, error } = await getSupabase()
     .from('tasks')
     .select(
-      'id, household_id, name, default_key, frequency, interval_days, biweekly_start_on, weekly_start_on, due_on, next_due_on, created_on, frequency_changed_on, cancelled_on, task_parts (id, name, default_key, weight, position), task_rounds (completed_on, starts_on), task_part_completions (part_id, starts_on)',
+      'id, household_id, name, default_key, frequency, interval_days, biweekly_start_on, weekly_start_on, due_on, next_due_on, created_on, frequency_changed_on, cancelled_on, task_parts (id, name, default_key, weight, position), task_rounds (completed_on, starts_on), task_part_completions (part_id, starts_on, completed_on)',
     )
     .is('cancelled_on', null)
     // Las partes quitadas (archivadas, US-51) ya no son de la tarea.
@@ -267,28 +267,41 @@ export async function moveWeekendTask(taskId: string, saturday: LocalDate): Prom
 }
 
 /**
- * US-53 · Cambia la frecuencia de una tarea. La base de datos pone desde qué día cuenta (hoy
- * o, si la vuelta en curso estaba a medias, después de ella) y, en las de cada N días, si
- * toca hoy (`nextDueOn`); lo devuelve para poner la tarea al día sin volver a cargarla.
+ * US-53 · Cambia la frecuencia de una tarea, con la vuelta que se muestra (`round`). La base
+ * de datos pone desde qué día cuenta y, en las de cada N días, si toca hoy (`nextDueOn`). Si
+ * la vuelta estaba a medias, sus partes hechas pasan a la vuelta nueva cuando se puede
+ * (`carriedTo`: el día en que empieza, `null` en una puntual); si no, se quedan en la de
+ * antes (`carriedTo` sin definir). Lo devuelve para poner la tarea al día sin volver a cargarla.
  */
 export async function changeTaskFrequency(
   taskId: string,
   frequency: Frequency,
-): Promise<{ frequencySince: LocalDate; nextDueOn: LocalDate | null }> {
+  round: Round,
+): Promise<{ frequencySince: LocalDate; nextDueOn: LocalDate | null; carriedTo?: LocalDate | null }> {
   const { data, error } = await getSupabase().rpc('change_task_frequency', {
     target_task_id: taskId,
     task_frequency: toFrequencyColumn(frequency),
     task_interval_days: frequency.kind === 'interval' ? frequency.days : null,
     task_biweekly_start_on: frequency.kind === 'weekendBiweekly' ? frequency.startOn : null,
     task_due_on: frequency.kind === 'oneOff' ? frequency.dueOn : null,
+    round_starts_on: round.startsOn,
   })
   // 23514 con fecha (el primer finde o la de una puntual): ya ha pasado para la base de datos
   // (hoy en Madrid), porque la fecha del dispositivo va mal. Lo demás lo comprueba el formulario.
   const hasDate = frequency.kind === 'weekendBiweekly' || (frequency.kind === 'oneOff' && frequency.dueOn !== null)
   if (error?.code === '23514' && hasDate) throw new AppError('deviceDate')
   if (error || !data) throw new AppError('saveFailed')
-  const saved = data as { frequency_changed_on: string; next_due_on: string | null }
-  return { frequencySince: saved.frequency_changed_on, nextDueOn: saved.next_due_on }
+  const saved = data as {
+    frequency_changed_on: string
+    next_due_on: string | null
+    carried: boolean
+    round_starts_on: string | null
+  }
+  return {
+    frequencySince: saved.frequency_changed_on,
+    nextDueOn: saved.next_due_on,
+    ...(saved.carried ? { carriedTo: saved.round_starts_on } : {}),
+  }
 }
 
 /** El día en que toca al crear la tarea, si se ha elegido (`null` si no). */
@@ -342,6 +355,7 @@ function toTask(row: TaskRow): Task {
     partCompletions: row.task_part_completions.map((completion) => ({
       partId: completion.part_id,
       startsOn: completion.starts_on,
+      completedOn: completion.completed_on,
     })),
   }
 }

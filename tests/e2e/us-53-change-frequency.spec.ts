@@ -118,31 +118,38 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
     await expect(task(page, 'Superficies')).toContainText('Toca: hoy')
   })
 
-  test('si la vuelta en curso estaba a medias, sus partes hechas no pasan a la vuelta nueva', async ({ page }) => {
+  test('si la vuelta en curso estaba a medias, sigue con sus partes hechas: semanal al 75 % pasada a cada N días', async ({
+    page,
+  }) => {
     await signInWithTasksFrom(page, 30)
-    await openTaskParts(task(page, 'Superficies'))
-    await task(page, 'Superficies').getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
-    await expect(task(page, 'Superficies')).toContainText('Llevas 50 %')
+    const surfaces = task(page, 'Superficies')
+    await openTaskParts(surfaces)
+    await surfaces.getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
+    await surfaces.getByRole('button', { name: 'Marcar Salón como hecha' }).click()
+    await expect(surfaces).toContainText('Llevas 75 %')
 
     const form = await openFrequencyForm(page, 'Superficies')
+    await expect(form).toContainText('Si la vuelta de ahora está a medias, sigue con sus partes hechas.')
     await form.getByLabel('Cada N días desde la última vez').check()
-    await form.getByLabel('Cada cuántos días').fill('3')
+    await form.getByLabel('Cada cuántos días').fill('7')
     await form.getByRole('button', { name: 'Guardar' }).click()
 
-    const surfaces = task(page, 'Superficies')
-    await expect(surfaces).toContainText('Cada 3 días desde la última vez')
-    await expect(surfaces).toContainText('Llevas 0 %')
-    await openTaskParts(surfaces)
-    await expect(surfaces.getByRole('button', { name: 'Marcar Cocina como hecha' })).toBeVisible()
+    await expect(surfaces).toContainText('Cada 7 días desde la última vez')
+    await expect(surfaces).toContainText('Toca: hoy')
+    await expect(surfaces).toContainText('Llevas 75 %')
     await page.reload()
-    await expect(task(page, 'Superficies')).toContainText('Llevas 0 %')
+    await expect(task(page, 'Superficies')).toContainText('Llevas 75 %')
+    // Al hacer la que falta, la vuelta se termina.
+    await openTaskParts(task(page, 'Superficies'))
+    await task(page, 'Superficies').getByRole('button', { name: 'Marcar Dormitorio como hecha' }).click()
+    await expect(task(page, 'Superficies')).toContainText(`Toca: ${formatShortDate(addDays(todayInMadrid(), 7), 'es')}`)
   })
 
-  test('una semanal hecha el finde pasado y a medias este finde, pasada a cada 7 días, no se queda con sus partes hechas', async ({
+  test('a cada 15 días con la vuelta a medias: se puede empezar este finde, y sigue con sus partes hechas', async ({
     page,
   }) => {
     const email = await signInWithTasksFrom(page, 30)
-    // El finde pasado se hizo entera; este finde (o el último, entre semana), la cocina.
+    // El finde pasado se hizo entera; en la vuelta de esta semana (desde el sábado), la cocina.
     const today = todayInMadrid()
     const saturday = addDays(today, -((dayOfWeek(today) + 1) % 7))
     await addPastRound(email, 'Superficies', {
@@ -156,14 +163,14 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
     await expect(task(page, 'Superficies')).toContainText('Llevas 50 %')
 
     const form = await openFrequencyForm(page, 'Superficies')
-    await form.getByLabel('Cada N días desde la última vez').check()
-    await form.getByLabel('Cada cuántos días').fill('7')
+    await form.getByLabel('Fin de semana cada 15 días').check()
+    await expect(form.getByLabel(`Finde del ${formatDayMonth(saturday, 'es')}`)).toBeChecked()
     await form.getByRole('button', { name: 'Guardar' }).click()
 
-    await expect(task(page, 'Superficies')).toContainText('Cada 7 días desde la última vez')
-    await expect(task(page, 'Superficies')).toContainText('Llevas 0 %')
+    await expect(task(page, 'Superficies')).toContainText('Fin de semana cada 15 días')
+    await expect(task(page, 'Superficies')).toContainText('Llevas 50 %')
     await page.reload()
-    await expect(task(page, 'Superficies')).toContainText('Llevas 0 %')
+    await expect(task(page, 'Superficies')).toContainText('Llevas 50 %')
   })
 
   test('una tarea hecha hoy y pasada a puntual sigue en la lista', async ({ page }) => {

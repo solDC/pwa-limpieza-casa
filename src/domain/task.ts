@@ -31,10 +31,14 @@ export type TaskPart = {
   weight: number
 }
 
-/** Una parte hecha, y en qué vuelta: desde cuándo tocaba (`null` en las puntuales). */
+/**
+ * Una parte hecha, y en qué vuelta: desde cuándo tocaba (`null` en las puntuales). Y el día
+ * en que se hizo (US-53: para saber si pasa a la vuelta nueva al cambiar la frecuencia).
+ */
 export type PartCompletion = {
   partId: string
   startsOn: LocalDate | null
+  completedOn: LocalDate
 }
 
 export type Task = {

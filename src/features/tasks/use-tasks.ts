@@ -4,7 +4,7 @@ import type { Round } from '../../domain/frequency'
 import { withPartsDone, withRoundDone } from '../../domain/progress'
 import { withRenamed, type TaskRename } from '../../domain/rename-task'
 import { withPartsChanged, type PartsChange } from '../../domain/edit-parts'
-import { withFrequencyChanged } from '../../domain/change-frequency'
+import { withFrequencyChanged, type FrequencyCarry } from '../../domain/change-frequency'
 import type { Frequency, LocalDate, Task } from '../../domain/task'
 import { listTasks } from '../../storage/tasks'
 
@@ -120,8 +120,14 @@ export function useTasks() {
   }
 
   /** US-53 · Se ha cambiado la frecuencia de una tarea (ya guardado). */
-  function changeFrequency(taskId: string, frequency: Frequency, frequencySince: LocalDate, nextDueOn: LocalDate | null) {
-    changeTask(taskId, (task) => withFrequencyChanged(task, frequency, frequencySince, nextDueOn))
+  function changeFrequency(
+    taskId: string,
+    frequency: Frequency,
+    frequencySince: LocalDate,
+    nextDueOn: LocalDate | null,
+    carried: FrequencyCarry | null,
+  ) {
+    changeTask(taskId, (task) => withFrequencyChanged(task, frequency, frequencySince, nextDueOn, carried))
   }
 
   return {

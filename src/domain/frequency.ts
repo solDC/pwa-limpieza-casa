@@ -50,9 +50,8 @@ export function currentRound(
     case 'interval': {
       // Aunque se haya elegido otro día para la próxima vez (US-41): ese día lo dice
       // `dueDate()`, y la vuelta es la misma, con sus partes hechas.
-      // US-53 · Nunca antes del día desde el que cuenta la frecuencia: si se cambió con la
-      // vuelta a medias, la nueva empieza después de ella aunque la última vez más N caiga en
-      // ella. Sin cambios, ese día es el de creación, anterior a la última vez.
+      // US-53 · Nunca antes del día desde el que cuenta la frecuencia (el del cambio): así
+      // empieza sin retraso. Sin cambios, ese día es el de creación, anterior a la última vez.
       const next = lastCompletedOn ? addDays(lastCompletedOn, frequency.days) : task.frequencySince
       return { startsOn: next > task.frequencySince ? next : task.frequencySince, dueBy: null }
     }

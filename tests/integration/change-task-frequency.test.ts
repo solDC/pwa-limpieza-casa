@@ -46,6 +46,21 @@ async function saturday(weeks = 0): Promise<string> {
   return rows[0].day
 }
 
+/** El sábado del finde siguiente al de esta semana. */
+async function saturday1(): Promise<string> {
+  const { rows } = await db.query(
+    `select to_char(d - ((extract(isodow from d)::int + 1) % 7) + 7, 'YYYY-MM-DD') as day
+     from (select (now() at time zone 'Europe/Madrid')::date as d) as today`,
+  )
+  return rows[0].day
+}
+
+/** El mayor de `a` y `b` más `days` días. */
+async function maxDay(a: string, b: string, days: number): Promise<string> {
+  const { rows } = await db.query(`select to_char(greatest($1::date, $2::date + $3::int), 'YYYY-MM-DD') as day`, [a, b, days])
+  return rows[0].day
+}
+
 async function taskId(query: Query, name: string): Promise<string> {
   const { rows } = await query('select id from public.tasks where household_id = $1 and name = $2', [anaHousehold, name])
   return rows[0].id
@@ -67,15 +82,52 @@ const change = (
   query: Query,
   id: string,
   frequency: string,
-  options: { days?: number; biweekly?: string; dueOn?: string } = {},
+  options: { days?: number; biweekly?: string; dueOn?: string; roundStartsOn?: string } = {},
 ) =>
-  query('select public.change_task_frequency($1, $2, $3, $4, $5)', [
+  query('select public.change_task_frequency($1, $2, $3, $4, $5, $6) as saved', [
     id,
     frequency,
     options.days ?? null,
     options.biweekly ?? null,
     options.dueOn ?? null,
+    options.roundStartsOn ?? null,
   ])
+
+/** El sábado de esta semana (de sábado a viernes), más `days` días. */
+async function weekStart(days = 0): Promise<string> {
+  const { rows } = await db.query(
+    `select to_char(d - ((extract(isodow from d)::int + 1) % 7) + $1::int, 'YYYY-MM-DD') as day
+     from (select (now() at time zone 'Europe/Madrid')::date as d) as today`,
+    [days],
+  )
+  return rows[0].day
+}
+
+async function completionsOf(query: Query, id: string) {
+  const { rows } = await query(
+    `select to_char(starts_on, 'YYYY-MM-DD') as starts_on, to_char(due_by, 'YYYY-MM-DD') as due_by
+     from public.task_part_completions where task_id = $1 order by completed_on, created_at`,
+    [id],
+  )
+  return rows
+}
+
+/**
+ * Superficies (semanal), creada hace un mes, con la cocina hecha hoy en la vuelta de esta
+ * semana (desde el sábado): a medias.
+ */
+async function halfDoneThisWeek(query: Query): Promise<string> {
+  const id = await taskId(query, 'Superficies')
+  const { rows } = await query('select id from public.task_parts where task_id = $1 order by position', [id])
+  await asAdmin(query, `update public.tasks set created_on = created_on - 30 where id = $1`, [id])
+  await asAdmin(
+    query,
+    `insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by)
+     values ($1, $2, $3, $4, $5)`,
+    [anaHousehold, id, rows[0].id, await weekStart(), await weekStart(6)],
+  )
+  return id
+}
 
 /** Como administrador, dentro de asUser: lo que la app no puede hacer (fechas pasadas). */
 async function asAdmin(query: Query, sql: string, params: unknown[]) {
@@ -184,28 +236,86 @@ describe('US-53 · cambiar la frecuencia', () => {
     expect(task).toMatchObject({ frequency: 'weekend_biweekly', weekly_start_on: null })
   })
 
-  it('si la vuelta en curso estaba a medias, la nueva empieza después de ella', async () => {
-    const [yesterday, tomorrow, nextWeek] = [await day(-1), await day(1), await day(5)]
+  it('con la vuelta de esta semana a medias, a semanal o cada 15 días desde este finde: sigue, con sus partes hechas', async () => {
+    const saturday = await weekStart()
+    const friday = await weekStart(6)
     const saved = await asUser(db, ana, async (query) => {
-      const id = await taskId(query, 'Superficies')
-      const { rows } = await query('select id from public.task_parts where task_id = $1 order by position', [id])
-      // La cocina, hecha ayer en una vuelta que empezó ayer y aún tiene plazo.
+      const id = await halfDoneThisWeek(query)
+      // Este finde vale como primero, aunque ya haya pasado (hoy puede ser entre semana).
+      const { rows } = await change(query, id, 'weekend_biweekly', { biweekly: saturday, roundStartsOn: saturday })
+      return { result: rows[0].saved, task: await frequencyOf(query, id), parts: await completionsOf(query, id) }
+    })
+    expect(saved.result).toMatchObject({ carried: true, round_starts_on: saturday, frequency_changed_on: saturday })
+    expect(saved.task).toMatchObject({ frequency: 'weekend_biweekly', biweekly_start_on: saturday })
+    expect(saved.parts).toEqual([{ starts_on: saturday, due_by: friday }])
+  })
+
+  it('con la vuelta a medias, a cada N días: sigue, con sus partes hechas, desde cuando toca', async () => {
+    const today = await day()
+    const saved = await asUser(db, ana, async (query) => {
+      const id = await halfDoneThisWeek(query)
+      const { rows } = await change(query, id, 'interval', { days: 7, roundStartsOn: await weekStart() })
+      return { result: rows[0].saved, task: await frequencyOf(query, id), parts: await completionsOf(query, id) }
+    })
+    // Nunca se ha hecho: toca desde hoy, y la vuelta de hoy se queda con la cocina.
+    expect(saved.result).toMatchObject({ carried: true, round_starts_on: today, frequency_changed_on: today })
+    expect(saved.parts).toEqual([{ starts_on: today, due_by: null }])
+  })
+
+  it('con la vuelta a medias, a puntual: sigue, con sus partes hechas, en su vuelta sin fecha', async () => {
+    const saved = await asUser(db, ana, async (query) => {
+      const id = await halfDoneThisWeek(query)
+      const { rows } = await change(query, id, 'one_off', { roundStartsOn: await weekStart() })
+      return { result: rows[0].saved, parts: await completionsOf(query, id) }
+    })
+    expect(saved.result).toMatchObject({ carried: true, round_starts_on: null })
+    expect(saved.parts).toEqual([{ starts_on: null, due_by: null }])
+  })
+
+  it('a cada 15 días desde un finde posterior: como moverla, las partes se quedan en la vuelta de antes', async () => {
+    const saturday = await weekStart()
+    const later = await saturday1()
+    const saved = await asUser(db, ana, async (query) => {
+      const id = await halfDoneThisWeek(query)
+      const { rows } = await change(query, id, 'weekend_biweekly', { biweekly: later, roundStartsOn: saturday })
+      return { result: rows[0].saved, parts: await completionsOf(query, id) }
+    })
+    expect(saved.result).toMatchObject({ carried: false, frequency_changed_on: await maxDay(await day(), saturday, 2) })
+    expect(saved.parts).toEqual([{ starts_on: saturday, due_by: await weekStart(6) }])
+  })
+
+  it('a fin de semana, si las partes se hicieron antes de este finde: la vuelta nueva empieza después, sin ellas', async () => {
+    const [today, eightDaysAgo] = [await day(), await day(-8)]
+    const saved = await asUser(db, ana, async (query) => {
+      const { rows } = await query(
+        `select public.create_task($1, 'Horno', 'interval', 10, null, '{Puerta,Bandejas}', '{50,50}') as id`,
+        [anaHousehold],
+      )
+      const id: string = rows[0].id
+      const parts = await query('select id from public.task_parts where task_id = $1 order by position', [id])
+      await asAdmin(query, `update public.tasks set created_on = $2 where id = $1`, [id, eightDaysAgo])
       await asAdmin(
         query,
         `insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by, completed_on)
-         values ($1, $2, $3, $4, $5, $4)`,
-        [anaHousehold, id, rows[0].id, yesterday, nextWeek],
+         values ($1, $2, $3, $4, null, $4)`,
+        [anaHousehold, id, parts.rows[0].id, eightDaysAgo],
       )
-      await change(query, id, 'weekend_biweekly', { biweekly: await saturday(1) })
-      const weekend = await frequencyOf(query, id)
-      await change(query, id, 'interval', { days: 3 })
-      return { weekend, interval: await frequencyOf(query, id) }
+      const result = await change(query, id, 'weekend_weekly', { roundStartsOn: eightDaysAgo })
+      return { result: result.rows[0].saved, parts: await completionsOf(query, id) }
     })
-    // De fin de semana: desde dos días después de que empezara la vuelta a medias (así su
-    // primer finde es otro).
-    expect(saved.weekend.frequency_changed_on).toBe(tomorrow)
-    // De cada N días: desde el día siguiente (aquí, hoy). Si no, empezaría ayer, como la vuelta a medias.
-    expect(saved.interval.frequency_changed_on).toBe(await day(0))
+    expect(saved.result).toMatchObject({ carried: false, frequency_changed_on: today })
+    expect(saved.parts).toEqual([{ starts_on: eightDaysAgo, due_by: null }])
+  })
+
+  it('sin decir la vuelta (la versión anterior de la app), la busca: la última con partes hechas sin terminar', async () => {
+    const today = await day()
+    const saved = await asUser(db, ana, async (query) => {
+      const id = await halfDoneThisWeek(query)
+      const { rows } = await change(query, id, 'interval', { days: 3 })
+      return { result: rows[0].saved, parts: await completionsOf(query, id) }
+    })
+    expect(saved.result).toMatchObject({ carried: true, round_starts_on: today })
+    expect(saved.parts).toEqual([{ starts_on: today, due_by: null }])
   })
 
   it('no admite la misma frecuencia, ni que falte o sobre lo que pide cada una', async () => {
@@ -252,7 +362,7 @@ describe('US-53 · cambiar la frecuencia', () => {
     ).rejects.toMatchObject({ code: '22023' })
   })
 
-  it('no se vuelve a puntual si ya tiene partes hechas como puntual: la vuelta nueva se quedaría con ellas', async () => {
+  it('no se vuelve a puntual si se quedaron partes hechas como puntual: la vuelta nueva se quedaría con ellas', async () => {
     await expect(
       asUser(db, ana, async (query) => {
         const { rows } = await query(
@@ -261,11 +371,15 @@ describe('US-53 · cambiar la frecuencia', () => {
         )
         const id: string = rows[0].id
         const parts = await query('select id from public.task_parts where task_id = $1 order by position', [id])
-        await query(
-          'insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by) values ($1, $2, $3, null, null)',
+        // La puerta, hecha hace 8 días: no pasa a la vuelta de este finde al pasarla a semanal.
+        await asAdmin(query, `update public.tasks set created_on = created_on - 10 where id = $1`, [id])
+        await asAdmin(
+          query,
+          `insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by, completed_on)
+           values ($1, $2, $3, null, null, (now() at time zone 'Europe/Madrid')::date - 8)`,
           [anaHousehold, id, parts.rows[0].id],
         )
-        await change(query, id, 'interval', { days: 7 })
+        await change(query, id, 'weekend_weekly')
         await change(query, id, 'one_off')
       }),
     ).rejects.toMatchObject({ code: '22023' })

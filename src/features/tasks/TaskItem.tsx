@@ -13,6 +13,7 @@ import {
 import { dueOnError, earliestNextDueOn, nextDueOnError } from '../../domain/new-task'
 import { roundProgress } from '../../domain/progress'
 import type { TaskRename } from '../../domain/rename-task'
+import type { FrequencyCarry } from '../../domain/change-frequency'
 import type { PartsChange } from '../../domain/edit-parts'
 import {
   describeFrequency,
@@ -84,10 +85,16 @@ export function TaskItem({
    */
   onPartsChanged: (taskId: string, change: PartsChange, newPartIds: string[], completedOn: LocalDate | null) => void
   /**
-   * Se ha cambiado la frecuencia (ya guardado): desde qué día cuenta y, en las de cada N días,
-   * si toca hoy (US-53).
+   * Se ha cambiado la frecuencia (ya guardado): desde qué día cuenta, en las de cada N días si
+   * toca hoy y si las partes hechas de la vuelta a medias han pasado a la nueva (US-53).
    */
-  onFrequencyChanged: (taskId: string, frequency: Frequency, frequencySince: LocalDate, nextDueOn: LocalDate | null) => void
+  onFrequencyChanged: (
+    taskId: string,
+    frequency: Frequency,
+    frequencySince: LocalDate,
+    nextDueOn: LocalDate | null,
+    carried: FrequencyCarry | null,
+  ) => void
   /** La lista no está al día (se marcó en otro dispositivo): hay que volver a cargarla. */
   onStale: () => void
 }) {
@@ -363,7 +370,7 @@ export function TaskItem({
           taskName={name}
           round={round}
           today={today}
-          onSaved={(changed, since, nextDueOn) => onFrequencyChanged(task.id, changed, since, nextDueOn)}
+          onSaved={(changed, since, nextDueOn, carried) => onFrequencyChanged(task.id, changed, since, nextDueOn, carried)}
           onClose={closeForm}
         />
       )}

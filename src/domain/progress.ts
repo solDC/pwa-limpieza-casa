@@ -45,7 +45,7 @@ export function withPartsDone(
 ): Task {
   const partCompletions = [
     ...task.partCompletions,
-    ...partIds.map((partId) => ({ partId, startsOn: round.startsOn })),
+    ...partIds.map((partId) => ({ partId, startsOn: round.startsOn, completedOn })),
   ]
   const allDone = roundProgress({ parts: task.parts, partCompletions }, round).remaining.length === 0
   const withParts = { ...task, partCompletions }

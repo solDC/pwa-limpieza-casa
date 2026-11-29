@@ -31,7 +31,7 @@ const surfaces: Task = {
   frequencySince: '2026-10-01',
   cancelledOn: null,
   lastCompletedOn: null,
-  partCompletions: [{ partId: 'kitchen', startsOn: '2026-11-21' }],
+  partCompletions: [{ partId: 'kitchen', startsOn: '2026-11-21', completedOn: '2026-11-21' }],
 }
 
 /** Con dos partes a partes iguales. */

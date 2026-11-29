@@ -4,6 +4,7 @@ import {
   changeFrequencyWeekends,
   frequencyDraftOf,
   validateFrequencyChange,
+  type FrequencyCarry,
 } from '../../domain/change-frequency'
 import { errorCode, type ErrorCode } from '../../domain/errors'
 import type { Round } from '../../domain/frequency'
@@ -26,11 +27,19 @@ export function FrequencyForm({
   task: Task
   /** El nombre de la tarea, en el idioma elegido: para que se sepa de cuál es el formulario. */
   taskName: string
-  /** La vuelta que se muestra: si está a medias, la nueva no puede ser la misma. */
+  /** La vuelta que se muestra: si está a medias, sus partes hechas pasan a la nueva si se puede. */
   round: Round
   today: LocalDate
-  /** Se ha guardado: la frecuencia, desde qué día cuenta y, en las de cada N días, si toca hoy. */
-  onSaved: (frequency: Frequency, frequencySince: LocalDate, nextDueOn: LocalDate | null) => void
+  /**
+   * Se ha guardado: la frecuencia, desde qué día cuenta, en las de cada N días si toca hoy y,
+   * si las partes hechas han pasado a la vuelta nueva, de qué vuelta a cuál.
+   */
+  onSaved: (
+    frequency: Frequency,
+    frequencySince: LocalDate,
+    nextDueOn: LocalDate | null,
+    carried: FrequencyCarry | null,
+  ) => void
   onClose: () => void
 }) {
   const { language, t } = useLanguage()
@@ -63,8 +72,9 @@ export function FrequencyForm({
     setShowErrors(false)
     setSaving(true)
     try {
-      const saved = await changeTaskFrequency(task.id, validation.frequency)
-      onSaved(validation.frequency, saved.frequencySince, saved.nextDueOn)
+      const saved = await changeTaskFrequency(task.id, validation.frequency, round)
+      const carried = saved.carriedTo === undefined ? null : { from: round.startsOn, to: saved.carriedTo }
+      onSaved(validation.frequency, saved.frequencySince, saved.nextDueOn, carried)
       onClose()
     } catch (saveFailed) {
       setSaveError(errorCode(saveFailed, 'saveFailed'))
