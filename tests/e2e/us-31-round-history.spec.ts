@@ -175,9 +175,11 @@ test.describe('US-31 · Histórico de cada vuelta', () => {
     )
     const older = addDays(shown[shown.length - 1], -7)
     await expect(historyDay(page, older)).toBeHidden()
+    await expect(page.getByText('Últimas 4 semanas')).toBeVisible()
 
     await page.getByRole('button', { name: 'Ver más' }).click()
     await expect(historyEntry(page, older, 'Superficies')).toContainText('No completada')
+    await expect(page.getByText('Últimas 8 semanas')).toBeVisible()
     await expect(dayHeadings(page).first()).toHaveText(
       describeHistoryDay(shown[0], today, 'es'),
     )
@@ -213,5 +215,29 @@ test.describe('US-31 · Histórico de cada vuelta', () => {
     await expect(page.getByRole('status')).toHaveText('Nada en las 4 semanas anteriores.')
     await expect(page.getByRole('button', { name: 'Ver más' })).toBeHidden()
     await expect(page.getByRole('heading', { level: 2, name: 'Histórico' })).toBeFocused()
+  })
+
+  test('al alternar las pestañas, «Qué toca» conserva lo que se escribía, el foco y la posición de la lista', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 645 })
+    await signIn(page, uniqueEmail())
+    const history = page.getByRole('button', { name: 'Histórico' })
+    const due = page.getByRole('button', { name: 'Qué toca' })
+    await page.getByRole('button', { name: 'Añadir tarea' }).click()
+    const form = newTaskForm(page)
+    await form.getByLabel('Puntual').check()
+    const name = form.getByLabel('Nombre', { exact: true })
+    await name.fill('Limpiar el horno')
+    await page.evaluate(() => window.scrollTo(0, 180))
+    const previous = await page.evaluate(() => window.scrollY)
+    expect(previous).toBeGreaterThan(0)
+
+    await history.click()
+    await expect(page.getByRole('heading', { name: 'Histórico' })).toBeFocused()
+    await history.click()
+    await due.click()
+
+    await expect(name).toHaveValue('Limpiar el horno')
+    await expect(name).toBeFocused()
+    expect(await page.evaluate(() => window.scrollY)).toBe(previous)
   })
 })

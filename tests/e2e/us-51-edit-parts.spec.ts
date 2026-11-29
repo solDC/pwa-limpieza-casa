@@ -197,7 +197,9 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
     await expect(addPartsButton(page, 'Superficies')).toHaveText('Añadir partes')
     await expect(taskActions(task(page, 'Superficies'))).toBeFocused()
     await page.reload()
-    await expect(taskParts(card)).toHaveCount(0)
+    // Sin partes no hay nada que desplegar, y se marca entera.
+    await expect(card.getByRole('button', { name: 'Partes' })).toHaveCount(0)
+    await expect(card.getByRole('button', { name: 'Marcar como hecha' })).toBeVisible()
   })
 
   test('no se puede guardar si los pesos no suman 100 %, ni con un peso o un nombre que no valen', async ({
@@ -313,6 +315,9 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
     await expect(card.getByRole('button', { name: /^Marcar/ })).toHaveCount(0)
     await expect(card).not.toContainText('Llevas')
     await page.reload()
+    // Con las partes desplegadas (si no, sus botones no se ven y la comprobación no valdría).
+    await openTaskParts(card)
+    await expect(taskParts(card)).toHaveText([/^Cocina 60 %/, /^Salón 40 %/])
     await expect(card.getByRole('button', { name: /^Marcar/ })).toHaveCount(0)
   })
 
@@ -385,6 +390,8 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
     await signIn(page, uniqueEmail())
     await openSettings(page)
     await languageButton(page, 'English').click()
+    // Se cierra Ajustes, que en el móvil tapa la primera tarea.
+    await page.keyboard.press('Escape')
     const card = taskInEnglish(page, 'Surfaces')
     await openTaskActions(card)
     await card.getByRole('button', { name: 'Change parts of Surfaces' }).click()
@@ -398,6 +405,7 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
 
     await openSettings(page)
     await languageButton(page, 'Español').click()
+    await page.keyboard.press('Escape')
     await openTaskParts(task(page, 'Superficies'))
     await expect(taskParts(task(page, 'Superficies'))).toHaveText([/^Cocina 40 %/, /^Salón 35 %/, /^Dormitorio 25 %/])
   })

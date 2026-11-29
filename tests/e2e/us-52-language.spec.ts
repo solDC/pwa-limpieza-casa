@@ -40,7 +40,7 @@ test.describe('US-52 · La primera vez, la app sale en el idioma del dispositivo
     test('sale en castellano', async ({ page }) => {
       await page.goto('/')
       await expect(page.getByRole('heading', { level: 1, name: 'My House Cleaning' })).toBeVisible()
-      await expect(page.getByRole('heading', { name: 'Bienvenida' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Te damos la bienvenida' })).toBeVisible()
       await expect(page).toHaveTitle('My House Cleaning')
       await expect(page.locator('html')).toHaveAttribute('lang', 'es')
     })
@@ -71,7 +71,7 @@ test.describe('US-52 · La primera vez, la app sale en el idioma del dispositivo
 test.describe('US-52 · Puedo cambiar el idioma, y se mantiene', () => {
   test('en la pantalla de entrar, y sigue al volver a abrir la app', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: 'Bienvenida' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Te damos la bienvenida' })).toBeVisible()
     await expect(languageButton(page, 'Español')).toHaveAttribute('aria-pressed', 'true')
 
     await openSettings(page)
@@ -283,7 +283,7 @@ test.describe('US-52 · El email para entrar, en el idioma de la cuenta', () => 
   }) => {
     const email = uniqueEmail()
     const first = await signIn(page, email)
-    expect(first.subject).toBe(`Tu acceso a Limpieza de casa: ${first.code}`)
+    expect(first.subject).toBe(`Tu acceso a My House Cleaning: ${first.code}`)
     expect(await accountLanguage(email)).toBe('es')
 
     await openSettings(page)
@@ -309,14 +309,14 @@ test.describe('US-52 · El email para entrar, en el idioma de la cuenta', () => 
     const first = await signIn(page, email)
     await openSettings(page)
     await page.getByRole('button', { name: 'Cerrar sesión' }).click()
-    await expect(page.getByRole('heading', { name: 'Bienvenida' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Te damos la bienvenida' })).toBeVisible()
     await removeAccountLanguage(email)
     expect(await accountLanguage(email)).toBeNull()
 
     await waitBeforeNextEmail(page)
     const second = await signIn(page, email, first)
 
-    expect(second.subject).toBe(`Tu acceso a Limpieza de casa: ${second.code}`)
+    expect(second.subject).toBe(`Tu acceso a My House Cleaning: ${second.code}`)
     await expect.poll(() => accountLanguage(email)).toBe('es')
   })
 })

@@ -44,7 +44,7 @@ function AppWithSession() {
     )
   }
   if (state.status === 'signed-out') return <SignInScreen />
-  return <HomeScreen key={state.session.userId} />
+  return <HomeScreen key={state.session.userId} session={state.session} />
 }
 
 // Solo se ve si falta configurar Supabase (en local: .env; en Vercel: variables de entorno).

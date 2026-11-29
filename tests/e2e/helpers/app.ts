@@ -58,7 +58,7 @@ export function todayInMadrid(): string {
 export async function openSettings(page: Page) {
   const toggle = page.getByRole('button', { name: /^(Ajustes|Settings)$/ })
   // El selector de la pantalla de acceso no está dentro de Ajustes.
-  const login = page.getByRole('heading', { name: /^(Bienvenida|Welcome)$/ })
+  const login = page.getByRole('heading', { name: /^(Te damos la bienvenida|Welcome)$/ })
   await expect(toggle.or(login)).toBeVisible()
   if (await toggle.isVisible() && (await toggle.getAttribute('aria-expanded')) === 'false') {
     await toggle.click()
@@ -75,6 +75,6 @@ export async function openTaskActions(card: Locator) {
 }
 
 export async function openTaskParts(card: Locator) {
-  const toggle = card.getByRole('button', { name: /^(Partes|Parts)$/ })
+  const toggle = card.getByRole('button', { name: /^(Partes|Parts) · \d+ %$/ })
   if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click()
 }

@@ -26,6 +26,9 @@ export type ErrorCode =
   | 'duplicateTaskName'
   // US-51: las partes de la tarea han cambiado en otro dispositivo.
   | 'staleParts'
+  // US-53: la tarea ha cambiado en otro dispositivo y ya no se le puede cambiar así la
+  // frecuencia (cancelada, puntual ya hecha, ya tiene esa frecuencia…).
+  | 'staleTask'
   // US-31: el histórico.
   | 'historyLoad'
 

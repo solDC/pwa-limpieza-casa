@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { errorCode, type ErrorCode } from '../../domain/errors'
 import {
   hasOlderHistory,
+  HISTORY_PAGE_DAYS,
   historyDays,
   historyPage,
   type FrequencyPeriod,
@@ -19,6 +20,8 @@ export type HistoryState =
       status: 'loaded'
       /** Las páginas cargadas, de 4 semanas cada una, de la más reciente a la más antigua. */
       days: HistoryDay[]
+      /** Cuántas semanas se ven: 4 por cada página cargada. */
+      weeks: number
       /** Si puede haber más antes («Ver más»). */
       hasMore: boolean
       loadingMore: boolean
@@ -56,6 +59,7 @@ export function useHistory(today: LocalDate) {
         setState({
           status: 'loaded',
           days: historyDays(loadedTasks, rounds, parts, from, to, openedOn, loadedPeriods),
+          weeks: HISTORY_PAGE_DAYS / 7,
           hasMore: hasOlderHistory(loadedTasks, from),
           loadingMore: false,
           moreError: null,
@@ -83,6 +87,7 @@ export function useHistory(today: LocalDate) {
             ? {
                 ...current,
                 days: [...current.days, ...older],
+                weeks: current.weeks + HISTORY_PAGE_DAYS / 7,
                 hasMore: hasOlderHistory(tasks.current, from),
                 loadingMore: false,
                 loadedMore: { firstDay: older[0]?.day ?? null },

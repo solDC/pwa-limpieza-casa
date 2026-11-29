@@ -7,7 +7,7 @@ import { uniqueEmail, waitBeforeNextEmail } from './helpers/mailbox'
 // Necesitan Supabase en local (npx supabase start): usan su buzón de pruebas.
 
 async function expectSignedOut(page: Page) {
-  await expect(page.getByRole('heading', { name: 'Bienvenida' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Te damos la bienvenida' })).toBeVisible()
   await expect(page.getByLabel('Correo electrónico')).toBeVisible()
   // Lo que pide la historia: que nadie vea el hogar.
   await expect(page.getByRole('list', { name: 'Tus tareas' })).toHaveCount(0)

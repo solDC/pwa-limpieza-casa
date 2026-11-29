@@ -168,6 +168,18 @@ export async function renameTask(taskId: string, rename: TaskRename): Promise<vo
 }
 
 /** Las partes de la tarea han cambiado en otro dispositivo (US-51): hay que volver a cargarla. */
+/**
+ * US-53 · La base de datos no deja cambiar así la frecuencia, aunque el formulario lo dejaba: la
+ * tarea ha cambiado en otro dispositivo (cancelada, puntual ya hecha, ya tiene esa frecuencia o
+ * ya no puede volver a puntual). Hay que volver a cargar la lista.
+ */
+export class StaleTaskError extends AppError {
+  constructor() {
+    super('staleTask')
+    this.name = 'StaleTaskError'
+  }
+}
+
 export class StalePartsError extends AppError {
   constructor() {
     super('staleParts')
@@ -295,6 +307,7 @@ export async function changeTaskFrequency(
   // (hoy en Madrid), porque la fecha del dispositivo va mal. Lo demás lo comprueba el formulario.
   const hasDate = frequency.kind === 'weekendBiweekly' || (frequency.kind === 'oneOff' && frequency.dueOn !== null)
   if (error?.code === '23514' && hasDate) throw new AppError('deviceDate')
+  if (error?.code === '22023') throw new StaleTaskError()
   if (error || !data) throw new AppError('saveFailed')
   const saved = data as {
     frequency_changed_on: string

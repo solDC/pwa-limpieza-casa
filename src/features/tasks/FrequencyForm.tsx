@@ -11,7 +11,7 @@ import type { Round } from '../../domain/frequency'
 import type { FrequencyDraft } from '../../domain/new-task'
 import type { Frequency, LocalDate, Task } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
-import { changeTaskFrequency } from '../../storage/tasks'
+import { changeTaskFrequency, StaleTaskError } from '../../storage/tasks'
 import { FrequencyFields } from './FrequencyFields'
 
 // US-53 · Cambiar cada cuánto toca una tarea, dentro de su tarjeta: las cuatro frecuencias y
@@ -23,6 +23,7 @@ export function FrequencyForm({
   today,
   onSaved,
   onClose,
+  onStale,
 }: {
   task: Task
   /** El nombre de la tarea, en el idioma elegido: para que se sepa de cuál es el formulario. */
@@ -33,6 +34,8 @@ export function FrequencyForm({
   /** Se ha guardado: la frecuencia y lo que ha puesto la base de datos. */
   onSaved: (frequency: Frequency, saved: FrequencyChangeSaved) => void
   onClose: () => void
+  /** La tarea ha cambiado en otro dispositivo: hay que volver a cargar la lista. */
+  onStale: () => void
 }) {
   const { language, t } = useLanguage()
   const [draft, setDraft] = useState<FrequencyDraft>(() => frequencyDraftOf(task))
@@ -75,6 +78,7 @@ export function FrequencyForm({
     } catch (saveFailed) {
       setSaveError(errorCode(saveFailed, 'saveFailed'))
       setSaving(false)
+      if (saveFailed instanceof StaleTaskError) onStale()
     }
   }
 

@@ -117,7 +117,9 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
     await page.reload()
     await expect(surfaces).toContainText(nextWeekend())
-    // (Sí sale «Mover a otro finde», de la US-42.)
+    // Con las partes desplegadas (si no, sus botones no se ven y la comprobación no valdría).
+    await openTaskParts(surfaces)
+    await expect(taskParts(surfaces)).toHaveText(['Cocina 50 %', 'Salón 25 %', 'Dormitorio 25 %'])
     await expect(surfaces.getByRole('button', { name: /^(Marcar|Hecha)/ })).toHaveCount(0)
   })
 

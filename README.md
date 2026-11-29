@@ -1,4 +1,4 @@
-# Limpieza de casa
+# My House Cleaning
 
 Aplicación web progresiva (PWA) para organizar las tareas de mantenimiento del hogar. Muestra lo que toca hoy, lo que se ha retrasado y cuánto llevas de cada tarea. Se instala en el móvil o en el ordenador, y cada usuario tiene su cuenta con sus datos guardados en la nube.
 
@@ -264,7 +264,7 @@ En **cada uno de los dos proyectos** de Supabase (el de pruebas se crea en el pa
 
    Esa contraseña solo va en el formulario de Supabase: nunca en el repo ni en `.env`. Para un uso real, mejor un servicio de email (Resend, Brevo…) con un dominio propio.
 3. **Plantillas del email, con el código (US-26), en castellano y en inglés (US-52).** En **Authentication → Emails → Templates**, en las dos plantillas **Confirm signup** y **Magic Link**:
-   - **Subject:** `{{ if eq .Data.lang "en" }}My House Cleaning code: {{ .Token }}{{ else }}Tu acceso a Limpieza de casa: {{ .Token }}{{ end }}` (todo en una línea; Supabase pone el código en lugar de `{{ .Token }}`, y elige el idioma según el guardado en la cuenta)
+   - **Subject:** `{{ if eq .Data.lang "en" }}My House Cleaning code: {{ .Token }}{{ else }}Tu acceso a My House Cleaning: {{ .Token }}{{ end }}` (todo en una línea; Supabase pone el código en lugar de `{{ .Token }}`, y elige el idioma según el guardado en la cuenta)
    - **Body:** el contenido de `supabase/templates/sign-in.html` (puedes dejar fuera el comentario del principio, `<!-- … -->`).
 
    Si cambias ese archivo, vuelve a pegarlo en las dos plantillas de los dos proyectos: la nube no lo lee del repo.

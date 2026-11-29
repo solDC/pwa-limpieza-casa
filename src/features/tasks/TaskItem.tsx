@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { LineIcon } from '../../components/LineIcon'
+import { useDismissable } from '../../hooks/use-dismissable'
 import { ErrorMessage } from '../../components/ErrorMessage'
 import { errorCode, type ErrorCode } from '../../domain/errors'
 import {
@@ -146,30 +147,12 @@ export function TaskItem({
   const menuId = useId()
   const partsId = useId()
 
+  // El menú se cierra con Escape, al tocar fuera o al salir con Tab, y al pasar al histórico.
+  const closeMenu = useCallback(() => setMenuOpen(false), [])
+  useDismissable(active && menuOpen, closeMenu, menuArea, menuButton)
   useEffect(() => {
     if (!active) setMenuOpen(false)
-    if (!active || !menuOpen) return
-
-    function onPointerDown(event: PointerEvent) {
-      if (event.target instanceof Node && !menuArea.current?.contains(event.target)) {
-        if (menuArea.current?.contains(document.activeElement)) menuButton.current?.focus()
-        setMenuOpen(false)
-      }
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        setMenuOpen(false)
-        menuButton.current?.focus()
-      }
-    }
-    document.addEventListener('pointerdown', onPointerDown)
-    document.addEventListener('keydown', onKeyDown)
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown)
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [active, menuOpen])
+  }, [active])
 
   useEffect(() => {
     if (!editing && focusAfterForm.current) {
@@ -271,7 +254,8 @@ export function TaskItem({
             className="progress-toggle"
             aria-expanded={partsOpen}
             aria-controls={partsId}
-            aria-label={t.tasks.parts}
+            // El nombre lleva el % que se ve, para que también se pueda pulsar por voz («50 %»).
+            aria-label={`${t.tasks.parts} · ${progress.percent} %`}
             aria-describedby={canMark ? `${partsId}-progress` : undefined}
             onClick={() => setPartsOpen(!partsOpen)}
           >
@@ -366,6 +350,7 @@ export function TaskItem({
           today={today}
           onSaved={(changed, saved) => onFrequencyChanged(task.id, changed, saved)}
           onClose={closeForm}
+          onStale={onStale}
         />
       )}
       {editing === 'name' && (

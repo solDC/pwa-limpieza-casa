@@ -23,6 +23,11 @@ export function frequencyDraftOf(task: Pick<Task, 'frequency'>): FrequencyDraft 
   }
 }
 
+const CHANGE_TEXTS = {
+  es: { cannotBeOneOffAgain: 'No puede volver a ser puntual: ya tiene partes hechas como puntual.' },
+  en: { cannotBeOneOffAgain: 'It can’t be a one-off again: it already has parts done as a one-off.' },
+} satisfies Record<Language, Record<string, string>>
+
 /** El sábado de esta semana, de sábado a viernes: el de la vuelta de fin de semana de ahora. */
 function weekStart(today: LocalDate): LocalDate {
   return addDays(today, -((dayOfWeek(today) + 1) % 7))
@@ -96,7 +101,7 @@ export function changeFrequencyWeekends(
  * primer finde): no hay nada que guardar.
  */
 export function validateFrequencyChange(
-  task: Pick<Task, 'frequency'>,
+  task: Pick<Task, 'frequency' | 'partCompletions'>,
   draft: FrequencyDraft,
   language: Language,
   today: LocalDate,
@@ -105,6 +110,15 @@ export function validateFrequencyChange(
   | { status: 'unchanged' }
   | { status: 'invalid'; errors: FrequencyErrors } {
   if (isUnchanged(task.frequency, draft)) return { status: 'unchanged' }
+  // Una tarea a la que se le quedaron partes hechas como puntual (su vuelta sin fecha) no vuelve
+  // a ser puntual: la vuelta nueva se quedaría con ellas (lo rechaza también la base de datos).
+  if (
+    draft.frequencyKind === 'oneOff' &&
+    task.frequency.kind !== 'oneOff' &&
+    task.partCompletions.some((completion) => completion.startsOn === null)
+  ) {
+    return { status: 'invalid', errors: { frequency: CHANGE_TEXTS[language].cannotBeOneOffAgain } }
+  }
   const { frequency, errors } = validateFrequency(draft, language, today, { firstDueOn: false })
   if (frequency === null) return { status: 'invalid', errors }
   return { status: 'valid', frequency }

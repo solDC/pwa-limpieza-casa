@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { requestSignInEmail } from './helpers/app'
+import { openSettings, requestSignInEmail } from './helpers/app'
 import { uniqueEmail, waitForMagicLink } from './helpers/mailbox'
 
 // US-01 · Entrar con enlace mágico (#2)
@@ -23,6 +23,9 @@ test.describe('US-01 · Entrar con enlace mágico', () => {
     await signIn(page, email)
 
     await expect(page.getByRole('button', { name: 'Qué toca' })).toBeVisible()
+    // En Ajustes dice con qué email he entrado.
+    await openSettings(page)
+    await expect(page.getByText(`Has entrado como ${email}.`)).toBeVisible()
   })
 
   test('la sesión se mantiene al cerrar y volver a abrir la app', async ({ context, page }) => {
@@ -36,6 +39,8 @@ test.describe('US-01 · Entrar con enlace mágico', () => {
 
     await expect(reopened.getByRole('button', { name: 'Qué toca' })).toBeVisible()
     await expect(reopened.getByLabel('Correo electrónico')).toHaveCount(0)
+    await openSettings(reopened)
+    await expect(reopened.getByText(`Has entrado como ${email}.`)).toBeVisible()
   })
 
   // Regresión: Supabase solo deja volver a direcciones de su lista (Redirect URLs), que
@@ -55,7 +60,7 @@ test.describe('US-01 · Entrar con enlace mágico', () => {
 
   test('sin sesión, la app pide el email para enviar un código', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: 'Bienvenida' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Te damos la bienvenida' })).toBeVisible()
     await expect(page.getByLabel('Correo electrónico')).toBeVisible()
     await expect(
       page.getByText('Introduce tu correo para acceder a tu hogar.'),

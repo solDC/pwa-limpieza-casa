@@ -35,7 +35,7 @@ export function HistoryScreen() {
       <h2 id="history-heading" ref={headingRef} tabIndex={-1}>
         {t.history.title}
       </h2>
-      <p className="muted history-range">{t.history.range}</p>
+      <p className="muted history-range">{t.history.range(state.status === 'loaded' ? state.weeks : 4)}</p>
 
       {state.status === 'loading' && <p className="muted">{t.history.loading}</p>}
       {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}
