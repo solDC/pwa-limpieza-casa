@@ -6,6 +6,10 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-29
+
+El MMP terminado: deshacer lo marcado por error (una parte desde «Qué toca» y una tarea entera desde el histórico) y cancelar una tarea, con su «Deshacer» en el histórico. Junto con cambiar la frecuencia (US-53, en la 0.2.0), es lo que hacía falta para usar la app a diario sin miedo a equivocarse. Lo que se pensó para el MMP y no se ha hecho (volver con el botón atrás, marcar en un día anterior, el detalle de cada vuelta en el histórico…) pasa a próximas versiones.
+
 ### Added
 - **US-43 · Deshacer una tarea marcada como hecha** (#62). En el histórico, la última vuelta completada de cada tarea tiene «Deshacer». Al deshacerla, la vuelta sale del histórico y, en «Qué toca», la tarea vuelve a estar como antes de marcarla, con su «Toca:» de antes; una puntual vuelve a salir. Así, una tarea marcada por error no cuenta como hecha.
   - Solo la última vuelta de cada tarea: deshacer una anterior cambiaría cuándo tocan las siguientes. En una tarea con partes, quedan sin hacer las marcadas el día en que se terminó la vuelta (o, si se terminó al quitar partes, el último día en que se marcaron); las de días anteriores siguen hechas. Una puntual no vuelve a la lista si ya hay otra tarea con su nombre: lo dice.

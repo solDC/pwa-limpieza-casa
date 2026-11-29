@@ -45,21 +45,14 @@ Primero las hechas y después las pendientes.
 
 ### MMP (producto mínimo comercializable, v1.0)
 
-Lo que viene después del MVP. Las «Nice to have» están descritas más abajo, en «Tareas»; las de «Backlog», en la sección «Backlog». También está en este milestone el fallo [#79](https://github.com/solDC/pwa-limpieza-casa/issues/79) (el iPhone ya no sugiere el código del email).
+Lo que vino después del MVP. Cerrado el 29 de noviembre de 2026, con la versión 1.0.0: deshacer lo marcado por error, cancelar una tarea y cambiar su frecuencia. Lo que se pensó para el MMP y no se hizo pasa a «Próximas versiones».
 
 | ID | Historia | Prioridad | Estado | Issue |
 |---|---|---|---|---|
-| US-32 | Cancelar una tarea | Must have | Hecha | [#41](https://github.com/solDC/pwa-limpieza-casa/issues/41) |
-| US-46 | Marcar como hecha en un día anterior | Nice to have | Pendiente | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
 | US-53 | Cambiar cada cuánto toca una tarea | Must have | Hecha | [#93](https://github.com/solDC/pwa-limpieza-casa/issues/93) |
-| US-55 | La lista se pone al día al volver a la app | Nice to have | Pendiente | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
-| US-56 | Volver con el botón atrás | Must have | Pendiente | [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106) |
-| US-40 | Ver en el histórico las tareas canceladas | Backlog | Pendiente | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
-| US-43 | Deshacer una tarea marcada como hecha | Must have | Hecha | [#62](https://github.com/solDC/pwa-limpieza-casa/issues/62) |
 | US-44 | Deshacer una parte marcada como hecha | Must have | Hecha | [#63](https://github.com/solDC/pwa-limpieza-casa/issues/63) |
-| US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
-| US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
-| US-49 | Saltarse una vuelta | Backlog | Pendiente | [#72](https://github.com/solDC/pwa-limpieza-casa/issues/72) |
+| US-32 | Cancelar una tarea | Must have | Hecha | [#41](https://github.com/solDC/pwa-limpieza-casa/issues/41) |
+| US-43 | Deshacer una tarea marcada como hecha | Must have | Hecha | [#62](https://github.com/solDC/pwa-limpieza-casa/issues/62) |
 
 ### MLP (producto mínimo «adorable»)
 
@@ -78,6 +71,21 @@ Tener más de una casa. Están descritas en la sección «Backlog».
 |---|---|---|---|---|
 | US-36 | Tener varias casas y cambiar entre ellas | Backlog | Pendiente | [#50](https://github.com/solDC/pwa-limpieza-casa/issues/50) |
 | US-37 | Archivar una casa | Backlog | Pendiente | [#51](https://github.com/solDC/pwa-limpieza-casa/issues/51) |
+
+### Próximas versiones
+
+Sin milestone todavía: se decide qué entra en cada versión. Están descritas en la sección «Backlog». También queda el fallo [#79](https://github.com/solDC/pwa-limpieza-casa/issues/79) (el iPhone ya no sugiere el código del email).
+
+| ID | Historia | Prioridad | Estado | Issue |
+|---|---|---|---|---|
+| US-56 | Volver con el botón atrás | Backlog | Pendiente | [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106) |
+| US-55 | La lista se pone al día al volver a la app | Backlog | Pendiente | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
+| US-46 | Marcar como hecha en un día anterior | Backlog | Pendiente | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
+| US-58 | Detalle de cada vuelta en el histórico | Backlog | Pendiente | [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115) |
+| US-40 | Ver en el histórico las tareas canceladas | Backlog | Pendiente | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
+| US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
+| US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
+| US-49 | Saltarse una vuelta | Backlog | Pendiente | [#72](https://github.com/solDC/pwa-limpieza-casa/issues/72) |
 
 ## Conceptos
 
@@ -173,16 +181,6 @@ para saber qué hacer sin buscar.
 
 *El progreso de las tareas con partes (la barra con su %) es de la US-39, que es la que deja marcarlas.*
 
-### US-55 · La lista se pone al día al volver a la app (Nice to have)
-Como usuario que usa la app en el móvil y en el ordenador,
-quiero que al volver a la app la lista muestre lo que he hecho en otro dispositivo,
-para no ver como pendiente algo que ya está hecho ni tener que recargar a mano.
-- Al volver a la app (abrirla desde la pantalla de inicio o volver a su pestaña), la lista muestra las tareas, partes y fechas tal como están guardadas, también lo que se ha cambiado en otro dispositivo.
-- Si no se puede poner al día (por ejemplo, sin conexión), sigue mostrando la lista que tenía, sin aviso de error.
-- Si al volver hay un formulario abierto (añadir tarea, fecha), no se pierde lo escrito.
-
-*Depende de la US-29. Que se vea al momento, sin salir de la app, es parte de «Compartir la casa» (ver «Visión»).*
-
 ### US-30 · Marcar una tarea como hecha (Must have)
 Como usuario,
 quiero marcar como hecha una tarea entera,
@@ -259,16 +257,6 @@ para adelantarla o retrasarla.
 - En las semanales solo se mueve esa vuelta; las siguientes siguen siendo cada finde.
 
 *Depende de la US-30. Decisiones al implementarla: el finde se elige de una lista con los 8 próximos, desde el actual, sin el que ya se muestra ni los que ya están hechos; si la vuelta tenía partes hechas, la vuelta movida empieza con todas por hacer.*
-
-### US-46 · Marcar como hecha en un día anterior (Nice to have)
-Como usuario,
-quiero elegir el día en que hice una tarea al marcarla,
-para que la app cuente bien aunque me acuerde de marcarla tarde.
-- Al marcar una tarea, puedo dejar «hoy» o elegir un día anterior.
-- No puedo elegir un día futuro, ni anterior al inicio de la vuelta en curso (en las de fin de semana, su sábado; en las de cada N días, el día en que se hizo la anterior).
-- La próxima vez que toca se cuenta desde el día elegido.
-
-*Depende de la US-30.*
 
 ### US-48 · Las tareas nuevas no empiezan con retraso (Nice to have)
 Como usuario,
@@ -353,16 +341,6 @@ para saber cómo voy con la limpieza.
 
 *Depende de la US-30 y la US-39. Las de «cada N días» y las puntuales no tienen plazo: siguen en la lista como retrasadas hasta que se hacen, así que solo llegan al histórico como completadas. La primera vuelta de una tarea es la primera que empieza el día en que se crea o después (US-48), así que no hay vueltas anteriores a la tarea. Se decidió al escribirla: las vueltas no completadas se calculan con el calendario de la tarea, sin guardarlas (si se le cambia la frecuencia, con el de cada una en los días en que valió, US-53); como de una tarea movida a otro finde (US-42) solo se guarda el último cambio, sus no completadas salen solo desde el finde al que se movió, y la vuelta que se movió no sale como no completada (se movió a propósito). Las vueltas en las que se hizo algo salen siempre, porque se guardan con sus fechas. Se decidió al implementarla: el % de una parcial es el que se veía en la lista al acabar la vuelta (Cocina hecha al 50 %, cambiada a 10 %, y Salón al 80 %: 90 %, no 130 %).*
 
-### US-56 · Volver con el botón atrás (Must have)
-Como usuario,
-quiero volver del histórico a «Qué toca» con el botón atrás del móvil o del navegador,
-para moverme por la app como en cualquier otra.
-- Desde el histórico, el botón atrás de Android y el del navegador vuelven a «Qué toca», como su pestaña.
-- Al volver así, «Qué toca» sigue como estaba: lo que se estaba escribiendo y el sitio de la página.
-- En «Qué toca», atrás hace lo de siempre: sale de la app o de la página.
-
-*Depende de la US-31. En el iPhone, la app instalada no tiene botón atrás: allí se vuelve con la pestaña «Qué toca».*
-
 ## Historias anteriores
 
 Las historias US-04 a US-25 eran del MVP original, más amplio. Así quedan con el MVP acotado:
@@ -376,7 +354,7 @@ Las historias US-04 a US-25 eran del MVP original, más amplio. Así quedan con 
 
 ## Backlog
 
-Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasan al MMP como Must have.
+Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasaron al MMP como Must have y están hechas. La US-46, la US-55 y la US-56 eran del MMP y pasaron aquí al cerrarlo, sin hacer.
 
 ### US-35 · Épica: Rediseño de la interfaz · [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44)
 Como usuario,
@@ -485,6 +463,46 @@ para que no salga como retrasada.
 - En el histórico (US-31), esa vuelta sale como **Saltada**, no como «No completada».
 
 *Depende de la US-30 y la US-31.*
+
+### US-56 · Volver con el botón atrás · [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106)
+Como usuario,
+quiero volver del histórico a «Qué toca» con el botón atrás del móvil o del navegador,
+para moverme por la app como en cualquier otra.
+- Desde el histórico, el botón atrás de Android y el del navegador vuelven a «Qué toca», como su pestaña.
+- Al volver así, «Qué toca» sigue como estaba: lo que se estaba escribiendo y el sitio de la página.
+- En «Qué toca», atrás hace lo de siempre: sale de la app o de la página.
+
+*Depende de la US-31. En el iPhone, la app instalada no tiene botón atrás: allí se vuelve con la pestaña «Qué toca».*
+
+### US-55 · La lista se pone al día al volver a la app · [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98)
+Como usuario que usa la app en el móvil y en el ordenador,
+quiero que al volver a la app la lista muestre lo que he hecho en otro dispositivo,
+para no ver como pendiente algo que ya está hecho ni tener que recargar a mano.
+- Al volver a la app (abrirla desde la pantalla de inicio o volver a su pestaña), la lista muestra las tareas, partes y fechas tal como están guardadas, también lo que se ha cambiado en otro dispositivo.
+- Si no se puede poner al día (por ejemplo, sin conexión), sigue mostrando la lista que tenía, sin aviso de error.
+- Si al volver hay un formulario abierto (añadir tarea, fecha), no se pierde lo escrito.
+
+*Depende de la US-29. Que se vea al momento, sin salir de la app, es parte de «Compartir la casa» (ver «Visión»).*
+
+### US-46 · Marcar como hecha en un día anterior · [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65)
+Como usuario,
+quiero elegir el día en que hice una tarea al marcarla,
+para que la app cuente bien aunque me acuerde de marcarla tarde.
+- Al marcar una tarea, puedo dejar «hoy» o elegir un día anterior.
+- No puedo elegir un día futuro, ni anterior al inicio de la vuelta en curso (en las de fin de semana, su sábado; en las de cada N días, el día en que se hizo la anterior).
+- La próxima vez que toca se cuenta desde el día elegido.
+
+*Depende de la US-30.*
+
+### US-58 · Detalle de cada vuelta en el histórico · [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115)
+Como usuario,
+quiero ver en el histórico más datos de cada vuelta,
+para saber para cuándo era, cuándo la hice y qué partes hice.
+- Cada vuelta del histórico muestra para cuándo era (su finde, o su fecha si la tenía) y, si se completó, el día en que se hizo.
+- Si la tarea tiene partes, se ve cada una con su peso y si se hizo, con el nombre que tenía al acabar la vuelta.
+- Las partes que se añadieron o se quitaron después no cambian lo que se ve de las vueltas pasadas.
+
+*Depende de la US-31. Se decidió al escribirla: el nombre de cada parte al acabar la vuelta se guarda en la base de datos, como su peso, para que renombrar una parte (US-54 y US-51) no cambie las vueltas pasadas.*
 
 ## Visión
 
