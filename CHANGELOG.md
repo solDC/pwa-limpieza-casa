@@ -11,6 +11,10 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
   - No se borra: lo que ya se hizo sigue en el histórico, con sus vueltas hasta el día en que se canceló. Su nombre queda libre para otra tarea.
   - Si ya estaba cancelada en otro dispositivo, la lista se pone al día (y la tarea desaparece). Si falla el guardado, lo dice y la tarea sigue.
   - **En la base de datos** (migración nueva): la función `cancel_task`, que pone `cancelled_on` (hoy en Madrid) en una tarea no cancelada del hogar del usuario. La columna existía desde el principio; la app sigue sin poder escribir en `tasks` directamente.
+- **US-44 · Deshacer una parte marcada como hecha** (#63). En «Qué toca», una parte hecha de la vuelta en curso dice «✓ Hecha» y tiene «Deshacer». Al deshacerla, vuelve a estar sin hacer y el progreso de la vuelta baja su peso. Así, una parte marcada por error no cuenta.
+  - Solo en una vuelta abierta (sin terminar y con plazo): las vueltas pasadas conservan sus partes hechas y su %, y una vuelta completada se deshará entera desde el histórico (US-43).
+  - Si en otro dispositivo ya se ha deshecho (o se ha terminado la vuelta), la app lo dice y vuelve a cargar la lista. Si falla el guardado, lo dice y la parte sigue hecha.
+  - **En la base de datos** (migración nueva): la función `undo_part_completion`, que borra una parte hecha de una vuelta abierta de una tarea del hogar del usuario. La app sigue sin poder borrar directamente en `task_part_completions`.
 
 ## [0.2.0] - 2026-11-29
 

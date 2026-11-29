@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, dayOfWeek, formatDayMonth } from '../../src/domain/dates'
-import { openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskActions, taskInEnglish, todayInMadrid } from './helpers/app'
+import { openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
 import { setAllTasksCreatedOn } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
@@ -167,9 +167,11 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
     await expect(card).toContainText(`Toca: ${weekendOf(addDays(currentSaturday, 7))}`)
     // La vuelta movida aún no ha empezado: sin progreso y sin partes hechas.
     await expect(card).not.toContainText('Llevas')
-    await expect(card.getByRole('button', { name: 'Hecha' })).toHaveCount(0)
+    await expect(card.getByRole('button', { name: 'Deshacer Cocina' })).toHaveCount(0)
     await page.reload()
-    await expect(card.getByRole('button', { name: 'Hecha' })).toHaveCount(0)
+    await openTaskParts(card)
+    await expect(taskParts(card)).toHaveCount(3)
+    await expect(card.getByRole('button', { name: 'Deshacer Cocina' })).toHaveCount(0)
   })
 
   test('con «Cancelar», se queda como estaba', async ({ page }) => {

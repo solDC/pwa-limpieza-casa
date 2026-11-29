@@ -19,6 +19,7 @@ export function TaskList({ householdId, active }: { householdId?: string; active
     markCompleted,
     markPartsDone,
     removeTask,
+    undoPart,
     changeDueOn,
     moveWeekend,
     rename,
@@ -124,6 +125,7 @@ export function TaskList({ householdId, active }: { householdId?: string; active
               today={today}
               onCompleted={markCompleted}
               onPartsDone={markPartsDone}
+              onPartUndone={undoPart}
               onDueOnChanged={changeDueOn}
               onMovedWeekend={moveWeekend}
               onRenamed={rename}

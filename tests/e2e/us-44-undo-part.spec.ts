@@ -1,0 +1,105 @@
+import { expect, test, type Page } from '@playwright/test'
+import { addDays } from '../../src/domain/dates'
+import { openTaskParts, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
+import { setAllTasksCreatedOn } from './helpers/database'
+import { uniqueEmail } from './helpers/mailbox'
+
+// US-44 · Deshacer una parte marcada como hecha (#63)
+//
+// Necesitan Supabase en local (npx supabase start): usan su buzón de pruebas. Las tareas se
+// crean hace un mes, para que la vuelta de fin de semana de Superficies esté en curso (se
+// pueden marcar sus partes) cualquier día de la semana.
+
+function markPart(page: Page, part: string) {
+  return task(page, 'Superficies').getByRole('button', { name: `Marcar ${part} como hecha` })
+}
+
+function undoPart(page: Page, part: string) {
+  return task(page, 'Superficies').getByRole('button', { name: `Deshacer ${part}` })
+}
+
+/** Entra con las tareas creadas hace un mes y marca esas partes de Superficies. */
+async function signInWithDoneParts(page: Page, parts: string[]) {
+  const email = uniqueEmail()
+  await signIn(page, email)
+  await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -30))
+  await page.reload()
+  await openTaskParts(task(page, 'Superficies'))
+  for (const part of parts) await markPart(page, part).click()
+  await expect(undoPart(page, parts[parts.length - 1])).toBeVisible()
+}
+
+test.describe('US-44 · Deshacer una parte marcada como hecha', () => {
+  test('una parte hecha de la vuelta en curso tiene un botón «Deshacer»', async ({ page }) => {
+    await signInWithDoneParts(page, ['Cocina'])
+    await expect(undoPart(page, 'Cocina')).toHaveText('Deshacer')
+    await expect(taskParts(task(page, 'Superficies')).first()).toHaveText(/^Cocina 50 %\s*Hecha\s*Deshacer$/)
+    // Las que no están hechas, no: se marcan.
+    await expect(undoPart(page, 'Salón')).toHaveCount(0)
+  })
+
+  test('al deshacer, la parte vuelve a estar sin hacer y el progreso de la vuelta baja su peso', async ({ page }) => {
+    await signInWithDoneParts(page, ['Cocina', 'Salón'])
+    const surfaces = task(page, 'Superficies')
+    await expect(surfaces).toContainText('Llevas 75 %')
+
+    await undoPart(page, 'Cocina').click()
+    await expect(surfaces).toContainText('Llevas 25 %')
+    await expect(markPart(page, 'Cocina')).toBeVisible()
+    // El foco no se pierde: pasa a su «Marcar».
+    await expect(markPart(page, 'Cocina')).toBeFocused()
+    await expect(undoPart(page, 'Salón')).toBeVisible()
+
+    await page.reload()
+    await expect(surfaces).toContainText('Llevas 25 %')
+    await openTaskParts(surfaces)
+    await expect(markPart(page, 'Cocina')).toBeVisible()
+  })
+
+  test('si falla el guardado, la app lo dice y la parte sigue como hecha', async ({ page }) => {
+    await signInWithDoneParts(page, ['Cocina'])
+    await page.route('**/rest/v1/rpc/undo_part_completion*', (route) => route.abort('internetdisconnected'))
+    await undoPart(page, 'Cocina').click()
+
+    const surfaces = task(page, 'Superficies')
+    await expect(surfaces.getByRole('alert')).toHaveText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
+    await expect(surfaces).toContainText('Llevas 50 %')
+    await expect(undoPart(page, 'Cocina')).toBeVisible()
+  })
+
+  test('si en otro dispositivo ya se ha deshecho, la lista se pone al día', async ({ page, context }) => {
+    await signInWithDoneParts(page, ['Cocina'])
+    // En otra pestaña (otro dispositivo), se deshace primero.
+    const other = await context.newPage()
+    await other.goto('/')
+    await openTaskParts(task(other, 'Superficies'))
+    await task(other, 'Superficies').getByRole('button', { name: 'Deshacer Cocina' }).click()
+    await expect(task(other, 'Superficies')).toContainText('Llevas 0 %')
+
+    await undoPart(page, 'Cocina').click()
+    const surfaces = task(page, 'Superficies')
+    await expect(surfaces.getByRole('alert')).toHaveText(
+      'Las partes de esta tarea han cambiado en otro dispositivo. Revísalas y vuelve a intentarlo.',
+    )
+    await expect(surfaces).toContainText('Llevas 0 %')
+    await openTaskParts(surfaces)
+    await expect(markPart(page, 'Cocina')).toBeVisible()
+  })
+
+  test.describe('en inglés', () => {
+    test.use({ locale: 'en-US' })
+
+    test('el botón sale en inglés', async ({ page }) => {
+      const email = uniqueEmail()
+      await signInInEnglish(page, email)
+      await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -30))
+      await page.reload()
+      const surfaces = taskInEnglish(page, 'Surfaces')
+      await openTaskParts(surfaces)
+      await surfaces.getByRole('button', { name: 'Mark Kitchen as done' }).click()
+      await expect(surfaces.getByRole('button', { name: 'Undo Kitchen' })).toHaveText('Undo')
+      await surfaces.getByRole('button', { name: 'Undo Kitchen' }).click()
+      await expect(surfaces).toContainText('0 % done')
+    })
+  })
+})
