@@ -68,7 +68,7 @@ Mejoras centradas en la experiencia de uso.
 | ID | Historia | Prioridad | Estado | Issue |
 |---|---|---|---|---|
 | US-35 | Épica: Rediseño de la interfaz | Backlog | Hecha | [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44) |
-| US-57 | Icono de la app con la casa del logo | Backlog | Pendiente | [#111](https://github.com/solDC/pwa-limpieza-casa/issues/111) |
+| US-57 | Icono de la app con la casa del logo | Backlog | Hecha | [#111](https://github.com/solDC/pwa-limpieza-casa/issues/111) |
 
 ### Multicasa (v2.0)
 
@@ -375,7 +375,7 @@ Las historias US-04 a US-25 eran del MVP original, más amplio. Así quedan con 
 
 ## Backlog
 
-Para una versión futura. La US-35 (el rediseño) ya está hecha: se queda aquí con su texto, junto a la US-57, que sale de ella.
+Para una versión futura. La US-35 (el rediseño) y la US-57 (el icono) ya están hechas: se quedan aquí con su texto.
 
 ### US-35 · Épica: Rediseño de la interfaz · [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44)
 Como usuario,
@@ -394,7 +394,7 @@ para reconocerla en la pantalla de inicio del móvil y en la pestaña del navega
 - El icono de la app instalada en el iPhone y en Android, y el de la pestaña del navegador, son la casa del logo de la pantalla de entrar, en lugar del check.
 - En Android, la casa no se corta en ninguna de las formas del icono (redonda, cuadrada…).
 
-*Depende de la US-35. El icono de la pantalla de inicio no puede estar animado. Al cambiarlo, la app ya instalada puede tardar en mostrar el nuevo (iOS lo guarda al instalarla).*
+*Depende de la US-35. El icono de la pantalla de inicio no puede estar animado. Al cambiarlo, la app ya instalada puede tardar en mostrar el nuevo (iOS lo guarda al instalarla). Se decidió al implementarla: el email para entrar también lleva el logo arriba.*
 
 ### US-36 · Tener varias casas y cambiar entre ellas · [#50](https://github.com/solDC/pwa-limpieza-casa/issues/50)
 Como usuario,

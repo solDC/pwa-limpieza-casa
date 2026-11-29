@@ -27,7 +27,7 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 Las historias se agrupan por *milestone* (MVP, MMP, MLP y Multicasa), en [`docs/user-stories.md`](docs/user-stories.md) y en los issues de GitHub.
 
 - **MMP (v1.0):** cambiar cada cuánto toca una tarea (ya hecha), cancelar una tarea (y verla en el histórico) o recuperarla, deshacer lo marcado, saltarse una vuelta, marcar como hecha en un día anterior, que la lista se ponga al día al volver a la app, volver del histórico con el botón atrás y avisos de error más visibles.
-- **MLP:** el rediseño de la interfaz (ya hecho, «Hogar tranquilo») y el icono de la app con la casa del logo.
+- **MLP:** el rediseño de la interfaz y el icono de la app con la casa del logo (los dos ya hechos).
 - **Multicasa (v2.0):** tener varias casas y cambiar entre ellas.
 - **Compartir el hogar** con otras personas. La base de datos ya está pensada para ello: todo cuelga del hogar, no del usuario. Está descrito en la sección «Visión» de [`docs/user-stories.md`](docs/user-stories.md).
 - **Uso sin conexión,** con sincronización al recuperar la conexión.
@@ -68,7 +68,7 @@ La lógica de tareas, frecuencias y progreso va en `src/domain/`. Esa carpeta no
 ├── .devcontainer/          Dev container para VS Code (usa el mismo Dockerfile)
 ├── .github/workflows/      Integración continua: pruebas en cada pull request
 ├── docs/                   Historias de usuario (user-stories.md), datos para probar a mano (test-data.md) y el encargo del rediseño (design/)
-├── public/                 Iconos y favicon de la PWA
+├── public/                 Iconos y favicon de la PWA (la casa del logo) y el logo del email
 ├── supabase/
 │   ├── config.toml         Configuración de Supabase en local
 │   ├── migrations/         Cambios de la base de datos (tablas, reglas de seguridad), en orden

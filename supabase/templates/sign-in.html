@@ -9,10 +9,15 @@
   Sale en inglés si el idioma guardado en la cuenta es «en» (lo guarda la app, US-52), y
   en castellano en cualquier otro caso.
 
+  Arriba, el logo de la app (el mismo de la pantalla de entrar). Va como PNG y con la dirección
+  de producción, porque los emails no muestran SVG ni imágenes de otra dirección que no sea
+  pública: public/icons/logo-email.png, publicado con la app.
+
   En local lo usa supabase/config.toml. En la nube hay que pegarlo en
   Supabase → Authentication → Email Templates (en las dos plantillas), con su asunto.
 -->
 {{ if eq .Data.lang "en" }}
+<p><img src="https://my-house-cleaning.vercel.app/icons/logo-email.png" width="76" height="76" alt="My House Cleaning"></p>
 <h2>Your code to sign in to My House Cleaning</h2>
 
 <p>Enter this code in the app:</p>
@@ -24,6 +29,7 @@
 <p>The code and the link expire in one hour and can only be used once.<br>
 If you did not ask to sign in, ignore this email.</p>
 {{ else }}
+<p><img src="https://my-house-cleaning.vercel.app/icons/logo-email.png" width="76" height="76" alt="My House Cleaning"></p>
 <h2>Tu código para entrar a My House Cleaning</h2>
 
 <p>Escribe este código en la app:</p>
