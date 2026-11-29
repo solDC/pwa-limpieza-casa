@@ -123,6 +123,20 @@ export async function completeParts(task: Task, round: Round, partIds: string[])
 }
 
 /**
+ * US-44 · Deshace una parte hecha en la vuelta que se muestra (abierta: sin terminar y con
+ * plazo). 22023: ya no está hecha en una vuelta abierta (se ha cambiado en otro dispositivo):
+ * hay que volver a cargar la lista.
+ */
+export async function undoPartCompletion(taskId: string, round: Round, partId: string): Promise<void> {
+  const { error } = await getSupabase().rpc('undo_part_completion', {
+    target_task_id: taskId,
+    target_part_id: partId,
+    round_starts_on: round.startsOn,
+  })
+  throwOnError(error, { '22023': staleParts }, 'saveFailed')
+}
+
+/**
  * Añade una tarea al hogar (US-33), con sus partes, de una vez: si falla, no se guarda
  * nada. La base de datos pone el día de creación (hoy en Madrid) y la pone al final.
  */

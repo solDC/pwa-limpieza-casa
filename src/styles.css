@@ -681,12 +681,17 @@ body:has(.update-dialog[open]) {
   margin-top: 0.5rem;
 }
 
-.part-status:disabled {
+.part-status {
   flex: none;
-  padding-inline: 0;
-  background: transparent;
-  opacity: 1;
+  margin-left: auto;
   color: var(--color-accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* US-44 · «Deshacer», junto a «✓ Hecha»: más discreto que «Marcar». */
+.part-undo {
+  flex: none;
   font-size: 0.875rem;
 }
 

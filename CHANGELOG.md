@@ -6,6 +6,12 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 
 ## [Unreleased]
 
+### Added
+- **US-44 · Deshacer una parte marcada como hecha** (#63). En «Qué toca», una parte hecha de la vuelta en curso dice «✓ Hecha» y tiene «Deshacer». Al deshacerla, vuelve a estar sin hacer y el progreso de la vuelta baja su peso. Así, una parte marcada por error no cuenta.
+  - Solo en una vuelta abierta (sin terminar y con plazo): las vueltas pasadas conservan sus partes hechas y su %, y una vuelta completada se deshará entera desde el histórico (US-43).
+  - Si en otro dispositivo ya se ha deshecho (o se ha terminado la vuelta), la app lo dice y vuelve a cargar la lista. Si falla el guardado, lo dice y la parte sigue hecha.
+  - **En la base de datos** (migración nueva): la función `undo_part_completion`, que borra una parte hecha de una vuelta abierta de una tarea del hogar del usuario. La app sigue sin poder borrar directamente en `task_part_completions`.
+
 ## [0.2.0] - 2026-11-29
 
 El MVP terminado: entrar, las tareas de la casa con sus frecuencias y partes, marcarlas, cambiarlas y el histórico; más el rediseño «Hogar tranquilo» y cambiar la frecuencia de una tarea (US-53), la primera historia del MMP.
