@@ -271,13 +271,18 @@ export async function moveWeekendTask(taskId: string, saturday: LocalDate): Prom
  * de datos pone desde qué día cuenta y, en las de cada N días, si toca hoy (`nextDueOn`). Si
  * la vuelta estaba a medias, sus partes hechas pasan a la vuelta nueva cuando se puede
  * (`carriedTo`: el día en que empieza, `null` en una puntual); si no, se quedan en la de
- * antes (`carriedTo` sin definir). Lo devuelve para poner la tarea al día sin volver a cargarla.
+ * antes (`carriedTo` sin definir). Y el último día en que se hizo, con cualquier frecuencia. Lo devuelve para poner la tarea al día sin volver a cargarla.
  */
 export async function changeTaskFrequency(
   taskId: string,
   frequency: Frequency,
   round: Round,
-): Promise<{ frequencySince: LocalDate; nextDueOn: LocalDate | null; carriedTo?: LocalDate | null }> {
+): Promise<{
+  frequencySince: LocalDate
+  nextDueOn: LocalDate | null
+  lastCompletedOn: LocalDate | null
+  carriedTo?: LocalDate | null
+}> {
   const { data, error } = await getSupabase().rpc('change_task_frequency', {
     target_task_id: taskId,
     task_frequency: toFrequencyColumn(frequency),
@@ -296,10 +301,12 @@ export async function changeTaskFrequency(
     next_due_on: string | null
     carried: boolean
     round_starts_on: string | null
+    last_completed_on: string | null
   }
   return {
     frequencySince: saved.frequency_changed_on,
     nextDueOn: saved.next_due_on,
+    lastCompletedOn: saved.last_completed_on,
     ...(saved.carried ? { carriedTo: saved.round_starts_on } : {}),
   }
 }

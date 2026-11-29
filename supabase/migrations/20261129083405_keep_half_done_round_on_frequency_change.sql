@@ -27,7 +27,10 @@ drop function public.change_task_frequency(uuid, text, integer, date, date);
 --   puntual, se ignora: su vuelta no tiene fecha).
 -- - Con la vuelta a medias, pasa sus partes hechas a la vuelta nueva cuando se puede (ver
 --   arriba), y lo dice en lo que devuelve: { frequency_changed_on, next_due_on, carried,
---   round_starts_on } (la vuelta a la que han pasado, vacía en una puntual).
+--   round_starts_on, last_completed_on } (la vuelta a la que han pasado, vacía en una puntual,
+--   y el último día en que se hizo, con cualquier frecuencia).
+-- - El primer finde de una de cada 15 días puede ser el de esta semana (de sábado a viernes),
+--   aunque hoy sea entre semana: es el de la vuelta de ahora.
 create function public.change_task_frequency(
   target_task_id uuid,
   task_frequency text,
@@ -146,13 +149,24 @@ begin
   if half_done_count > 0 then
     if task_frequency in ('weekend_weekly', 'weekend_biweekly') then
       -- La vuelta de este finde, si todas sus partes se hicieron desde su sábado, la tarea ya
-      -- existía ese finde, este finde no se ha hecho ya (sería la vuelta siguiente) y, en las de
+      -- existía ese finde, este finde no se ha hecho ya (sería la vuelta siguiente), ninguna de
+      -- sus partes está ya hecha en la vuelta de este finde (de un cambio anterior) y, en las de
       -- cada 15 días, se ha elegido este finde como el primero.
       if first_done >= week_start
         and target.created_on <= week_start + 1
         and not exists (
           select 1 from public.task_rounds r
-          where r.task_id = target_task_id and r.completed_on between week_start and week_start + 6
+          where r.task_id = target_task_id
+            and (r.completed_on between week_start and week_start + 6 or r.starts_on = week_start)
+        )
+        and not exists (
+          select 1
+          from public.task_part_completions c
+          join public.task_part_completions other
+            on other.part_id = c.part_id and other.starts_on = week_start
+          where c.task_id = target_task_id
+            and c.starts_on is not distinct from round_start
+            and other.starts_on is distinct from round_start
         )
         and (task_frequency = 'weekend_weekly' or task_biweekly_start_on = week_start) then
         carried := true;
@@ -189,15 +203,16 @@ begin
     end if;
   end if;
 
-  -- El primer finde de una de cada 15 días: el actual (el de ayer vale si hoy es domingo) o
-  -- uno posterior; o el de esta semana, si pasan a él las partes hechas.
-  if task_biweekly_start_on is not null and task_biweekly_start_on < today - 1 and not carried then
+  -- El primer finde de una de cada 15 días: el de esta semana (de sábado a viernes: el de la
+  -- vuelta de ahora, aunque hoy sea entre semana) o uno posterior.
+  if task_biweekly_start_on is not null and task_biweekly_start_on < week_start then
     raise exception using errcode = '23514', message = 'Elige el finde actual o uno posterior.';
   end if;
 
-  -- En las de cada N días, si la próxima vez ya ha pasado, toca hoy.
+  -- La última vez que se hizo (en una puntual, la app no la tiene: solo cuenta la hecha como
+  -- puntual). En las de cada N días, si la próxima vez ya ha pasado, toca hoy.
+  select max(completed_on) into last_done from public.task_rounds where task_id = target_task_id;
   if task_frequency = 'interval' then
-    select max(completed_on) into last_done from public.task_rounds where task_id = target_task_id;
     if last_done is not null and last_done + task_interval_days < today then
       next_due := today;
     end if;
@@ -245,7 +260,8 @@ begin
     'frequency_changed_on', since,
     'next_due_on', next_due,
     'carried', carried,
-    'round_starts_on', carry_start
+    'round_starts_on', carry_start,
+    'last_completed_on', last_done
   );
 end;
 $$;

@@ -37,7 +37,8 @@ function doneInRound(task: Pick<Task, 'partCompletions'>, round: Round | null) {
 /**
  * Al cambiar a una de fin de semana con la vuelta a medias, el sábado de la vuelta a la que
  * pasan sus partes hechas: la de este finde (de sábado a viernes), si todas se hicieron desde
- * ese sábado, la tarea ya existía ese finde y este finde no se ha hecho ya. Si no, `null`: la
+ * ese sábado, la tarea ya existía ese finde, este finde no se ha hecho ya y ninguna de esas
+ * partes está ya hecha en la vuelta de este finde (de un cambio anterior). Si no, `null`: la
  * vuelta nueva empieza después, y las partes se quedan en la de antes. Lo mismo que hace la
  * base de datos (`change_task_frequency`).
  */
@@ -50,11 +51,16 @@ export function weekendCarryStart(
   const saturday = weekStart(today)
   const friday = addDays(saturday, 6)
   const doneThisWeek = task.lastCompletedOn !== null && task.lastCompletedOn >= saturday && task.lastCompletedOn <= friday
+  const doneParts = new Set(done.map((completion) => completion.partId))
+  const alreadyInThisWeekend =
+    round?.startsOn !== saturday &&
+    task.partCompletions.some((completion) => completion.startsOn === saturday && doneParts.has(completion.partId))
   if (
     done.length === 0 ||
     done.some((completion) => completion.completedOn < saturday) ||
     task.createdOn > addDays(saturday, 1) ||
-    doneThisWeek
+    doneThisWeek ||
+    alreadyInThisWeekend
   ) {
     return null
   }
@@ -120,28 +126,36 @@ function isUnchanged(current: Frequency, draft: FrequencyDraft): boolean {
 /** Las partes hechas de la vuelta a medias han pasado de la vuelta que empezaba `from` a la que empieza `to`. */
 export type FrequencyCarry = { from: LocalDate | null; to: LocalDate | null }
 
+/** Lo que ha guardado la base de datos al cambiar la frecuencia. */
+export type FrequencyChangeSaved = {
+  /** Desde qué día cuenta la frecuencia nueva. */
+  frequencySince: LocalDate
+  /** En las de cada N días, el día en que toca si ya había pasado (`null` si no). */
+  nextDueOn: LocalDate | null
+  /** El último día en que se hizo, con cualquier frecuencia (`null` si nunca). */
+  lastCompletedOn: LocalDate | null
+  /** Si las partes hechas de la vuelta a medias han pasado a la nueva, de cuál a cuál. */
+  carried: FrequencyCarry | null
+}
+
 /**
  * La tarea con la frecuencia nueva, como la ha guardado la base de datos: desde el día
  * `frequencySince` y, en las de cada N días, con el día en que toca si ya había pasado
  * (`nextDueOn`). Si las partes hechas de la vuelta a medias han pasado a la vuelta nueva
  * (`carried`), pasan de la vuelta que empezaba `from` a la que empieza `to` (`null` en una
- * puntual). Al pasar a puntual, sin «última vez»: en una puntual es el día en que se hizo como
- * puntual, y aún no se ha hecho (como lo lee `storage/`).
+ * puntual). La «última vez», la de la base de datos (de una puntual, la app no la tenía: solo
+ * cuenta la hecha como puntual); al pasar a puntual, ninguna: aún no se ha hecho como puntual
+ * (como lo lee `storage/`).
  */
 export function withFrequencyChanged<
   T extends Pick<Task, 'frequency' | 'frequencySince' | 'lastCompletedOn' | 'partCompletions'>,
->(
-  task: T,
-  frequency: Frequency,
-  frequencySince: LocalDate,
-  nextDueOn: LocalDate | null,
-  carried: FrequencyCarry | null,
-): T {
+>(task: T, frequency: Frequency, saved: FrequencyChangeSaved): T {
+  const { carried } = saved
   return {
     ...task,
-    frequency: frequency.kind === 'interval' ? { ...frequency, nextDueOn } : frequency,
-    frequencySince,
-    lastCompletedOn: frequency.kind === 'oneOff' ? null : task.lastCompletedOn,
+    frequency: frequency.kind === 'interval' ? { ...frequency, nextDueOn: saved.nextDueOn } : frequency,
+    frequencySince: saved.frequencySince,
+    lastCompletedOn: frequency.kind === 'oneOff' ? null : saved.lastCompletedOn,
     partCompletions:
       carried === null
         ? task.partCompletions
