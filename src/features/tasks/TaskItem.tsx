@@ -31,6 +31,7 @@ export function TaskItem({
   onRenamed,
   onPartsChanged,
   onFrequencyChanged,
+  onCancelled,
   onStale,
 }: {
   task: Task
@@ -62,6 +63,8 @@ export function TaskItem({
    * qué día cuenta, si toca hoy, la última vez y adónde han pasado las partes hechas (US-53).
    */
   onFrequencyChanged: (taskId: string, frequency: Frequency, saved: FrequencyChangeSaved) => void
+  /** Se ha cancelado la tarea (ya guardado, US-32): sale de la lista. */
+  onCancelled: (taskId: string) => void
   /** La lista no está al día (se marcó en otro dispositivo): hay que volver a cargarla. */
   onStale: () => void
 }) {
@@ -131,7 +134,7 @@ export function TaskItem({
   const { frequency } = task
 
   return (
-    <li className="card task-card" ref={card}>
+    <li className="card task-card" ref={card} data-task={task.id}>
       <div className="task-heading">
         <h3 tabIndex={-1}>{name}</h3>
         <TaskMenu
@@ -185,6 +188,7 @@ export function TaskItem({
           onFrequencyChanged={(changed, saved) => onFrequencyChanged(task.id, changed, saved)}
           onRenamed={(rename) => onRenamed(task.id, rename)}
           onPartsChanged={(change, newPartIds, completedOn) => onPartsChanged(task.id, change, newPartIds, completedOn)}
+          onCancelled={() => onCancelled(task.id)}
           onClose={closeForm}
           onStale={onStale}
         />

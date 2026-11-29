@@ -50,7 +50,7 @@ export function useHistory(today: LocalDate) {
   useEffect(() => {
     mounted.current = true
     const { from, to } = historyPage(openedOn, 0)
-    Promise.all([listTasks(), listHistory(from, to), listFrequencyPeriods()])
+    Promise.all([listTasks({ includeCancelled: true }), listHistory(from, to), listFrequencyPeriods()])
       .then(([loadedTasks, { rounds, parts }, loadedPeriods]) => {
         if (!mounted.current) return
         tasks.current = loadedTasks

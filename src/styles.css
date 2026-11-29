@@ -624,6 +624,18 @@ body:has(.update-dialog[open]) {
   text-align: start;
 }
 
+.task-menu .task-menu-danger {
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  color: var(--color-error);
+}
+
+.button-danger {
+  background: var(--color-error);
+  border-color: var(--color-error);
+  color: #fff;
+}
+
 .task-menu button:hover, .task-menu button:focus-visible {
   background: var(--color-accent-soft);
 }

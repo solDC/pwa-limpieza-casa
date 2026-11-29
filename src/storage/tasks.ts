@@ -38,14 +38,18 @@ type TaskRow = {
   one_off_completions: CompletionRow[]
 }
 
-/** Tareas no canceladas del hogar, en orden y con sus partes. */
-export async function listTasks(): Promise<Task[]> {
-  const { data, error } = await getSupabase()
+/**
+ * Tareas no canceladas del hogar, en orden y con sus partes. Con `includeCancelled`, también
+ * las canceladas (US-32): el histórico sigue mostrando sus vueltas.
+ */
+export async function listTasks({ includeCancelled = false }: { includeCancelled?: boolean } = {}): Promise<Task[]> {
+  let query = getSupabase()
     .from('tasks')
     .select(
       'id, household_id, name, default_key, frequency, interval_days, biweekly_start_on, weekly_start_on, due_on, next_due_on, created_on, frequency_changed_on, cancelled_on, task_parts (id, name, default_key, weight, position), task_rounds (completed_on, starts_on), task_part_completions (part_id, starts_on, completed_on), one_off_completions:task_part_completions (part_id, starts_on, completed_on)',
     )
-    .is('cancelled_on', null)
+  if (!includeCancelled) query = query.is('cancelled_on', null)
+  const { data, error } = await query
     // Las partes quitadas (archivadas, US-51) ya no son de la tarea.
     .is('task_parts.archived_on', null)
     .order('position')
@@ -120,6 +124,15 @@ export async function completeParts(task: Task, round: Round, partIds: string[])
   throwOnError(error, { '23505': alreadyDone, '23514': deviceDate }, 'saveFailed')
   if (!data?.length) throw new AppError('saveFailed')
   return (data as { completed_on: string }[])[0].completed_on
+}
+
+/**
+ * US-32 · Cancela una tarea: deja de salir en «Qué toca», sin borrarse (su histórico sigue).
+ * 22023: ya estaba cancelada (en otro dispositivo): hay que volver a cargar la lista.
+ */
+export async function cancelTask(taskId: string): Promise<void> {
+  const { error } = await getSupabase().rpc('cancel_task', { target_task_id: taskId })
+  throwOnError(error, { '22023': staleTask }, 'saveFailed')
 }
 
 /**

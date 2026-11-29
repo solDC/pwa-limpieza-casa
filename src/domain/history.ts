@@ -35,7 +35,11 @@ export type RoundOutcome =
   | { status: 'partial'; percent: number; weekend: LocalDate }
   | { status: 'notCompleted'; weekend: LocalDate }
 
-export type HistoryTask = Pick<Task, 'id' | 'name' | 'defaultKey' | 'frequency' | 'createdOn' | 'frequencySince'>
+/** Una tarea del histórico, también las canceladas (US-32): sus vueltas, hasta que se cancelaron. */
+export type HistoryTask = Pick<
+  Task,
+  'id' | 'name' | 'defaultKey' | 'frequency' | 'createdOn' | 'frequencySince' | 'cancelledOn'
+>
 
 /**
  * US-53 · Una frecuencia que tuvo una tarea antes de la actual (una fila de
@@ -184,7 +188,8 @@ function notCompletedRounds(
   { from, to, today }: HistoryRange,
 ): FoundRound[] {
   const calendars = [
-    ...tasks.map((task) => ({ taskId: task.id, task, before: undefined as LocalDate | undefined })),
+    // US-32 · De una cancelada, solo las que habían pasado de plazo el día en que se canceló.
+    ...tasks.map((task) => ({ taskId: task.id, task, before: task.cancelledOn ?? undefined })),
     ...periods.map((period) => ({
       taskId: period.taskId,
       task: { frequency: period.frequency, frequencySince: period.startsOn },

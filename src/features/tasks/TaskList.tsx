@@ -18,6 +18,7 @@ export function TaskList({ householdId, active }: { householdId?: string; active
     state,
     markCompleted,
     markPartsDone,
+    removeTask,
     changeDueOn,
     moveWeekend,
     rename,
@@ -50,6 +51,26 @@ export function TaskList({ householdId, active }: { householdId?: string; active
     focusAddButton.current = true
     setAdding(false)
   }
+
+  // US-32 · Al cancelar una tarea, sale de la lista. Para que el foco no se pierda, pasa al
+  // nombre de la siguiente (o, si era la última, de la anterior; si no queda ninguna, a
+  // «Añadir tarea»).
+  const listRef = useRef<HTMLUListElement>(null)
+  const focusAfterCancel = useRef<string | null | undefined>(undefined)
+  const shown = state.status === 'loaded' ? agenda(state.tasks, today) : []
+  function handleCancelled(taskId: string) {
+    const index = shown.findIndex(({ task }) => task.id === taskId)
+    const neighbour = shown[index + 1] ?? shown[index - 1]
+    focusAfterCancel.current = neighbour?.task.id ?? null
+    removeTask(taskId)
+  }
+  useEffect(() => {
+    if (focusAfterCancel.current === undefined) return
+    const target = focusAfterCancel.current
+    focusAfterCancel.current = undefined
+    const heading = target ? listRef.current?.querySelector<HTMLElement>(`[data-task="${target}"] h3`) : null
+    ;(heading ?? addButtonRef.current)?.focus()
+  })
 
   return (
     <section className="stack tasks" aria-label={t.home.due}>
@@ -92,8 +113,8 @@ export function TaskList({ householdId, active }: { householdId?: string; active
       {state.status === 'loading' && <p className="muted">{t.tasks.loading}</p>}
       {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}
       {state.status === 'loaded' && (
-        <ul role="list" className="task-list" aria-label={t.tasks.title}>
-          {agenda(state.tasks, today).map(({ task, round }) => (
+        <ul ref={listRef} role="list" className="task-list" aria-label={t.tasks.title}>
+          {shown.map(({ task, round }) => (
             <TaskItem
               key={task.id}
               task={task}
@@ -108,6 +129,7 @@ export function TaskList({ householdId, active }: { householdId?: string; active
               onRenamed={rename}
               onPartsChanged={changeParts}
               onFrequencyChanged={changeFrequency}
+              onCancelled={handleCancelled}
               onStale={refresh}
             />
           ))}

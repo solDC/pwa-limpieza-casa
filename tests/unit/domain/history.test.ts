@@ -19,6 +19,7 @@ const weekly: HistoryTask = {
   frequency: { kind: 'weekendWeekly', startOn: null },
   createdOn: '2026-11-01',
   frequencySince: '2026-11-01',
+  cancelledOn: null,
 }
 const interval: HistoryTask = {
   id: 'interval',
@@ -27,6 +28,7 @@ const interval: HistoryTask = {
   frequency: { kind: 'interval', days: 3, nextDueOn: null },
   createdOn: '2026-11-01',
   frequencySince: '2026-11-01',
+  cancelledOn: null,
 }
 const oneOff: HistoryTask = {
   id: 'one-off',
@@ -35,6 +37,7 @@ const oneOff: HistoryTask = {
   frequency: { kind: 'oneOff', dueOn: null },
   createdOn: '2026-11-01',
   frequencySince: '2026-11-01',
+  cancelledOn: null,
 }
 const today = '2026-11-23'
 const days = (tasks: HistoryTask[], rounds = [] as Parameters<typeof historyDays>[1], parts = [] as Parameters<typeof historyDays>[2]) =>
@@ -195,6 +198,20 @@ describe('qué sale en el histórico', () => {
       ['third', 'completed'],
       ['other', 'partial'],
       ['weekly', 'notCompleted'],
+    ])
+  })
+})
+
+describe('US-32 · las tareas canceladas', () => {
+  it('siguen sus vueltas, hasta el día en que se cancelaron: después, ninguna no completada', () => {
+    // Semanal creada el domingo 1 (su primer finde, el del 31 oct-1 nov, hecho) y cancelada el
+    // martes 17: el finde del 7-8, sin hacer, sale el viernes 13; el del 14-15 aún tenía plazo al
+    // cancelarla, y el del 21-22 ya no era suyo.
+    const cancelled: HistoryTask = { ...weekly, cancelledOn: '2026-11-17' }
+    const result = days([cancelled], [{ taskId: 'weekly', startsOn: '2026-10-31', completedOn: '2026-10-31' }])
+    expect(result.map(({ day, entries }) => [day, entries[0].outcome.status])).toEqual([
+      ['2026-11-13', 'notCompleted'],
+      ['2026-10-31', 'completed'],
     ])
   })
 })

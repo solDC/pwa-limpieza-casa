@@ -6,6 +6,12 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 
 ## [Unreleased]
 
+### Added
+- **US-32 · Cancelar una tarea** (#41). El menú de tres puntos de cada tarea tiene, al final, «Cancelar tarea». Pide confirmación en la tarjeta («¿Cancelar «Baño»? Dejará de salir en «Qué toca»…», con el foco en «No») y, al confirmar, la tarea deja de salir en «Qué toca». Así una tarea que ya no se hace deja de molestar sin perder lo hecho.
+  - No se borra: lo que ya se hizo sigue en el histórico, con sus vueltas hasta el día en que se canceló. Su nombre queda libre para otra tarea.
+  - Si ya estaba cancelada en otro dispositivo, lo dice y la lista se pone al día. Si falla el guardado, lo dice y la tarea sigue.
+  - **En la base de datos** (migración nueva): la función `cancel_task`, que pone `cancelled_on` (hoy en Madrid) en una tarea no cancelada del hogar del usuario. La columna existía desde el principio; la app sigue sin poder escribir en `tasks` directamente.
+
 ## [0.2.0] - 2026-11-29
 
 El MVP terminado: entrar, las tareas de la casa con sus frecuencias y partes, marcarlas, cambiarlas y el histórico; más el rediseño «Hogar tranquilo» y cambiar la frecuencia de una tarea (US-53), la primera historia del MMP.

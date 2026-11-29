@@ -49,7 +49,7 @@ Lo que viene después del MVP. Las «Nice to have» están descritas más abajo,
 
 | ID | Historia | Prioridad | Estado | Issue |
 |---|---|---|---|---|
-| US-32 | Cancelar una tarea | Nice to have | Pendiente | [#41](https://github.com/solDC/pwa-limpieza-casa/issues/41) |
+| US-32 | Cancelar una tarea | Must have | Hecha | [#41](https://github.com/solDC/pwa-limpieza-casa/issues/41) |
 | US-46 | Marcar como hecha en un día anterior | Nice to have | Pendiente | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
 | US-53 | Cambiar cada cuánto toca una tarea | Must have | Hecha | [#93](https://github.com/solDC/pwa-limpieza-casa/issues/93) |
 | US-55 | La lista se pone al día al volver a la app | Nice to have | Pendiente | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
@@ -202,14 +202,14 @@ para avanzar poco a poco y que la app sepa cuánto llevo.
 
 *Depende de la US-30. Las partes salen plegadas bajo la barra de progreso, y se abren al pulsarla. Cada parte tiene su botón «Marcar»; hecha, el botón pasa a «Hecha», desactivado (será el de deshacer). Las tareas con partes se marcan enteras con «Marcar todo como hecho», que marca las partes que faltan. Una vuelta que se queda a medias no se arrastra: la siguiente empieza con todo por hacer. Deshacer una parte es la US-44.*
 
-### US-32 · Cancelar una tarea (Nice to have)
+### US-32 · Cancelar una tarea (Must have)
 Como usuario,
 quiero cancelar una tarea que ya no hago,
 para que deje de aparecer sin perder su histórico.
 - La app pide confirmación antes de cancelar.
 - Una tarea cancelada deja de aparecer en «Qué toca».
 
-*Que su histórico siga viéndose es la US-40 (backlog).*
+*Se decidió al implementarla: «Cancelar tarea» va al final del menú de tres puntos, y la confirmación se abre en la tarjeta, con el foco en «No». Las vueltas pasadas de una tarea cancelada siguen en el histórico, como hasta el día en que se canceló (sin sus vueltas no completadas posteriores); su nombre queda libre para otra tarea. Lo que queda de la US-40 (backlog) es el estado **Cancelada** de la vuelta en curso y ver en el histórico que la tarea está cancelada. Recuperarla es la US-45.*
 
 ### US-33 · Añadir una tarea (Must have)
 Como usuario,
@@ -422,7 +422,7 @@ Como usuario,
 quiero que al cancelar una tarea su vuelta en curso y todas las anteriores sigan en el histórico,
 para no perder lo que hice.
 - Al cancelar una tarea, su vuelta en curso se cierra con el estado **Cancelada** y aparece en el histórico.
-- Las vueltas anteriores de esa tarea siguen en el histórico, con su estado.
+- Las vueltas anteriores de esa tarea siguen en el histórico, con su estado (ya lo hace la US-32).
 - En el histórico se ve que esa tarea está cancelada.
 
 *Depende de la US-31 y de la US-32.*
