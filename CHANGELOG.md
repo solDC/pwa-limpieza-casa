@@ -6,6 +6,10 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29
+
+El MVP terminado: entrar, las tareas de la casa con sus frecuencias y partes, marcarlas, cambiarlas y el histórico; más el rediseño «Hogar tranquilo» y cambiar la frecuencia de una tarea (US-53), la primera historia del MMP.
+
 ### Added
 - **US-53 · Cambiar cada cuánto toca una tarea** (#93). El menú de cada tarea (los tres puntos) tiene «Cambiar frecuencia», que abre en la tarjeta las cuatro frecuencias, con la que tiene elegida y lo que pide cada una, como al crearla: los días, el primer finde de las de cada 15 días o la fecha opcional al pasar a puntual. Así una tarea se adapta cuando cambia cómo se hace, también si solo cambia el número de días.
   - La frecuencia nueva empieza sin retraso, como una tarea nueva (US-48). En las de cada N días, la próxima toca N días después de la última vez que se hizo; si ese día ya ha pasado, o nunca se ha hecho, toca hoy. Para otro día, «Cambiar fecha» (US-41). Lo de la frecuencia de antes se quita: el finde al que se movió (US-42), la fecha de una puntual o el día elegido para la próxima vez.
