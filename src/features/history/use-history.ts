@@ -46,66 +46,81 @@ export function useHistory(today: LocalDate) {
   const periods = useRef<FrequencyPeriod[]>([])
   const pages = useRef(0)
   const mounted = useRef(true)
-  // US-32 y US-43 · Al deshacer algo en el histórico, se vuelve a cargar (desde las últimas 4 semanas).
-  const [version, setVersion] = useState(0)
+  // Cada carga (la primera y cada recarga al deshacer algo, US-32 y US-43) tiene su número: lo
+  // que llega de una carga o de un «Ver más» anteriores se descarta, aunque llegue tarde.
+  const generation = useRef(0)
+
+  // Carga las últimas 4 semanas. Se cumple cuando ha llegado (o ha fallado).
+  async function load(): Promise<void> {
+    const current = ++generation.current
+    const isCurrent = () => mounted.current && current === generation.current
+    const { from, to } = historyPage(openedOn, 0)
+    try {
+      const [loadedTasks, { rounds, parts }, loadedPeriods] = await Promise.all([
+        listTasks({ includeCancelled: true }),
+        listHistory(from, to),
+        listFrequencyPeriods(),
+      ])
+      if (!isCurrent()) return
+      tasks.current = loadedTasks
+      periods.current = loadedPeriods
+      pages.current = 1
+      setState({
+        status: 'loaded',
+        days: historyDays(loadedTasks, rounds, parts, from, to, openedOn, loadedPeriods),
+        weeks: HISTORY_PAGE_DAYS / 7,
+        hasMore: hasOlderHistory(loadedTasks, from),
+        loadingMore: false,
+        moreError: null,
+      })
+    } catch (error) {
+      if (isCurrent()) setState({ status: 'error', error: errorCode(error, 'historyLoad') })
+    }
+  }
 
   useEffect(() => {
     mounted.current = true
-    const { from, to } = historyPage(openedOn, 0)
-    Promise.all([listTasks({ includeCancelled: true }), listHistory(from, to), listFrequencyPeriods()])
-      .then(([loadedTasks, { rounds, parts }, loadedPeriods]) => {
-        if (!mounted.current) return
-        tasks.current = loadedTasks
-        periods.current = loadedPeriods
-        pages.current = 1
-        setState({
-          status: 'loaded',
-          days: historyDays(loadedTasks, rounds, parts, from, to, openedOn, loadedPeriods),
-          weeks: HISTORY_PAGE_DAYS / 7,
-          hasMore: hasOlderHistory(loadedTasks, from),
-          loadingMore: false,
-          moreError: null,
-        })
-      })
-      .catch((error: unknown) => {
-        if (mounted.current) setState({ status: 'error', error: errorCode(error, 'historyLoad') })
-      })
+    load()
     return () => {
       mounted.current = false
     }
-  }, [openedOn, version])
+    // Solo al abrirlo (load usa openedOn, que no cambia).
+  }, [openedOn])
 
   function loadMore() {
     if (state.status !== 'loaded' || state.loadingMore) return
+    const current = generation.current
+    const isCurrent = () => mounted.current && current === generation.current
     const { from, to } = historyPage(openedOn, pages.current)
     setState({ ...state, loadingMore: true, moreError: null })
     listHistory(from, to)
       .then(({ rounds, parts }) => {
-        if (!mounted.current) return
+        if (!isCurrent()) return
         pages.current += 1
         const older = historyDays(tasks.current, rounds, parts, from, to, openedOn, periods.current)
-        setState((current) =>
-          current.status === 'loaded'
+        setState((previous) =>
+          previous.status === 'loaded'
             ? {
-                ...current,
-                days: [...current.days, ...older],
-                weeks: current.weeks + HISTORY_PAGE_DAYS / 7,
+                ...previous,
+                days: [...previous.days, ...older],
+                weeks: previous.weeks + HISTORY_PAGE_DAYS / 7,
                 hasMore: hasOlderHistory(tasks.current, from),
                 loadingMore: false,
                 loadedMore: { firstDay: older[0]?.day ?? null },
               }
-            : current,
+            : previous,
         )
       })
       .catch((error: unknown) => {
-        if (!mounted.current) return
-        setState((current) =>
-          current.status === 'loaded'
-            ? { ...current, loadingMore: false, moreError: errorCode(error, 'historyLoad') }
-            : current,
+        if (!isCurrent()) return
+        setState((previous) =>
+          previous.status === 'loaded'
+            ? { ...previous, loadingMore: false, moreError: errorCode(error, 'historyLoad') }
+            : previous,
         )
       })
   }
 
-  return { state, openedOn, loadMore, reload: () => setVersion((current) => current + 1) }
+  // `reload`: al deshacer algo (US-32 y US-43), se vuelve a cargar desde las últimas 4 semanas.
+  return { state, openedOn, loadMore, reload: load }
 }

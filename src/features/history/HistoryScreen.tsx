@@ -17,27 +17,30 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
   const { language, t } = useLanguage()
   const today = useToday()
   const { state, openedOn, loadMore, reload } = useHistory(today)
-  // Qué tarea se está recuperando y, si ha fallado, cuál y por qué.
-  const [restoring, setRestoring] = useState<string | null>(null)
-  const [restoreError, setRestoreError] = useState<{ taskId: string; error: ErrorCode } | null>(null)
+  // Qué tarea se está deshaciendo y, si ha fallado, por qué. El aviso sale bajo el título, porque
+  // la entrada puede desaparecer al volver a cargar.
+  const [undoing, setUndoing] = useState<string | null>(null)
+  const [undoError, setUndoError] = useState<ErrorCode | null>(null)
 
-  async function handleRestore(taskId: string) {
-    setRestoring(taskId)
-    setRestoreError(null)
+  async function handleUndo(taskId: string, action: () => Promise<void>) {
+    setUndoing(taskId)
+    setUndoError(null)
     try {
-      await restoreTask(taskId)
-      reload()
+      await action()
       onTasksChanged()
-      // El foco, al título: la cancelación deshecha sale del histórico.
-      headingRef.current?.focus({ preventScroll: true })
+      // Los botones siguen desactivados hasta que llega el histórico nuevo, para no pulsar dos
+      // veces lo que ya se ha deshecho.
+      await reload()
     } catch (error) {
-      setRestoreError({ taskId, error: errorCode(error, 'saveFailed') })
+      setUndoError(errorCode(error, 'saveFailed'))
       if (error instanceof StaleTaskError) {
-        reload()
         onTasksChanged()
+        await reload()
       }
     } finally {
-      setRestoring(null)
+      setUndoing(null)
+      // El foco, al título: lo deshecho sale del histórico, y el aviso (si falla) está debajo.
+      headingRef.current?.focus({ preventScroll: true })
     }
   }
 
@@ -63,6 +66,7 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
         {t.history.title}
       </h2>
       <p className="muted history-range">{t.history.range(state.status === 'loaded' ? state.weeks : 4)}</p>
+      {undoError && <ErrorMessage>{t.errors[undoError]}</ErrorMessage>}
 
       {state.status === 'loading' && <p className="muted">{t.history.loading}</p>}
       {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}
@@ -92,13 +96,12 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                         type="button"
                         className="button-secondary history-undo"
                         aria-label={t.history.restoreLabel(taskDisplayName(task, language))}
-                        onClick={() => handleRestore(task.id)}
-                        disabled={restoring !== null}
+                        onClick={() => handleUndo(task.id, () => restoreTask(task.id))}
+                        disabled={undoing !== null}
                       >
-                        {restoring === task.id ? t.history.undoing : t.history.undo}
+                        {undoing === task.id ? t.history.undoing : t.history.undo}
                       </button>
                     )}
-                    {restore && restoreError?.taskId === task.id && <ErrorMessage>{t.errors[restoreError.error]}</ErrorMessage>}
                   </li>
                 ))}
               </ul>
