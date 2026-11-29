@@ -240,6 +240,17 @@ describe('US-32 · las tareas canceladas', () => {
   })
 })
 
+describe('US-43 · en una tarea cancelada', () => {
+  it('su última vuelta completada no se puede deshacer (la cancelación sí)', () => {
+    const cancelled: HistoryTask = { ...interval, lastCompletedOn: '2026-11-20', cancelledOn: '2026-11-22' }
+    const result = days([cancelled], [{ taskId: 'interval', startsOn: '2026-11-18', completedOn: '2026-11-20' }])
+    expect(result).toEqual([
+      { day: '2026-11-22', entries: [{ task: cancelled, outcome: { status: 'cancelled' }, restore: true }] },
+      { day: '2026-11-20', entries: [{ task: cancelled, outcome: { status: 'completed' } }] },
+    ])
+  })
+})
+
 describe('US-32 · el día en que se cancela una tarea', () => {
   it('sale como «Cancelada», y se puede deshacer', () => {
     const cancelled: HistoryTask = { ...interval, cancelledOn: '2026-11-22' }

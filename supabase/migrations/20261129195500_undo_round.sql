@@ -2,12 +2,17 @@
 --
 -- Una tarea marcada como hecha por error se deshace desde el histórico con la función
 -- undo_round: borra su última vuelta completada (task_rounds) y las partes que se marcaron el
--- día en que se terminó (task_part_completions); las de días anteriores siguen hechas. La
+-- último día en que se marcó alguna (task_part_completions): normalmente, el día en que se
+-- terminó; si se terminó al quitar partes (US-51), el día anterior en que se marcaron. Las de
+-- días anteriores siguen hechas. Así la vuelta nunca se queda con todas sus partes hechas sin
+-- estar terminada. La
 -- tarea vuelve a estar como antes de marcarla: en «Qué toca», con su «Toca:» de antes; una
 -- puntual vuelve a salir.
 --
 -- Solo la última vuelta de cada tarea: deshacer una anterior cambiaría cuándo tocan las
--- siguientes. No en una tarea cancelada (US-32): ya no sale en «Qué toca».
+-- siguientes. No en una tarea cancelada (US-32): ya no sale en «Qué toca». Una puntual que vuelve
+-- a la lista no puede llamarse como otra que ya está (US-54): si ya hay otra con su nombre, no se
+-- deshace.
 --
 -- El día elegido para la próxima vez de una de cada N días (US-41) no vuelve: se borró al
 -- marcarla (…_interval_next_due_on.sql). Toca otra vez según la última vez que se hizo.
@@ -22,6 +27,7 @@
 -- - 42501: la tarea no existe o es de otro hogar.
 -- - 22023: la tarea está cancelada, o esa vuelta no está completada o no es la última (ha
 --   cambiado en otro dispositivo).
+-- - 23505: es una puntual y ya hay otra tarea en la lista con su nombre.
 create function public.undo_round(target_task_id uuid, round_starts_on date)
 returns void
 language plpgsql
@@ -59,10 +65,18 @@ begin
     raise exception using errcode = '22023', message = 'Esa vuelta no es la última completada.';
   end if;
 
+  -- Una puntual hecha deja libre su nombre: al volver a la lista, tiene que seguir libre.
+  if target.frequency = 'one_off' and round.starts_on is null then
+    perform public.check_task_name_free(target.household_id, target.name, target.id);
+  end if;
+
   delete from public.task_part_completions c
   where c.task_id = target_task_id
     and c.starts_on is not distinct from round_starts_on
-    and c.completed_on = round.completed_on;
+    and c.completed_on = (
+      select max(done.completed_on) from public.task_part_completions done
+      where done.task_id = target_task_id and done.starts_on is not distinct from round_starts_on
+    );
 
   delete from public.task_rounds where id = round.id;
 end;

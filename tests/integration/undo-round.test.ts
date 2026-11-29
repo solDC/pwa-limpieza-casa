@@ -106,6 +106,44 @@ describe('US-43 · deshacer una tarea marcada como hecha', () => {
     expect(left.parts).toEqual([left.kitchen])
   })
 
+  it('una puntual no vuelve a la lista si ya hay otra tarea con su nombre', async () => {
+    await expect(
+      asUser(db, ana, async (query) => {
+        const id = await taskId(query, 'Cepillar suelo')
+        await query('insert into public.task_rounds (household_id, task_id) values ($1, $2)', [anaHousehold, id])
+        await query(`select public.create_task($1, 'Cepillar suelo', 'one_off', null, null, '{}', '{}')`, [anaHousehold])
+        await undo(query, id, null)
+      }),
+    ).rejects.toMatchObject({ code: '23505' })
+  })
+
+  it('si la vuelta se terminó al quitar una parte (US-51), quedan sin hacer las del último día en que se marcaron', async () => {
+    const left = await asUser(db, ana, async (query) => {
+      const id = await taskId(query, 'Superficies')
+      await asAdmin(query, `update public.tasks set frequency = 'interval', interval_days = 7, created_on = created_on - 5 where id = $1`, [id])
+      const { rows: parts } = await query('select id, weight from public.task_parts where task_id = $1 order by position', [id])
+      const startsOn = await day(-5)
+      // Cocina y Salón, ayer; hoy se quita Dormitorio y la vuelta queda terminada.
+      for (const part of parts.slice(0, 2)) {
+        await asAdmin(
+          query,
+          `insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by, completed_on)
+           values ($1, $2, $3, $4, null, (now() at time zone 'Europe/Madrid')::date - 1)`,
+          [anaHousehold, id, part.id, startsOn],
+        )
+      }
+      await query(
+        `select public.set_task_parts($1, $2, $3, $4, '{}', '{}', $5, null)`,
+        [id, parts.map((part) => part.id), [parts[0].id, parts[1].id], [50, 50], startsOn],
+      )
+      expect(await roundsOf(query, id)).toEqual([startsOn])
+      await undo(query, id, startsOn)
+      const done = await query('select count(*)::int as done from public.task_part_completions where task_id = $1', [id])
+      return { rounds: await roundsOf(query, id), done: done.rows[0].done }
+    })
+    expect(left).toEqual({ rounds: [], done: 0 })
+  })
+
   it('no una vuelta que no es la última, ni una que no está completada, ni en una tarea cancelada', async () => {
     const [tenDaysAgo, today] = [await day(-10), await day()]
     await expect(

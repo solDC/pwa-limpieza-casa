@@ -323,3 +323,31 @@ export async function addOneOffPartCompletion(email: string, taskName: string, p
     await db.end()
   }
 }
+
+/**
+ * US-43 · Pasa una tarea con partes a «cada 7 días» y apunta una de sus partes hecha hace unos
+ * días, en su vuelta en curso (la que empieza el día en que se creó: nunca se ha hecho). Así se
+ * puede probar que al deshacer la vuelta esa parte, de un día anterior, sigue hecha.
+ */
+export async function makeIntervalWithPartDoneDaysAgo(email: string, taskName: string, partName: string, daysAgo: number) {
+  const db = new pg.Client({ connectionString })
+  await db.connect()
+  try {
+    const { rowCount } = await db.query(
+      `with target as (
+         update public.tasks t set frequency = 'interval', interval_days = 7, biweekly_start_on = null, weekly_start_on = null
+         from public.household_members m
+         join auth.users u on u.id = m.user_id
+         where m.household_id = t.household_id and u.email = $1 and t.name = $2
+         returning t.id, t.household_id, t.created_on
+       )
+       insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by, completed_on)
+       select target.household_id, target.id, p.id, target.created_on, null, (now() at time zone 'Europe/Madrid')::date - $4::int
+       from target join public.task_parts p on p.task_id = target.id and p.name = $3`,
+      [email, taskName, partName, daysAgo],
+    )
+    if (rowCount !== 1) throw new Error(`No se ha encontrado la parte «${partName}» de «${taskName}» de ${email}`)
+  } finally {
+    await db.end()
+  }
+}
