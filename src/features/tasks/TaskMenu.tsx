@@ -6,12 +6,12 @@ import { useDismissable } from '../../hooks/use-dismissable'
 import { useLanguage } from '../../i18n/language-context'
 
 /** Los formularios que se abren desde el menú de una tarea. */
-export type TaskForm = 'dueOn' | 'frequency' | 'name' | 'parts'
+export type TaskForm = 'dueOn' | 'frequency' | 'name' | 'parts' | 'cancel'
 
 /**
  * El menú de tres puntos de una tarea: «Poner fecha» o «Cambiar fecha» (US-38 y US-41), o
  * «Mover a otro finde» (US-42); «Cambiar frecuencia» (US-53), «Cambiar nombre» (US-54) y
- * «Añadir partes» o «Cambiar partes» (US-51). Flota sobre la lista y se cierra al elegir, con
+ * «Añadir partes» o «Cambiar partes» (US-51), y al final, aparte, «Cancelar tarea» (US-32). Flota sobre la lista y se cierra al elegir, con
  * Escape, al tocar fuera, al salir con Tab y al pasar al histórico (`active`).
  */
 export function TaskMenu({
@@ -109,6 +109,10 @@ export function TaskMenu({
         >
           <LineIcon name="list" />
           {hasParts ? t.tasks.editParts : t.tasks.addParts}
+        </button>
+        <button type="button" className="task-menu-danger" aria-label={t.tasks.cancelTaskLabel(name)} onClick={() => choose('cancel')}>
+          <LineIcon name="cross" />
+          {t.tasks.cancelTask}
         </button>
       </div>
     </div>

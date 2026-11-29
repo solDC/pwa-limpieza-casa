@@ -49,14 +49,14 @@ Lo que viene después del MVP. Las «Nice to have» están descritas más abajo,
 
 | ID | Historia | Prioridad | Estado | Issue |
 |---|---|---|---|---|
-| US-32 | Cancelar una tarea | Nice to have | Pendiente | [#41](https://github.com/solDC/pwa-limpieza-casa/issues/41) |
+| US-32 | Cancelar una tarea | Must have | Hecha | [#41](https://github.com/solDC/pwa-limpieza-casa/issues/41) |
 | US-46 | Marcar como hecha en un día anterior | Nice to have | Pendiente | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
 | US-53 | Cambiar cada cuánto toca una tarea | Must have | Hecha | [#93](https://github.com/solDC/pwa-limpieza-casa/issues/93) |
 | US-55 | La lista se pone al día al volver a la app | Nice to have | Pendiente | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
 | US-56 | Volver con el botón atrás | Must have | Pendiente | [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106) |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Pendiente | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
 | US-43 | Deshacer una tarea marcada como hecha | Must have | Hecha | [#62](https://github.com/solDC/pwa-limpieza-casa/issues/62) |
-| US-44 | Deshacer una parte marcada como hecha | Backlog | Pendiente | [#63](https://github.com/solDC/pwa-limpieza-casa/issues/63) |
+| US-44 | Deshacer una parte marcada como hecha | Must have | Hecha | [#63](https://github.com/solDC/pwa-limpieza-casa/issues/63) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
 | US-49 | Saltarse una vuelta | Backlog | Pendiente | [#72](https://github.com/solDC/pwa-limpieza-casa/issues/72) |
@@ -200,16 +200,17 @@ para avanzar poco a poco y que la app sepa cuánto llevo.
 - Al marcar todas las partes, la vuelta queda completada.
 - Si falla el guardado, la app lo dice y no muestra la parte como hecha.
 
-*Depende de la US-30. Las partes salen plegadas bajo la barra de progreso, y se abren al pulsarla. Cada parte tiene su botón «Marcar»; hecha, el botón pasa a «Hecha», desactivado (será el de deshacer). Las tareas con partes se marcan enteras con «Marcar todo como hecho», que marca las partes que faltan. Una vuelta que se queda a medias no se arrastra: la siguiente empieza con todo por hacer. Deshacer una parte es la US-44.*
+*Depende de la US-30. Las partes salen plegadas bajo la barra de progreso, y se abren al pulsarla. Cada parte tiene su botón «Marcar»; hecha, dice «✓ Hecha» y tiene «Deshacer» (US-44). Las tareas con partes se marcan enteras con «Marcar todo como hecho», que marca las partes que faltan. Una vuelta que se queda a medias no se arrastra: la siguiente empieza con todo por hacer.*
 
-### US-32 · Cancelar una tarea (Nice to have)
+### US-32 · Cancelar una tarea (Must have)
 Como usuario,
 quiero cancelar una tarea que ya no hago,
 para que deje de aparecer sin perder su histórico.
 - La app pide confirmación antes de cancelar.
 - Una tarea cancelada deja de aparecer en «Qué toca».
+- En el histórico, la tarea sale como «Cancelada» el día en que se canceló, con «Deshacer»: al deshacerlo, vuelve a «Qué toca» como estaba.
 
-*Que su histórico siga viéndose es la US-40 (backlog).*
+*Se decidió al implementarla: «Cancelar tarea» va al final del menú de tres puntos, y la confirmación se abre en la tarjeta, con el foco en «No». Las vueltas pasadas de una tarea cancelada siguen en el histórico, como hasta el día en que se canceló (sin sus vueltas no completadas posteriores; si la vuelta en curso tenía partes hechas, sale como Parcial al acabar su plazo, hasta que la US-40 le dé el estado Cancelada); su nombre queda libre para otra tarea. El tercer criterio se añadió al probarla, a petición de Sol: «Deshacer» no se puede si ya hay otra tarea en la lista con su nombre (lo dice), y las vueltas que no se hicieron mientras estuvo cancelada cuentan como no hechas. Lo que queda de la US-40 (backlog) es el estado **Cancelada** de la vuelta en curso; de la US-45, ver todas las canceladas y recuperar cualquiera, aunque se cancelara hace tiempo.*
 
 ### US-33 · Añadir una tarea (Must have)
 Como usuario,
@@ -375,7 +376,7 @@ Las historias US-04 a US-25 eran del MVP original, más amplio. Así quedan con 
 
 ## Backlog
 
-Para una versión futura. La US-35 (el rediseño) y la US-57 (el icono) ya están hechas: se quedan aquí con su texto.
+Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasan al MMP como Must have.
 
 ### US-35 · Épica: Rediseño de la interfaz · [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44)
 Como usuario,
@@ -422,8 +423,8 @@ Como usuario,
 quiero que al cancelar una tarea su vuelta en curso y todas las anteriores sigan en el histórico,
 para no perder lo que hice.
 - Al cancelar una tarea, su vuelta en curso se cierra con el estado **Cancelada** y aparece en el histórico.
-- Las vueltas anteriores de esa tarea siguen en el histórico, con su estado.
-- En el histórico se ve que esa tarea está cancelada.
+- Las vueltas anteriores de esa tarea siguen en el histórico, con su estado (ya lo hace la US-32).
+- En el histórico se ve que esa tarea está cancelada (ya lo hace la US-32: «Cancelada» el día en que se canceló).
 
 *Depende de la US-31 y de la US-32.*
 
@@ -438,16 +439,15 @@ para que la app no crea que la he limpiado.
 
 *Depende de la US-31. Solo la última vuelta de cada tarea: deshacer una anterior cambiaría cuándo tocan las siguientes. No en una tarea cancelada (US-32). Una parte de la vuelta en curso se deshace en «Qué toca» (US-44). Se decidió al implementarla: el día elegido para la próxima vez de una de cada N días (US-41) no vuelve al deshacer, porque se borra al marcarla; toca otra vez según la última vez que se hizo.*
 
-### US-44 · Deshacer una parte marcada como hecha · [#63](https://github.com/solDC/pwa-limpieza-casa/issues/63)
+### US-44 · Deshacer una parte marcada como hecha (Must have) · [#63](https://github.com/solDC/pwa-limpieza-casa/issues/63)
 Como usuario,
 quiero deshacer una parte que he marcado como hecha por error,
 para que el progreso de la vuelta sea el real.
-- Una parte hecha de la vuelta en curso tiene un botón «Deshacer».
+- En «Qué toca», una parte hecha de la vuelta en curso tiene un botón «Deshacer», junto a «✓ Hecha».
 - Al deshacer, la parte vuelve a estar sin hacer y el progreso de la vuelta baja su peso.
-- Si la vuelta estaba completada por tener todas las partes hechas, al deshacer una deja de estarlo.
 - Si falla el guardado, la app lo dice y la parte sigue como hecha.
 
-*Depende de la US-39.*
+*Depende de la US-39. Se decidió al implementarla: solo se deshacen partes de una vuelta abierta (sin terminar y con plazo). Una vuelta completada ya no se ve en «Qué toca» (la tarjeta pasa a la siguiente): se deshace entera desde el histórico (US-43). Antes, este criterio decía «si la vuelta estaba completada por tener todas las partes hechas, al deshacer una deja de estarlo».*
 
 ### US-45 · Recuperar una tarea cancelada · [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64)
 Como usuario,
@@ -458,7 +458,7 @@ para volver a hacerla sin crearla de nuevo.
 - Su próxima vuelta se calcula como si se acabara de crear: las de «cada N días», desde el día en que se recupera.
 - Si falla el guardado, la app lo dice y la tarea sigue cancelada.
 
-*Depende de la US-32.*
+*Depende de la US-32, que ya deja deshacer la cancelación desde el histórico, el día en que se canceló.*
 
 ### US-47 · Avisos de error visibles · [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67)
 Como usuario de la app en el móvil,

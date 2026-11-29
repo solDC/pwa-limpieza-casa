@@ -46,13 +46,13 @@ export function useHistory(today: LocalDate) {
   const periods = useRef<FrequencyPeriod[]>([])
   const pages = useRef(0)
   const mounted = useRef(true)
-  // US-43 · Al deshacer una vuelta, el histórico se vuelve a cargar (desde las últimas 4 semanas).
+  // US-32 y US-43 · Al deshacer algo en el histórico, se vuelve a cargar (desde las últimas 4 semanas).
   const [version, setVersion] = useState(0)
 
   useEffect(() => {
     mounted.current = true
     const { from, to } = historyPage(openedOn, 0)
-    Promise.all([listTasks(), listHistory(from, to), listFrequencyPeriods()])
+    Promise.all([listTasks({ includeCancelled: true }), listHistory(from, to), listFrequencyPeriods()])
       .then(([loadedTasks, { rounds, parts }, loadedPeriods]) => {
         if (!mounted.current) return
         tasks.current = loadedTasks

@@ -12,6 +12,15 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
   - El día elegido para la próxima vez de una de cada N días (US-41) no vuelve: se borra al marcarla, y toca otra vez según la última vez que se hizo.
   - Si falla el guardado, lo dice y la vuelta sigue completada; si ya se había deshecho en otro dispositivo, el histórico y «Qué toca» se ponen al día.
   - **En la base de datos** (migración nueva): la función `undo_round`, que borra la última vuelta completada de una tarea del hogar del usuario (no cancelada) y sus partes marcadas ese día. La app sigue sin poder borrar directamente en `task_rounds` ni en `task_part_completions`.
+- **US-32 · Cancelar una tarea** (#41). El menú de tres puntos de cada tarea tiene, al final, «Cancelar tarea». Pide confirmación en la tarjeta («¿Cancelar «Baño»? Dejará de salir en «Qué toca»…», con el foco en «No») y, al confirmar, la tarea deja de salir en «Qué toca». Así una tarea que ya no se hace deja de molestar sin perder lo hecho.
+  - No se borra: lo que ya se hizo sigue en el histórico, con sus vueltas hasta el día en que se canceló. Su nombre queda libre para otra tarea.
+  - **En el histórico**, la tarea sale como «Cancelada» el día en que se canceló, con «Deshacer»: vuelve a «Qué toca» como estaba (salvo que ya haya otra tarea con su nombre, y entonces lo dice). Así una cancelación por error tiene arreglo.
+  - Si ya estaba cancelada en otro dispositivo, la lista se pone al día (y la tarea desaparece). Si falla el guardado, lo dice y la tarea sigue.
+  - **En la base de datos** (migración nueva): la función `restore_task`, que deshace la cancelación, y la función `cancel_task`, que pone `cancelled_on` (hoy en Madrid) en una tarea no cancelada del hogar del usuario. La columna existía desde el principio; la app sigue sin poder escribir en `tasks` directamente.
+- **US-44 · Deshacer una parte marcada como hecha** (#63). En «Qué toca», una parte hecha de la vuelta en curso dice «✓ Hecha» y tiene «Deshacer». Al deshacerla, vuelve a estar sin hacer y el progreso de la vuelta baja su peso. Así, una parte marcada por error no cuenta.
+  - Solo en una vuelta abierta (sin terminar y con plazo): las vueltas pasadas conservan sus partes hechas y su %, y una vuelta completada se deshará entera desde el histórico (US-43).
+  - Si en otro dispositivo ya se ha deshecho (o se ha terminado la vuelta), la app lo dice y vuelve a cargar la lista. Si falla el guardado, lo dice y la parte sigue hecha.
+  - **En la base de datos** (migración nueva): la función `undo_part_completion`, que borra una parte hecha de una vuelta abierta de una tarea del hogar del usuario. La app sigue sin poder borrar directamente en `task_part_completions`.
 
 ## [0.2.0] - 2026-11-29
 

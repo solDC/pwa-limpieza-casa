@@ -8,7 +8,7 @@ import { roundProgress } from '../../domain/progress'
 import type { TaskRename } from '../../domain/rename-task'
 import { describeFrequency, taskDisplayName, type Frequency, type LocalDate, type Task } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
-import { AlreadyDoneError, completeParts, completeTask } from '../../storage/tasks'
+import { AlreadyDoneError, completeParts, completeTask, StalePartsError, StaleTaskError, undoPartCompletion } from '../../storage/tasks'
 import { TaskFormSlot } from './TaskFormSlot'
 import { TaskMenu, type TaskForm } from './TaskMenu'
 import { TaskPartsPanel } from './TaskPartsPanel'
@@ -26,11 +26,13 @@ export function TaskItem({
   today,
   onCompleted,
   onPartsDone,
+  onPartUndone,
   onDueOnChanged,
   onMovedWeekend,
   onRenamed,
   onPartsChanged,
   onFrequencyChanged,
+  onCancelled,
   onStale,
 }: {
   task: Task
@@ -43,6 +45,8 @@ export function TaskItem({
   onCompleted: (taskId: string, completedOn: LocalDate) => void
   /** Se han marcado esas partes en la vuelta (ya guardadas). */
   onPartsDone: (taskId: string, round: Round, partIds: string[], completedOn: LocalDate) => void
+  /** Se ha deshecho esa parte hecha en la vuelta (ya guardado, US-44). */
+  onPartUndone: (taskId: string, round: Round, partId: string) => void
   /**
    * Se ha puesto, cambiado o quitado la fecha de una puntual, o se ha cambiado cuándo toca la
    * próxima vez una de cada N días (ya guardada).
@@ -62,6 +66,8 @@ export function TaskItem({
    * qué día cuenta, si toca hoy, la última vez y adónde han pasado las partes hechas (US-53).
    */
   onFrequencyChanged: (taskId: string, frequency: Frequency, saved: FrequencyChangeSaved) => void
+  /** Se ha cancelado la tarea (ya guardado, US-32): sale de la lista. */
+  onCancelled: (taskId: string) => void
   /** La lista no está al día (se marcó en otro dispositivo): hay que volver a cargarla. */
   onStale: () => void
 }) {
@@ -80,7 +86,7 @@ export function TaskItem({
       await action()
     } catch (saveError) {
       setError(errorCode(saveError, 'saveFailed'))
-      if (saveError instanceof AlreadyDoneError) onStale()
+      if (saveError instanceof AlreadyDoneError || saveError instanceof StalePartsError || saveError instanceof StaleTaskError) onStale()
     } finally {
       setSavingTarget(null)
     }
@@ -96,16 +102,32 @@ export function TaskItem({
       onPartsDone(task.id, round, partIds, await completeParts(task, round, partIds))
       focusNext.current = true
     })
+  // US-44 · Al deshacer una parte, el foco pasa a su «Marcar», que sale en lugar de «Deshacer».
+  const handleUndo = (partId: string) =>
+    save(`undo-${partId}`, async () => {
+      await undoPartCompletion(task.id, round, partId)
+      onPartUndone(task.id, round, partId)
+      focusAfterUndo.current = partId
+    })
 
   // Al marcar una parte, su botón desaparece. Para que el foco no se pierda (teclado y
-  // lectores de pantalla), pasa a la primera parte por hacer o, si ya no queda ninguna, al
-  // nombre de la tarea.
+  // lectores de pantalla), pasa a la primera parte por hacer (no a un «Deshacer») o, si ya no
+  // queda ninguna, al nombre de la tarea.
   const card = useRef<HTMLLIElement>(null)
   const focusNext = useRef(false)
+  const focusAfterUndo = useRef<string | null>(null)
   useEffect(() => {
-    if (!focusNext.current || saving) return
+    if (saving) return
+    if (focusAfterUndo.current !== null) {
+      const partId = focusAfterUndo.current
+      focusAfterUndo.current = null
+      const markButton = card.current?.querySelector<HTMLElement>(`[data-part="${partId}"] button:not(:disabled)`)
+      ;(markButton ?? card.current?.querySelector<HTMLElement>('h3'))?.focus()
+      return
+    }
+    if (!focusNext.current) return
     focusNext.current = false
-    const next = card.current?.querySelector<HTMLElement>('.parts button:not(:disabled)') ?? card.current?.querySelector('h3')
+    const next = card.current?.querySelector<HTMLElement>('.parts button:not(:disabled):not(.part-undo)') ?? card.current?.querySelector('h3')
     next?.focus()
   }, [saving, task.partCompletions])
 
@@ -131,7 +153,7 @@ export function TaskItem({
   const { frequency } = task
 
   return (
-    <li className="card task-card" ref={card}>
+    <li className="card task-card" ref={card} data-task={task.id}>
       <div className="task-heading">
         <h3 tabIndex={-1}>{name}</h3>
         <TaskMenu
@@ -169,6 +191,7 @@ export function TaskItem({
           saving={saving}
           savingTarget={savingTarget}
           onMark={handlePartsDone}
+          onUndo={handleUndo}
         />
       )}
       {error && <ErrorMessage>{t.errors[error]}</ErrorMessage>}
@@ -185,6 +208,7 @@ export function TaskItem({
           onFrequencyChanged={(changed, saved) => onFrequencyChanged(task.id, changed, saved)}
           onRenamed={(rename) => onRenamed(task.id, rename)}
           onPartsChanged={(change, newPartIds, completedOn) => onPartsChanged(task.id, change, newPartIds, completedOn)}
+          onCancelled={() => onCancelled(task.id)}
           onClose={closeForm}
           onStale={onStale}
         />

@@ -17,11 +17,9 @@ function markPart(page: Page, taskName: string, part: string) {
   return task(page, taskName).getByRole('button', { name: `Marcar ${part} como hecha` })
 }
 
-/** El botón desactivado «Hecha» de una parte ya hecha. */
+/** «✓ Hecha» de una parte ya hecha (junto a su «Deshacer», US-44). */
 function doneMark(page: Page, taskName: string, part: string) {
-  return taskParts(task(page, taskName))
-    .filter({ hasText: part })
-    .getByRole('button', { name: 'Hecha', exact: true, disabled: true })
+  return taskParts(task(page, taskName)).filter({ hasText: part }).getByText('Hecha', { exact: true })
 }
 
 function markAll(page: Page, taskName: string) {
@@ -77,9 +75,9 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
     await expect(surfaces).toContainText('Llevas 50 %')
     await expect(taskParts(surfaces)).toContainText(['Cocina 50 %', 'Salón 25 %', 'Dormitorio 25 %'])
-    // La parte hecha lo dice con un botón desactivado, «Hecha» (será el de deshacer, US-44),
-    // y ya no se puede marcar; las otras, sí, con «Marcar».
-    await expect(doneMark(page, 'Superficies', 'Cocina')).toBeDisabled()
+    // La parte hecha lo dice, «✓ Hecha» (con «Deshacer», US-44), y ya no se puede marcar; las
+    // otras, sí, con «Marcar».
+    await expect(doneMark(page, 'Superficies', 'Cocina')).toBeVisible()
     await expect(markPart(page, 'Superficies', 'Cocina')).toHaveCount(0)
     await expect(markPart(page, 'Superficies', 'Salón')).toHaveText('Marcar')
     await expect(doneMark(page, 'Superficies', 'Salón')).toHaveCount(0)
@@ -87,7 +85,7 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
     await page.reload()
     await expect(surfaces).toContainText('Llevas 50 %')
     await openTaskParts(task(page, 'Superficies'))
-    await expect(doneMark(page, 'Superficies', 'Cocina')).toBeDisabled()
+    await expect(doneMark(page, 'Superficies', 'Cocina')).toBeVisible()
 
     await markPart(page, 'Superficies', 'Dormitorio').click()
     await expect(surfaces).toContainText('Llevas 75 %')
@@ -330,8 +328,8 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
     await page.reload()
     await expect(surfaces).toContainText('Llevas 75 %')
     await openTaskParts(task(page, 'Superficies'))
-    await expect(doneMark(page, 'Superficies', 'Cocina')).toBeDisabled()
-    await expect(doneMark(page, 'Superficies', 'Dormitorio')).toBeDisabled()
+    await expect(doneMark(page, 'Superficies', 'Cocina')).toBeVisible()
+    await expect(doneMark(page, 'Superficies', 'Dormitorio')).toBeVisible()
     await expect(markPart(page, 'Superficies', 'Salón')).toBeEnabled()
   })
 
@@ -352,9 +350,8 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
       await expect(surfaces).toContainText('50 % done')
       await expect(taskParts(surfaces)).toContainText(['Kitchen 50 %', 'Living room 25 %', 'Bedroom 25 %'])
-      await expect(
-        taskParts(surfaces).first().getByRole('button', { name: 'Done', exact: true, disabled: true }),
-      ).toBeVisible()
+      await expect(taskParts(surfaces).first().getByText('Done', { exact: true })).toBeVisible()
+      await expect(surfaces.getByRole('button', { name: 'Undo Kitchen' })).toHaveText('Undo')
       await expect(surfaces.getByRole('button', { name: 'Mark Living room as done' })).toHaveText('Mark')
       await expect(surfaces.getByRole('button', { name: 'Mark all as done' })).toBeVisible()
     })

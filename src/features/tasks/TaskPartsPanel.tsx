@@ -6,8 +6,8 @@ import { useLanguage } from '../../i18n/language-context'
 
 /**
  * US-39 · Las partes de una tarea en su tarjeta: la barra con lo que se lleva de la vuelta y,
- * al pulsarla, cada parte con su peso y su botón («Marcar» o, si ya está hecha, «Hecha»,
- * desactivado: será el de deshacer, US-44), y «Marcar todo como hecho». Salen plegadas.
+ * al pulsarla, cada parte con su peso y su botón: «Marcar» o, si ya está hecha, «✓ Hecha» y
+ * «Deshacer» (US-44); y «Marcar todo como hecho». Salen plegadas.
  */
 export function TaskPartsPanel({
   progress,
@@ -15,6 +15,7 @@ export function TaskPartsPanel({
   saving,
   savingTarget,
   onMark,
+  onUndo,
 }: {
   progress: RoundProgress
   /** Si se puede marcar la vuelta que se muestra (las de fin de semana, solo durante su finde). */
@@ -25,6 +26,8 @@ export function TaskPartsPanel({
   savingTarget: string | null
   /** Marca esas partes. `target` es lo que se ha pulsado, para su «Guardando…». */
   onMark: (target: string, partIds: string[]) => void
+  /** Deshace esa parte hecha (US-44). */
+  onUndo: (partId: string) => void
 }) {
   const { language, t } = useLanguage()
   const [open, setOpen] = useState(false)
@@ -57,14 +60,25 @@ export function TaskPartsPanel({
           {progress.parts.map(({ part, done }) => {
             const partName = partDisplayName(part, language)
             return (
-              <li key={part.id} className={done ? 'part-done' : undefined}>
+              <li key={part.id} className={done ? 'part-done' : undefined} data-part={part.id}>
                 <span>
                   {partName} {part.weight} %
                 </span>
                 {done && (
-                  <button type="button" className="part-status" disabled>
-                    <LineIcon name="check" /> {t.tasks.partDone}
-                  </button>
+                  <>
+                    <span className="part-status">
+                      <LineIcon name="check" /> {t.tasks.partDone}
+                    </span>
+                    <button
+                      type="button"
+                      className="button-secondary part-undo"
+                      aria-label={t.tasks.undoPartLabel(partName)}
+                      onClick={() => onUndo(part.id)}
+                      disabled={saving}
+                    >
+                      {savingTarget === `undo-${part.id}` ? t.tasks.saving : t.tasks.undoPart}
+                    </button>
+                  </>
                 )}
                 {canMark && !done && (
                   <button

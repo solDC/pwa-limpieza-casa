@@ -20,6 +20,7 @@ const weekly: HistoryTask = {
   createdOn: '2026-11-01',
   frequencySince: '2026-11-01',
   lastCompletedOn: null,
+  cancelledOn: null,
 }
 const interval: HistoryTask = {
   id: 'interval',
@@ -29,6 +30,7 @@ const interval: HistoryTask = {
   createdOn: '2026-11-01',
   frequencySince: '2026-11-01',
   lastCompletedOn: null,
+  cancelledOn: null,
 }
 const oneOff: HistoryTask = {
   id: 'one-off',
@@ -38,6 +40,7 @@ const oneOff: HistoryTask = {
   createdOn: '2026-11-01',
   frequencySince: '2026-11-01',
   lastCompletedOn: null,
+  cancelledOn: null,
 }
 const today = '2026-11-23'
 const days = (tasks: HistoryTask[], rounds = [] as Parameters<typeof historyDays>[1], parts = [] as Parameters<typeof historyDays>[2]) =>
@@ -181,7 +184,7 @@ describe('qué sale en el histórico', () => {
     expect(result.map((day) => day.day)).toEqual(['2026-11-10'])
   })
 
-  it('las tareas que no están (canceladas) no salen', () => {
+  it('las tareas que no se pasan no salen', () => {
     const rounds = [{ taskId: 'cancelled', startsOn: null, completedOn: '2026-11-22' }]
     expect(days([interval], rounds)).toEqual([])
   })
@@ -219,6 +222,63 @@ describe('US-43 · deshacer la última vuelta completada', () => {
       { day: '2026-11-22', entries: [{ task: done, outcome: { status: 'completed' }, undo: { startsOn: '2026-11-20' } }] },
       { day: '2026-11-12', entries: [{ task: done, outcome: { status: 'completed' } }] },
     ])
+  })
+})
+
+describe('US-32 · las tareas canceladas', () => {
+  it('siguen sus vueltas, hasta el día en que se cancelaron: después, ninguna no completada', () => {
+    // Semanal creada el domingo 1 (su primer finde, el del 31 oct-1 nov, hecho) y cancelada el
+    // martes 17: el finde del 7-8, sin hacer, sale el viernes 13; el del 14-15 aún tenía plazo al
+    // cancelarla, y el del 21-22 ya no era suyo.
+    const cancelled: HistoryTask = { ...weekly, cancelledOn: '2026-11-17' }
+    const result = days([cancelled], [{ taskId: 'weekly', startsOn: '2026-10-31', completedOn: '2026-10-31' }])
+    expect(result.map(({ day, entries }) => [day, entries[0].outcome.status])).toEqual([
+      ['2026-11-17', 'cancelled'],
+      ['2026-11-13', 'notCompleted'],
+      ['2026-10-31', 'completed'],
+    ])
+  })
+})
+
+describe('US-32 · el día en que se cancela una tarea', () => {
+  it('sale como «Cancelada», y se puede deshacer', () => {
+    const cancelled: HistoryTask = { ...interval, cancelledOn: '2026-11-22' }
+    const result = days([cancelled, weekly], [{ taskId: 'weekly', startsOn: '2026-11-21', completedOn: '2026-11-22' }])
+    expect(result[0]).toEqual({
+      day: '2026-11-22',
+      entries: [
+        { task: weekly, outcome: { status: 'completed' } },
+        { task: cancelled, outcome: { status: 'cancelled' }, restore: true },
+      ],
+    })
+    expect(describeOutcome({ status: 'cancelled' }, 'es')).toBe('Cancelada')
+    expect(describeOutcome({ status: 'cancelled' }, 'en')).toBe('Cancelled')
+  })
+
+  it('si se canceló fuera de los días que se piden, no sale', () => {
+    const cancelled: HistoryTask = { ...interval, cancelledOn: '2026-10-01' }
+    expect(days([cancelled])).toEqual([])
+  })
+})
+
+describe('US-32 · las tareas canceladas, casos límite', () => {
+  it('cancelada el viernes de plazo: esa vuelta aún tenía plazo, no sale como no completada', () => {
+    const cancelled: HistoryTask = { ...weekly, cancelledOn: '2026-11-20' }
+    const result = days([cancelled], [{ taskId: 'weekly', startsOn: '2026-10-31', completedOn: '2026-10-31' }])
+    expect(result.map(({ day }) => day)).toEqual(['2026-11-20', '2026-11-13', '2026-10-31'])
+  })
+
+  it('la vuelta en curso a medias al cancelarla sale como parcial al acabar su plazo (su estado Cancelada es la US-40)', () => {
+    const cancelled: HistoryTask = { ...weekly, cancelledOn: '2026-11-15' }
+    const result = days(
+      [cancelled],
+      [{ taskId: 'weekly', startsOn: '2026-10-31', completedOn: '2026-10-31' }],
+      [{ taskId: 'weekly', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 50, removedOn: null }],
+    )
+    expect(result[0]).toEqual({
+      day: '2026-11-20',
+      entries: [{ task: cancelled, outcome: { status: 'partial', percent: 50, weekend: '2026-11-14' } }],
+    })
   })
 })
 

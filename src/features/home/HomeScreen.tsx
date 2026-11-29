@@ -28,7 +28,7 @@ export function HomeScreen({ session }: { session: Session }) {
   const [signOutError, setSignOutError] = useState<ErrorCode | null>(null)
   const [showHistory, setShowHistory] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
-  // US-43 · Cambia al deshacer una vuelta desde el histórico: «Qué toca» se vuelve a cargar.
+  // US-32 y US-43 · Cambia al deshacer algo en el histórico: «Qué toca» se vuelve a cargar.
   const [tasksVersion, setTasksVersion] = useState(0)
   const settingsArea = useRef<HTMLDivElement>(null)
   const settingsButton = useRef<HTMLButtonElement>(null)

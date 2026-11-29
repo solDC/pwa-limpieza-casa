@@ -3,32 +3,34 @@ import { LineIcon } from '../../components/LineIcon'
 import { ErrorMessage } from '../../components/ErrorMessage'
 import { describeHistoryDay, describeOutcome, describeWeekendDays } from '../../domain/history'
 import { errorCode, type ErrorCode } from '../../domain/errors'
-import { taskDisplayName, type LocalDate } from '../../domain/task'
+import { taskDisplayName } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
-import { StaleTaskError, undoRound } from '../../storage/tasks'
+import { restoreTask, StaleTaskError, undoRound } from '../../storage/tasks'
 import { useToday } from '../../hooks/use-today'
 import { useHistory } from './use-history'
 
 // US-31 · «Histórico»: cómo acabó cada vuelta de las tareas, agrupado por día, de lo más
 // reciente a lo más antiguo, de 4 en 4 semanas («Ver más»). US-43 · La última vuelta
-// completada de cada tarea tiene «Deshacer»: al deshacerla, el histórico y «Qué toca» se ponen
+// completada de cada tarea tiene «Deshacer». US-32 · El día en que se cancela una tarea sale
+// «Cancelada», con «Deshacer». Al deshacer, el histórico y «Qué toca» se ponen
 // al día (`onTasksChanged`).
 export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }) {
   const { language, t } = useLanguage()
   const today = useToday()
   const { state, openedOn, loadMore, reload } = useHistory(today)
-  // Qué tarea se está deshaciendo y, si ha fallado, en cuál y por qué.
+  // Qué tarea se está deshaciendo (una vuelta, US-43, o su cancelación, US-32) y, si ha
+  // fallado, en cuál y por qué.
   const [undoing, setUndoing] = useState<string | null>(null)
   const [undoError, setUndoError] = useState<{ taskId: string; error: ErrorCode } | null>(null)
 
-  async function handleUndo(taskId: string, startsOn: LocalDate | null) {
+  async function handleUndo(taskId: string, action: () => Promise<void>) {
     setUndoing(taskId)
     setUndoError(null)
     try {
-      await undoRound(taskId, startsOn)
+      await action()
       reload()
       onTasksChanged()
-      // El foco, al título: la vuelta deshecha sale del histórico.
+      // El foco, al título: lo deshecho sale del histórico.
       headingRef.current?.focus({ preventScroll: true })
     } catch (error) {
       setUndoError({ taskId, error: errorCode(error, 'saveFailed') })
@@ -77,14 +79,14 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                 {describeHistoryDay(day, openedOn, language)}
               </h3>
               <ul role="list" className="history-list">
-                {entries.map(({ task, outcome, undo }) => (
+                {entries.map(({ task, outcome, undo, restore }) => (
                   <li key={`${task.id}-${outcome.status}`} className="card history-entry">
                     <span className="history-task">{taskDisplayName(task, language)}</span>
                     <span className={`history-status history-${outcome.status}`}>
                       <LineIcon name={outcome.status === 'completed' ? 'check' : outcome.status === 'partial' ? 'partial' : 'cross'} />
                       {describeOutcome(outcome, language)}
                     </span>
-                    {outcome.status !== 'completed' && (
+                    {(outcome.status === 'partial' || outcome.status === 'notCompleted') && (
                       <span className="muted">{describeWeekendDays(outcome.weekend, language)}</span>
                     )}
                     {undo && (
@@ -92,13 +94,24 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                         type="button"
                         className="button-secondary history-undo"
                         aria-label={t.history.undoLabel(taskDisplayName(task, language))}
-                        onClick={() => handleUndo(task.id, undo.startsOn)}
+                        onClick={() => handleUndo(task.id, () => undoRound(task.id, undo.startsOn))}
                         disabled={undoing !== null}
                       >
                         {undoing === task.id ? t.history.undoing : t.history.undo}
                       </button>
                     )}
-                    {undoError?.taskId === task.id && undo && <ErrorMessage>{t.errors[undoError.error]}</ErrorMessage>}
+                    {restore && (
+                      <button
+                        type="button"
+                        className="button-secondary history-undo"
+                        aria-label={t.history.restoreLabel(taskDisplayName(task, language))}
+                        onClick={() => handleUndo(task.id, () => restoreTask(task.id))}
+                        disabled={undoing !== null}
+                      >
+                        {undoing === task.id ? t.history.undoing : t.history.undo}
+                      </button>
+                    )}
+                    {(undo || restore) && undoError?.taskId === task.id && <ErrorMessage>{t.errors[undoError.error]}</ErrorMessage>}
                   </li>
                 ))}
               </ul>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Round } from '../../../src/domain/frequency'
-import { roundProgress, withPartsDone, withRoundDone } from '../../../src/domain/progress'
+import { roundProgress, withPartUndone, withPartsDone, withRoundDone } from '../../../src/domain/progress'
 import type { Task } from '../../../src/domain/task'
 
 // US-39 · Marcar una parte como hecha (#57) y US-41 · Cambiar cuándo toca la próxima vez (#59)
@@ -95,6 +95,25 @@ describe('withPartsDone: la tarea después de marcar partes', () => {
     const task = surfaces()
     withPartsDone(task, weekend, ['kitchen', 'living', 'bedroom'], '2026-11-14')
     expect(task).toEqual(surfaces())
+  })
+})
+
+describe('withPartUndone: la tarea después de deshacer una parte (US-44)', () => {
+  it('la parte vuelve a estar sin hacer en esa vuelta y el progreso baja su peso', () => {
+    let task = withPartsDone(surfaces(), weekend, ['kitchen', 'living'], '2026-11-14')
+    expect(roundProgress(task, weekend).percent).toBe(75)
+    task = withPartUndone(task, weekend, 'kitchen')
+    expect(roundProgress(task, weekend).percent).toBe(25)
+    expect(roundProgress(task, weekend).remaining.map((part) => part.id)).toEqual(['kitchen', 'bedroom'])
+  })
+
+  it('solo en esa vuelta: la misma parte hecha en otra vuelta sigue hecha', () => {
+    const task = surfaces([
+      { partId: 'kitchen', startsOn: '2026-11-07', completedOn: '2026-11-07' },
+      { partId: 'kitchen', startsOn: '2026-11-14', completedOn: '2026-11-14' },
+    ])
+    const undone = withPartUndone(task, weekend, 'kitchen')
+    expect(undone.partCompletions).toEqual([{ partId: 'kitchen', startsOn: '2026-11-07', completedOn: '2026-11-07' }])
   })
 })
 
