@@ -4,7 +4,7 @@ import { ErrorMessage } from '../../components/ErrorMessage'
 import { describeHistoryDay, describeOutcome, describeWeekendDays } from '../../domain/history'
 import { taskDisplayName } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
-import { useToday } from '../tasks/use-today'
+import { useToday } from '../../hooks/use-today'
 import { useHistory } from './use-history'
 
 // US-31 · «Histórico»: cómo acabó cada vuelta de las tareas, agrupado por día, de lo más
@@ -35,7 +35,7 @@ export function HistoryScreen() {
       <h2 id="history-heading" ref={headingRef} tabIndex={-1}>
         {t.history.title}
       </h2>
-      <p className="muted history-range">{t.history.range}</p>
+      <p className="muted history-range">{t.history.range(state.status === 'loaded' ? state.weeks : 4)}</p>
 
       {state.status === 'loading' && <p className="muted">{t.history.loading}</p>}
       {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}

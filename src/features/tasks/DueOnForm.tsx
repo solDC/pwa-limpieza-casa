@@ -80,7 +80,7 @@ export function DueOnForm({
   }
 
   return (
-    <form className="stack due-on-form" aria-label={t.tasks.dueOnForm(taskName)} onSubmit={handleSubmit} noValidate>
+    <form className="stack" aria-label={t.tasks.dueOnForm(taskName)} onSubmit={handleSubmit} noValidate>
       <label htmlFor={fieldId}>{t.tasks.dueOn}</label>
       <input
         id={fieldId}

@@ -102,6 +102,25 @@ describe('qué se guarda', () => {
       .toEqual({ status: 'unchanged' })
   })
 
+  it('no vuelve a puntual si se le quedaron partes hechas como puntual: lo dice, en el idioma elegido', () => {
+    const leftover = task(weekly, {
+      parts: [{ id: 'a', name: 'A', defaultKey: null, weight: 100 }],
+      partCompletions: [{ partId: 'a', startsOn: null, completedOn: '2026-11-10' }],
+    })
+    const draft = { ...frequencyDraftOf(leftover), frequencyKind: 'oneOff' as const }
+    expect(validateFrequencyChange(leftover, draft, 'es', today)).toEqual({
+      status: 'invalid',
+      errors: { frequency: 'No puede volver a ser puntual: ya tiene partes hechas como puntual.' },
+    })
+    expect(validateFrequencyChange(leftover, draft, 'en', today)).toEqual({
+      status: 'invalid',
+      errors: { frequency: 'It can’t be a one-off again: it already has parts done as a one-off.' },
+    })
+    // A otra frecuencia, sí.
+    const toInterval = { ...draft, frequencyKind: 'interval' as const, intervalDays: '7' }
+    expect(validateFrequencyChange(leftover, toInterval, 'es', today)).toMatchObject({ status: 'valid' })
+  })
+
   it('una de cada 15 días con otro primer finde sí es un cambio (otro calendario)', () => {
     const biweekly = task({ kind: 'weekendBiweekly', startOn: '2026-11-07' })
     const draft = { ...frequencyDraftOf(biweekly), biweeklyStartOn: '2026-11-28' }

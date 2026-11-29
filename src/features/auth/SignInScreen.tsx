@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { ErrorMessage } from '../../components/ErrorMessage'
 import { LanguageSwitch } from '../../components/LanguageSwitch'
 import { LineIcon } from '../../components/LineIcon'
-import logo from '../../../docs/design/logo.svg'
+import logo from '../../assets/logo.svg'
 import { Screen } from '../../components/Screen'
 import { errorCode, type ErrorCode } from '../../domain/errors'
 import { useLanguage } from '../../i18n/language-context'
@@ -62,7 +62,7 @@ export function SignInScreen() {
     const sentTo = step.email
     updateSent(sentTo, { error: null, resent: false, busy: 'checking' })
     try {
-      // Si es correcto, la sesión cambia y la app pasa sola a la pantalla de Inicio.
+      // Si es correcto, la sesión cambia y la app pasa sola a «Qué toca».
       await verifyEmailCode(sentTo, code)
     } catch (error) {
       updateSent(sentTo, { error: errorCode(error, 'codeServer'), busy: null })

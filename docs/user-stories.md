@@ -67,7 +67,8 @@ Mejoras centradas en la experiencia de uso.
 
 | ID | Historia | Prioridad | Estado | Issue |
 |---|---|---|---|---|
-| US-35 | Épica: Rediseño de la interfaz | Backlog | Pendiente | [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44) |
+| US-35 | Épica: Rediseño de la interfaz | Backlog | Hecha | [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44) |
+| US-57 | Icono de la app con la casa del logo | Backlog | Hecha | [#111](https://github.com/solDC/pwa-limpieza-casa/issues/111) |
 
 ### Multicasa (v2.0)
 
@@ -163,14 +164,14 @@ para que la app me diga qué hacer cuando de verdad toca.
 
 ### US-29 · Qué toca (Must have)
 Como usuario,
-quiero ver en el Inicio qué toca y qué está retrasado,
+quiero ver en «Qué toca» lo que toca y qué está retrasado,
 para saber qué hacer sin buscar.
 - Las tareas retrasadas dicen cuántos días de retraso llevan («Retrasada 3 días»; con 1, «Retrasada 1 día»).
 - Las de fin de semana tocan el sábado y el domingo. Si no se han hecho, de lunes a viernes salen como retrasadas, contando desde el lunes (el lunes, 1 día), y el sábado empieza la vuelta nueva.
 - En las de cada N días, el retraso se cuenta desde el día siguiente al que tocaban. Las puntuales sin fecha nunca van con retraso; las que tienen fecha, como las de cada N días (US-38).
-- En «Tus tareas», primero salen las retrasadas (las de más retraso arriba), luego las que tocan hoy, luego las puntuales sin fecha y al final las que tocan más adelante (también las puntuales con fecha), por fecha.
+- En «Qué toca», primero salen las retrasadas (las de más retraso arriba), luego las que tocan hoy, luego las puntuales sin fecha y al final las que tocan más adelante (también las puntuales con fecha), por fecha.
 
-*El progreso de las tareas con partes («Llevas 50 %») es de la US-39, que es la que deja marcarlas.*
+*El progreso de las tareas con partes (la barra con su %) es de la US-39, que es la que deja marcarlas.*
 
 ### US-55 · La lista se pone al día al volver a la app (Nice to have)
 Como usuario que usa la app en el móvil y en el ordenador,
@@ -199,7 +200,7 @@ para avanzar poco a poco y que la app sepa cuánto llevo.
 - Al marcar todas las partes, la vuelta queda completada.
 - Si falla el guardado, la app lo dice y no muestra la parte como hecha.
 
-*Depende de la US-30. Cada parte tiene su botón «Marcar»; hecha, el botón pasa a «Hecha», desactivado (será el de deshacer). Las tareas con partes se marcan enteras con «Marcar todo como hecho», que marca las partes que faltan. Una vuelta que se queda a medias no se arrastra: la siguiente empieza con todo por hacer. Deshacer una parte es la US-44.*
+*Depende de la US-30. Las partes salen plegadas bajo la barra de progreso, y se abren al pulsarla. Cada parte tiene su botón «Marcar»; hecha, el botón pasa a «Hecha», desactivado (será el de deshacer). Las tareas con partes se marcan enteras con «Marcar todo como hecho», que marca las partes que faltan. Una vuelta que se queda a medias no se arrastra: la siguiente empieza con todo por hacer. Deshacer una parte es la US-44.*
 
 ### US-32 · Cancelar una tarea (Nice to have)
 Como usuario,
@@ -292,7 +293,7 @@ para que no me salga como pendiente hoy algo que pienso empezar más adelante.
 Como usuario,
 quiero cambiar las partes de una tarea que ya existe: su nombre, su peso, añadir partes y quitarlas,
 para ajustar la tarea cuando cambia cómo la hago.
-- En «Tus tareas», cada tarea tiene «Cambiar partes» («Añadir partes» si no tiene), que muestra cada parte con su nombre, su peso en % y lo que suman.
+- En «Qué toca», el menú de cada tarea (los tres puntos) tiene «Cambiar partes» («Añadir partes» si no tiene), que muestra cada parte con su nombre, su peso en % y lo que suman.
 - Puedo cambiar el nombre de las partes que ya existen, como con «Cambiar nombre» (US-54): ninguno vacío ni de más de 80 caracteres, y la parte de una tarea por defecto que renombro deja de traducirse.
 - Puedo añadir partes, también a una tarea que no tiene, y quitarlas, también todas; sin partes, la tarea se marca entera.
 - Las reglas son las mismas que al crearla (US-34): cada peso de 1 a 100, como mucho 20 partes, y no se puede guardar si no suman 100 %.
@@ -307,13 +308,13 @@ Como usuario que no habla castellano,
 quiero usar la app en inglés,
 para entender qué toca y qué he hecho sin traducir nada.
 - La primera vez, la app sale en el idioma del dispositivo: en castellano si es castellano, y en inglés en cualquier otro caso.
-- Puedo cambiar el idioma desde la app, en la pantalla de entrar y junto a «Cerrar sesión», y se mantiene al volver a abrirla.
+- Puedo cambiar el idioma desde la app, en la pantalla de entrar y en Ajustes (el engranaje), junto a «Cerrar sesión», y se mantiene al volver a abrirla.
 - Todos los textos de la app salen en el idioma elegido: pantallas, botones, avisos y errores.
 - Las fechas también: «Due: weekend of 14 Nov», «Wed 18 Nov».
 - Las tareas por defecto y sus partes se ven en el idioma elegido («Superficies» / «Surfaces»); las que añado yo, como las escribí (y también las que renombro, US-54).
 - El email para entrar llega en el idioma de la cuenta: el de la app al darse de alta y, después, el último elegido dentro de la app.
 
-*La interfaz y la app instalada se llaman «My House Cleaning» en ambos idiomas.*
+*La interfaz, la app instalada y el email para entrar se llaman «My House Cleaning» en ambos idiomas.*
 
 ### US-53 · Cambiar cada cuánto toca una tarea (Must have)
 Como usuario,
@@ -331,7 +332,7 @@ para adaptarla cuando cambia cómo la hago.
 Como usuario,
 quiero cambiar el nombre de una tarea que ya existe y el de sus partes,
 para que se llamen como yo las llamo.
-- En «Tus tareas», cada tarea tiene «Cambiar nombre», con el nombre de la tarea y el de cada parte.
+- En «Qué toca», el menú de cada tarea (los tres puntos) tiene «Cambiar nombre», con el nombre de la tarea y el de cada parte.
 - Las reglas son las mismas que al crearla (US-33): ningún nombre vacío ni de más de 80 caracteres, y la tarea no puede llamarse como otra de mis tareas; las partes sí pueden repetirse.
 - Al guardar, la tarea y sus partes muestran los nombres nuevos; con «Cancelar», se quedan como estaban.
 - Una tarea o una parte de las que vienen por defecto que renombro deja de traducirse: se ve como la escribí, en castellano y en inglés. Las que no renombro se siguen traduciendo.
@@ -353,11 +354,11 @@ para saber cómo voy con la limpieza.
 
 ### US-56 · Volver con el botón atrás (Must have)
 Como usuario,
-quiero volver del histórico a «Tus tareas» con el botón atrás del móvil o del navegador,
+quiero volver del histórico a «Qué toca» con el botón atrás del móvil o del navegador,
 para moverme por la app como en cualquier otra.
-- Desde el histórico, el botón atrás de Android y el del navegador vuelven a «Tus tareas», como la pestaña «Qué toca».
-- Al volver así, «Tus tareas» sigue como estaba: lo que se estaba escribiendo y el sitio de la página.
-- En «Tus tareas», atrás hace lo de siempre: sale de la app o de la página.
+- Desde el histórico, el botón atrás de Android y el del navegador vuelven a «Qué toca», como su pestaña.
+- Al volver así, «Qué toca» sigue como estaba: lo que se estaba escribiendo y el sitio de la página.
+- En «Qué toca», atrás hace lo de siempre: sale de la app o de la página.
 
 *Depende de la US-31. En el iPhone, la app instalada no tiene botón atrás: allí se vuelve con la pestaña «Qué toca».*
 
@@ -369,30 +370,38 @@ Las historias US-04 a US-25 eran del MVP original, más amplio. Así quedan con 
 |---|---|
 | **Absorbidas** por las nuevas | US-05 Partes, US-09 a US-11 Frecuencias → US-28 · US-12 y US-13 Marcar → US-30 · US-16 a US-18 Qué toca → US-29 · US-25 Aviso si falla el guardado → US-30 |
 | **Sustituidas** | US-04 Crear → US-33 · US-07 Borrar → US-32 (cancelar, para conservar el histórico) · US-20 Historial → US-31 · US-22 y US-23 Datos de ejemplo → US-27 (mis tareas por defecto) |
-| **Descartadas** al revisarlas con INVEST | US-06 Editar una tarea (repartida entre la US-33, las de fechas US-38, US-41 y US-42, la US-51 para las partes, la US-53 para la frecuencia y la US-54 para los nombres) · US-08 Ver todas mis tareas (cumplida con «Tus tareas», US-27 y US-28) · US-14 Elegir cuándo lo hice · US-15 Deshacer · US-19 Pantalla vacía (con las tareas por defecto no hay hogar vacío) · US-21 Historial de una tarea |
+| **Descartadas** al revisarlas con INVEST | US-06 Editar una tarea (repartida entre la US-33, las de fechas US-38, US-41 y US-42, la US-51 para las partes, la US-53 para la frecuencia y la US-54 para los nombres) · US-08 Ver todas mis tareas (cumplida con «Qué toca», US-27 y US-28) · US-14 Elegir cuándo lo hice · US-15 Deshacer · US-19 Pantalla vacía (con las tareas por defecto no hay hogar vacío) · US-21 Historial de una tarea |
 | **Ya cumplida** | US-24 Instalar la app: la PWA ya se puede instalar |
 
 ## Backlog
 
-Para una versión futura.
+Para una versión futura. La US-35 (el rediseño) y la US-57 (el icono) ya están hechas: se quedan aquí con su texto.
 
 ### US-35 · Épica: Rediseño de la interfaz · [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44)
 Como usuario,
 quiero que la app tenga un diseño que me guste,
 para disfrutar usándola cada día.
 - Una paleta de colores nueva, elegida por Sol, sustituye al verde actual.
-- Todas las pantallas (Entrar, Revisa tu correo, Inicio y las nuevas) usan el diseño nuevo.
-- El icono de la app (una casa con un trapito) usa el diseño nuevo y sustituye al check, en el iPhone, en Android y en la pestaña del navegador.
+- Todas las pantallas (Entrar, Revisa tu correo, Qué toca, Histórico y las nuevas) usan el diseño nuevo.
 - Se ve bien en el móvil y en el ordenador.
 
-*Para concretar antes de implementarla: colores, tipografía y estilo. Es un trabajo de diseño que puede acabar en varias historias. El icono de la pantalla de inicio no puede estar animado.*
+*Hecha con el rediseño «Hogar tranquilo» (#108; el sistema visual, en `docs/design/hogar-tranquilo.md`). El icono de la app, que también estaba en esta épica, pasa a la US-57.*
+
+### US-57 · Icono de la app con la casa del logo · [#111](https://github.com/solDC/pwa-limpieza-casa/issues/111)
+Como usuario,
+quiero que el icono de la app sea la casa del logo,
+para reconocerla en la pantalla de inicio del móvil y en la pestaña del navegador.
+- El icono de la app instalada en el iPhone y en Android, y el de la pestaña del navegador, son la casa del logo de la pantalla de entrar, en lugar del check.
+- En Android, la casa no se corta en ninguna de las formas del icono (redonda, cuadrada…).
+
+*Depende de la US-35. El icono de la pantalla de inicio no puede estar animado. Al cambiarlo, la app ya instalada puede tardar en mostrar el nuevo (iOS lo guarda al instalarla). Se decidió al implementarla: el email para entrar también lleva el logo arriba.*
 
 ### US-36 · Tener varias casas y cambiar entre ellas · [#50](https://github.com/solDC/pwa-limpieza-casa/issues/50)
 Como usuario,
 quiero tener más de una casa y cambiar entre ellas,
 para llevar la limpieza de cada una.
 - Puedo crear otra casa, con un nombre; se crea con las tareas por defecto de la US-27.
-- Puedo cambiar de casa desde el Inicio, y la app recuerda la última que usé.
+- Puedo cambiar de casa desde la app (por ejemplo, en Ajustes), y la app recuerda la última que usé.
 - Cada casa tiene sus propias tareas y su histórico.
 
 *Para usar otras tareas en una casa nueva: cancelar las que no sirvan (US-32) y añadir las nuevas (US-33).*

@@ -1,4 +1,4 @@
-// US-29 · Qué toca: en qué orden salen las tareas en «Tus tareas». TypeScript puro.
+// US-29 · Qué toca: en qué orden salen las tareas en «Qué toca». TypeScript puro.
 
 import { currentRound, dueDate, dueStatus, type Due, type Round } from './frequency'
 import type { LocalDate, Task } from './task'

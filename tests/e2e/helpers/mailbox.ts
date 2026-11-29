@@ -21,6 +21,8 @@ export type SignInEmail = {
   link: string
   /** Código para escribir en la app (US-26). */
   code: string
+  /** El email en HTML, como lo ve quien lo recibe (US-57: el logo). */
+  html: string
 }
 
 type WaitOptions = {
@@ -54,7 +56,7 @@ export async function waitForSignInEmail(
       const code = message.Text.match(/(?:código|code)\D*?(\d{6,10})/i)?.[1]
       if (!link) throw new Error(`El email a ${email} no contiene un enlace de acceso`)
       if (!code) throw new Error(`El email a ${email} no contiene un código de acceso`)
-      return { id: latest.ID, subject: message.Subject, link, code }
+      return { id: latest.ID, subject: message.Subject, link, code, html: message.HTML }
     }
 
     await new Promise((resolve) => setTimeout(resolve, 250))

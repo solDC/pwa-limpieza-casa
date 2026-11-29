@@ -6,11 +6,11 @@ import { useLanguage } from '../../i18n/language-context'
 import { NewTaskForm } from './NewTaskForm'
 import { TaskItem } from './TaskItem'
 import { useTasks } from './use-tasks'
-import { useToday } from './use-today'
+import { useToday } from '../../hooks/use-today'
 
-// «Tus tareas»: las tareas del hogar (US-27), primero las retrasadas, luego las de hoy, las
-// puntuales y las de más adelante (US-29, src/domain/agenda.ts), y «Añadir tarea» (US-33),
-// que abre el formulario encima de la lista.
+// La lista de «Qué toca» («Tus tareas» para los lectores de pantalla): las tareas del hogar
+// (US-27), primero las retrasadas, luego las de hoy, las puntuales y las de más adelante
+// (US-29, src/domain/agenda.ts), y «Añadir tarea» (US-33), que abre el formulario encima.
 // `householdId` es el hogar donde se añaden (hasta que se carga, no se puede añadir).
 export function TaskList({ householdId, active }: { householdId?: string; active: boolean }) {
   const { t } = useLanguage()

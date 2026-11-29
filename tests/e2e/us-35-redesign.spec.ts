@@ -1,11 +1,15 @@
 import { expect, test } from '@playwright/test'
-import { newTaskForm, openTaskActions, signIn, task, taskActions } from './helpers/app'
+import { openSettings, openTaskActions, signIn, task, taskActions } from './helpers/app'
 import { uniqueEmail } from './helpers/mailbox'
+
+// US-35 · Rediseño de la interfaz («Hogar tranquilo», #108): lo que no es de ninguna otra
+// historia. Que no se desborde a 320 px, y que los paneles flotantes (Ajustes y el menú de
+// cada tarea) se cierren como se espera y no pierdan el foco.
 
 test('acceso y ajustes en ambos idiomas, sin desbordamiento a 320 px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 650 })
   await page.goto('/')
-  await expect(page.getByRole('heading', { name: 'Bienvenida' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Te damos la bienvenida' })).toBeVisible()
   await expect(page.getByText('Tu casa, a tu ritmo.')).toBeVisible()
   await expect(page.getByText('Acceso sin contraseña')).toBeVisible()
   await page.getByRole('button', { name: 'English' }).click()
@@ -54,26 +58,50 @@ test('el menú de tarea flota, se cierra fuera y devuelve el foco con Escape', a
   await expect(card.getByRole('list', { name: 'Partes' })).toBeVisible()
 })
 
-test('al alternar pestañas se recuperan el borrador, el foco y el desplazamiento', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 645 })
+test('Ajustes se cierra con Escape, al tocar fuera y al salir con Tab, y el foco vuelve al engranaje', async ({ page }) => {
   await signIn(page, uniqueEmail())
-  const history = page.getByRole('button', { name: 'Histórico' })
-  const due = page.getByRole('button', { name: 'Qué toca' })
-  await page.getByRole('button', { name: 'Añadir tarea' }).click()
-  const form = newTaskForm(page)
-  await form.getByLabel('Puntual').check()
-  const name = form.getByLabel('Nombre', { exact: true })
-  await name.fill('Limpiar el horno')
-  await page.evaluate(() => window.scrollTo(0, 180))
-  const previous = await page.evaluate(() => window.scrollY)
-  expect(previous).toBeGreaterThan(0)
+  const settings = page.getByRole('button', { name: 'Ajustes' })
+  const signOut = page.getByRole('button', { name: 'Cerrar sesión' })
 
-  await history.click()
-  await expect(page.getByRole('heading', { name: 'Histórico' })).toBeFocused()
-  await history.click()
-  await due.click()
+  await openSettings(page)
+  await signOut.focus()
+  await page.keyboard.press('Escape')
+  await expect(signOut).toBeHidden()
+  await expect(settings).toBeFocused()
 
-  await expect(name).toHaveValue('Limpiar el horno')
-  await expect(name).toBeFocused()
-  expect(await page.evaluate(() => window.scrollY)).toBe(previous)
+  // Al tocar fuera: en el título de la última tarea (en el móvil, el panel tapa las primeras).
+  await openSettings(page)
+  await page.getByRole('list', { name: 'Tus tareas' }).getByRole('heading', { level: 3 }).last().click()
+  await expect(signOut).toBeHidden()
+
+  await openSettings(page)
+  await signOut.focus()
+  await page.keyboard.press('Tab')
+  await expect(signOut).toBeHidden()
+})
+
+test('el menú de una tarea se cierra al salir de él con Tab: no quedan dos abiertos', async ({ page }) => {
+  await signIn(page, uniqueEmail())
+  const surfaces = task(page, 'Superficies')
+  await openTaskActions(surfaces)
+  const move = surfaces.getByRole('button', { name: 'Mover Superficies a otro finde' })
+  await move.focus()
+  // Tab por las opciones del menú hasta salir de él.
+  for (let i = 0; i < 6 && (await move.isVisible()); i++) await page.keyboard.press('Tab')
+  await expect(move).toBeHidden()
+  await expect(taskActions(surfaces)).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('en el escritorio, el menú de la última tarea se ve entero sin desplazar la página: si no cabe abajo, se abre hacia arriba', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await signIn(page, uniqueEmail())
+  const cards = page.getByRole('list', { name: 'Tus tareas' }).getByRole('listitem')
+  const last = cards.filter({ has: page.getByRole('heading', { level: 3 }) }).last()
+  await last.scrollIntoViewIfNeeded()
+  await openTaskActions(last)
+  const options = last.locator('.task-menu').getByRole('button')
+  await expect(options).toHaveCount(4)
+  for (const option of await options.all()) await expect(option).toBeInViewport({ ratio: 1 })
 })

@@ -12,7 +12,7 @@ export async function requestSignInEmail(page: Page, email: string) {
 }
 
 /**
- * Entra con el enlace del email y espera a la pantalla de Inicio.
+ * Entra con el enlace del email y espera a «Qué toca».
  * Con `after`, espera a un email más nuevo que ese (para entrar por segunda vez).
  */
 export async function signIn(page: Page, email: string, after?: SignInEmail): Promise<SignInEmail> {
@@ -24,7 +24,7 @@ export async function signIn(page: Page, email: string, after?: SignInEmail): Pr
   return signInEmail
 }
 
-/** La tarjeta de una tarea de «Tus tareas», por su nombre. */
+/** La tarjeta de una tarea de «Qué toca» (la lista «Tus tareas»), por su nombre. */
 export function task(page: Page, name: string) {
   return page
     .getByRole('list', { name: 'Tus tareas' })
@@ -37,7 +37,7 @@ export function taskParts(card: Locator) {
   return card.getByRole('list', { name: /^(Partes|Parts)$/ }).getByRole('listitem')
 }
 
-/** Los nombres de las tareas de «Tus tareas», en el orden en que salen. */
+/** Los nombres de las tareas de «Qué toca», en el orden en que salen. */
 export function taskNames(page: Page) {
   return page
     .getByRole('list', { name: 'Tus tareas' })
@@ -58,7 +58,7 @@ export function todayInMadrid(): string {
 export async function openSettings(page: Page) {
   const toggle = page.getByRole('button', { name: /^(Ajustes|Settings)$/ })
   // El selector de la pantalla de acceso no está dentro de Ajustes.
-  const login = page.getByRole('heading', { name: /^(Bienvenida|Welcome)$/ })
+  const login = page.getByRole('heading', { name: /^(Te damos la bienvenida|Welcome)$/ })
   await expect(toggle.or(login)).toBeVisible()
   if (await toggle.isVisible() && (await toggle.getAttribute('aria-expanded')) === 'false') {
     await toggle.click()
@@ -75,6 +75,31 @@ export async function openTaskActions(card: Locator) {
 }
 
 export async function openTaskParts(card: Locator) {
-  const toggle = card.getByRole('button', { name: /^(Partes|Parts)$/ })
+  const toggle = card.getByRole('button', { name: /^(Partes|Parts) · \d+ %$/ })
   if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click()
+}
+
+/** Entra con el enlace del email, con la app en inglés (con el dispositivo en inglés, `locale`). */
+export async function signInInEnglish(page: Page, email: string): Promise<SignInEmail> {
+  await page.goto('/')
+  await page.getByLabel('Email').fill(email)
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible()
+  const signInEmail = await waitForSignInEmail(email)
+  await page.goto(signInEmail.link)
+  await expect(page.getByRole('button', { name: 'What’s due' })).toBeVisible()
+  return signInEmail
+}
+
+/** La tarjeta de una tarea, con la app en inglés. */
+export function taskInEnglish(page: Page, name: string) {
+  return page
+    .getByRole('list', { name: 'Your tasks' })
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('heading', { level: 3, name, exact: true }) })
+}
+
+/** El botón de un idioma, en la pantalla de entrar o en Ajustes. */
+export function languageButton(page: Page, name: 'Español' | 'English') {
+  return page.getByRole('button', { name, exact: true })
 }

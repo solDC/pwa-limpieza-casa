@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { dayOfWeek } from '../../src/domain/dates'
-import { openTaskParts, openSettings, signIn, task, taskParts, todayInMadrid } from './helpers/app'
+import { languageButton, openSettings, openTaskParts, signIn, signInInEnglish, task, taskParts, todayInMadrid } from './helpers/app'
 import {
   accountLanguage,
   removeAccountLanguage,
@@ -17,21 +17,7 @@ import { uniqueEmail, waitBeforeNextEmail, waitForSignInEmail } from './helpers/
 // Los textos de las fechas y de cada tarea se prueban también en
 // tests/unit/domain/language.test.ts.
 
-function languageButton(page: Page, name: 'Español' | 'English') {
-  return page.getByRole('button', { name, exact: true })
-}
 
-/** Entra con el enlace del email, con la app en inglés. */
-async function signInInEnglish(page: Page, email: string) {
-  await page.goto('/')
-  await page.getByLabel('Email').fill(email)
-  await page.getByRole('button', { name: 'Continue' }).click()
-  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible()
-  const signInEmail = await waitForSignInEmail(email)
-  await page.goto(signInEmail.link)
-  await expect(page.getByRole('button', { name: 'What’s due' })).toBeVisible()
-  return signInEmail
-}
 
 test.describe('US-52 · La primera vez, la app sale en el idioma del dispositivo', () => {
   test.describe('con el dispositivo en castellano', () => {
@@ -40,7 +26,7 @@ test.describe('US-52 · La primera vez, la app sale en el idioma del dispositivo
     test('sale en castellano', async ({ page }) => {
       await page.goto('/')
       await expect(page.getByRole('heading', { level: 1, name: 'My House Cleaning' })).toBeVisible()
-      await expect(page.getByRole('heading', { name: 'Bienvenida' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Te damos la bienvenida' })).toBeVisible()
       await expect(page).toHaveTitle('My House Cleaning')
       await expect(page.locator('html')).toHaveAttribute('lang', 'es')
     })
@@ -71,7 +57,7 @@ test.describe('US-52 · La primera vez, la app sale en el idioma del dispositivo
 test.describe('US-52 · Puedo cambiar el idioma, y se mantiene', () => {
   test('en la pantalla de entrar, y sigue al volver a abrir la app', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: 'Bienvenida' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Te damos la bienvenida' })).toBeVisible()
     await expect(languageButton(page, 'Español')).toHaveAttribute('aria-pressed', 'true')
 
     await openSettings(page)
@@ -283,7 +269,7 @@ test.describe('US-52 · El email para entrar, en el idioma de la cuenta', () => 
   }) => {
     const email = uniqueEmail()
     const first = await signIn(page, email)
-    expect(first.subject).toBe(`Tu acceso a Limpieza de casa: ${first.code}`)
+    expect(first.subject).toBe(`Tu acceso a My House Cleaning: ${first.code}`)
     expect(await accountLanguage(email)).toBe('es')
 
     await openSettings(page)
@@ -309,14 +295,14 @@ test.describe('US-52 · El email para entrar, en el idioma de la cuenta', () => 
     const first = await signIn(page, email)
     await openSettings(page)
     await page.getByRole('button', { name: 'Cerrar sesión' }).click()
-    await expect(page.getByRole('heading', { name: 'Bienvenida' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Te damos la bienvenida' })).toBeVisible()
     await removeAccountLanguage(email)
     expect(await accountLanguage(email)).toBeNull()
 
     await waitBeforeNextEmail(page)
     const second = await signIn(page, email, first)
 
-    expect(second.subject).toBe(`Tu acceso a Limpieza de casa: ${second.code}`)
+    expect(second.subject).toBe(`Tu acceso a My House Cleaning: ${second.code}`)
     await expect.poll(() => accountLanguage(email)).toBe('es')
   })
 })

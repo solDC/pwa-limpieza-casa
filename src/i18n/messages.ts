@@ -17,7 +17,7 @@ const es = {
   },
 
   signIn: {
-    title: 'Bienvenida',
+    title: 'Te damos la bienvenida',
     claim: 'Tu casa, a tu ritmo.',
     passwordFree: 'Acceso sin contraseña',
     intro: 'Introduce tu correo para acceder a tu hogar.',
@@ -40,6 +40,7 @@ const es = {
 
   home: {
     settings: 'Ajustes',
+    signedInAs: (email: string) => `Has entrado como ${email}.`,
     sections: 'Secciones',
     due: 'Qué toca',
     loadingHousehold: 'Cargando tu hogar…',
@@ -49,7 +50,7 @@ const es = {
 
   history: {
     title: 'Histórico',
-    range: 'Últimas 4 semanas',
+    range: (weeks: number) => `Últimas ${weeks} semanas`,
     loading: 'Cargando el histórico…',
     empty: 'Aún no hay nada en el histórico.',
     emptyPage: 'Nada en estas 4 semanas.',
@@ -163,6 +164,7 @@ const es = {
     taskSaveFailed: 'No se ha podido guardar la tarea. Revisa la conexión e inténtalo de nuevo.',
     duplicateTaskName: 'Ya tienes una tarea con ese nombre.',
     staleParts: 'Las partes de esta tarea han cambiado en otro dispositivo. Revísalas y vuelve a intentarlo.',
+    staleTask: 'Esta tarea ha cambiado en otro dispositivo. Revísala y vuelve a intentarlo.',
   } satisfies Record<ErrorCode, string>,
 }
 
@@ -204,6 +206,7 @@ const en: Messages = {
 
   home: {
     settings: 'Settings',
+    signedInAs: (email: string) => `Signed in as ${email}.`,
     sections: 'Sections',
     due: 'What’s due',
     loadingHousehold: 'Loading your home…',
@@ -213,7 +216,7 @@ const en: Messages = {
 
   history: {
     title: 'History',
-    range: 'Last 4 weeks',
+    range: (weeks: number) => `Last ${weeks} weeks`,
     loading: 'Loading the history…',
     empty: 'There is nothing in the history yet.',
     emptyPage: 'Nothing in these 4 weeks.',
@@ -324,6 +327,7 @@ const en: Messages = {
     taskSaveFailed: 'The task could not be saved. Check your connection and try again.',
     duplicateTaskName: 'You already have a task with that name.',
     staleParts: 'The parts of this task have changed on another device. Check them and try again.',
+    staleTask: 'This task has changed on another device. Check it and try again.',
   },
 }
 

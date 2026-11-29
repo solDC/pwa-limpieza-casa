@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { localDateIn } from '../../domain/dates'
-import type { LocalDate } from '../../domain/task'
+import { localDateIn } from '../domain/dates'
+import type { LocalDate } from '../domain/task'
 
 /** «Hoy» es siempre el día de Madrid, como en la base de datos. */
 const TIME_ZONE = 'Europe/Madrid'

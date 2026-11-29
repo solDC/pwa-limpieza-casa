@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, formatShortDate } from '../../src/domain/dates'
-import { openTaskParts, openTaskActions, taskActions, newTaskForm, signIn, task, taskNames, todayInMadrid } from './helpers/app'
+import { newTaskForm, openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskNames, todayInMadrid } from './helpers/app'
 import { setTaskCreatedOn } from './helpers/database'
-import { uniqueEmail, waitForSignInEmail } from './helpers/mailbox'
+import { uniqueEmail } from './helpers/mailbox'
 
 // US-41 · Cambiar cuándo toca la próxima vez (#59)
 //
@@ -208,14 +208,8 @@ test.describe('US-41 · Cambiar cuándo toca la próxima vez', () => {
 
     test('el botón, el formulario y el día salen en inglés', async ({ page }) => {
       const email = uniqueEmail()
-      await page.goto('/')
-      await page.getByLabel('Email').fill(email)
-      await page.getByRole('button', { name: 'Continue' }).click()
-      await page.goto((await waitForSignInEmail(email)).link)
-      const card = page
-        .getByRole('list', { name: 'Your tasks' })
-        .getByRole('listitem')
-        .filter({ has: page.getByRole('heading', { level: 3, name: 'Bathroom', exact: true }) })
+      await signInInEnglish(page, email)
+      const card = taskInEnglish(page, 'Bathroom')
       await expect(card).toContainText('Due: today')
 
       await openTaskActions(card)

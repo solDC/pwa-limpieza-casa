@@ -300,11 +300,6 @@ body:has(.update-dialog[open]) {
 }
 
 /* Histórico (US-31): un título por día y, debajo, cada vuelta en una tarjeta. */
-.history h2,
-.history h3 {
-  scroll-margin-top: calc(7rem + env(safe-area-inset-top));
-}
-
 .history-day h3 {
   margin: 1rem 0 0.5rem;
   font-size: 1.05rem;
@@ -333,6 +328,7 @@ body:has(.update-dialog[open]) {
 }
 
 .history-status {
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -514,6 +510,11 @@ body:has(.update-dialog[open]) {
   box-shadow: 0 4px 14px rgb(43 42 39 / 0.1);
 }
 
+.home-account {
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+
 .home-signout {
   display: flex;
   align-items: center;
@@ -608,6 +609,11 @@ body:has(.update-dialog[open]) {
   box-shadow: 0 4px 14px rgb(43 42 39 / 0.1);
 }
 
+.task-menu-up {
+  top: auto;
+  bottom: calc(100% + 0.25rem);
+}
+
 .task-menu button {
   display: flex;
   align-items: center;
@@ -688,7 +694,7 @@ body:has(.update-dialog[open]) {
   margin: 0;
 }
 
-.history-status, .history-entry .muted {
+.history-entry .muted {
   font-size: 0.875rem;
 }
 
@@ -697,7 +703,8 @@ body:has(.update-dialog[open]) {
   background: var(--color-surface);
 }
 
-.app-home > :not(.home-navigation) :is(input, select, button, h3) {
+/* Lo que recibe el foco no se queda debajo de la cabecera fija (también los títulos del histórico). */
+.app-home > :not(.home-navigation) :is(input, select, button, h2, h3) {
   scroll-margin-top: calc(7rem + env(safe-area-inset-top));
 }
 

@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, dayOfWeek, formatDayMonth, formatShortDate } from '../../src/domain/dates'
-import { openTaskParts, newTaskForm, signIn, task, taskParts, todayInMadrid } from './helpers/app'
+import { newTaskForm, openTaskParts, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
 import { addPastPartCompletions, setAllTasksCreatedOn } from './helpers/database'
-import { uniqueEmail, waitForSignInEmail } from './helpers/mailbox'
+import { uniqueEmail } from './helpers/mailbox'
 
 // US-39 · Marcar una parte como hecha (#57)
 //
@@ -117,7 +117,9 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
     await page.reload()
     await expect(surfaces).toContainText(nextWeekend())
-    // (Sí sale «Mover a otro finde», de la US-42.)
+    // Con las partes desplegadas (si no, sus botones no se ven y la comprobación no valdría).
+    await openTaskParts(surfaces)
+    await expect(taskParts(surfaces)).toHaveText(['Cocina 50 %', 'Salón 25 %', 'Dormitorio 25 %'])
     await expect(surfaces.getByRole('button', { name: /^(Marcar|Hecha)/ })).toHaveCount(0)
   })
 
@@ -338,17 +340,11 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
     test('las partes, el progreso y los botones salen en inglés', async ({ page }) => {
       const email = uniqueEmail()
-      await page.goto('/')
-      await page.getByLabel('Email').fill(email)
-      await page.getByRole('button', { name: 'Continue' }).click()
-      await page.goto((await waitForSignInEmail(email)).link)
+      await signInInEnglish(page, email)
       await expect(page.getByRole('list', { name: 'Your tasks' })).toBeVisible()
       await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -30))
       await page.reload()
-      const surfaces = page
-        .getByRole('list', { name: 'Your tasks' })
-        .getByRole('listitem')
-        .filter({ has: page.getByRole('heading', { level: 3, name: 'Surfaces', exact: true }) })
+      const surfaces = taskInEnglish(page, 'Surfaces')
 
       await expect(surfaces).toContainText('0 % done')
       await openTaskParts(surfaces)

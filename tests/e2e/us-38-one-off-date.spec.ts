@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, formatShortDate } from '../../src/domain/dates'
-import { openTaskParts, openTaskActions, taskActions, newTaskForm, signIn, task, taskNames, todayInMadrid } from './helpers/app'
+import { newTaskForm, openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskNames, todayInMadrid } from './helpers/app'
 import { completeOneOffTask, setTaskDueOn } from './helpers/database'
-import { uniqueEmail, waitForSignInEmail } from './helpers/mailbox'
+import { uniqueEmail } from './helpers/mailbox'
 
 // US-38 · Poner fecha a una tarea puntual (#54)
 //
@@ -243,14 +243,8 @@ test.describe('US-38 · Poner fecha a una tarea puntual', () => {
 
     test('el botón, el formulario y la fecha salen en inglés', async ({ page }) => {
       const email = uniqueEmail()
-      await page.goto('/')
-      await page.getByLabel('Email').fill(email)
-      await page.getByRole('button', { name: 'Continue' }).click()
-      await page.goto((await waitForSignInEmail(email)).link)
-      const card = page
-        .getByRole('list', { name: 'Your tasks' })
-        .getByRole('listitem')
-        .filter({ has: page.getByRole('heading', { level: 3, name: 'Scrub the floor', exact: true }) })
+      await signInInEnglish(page, email)
+      const card = taskInEnglish(page, 'Scrub the floor')
       await expect(card).toContainText('No date')
 
       await openTaskActions(card)

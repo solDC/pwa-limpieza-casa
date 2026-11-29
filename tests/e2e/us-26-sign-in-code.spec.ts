@@ -43,7 +43,7 @@ test.describe('US-26 · Entrar con código desde la app instalada', () => {
 
     const signInEmail = await waitForSignInEmail(email)
     expect(signInEmail.code).toMatch(/^\d{6}$/)
-    expect(signInEmail.subject).toBe(`Tu acceso a Limpieza de casa: ${signInEmail.code}`)
+    expect(signInEmail.subject).toBe(`Tu acceso a My House Cleaning: ${signInEmail.code}`)
     expect(signInEmail.link).toContain('/auth/v1/verify')
   })
 

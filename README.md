@@ -1,10 +1,10 @@
-# Limpieza de casa
+# My House Cleaning
 
 Aplicación web progresiva (PWA) para organizar las tareas de mantenimiento del hogar. Muestra lo que toca hoy, lo que se ha retrasado y cuánto llevas de cada tarea. Se instala en el móvil o en el ordenador, y cada usuario tiene su cuenta con sus datos guardados en la nube.
 
 **La app:** https://my-house-cleaning.vercel.app (la dirección anterior, https://pwa-limpieza-casa.vercel.app, sigue funcionando: las dos son la misma app, con los mismos datos. La sesión, el idioma elegido y la app instalada son de cada dirección: en la nueva hay que volver a entrar, y la app instalada desde la anterior sigue en la anterior).
 
-🚧 **MVP en desarrollo.** Ya se puede entrar por email (con el enlace o con el código) y cerrar sesión. Cada usuario tiene su hogar con las tareas por defecto, ve cuándo toca cada una y qué va con retraso, primero lo más urgente, puede marcarlas como hechas, enteras o por partes, puede añadir tareas nuevas, con el peso de cada parte, que no empiezan con retraso, ponerle fecha a una puntual, elegir o cambiar cuándo toca una de cada N días, mover una de fin de semana a otro finde, cambiar el nombre de una tarea y de sus partes, sin repetir el de otra tarea, cambiar sus partes (los nombres, los pesos, añadir y quitar) y ver en el histórico cómo acabó cada vuelta. La app está en castellano y en inglés (US-01, US-02, US-03, US-26, US-27, US-28, US-29, US-30, US-31, US-33, US-34, US-38, US-39, US-41, US-42, US-48, US-50, US-51, US-52 y US-54). Del MMP, ya se puede cambiar cada cuánto toca una tarea (US-53). El resto de historias, en [`docs/user-stories.md`](docs/user-stories.md).
+✅ **MVP terminado; en marcha el MMP.** Ya se puede entrar por email (con el enlace o con el código) y cerrar sesión. Cada usuario tiene su hogar con las tareas por defecto, ve cuándo toca cada una y qué va con retraso, primero lo más urgente, puede marcarlas como hechas, enteras o por partes, puede añadir tareas nuevas, con el peso de cada parte, que no empiezan con retraso, ponerle fecha a una puntual, elegir o cambiar cuándo toca una de cada N días, mover una de fin de semana a otro finde, cambiar el nombre de una tarea y de sus partes, sin repetir el de otra tarea, cambiar sus partes (los nombres, los pesos, añadir y quitar) y ver en el histórico cómo acabó cada vuelta. La app está en castellano y en inglés (US-01, US-02, US-03, US-26, US-27, US-28, US-29, US-30, US-31, US-33, US-34, US-38, US-39, US-41, US-42, US-48, US-50, US-51, US-52 y US-54). Del MMP, ya se puede cambiar cada cuánto toca una tarea (US-53). El resto de historias, en [`docs/user-stories.md`](docs/user-stories.md). Del MLP, el rediseño de la interfaz (US-35).
 
 ## Qué hace el MVP
 
@@ -26,8 +26,8 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 
 Las historias se agrupan por *milestone* (MVP, MMP, MLP y Multicasa), en [`docs/user-stories.md`](docs/user-stories.md) y en los issues de GitHub.
 
-- **MMP (v1.0):** cambiar cada cuánto toca una tarea (ya hecha), cancelar una tarea (y verla en el histórico) o recuperarla, deshacer lo marcado, saltarse una vuelta, marcar como hecha en un día anterior, que la lista se ponga al día al volver a la app y avisos de error más visibles.
-- **MLP:** el rediseño de la interfaz.
+- **MMP (v1.0):** cambiar cada cuánto toca una tarea (ya hecha), cancelar una tarea (y verla en el histórico) o recuperarla, deshacer lo marcado, saltarse una vuelta, marcar como hecha en un día anterior, que la lista se ponga al día al volver a la app, volver del histórico con el botón atrás y avisos de error más visibles.
+- **MLP:** el rediseño de la interfaz y el icono de la app con la casa del logo (los dos ya hechos).
 - **Multicasa (v2.0):** tener varias casas y cambiar entre ellas.
 - **Compartir el hogar** con otras personas. La base de datos ya está pensada para ello: todo cuelga del hogar, no del usuario. Está descrito en la sección «Visión» de [`docs/user-stories.md`](docs/user-stories.md).
 - **Uso sin conexión,** con sincronización al recuperar la conexión.
@@ -67,8 +67,8 @@ La lógica de tareas, frecuencias y progreso va en `src/domain/`. Esa carpeta no
 ├── .claude/                Cómo trabaja la IA en el proyecto: skills y agentes revisores
 ├── .devcontainer/          Dev container para VS Code (usa el mismo Dockerfile)
 ├── .github/workflows/      Integración continua: pruebas en cada pull request
-├── docs/                   Historias de usuario (user-stories.md) y datos para probar a mano (test-data.md)
-├── public/                 Iconos y favicon de la PWA
+├── docs/                   Historias de usuario (user-stories.md), datos para probar a mano (test-data.md) y el encargo del rediseño (design/)
+├── public/                 Iconos y favicon de la PWA (la casa del logo) y el logo del email
 ├── supabase/
 │   ├── config.toml         Configuración de Supabase en local
 │   ├── migrations/         Cambios de la base de datos (tablas, reglas de seguridad), en orden
@@ -80,11 +80,13 @@ La lógica de tareas, frecuencias y progreso va en `src/domain/`. Esa carpeta no
 │   ├── storage/            Acceso a Supabase
 │   ├── features/
 │   │   ├── auth/           Entrar con el código o el enlace del email, y la sesión
-│   │   ├── home/           Pantalla de Inicio
-│   │   ├── tasks/          «Tus tareas»: la lista, cada tarea, sus formularios (fecha, mover de finde, frecuencia, nombre, partes) y el de tarea nueva
+│   │   ├── home/           Arriba, el nombre y Ajustes (email, idioma, cerrar sesión); las pestañas «Qué toca» e «Histórico»
+│   │   ├── tasks/          «Qué toca»: la lista, cada tarea, sus formularios (fecha, mover de finde, frecuencia, nombre, partes) y el de tarea nueva
 │   │   ├── history/        «Histórico»: cómo acabó cada vuelta, por días
 │   │   └── app-update/     El aviso de que hay una versión nueva de la app
 │   ├── components/         Componentes visuales comunes a varias pantallas
+│   ├── hooks/              Hooks comunes a varias pantallas (el día de hoy, cerrar los menús)
+│   ├── assets/             El logo
 │   ├── i18n/               Los textos en castellano y en inglés, y el idioma elegido
 │   ├── App.tsx
 │   ├── main.tsx
@@ -101,6 +103,7 @@ La lógica de tareas, frecuencias y progreso va en `src/domain/`. Esa carpeta no
 ├── docker-compose.yml      Arranca el entorno de desarrollo
 ├── .nvmrc                  Versión de Node, para quien desarrolle sin Docker
 ├── CLAUDE.md               Contexto y reglas para la IA
+├── AGENTS.md               Lo mismo para Codex: remite a CLAUDE.md
 ├── CHANGELOG.md            Cambios y decisiones del proyecto
 └── package.json
 ```
@@ -264,7 +267,7 @@ En **cada uno de los dos proyectos** de Supabase (el de pruebas se crea en el pa
 
    Esa contraseña solo va en el formulario de Supabase: nunca en el repo ni en `.env`. Para un uso real, mejor un servicio de email (Resend, Brevo…) con un dominio propio.
 3. **Plantillas del email, con el código (US-26), en castellano y en inglés (US-52).** En **Authentication → Emails → Templates**, en las dos plantillas **Confirm signup** y **Magic Link**:
-   - **Subject:** `{{ if eq .Data.lang "en" }}My House Cleaning code: {{ .Token }}{{ else }}Tu acceso a Limpieza de casa: {{ .Token }}{{ end }}` (todo en una línea; Supabase pone el código en lugar de `{{ .Token }}`, y elige el idioma según el guardado en la cuenta)
+   - **Subject:** `{{ if eq .Data.lang "en" }}My House Cleaning code: {{ .Token }}{{ else }}Tu acceso a My House Cleaning: {{ .Token }}{{ end }}` (todo en una línea; Supabase pone el código en lugar de `{{ .Token }}`, y elige el idioma según el guardado en la cuenta)
    - **Body:** el contenido de `supabase/templates/sign-in.html` (puedes dejar fuera el comentario del principio, `<!-- … -->`).
 
    Si cambias ese archivo, vuelve a pegarlo en las dos plantillas de los dos proyectos: la nube no lo lee del repo.
@@ -336,7 +339,7 @@ En Chrome o Edge, abre la app y pulsa el icono de instalar en la barra de direcc
 
 El service worker, que es lo que permite instalarla, solo funciona en `localhost` o con HTTPS. Desplegada en Vercel, que usa HTTPS, se puede instalar también en el móvil.
 
-La interfaz y la app instalada se llaman «My House Cleaning» en ambos idiomas.
+La interfaz, la app instalada y el email para entrar se llaman «My House Cleaning» en ambos idiomas.
 
 Cuando se publica una versión nueva, la app lo avisa con una ventana en el centro («Hay una versión nueva de la app.») al volver a ella o, como mucho, en una hora. **Actualizar** carga la nueva; **Más tarde** cierra la ventana, que vuelve a salir la próxima vez que se vuelve a la app. Si se cierra la app del todo, al abrirla ya está la nueva.
 
