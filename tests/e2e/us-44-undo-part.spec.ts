@@ -78,6 +78,9 @@ test.describe('US-44 · Deshacer una parte marcada como hecha', () => {
 
     await undoPart(page, 'Cocina').click()
     const surfaces = task(page, 'Superficies')
+    await expect(surfaces.getByRole('alert')).toHaveText(
+      'Las partes de esta tarea han cambiado en otro dispositivo. Revísalas y vuelve a intentarlo.',
+    )
     await expect(surfaces).toContainText('Llevas 0 %')
     await openTaskParts(surfaces)
     await expect(markPart(page, 'Cocina')).toBeVisible()

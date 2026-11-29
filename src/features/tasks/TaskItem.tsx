@@ -118,7 +118,8 @@ export function TaskItem({
     if (focusAfterUndo.current !== null) {
       const partId = focusAfterUndo.current
       focusAfterUndo.current = null
-      card.current?.querySelector<HTMLElement>(`[data-part="${partId}"] button:not(:disabled)`)?.focus()
+      const markButton = card.current?.querySelector<HTMLElement>(`[data-part="${partId}"] button:not(:disabled)`)
+      ;(markButton ?? card.current?.querySelector<HTMLElement>('h3'))?.focus()
       return
     }
     if (!focusNext.current) return

@@ -17,8 +17,9 @@
 -- de una tarea del hogar del usuario.
 -- Errores:
 -- - 42501: la tarea no existe o es de otro hogar.
--- - 22023: esa parte no está hecha en esa vuelta, o la vuelta ya no está abierta (terminada o
---   con el plazo acabado): ha cambiado en otro dispositivo.
+-- - 22023: esa parte no está hecha en esa vuelta, se ha quitado de la tarea (US-51), o la
+--   vuelta ya no está abierta (terminada o con el plazo acabado): ha cambiado en otro
+--   dispositivo.
 create function public.undo_part_completion(
   target_task_id uuid,
   target_part_id uuid,
@@ -49,6 +50,8 @@ begin
     and c.part_id = target_part_id
     and c.starts_on is not distinct from round_starts_on
     and (c.due_by is null or c.due_by >= today)
+    -- Una parte quitada (US-51) ya no se marca ni se deshace: su parte hecha se queda.
+    and exists (select 1 from public.task_parts p where p.id = c.part_id and p.archived_on is null)
     and not exists (
       select 1 from public.task_rounds r
       where r.task_id = c.task_id and r.starts_on is not distinct from round_starts_on

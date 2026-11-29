@@ -92,6 +92,57 @@ describe('US-44 · deshacer una parte marcada como hecha', () => {
     expect(left).toEqual([])
   })
 
+  it('en una de cada N días, en su vuelta sin plazo', async () => {
+    const left = await asUser(db, ana, async (query) => {
+      const { rows } = await query(
+        `select public.create_task(household_id, 'Horno', 'interval', 7, null, '{Puerta,Bandejas}', '{50,50}') as id
+         from public.household_members limit 1`,
+      )
+      const task: string = rows[0].id
+      const { rows: partRows } = await query('select id, household_id, (select created_on from public.tasks where id = $1) as created_on from public.task_parts where task_id = $1 order by position', [task])
+      await query(
+        'insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by) values ($1, $2, $3, $4, null)',
+        [partRows[0].household_id, task, partRows[0].id, partRows[0].created_on],
+      )
+      await undo(query, task, partRows[0].id, partRows[0].created_on)
+      return doneParts(query, task)
+    })
+    expect(left).toEqual([])
+  })
+
+  it('no una parte quitada de la tarea (US-51), ni en una puntual ya hecha', async () => {
+    const { household, task, parts } = await surfacesOf(ana)
+    const round = await weekend()
+    // Quitada: la parte hecha se queda (cuenta para el histórico), pero ya no se deshace.
+    await expect(
+      asUser(db, ana, async (query) => {
+        await markPart(query, household, task, parts['Cocina'], round)
+        await query('reset role')
+        await query('update public.task_parts set archived_on = (now() at time zone \'Europe/Madrid\')::date where id = $1', [parts['Cocina']])
+        await query('set local role authenticated')
+        await undo(query, task, parts['Cocina'], round.starts_on)
+      }),
+    ).rejects.toMatchObject({ code: '22023' })
+    // Puntual ya hecha: su vuelta (sin fecha) está terminada.
+    await expect(
+      asUser(db, ana, async (query) => {
+        const { rows } = await query(
+          `select public.create_task(household_id, 'Horno', 'one_off', null, null, '{Puerta,Bandejas}', '{50,50}') as id
+           from public.household_members limit 1`,
+        )
+        const oneOff: string = rows[0].id
+        const { rows: partRows } = await query('select id, household_id from public.task_parts where task_id = $1 order by position', [oneOff])
+        for (const part of partRows) {
+          await query(
+            'insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by) values ($1, $2, $3, null, null)',
+            [part.household_id, oneOff, part.id],
+          )
+        }
+        await undo(query, oneOff, partRows[0].id, null)
+      }),
+    ).rejects.toMatchObject({ code: '22023' })
+  })
+
   it('no en una vuelta completada (se deshace entera, US-43), ni en una pasada, ni una parte que no está hecha', async () => {
     const { household, task, parts } = await surfacesOf(ana)
     const round = await weekend()
@@ -124,10 +175,14 @@ describe('US-44 · deshacer una parte marcada como hecha', () => {
 })
 
 describe('US-44 · seguridad', () => {
-  it('nadie deshace una parte de otro hogar', async () => {
+  it('nadie deshace una parte de otro hogar: la de Ana sigue hecha', async () => {
     const { household, task, parts } = await surfacesOf(ana)
     const round = await weekend()
-    await asUser(db, ana, (query) => markPart(query, household, task, parts['Cocina'], round))
+    // Hecha de verdad (confirmada), no dentro de la transacción de Ana, que se deshace al terminar.
+    await db.query(
+      'insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by) values ($1, $2, $3, $4, $5)',
+      [household, task, parts['Cocina'], round.starts_on, round.due_by],
+    )
     try {
       await expect(
         asUser(db, bruno, (query) => undo(query, task, parts['Cocina'], round.starts_on)),
@@ -135,6 +190,8 @@ describe('US-44 · seguridad', () => {
       await expect(
         asUser(db, null, (query) => undo(query, task, parts['Cocina'], round.starts_on)),
       ).rejects.toMatchObject({ code: '42501' })
+      const { rows } = await db.query('select part_id from public.task_part_completions where task_id = $1', [task])
+      expect(rows.map((row) => row.part_id)).toEqual([parts['Cocina']])
     } finally {
       await db.query('delete from public.task_part_completions where task_id = $1', [task])
     }
