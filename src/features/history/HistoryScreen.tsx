@@ -4,7 +4,7 @@ import { ErrorMessage } from '../../components/ErrorMessage'
 import { describeHistoryDay, describeOutcome, describeWeekendDays } from '../../domain/history'
 import { taskDisplayName } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
-import { useToday } from '../tasks/use-today'
+import { useToday } from '../../hooks/use-today'
 import { useHistory } from './use-history'
 
 // US-31 · «Histórico»: cómo acabó cada vuelta de las tareas, agrupado por día, de lo más

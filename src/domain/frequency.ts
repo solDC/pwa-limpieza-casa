@@ -66,8 +66,18 @@ export function currentRound(
   }
 }
 
-function saturdayOnOrBefore(day: LocalDate): LocalDate {
+/** El sábado de la semana de ese día, de sábado a viernes: el de su vuelta de fin de semana. */
+export function saturdayOnOrBefore(day: LocalDate): LocalDate {
   return addDays(day, -((dayOfWeek(day) + 1) % 7))
+}
+
+/** Si la última vez que se hizo cae en la vuelta de fin de semana que empieza ese sábado. */
+export function doneInWeekend(lastCompletedOn: LocalDate | null, saturday: LocalDate): boolean {
+  return (
+    lastCompletedOn !== null &&
+    lastCompletedOn >= saturday &&
+    lastCompletedOn <= addDays(saturday, WEEKEND_ROUND_DAYS - 1)
+  )
 }
 
 /**
@@ -144,10 +154,7 @@ function notBefore(round: Round, first: LocalDate): Round {
 
 /** La vuelta que empieza ese sábado o, si ya se hizo dentro de ella, la siguiente. */
 function weekendRound(saturday: LocalDate, every: number, lastCompletedOn: LocalDate | null): Round {
-  const dueBy = addDays(saturday, WEEKEND_ROUND_DAYS - 1)
-  const doneInThisRound =
-    lastCompletedOn !== null && lastCompletedOn >= saturday && lastCompletedOn <= dueBy
-  const startsOn = doneInThisRound ? addDays(saturday, every) : saturday
+  const startsOn = doneInWeekend(lastCompletedOn, saturday) ? addDays(saturday, every) : saturday
   return { startsOn, dueBy: addDays(startsOn, WEEKEND_ROUND_DAYS - 1) }
 }
 
@@ -168,11 +175,7 @@ export function moveWeekendOptions(
   const { lastCompletedOn } = task
   const options: LocalDate[] = []
   for (let saturday = first; options.length < MOVE_WEEKEND_OPTIONS; saturday = addDays(saturday, 7)) {
-    const done =
-      lastCompletedOn !== null &&
-      lastCompletedOn >= saturday &&
-      lastCompletedOn <= addDays(saturday, WEEKEND_ROUND_DAYS - 1)
-    if (saturday !== round.startsOn && !done) options.push(saturday)
+    if (saturday !== round.startsOn && !doneInWeekend(lastCompletedOn, saturday)) options.push(saturday)
   }
   return options
 }

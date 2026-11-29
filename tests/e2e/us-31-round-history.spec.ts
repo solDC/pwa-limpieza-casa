@@ -70,7 +70,7 @@ test.describe('US-31 · Histórico de cada vuelta', () => {
     await expect(page.getByRole('button', { name: 'Qué toca' })).toBeFocused()
   })
 
-  test('al volver del histórico, sigue lo que estaba escribiendo en «Tus tareas»', async ({ page }) => {
+  test('al volver del histórico, sigue lo que estaba escribiendo en «Qué toca»', async ({ page }) => {
     await signIn(page, uniqueEmail())
     await page.getByRole('button', { name: 'Añadir tarea' }).click()
     await newTaskForm(page).getByLabel('Nombre').fill('Limpiar el horno')

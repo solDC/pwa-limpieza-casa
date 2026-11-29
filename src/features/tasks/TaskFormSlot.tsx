@@ -1,0 +1,109 @@
+import type { FrequencyChangeSaved } from '../../domain/change-frequency'
+import type { PartsChange } from '../../domain/edit-parts'
+import { dueDate, isWeekend, moveWeekendOptions, type Round } from '../../domain/frequency'
+import { dueOnError, earliestNextDueOn, nextDueOnError } from '../../domain/new-task'
+import type { TaskRename } from '../../domain/rename-task'
+import type { Frequency, LocalDate, Task } from '../../domain/task'
+import { useLanguage } from '../../i18n/language-context'
+import { setTaskDueOn, setTaskNextDueOn } from '../../storage/tasks'
+import { DueOnForm } from './DueOnForm'
+import { FrequencyForm } from './FrequencyForm'
+import { MoveWeekendForm } from './MoveWeekendForm'
+import { PartsForm } from './PartsForm'
+import { RenameForm } from './RenameForm'
+import type { TaskForm } from './TaskMenu'
+
+/**
+ * El formulario abierto en la tarjeta de una tarea, el que se ha elegido en su menú: la fecha
+ * de una puntual o de una de cada N días (US-38 y US-41), el finde de una de fin de semana
+ * (US-42), la frecuencia (US-53), el nombre (US-54) o las partes (US-51).
+ */
+export function TaskFormSlot({
+  form,
+  task,
+  name,
+  otherTasks,
+  round,
+  today,
+  onDueOnChanged,
+  onMovedWeekend,
+  onFrequencyChanged,
+  onRenamed,
+  onPartsChanged,
+  onClose,
+  onStale,
+}: {
+  form: TaskForm
+  task: Task
+  /** El nombre de la tarea, en el idioma elegido. */
+  name: string
+  otherTasks: Task[]
+  round: Round
+  today: LocalDate
+  onDueOnChanged: (dueOn: LocalDate | null) => void
+  onMovedWeekend: (saturday: LocalDate) => void
+  onFrequencyChanged: (frequency: Frequency, saved: FrequencyChangeSaved) => void
+  onRenamed: (rename: TaskRename) => void
+  onPartsChanged: (change: PartsChange, newPartIds: string[], completedOn: LocalDate | null) => void
+  onClose: () => void
+  onStale: () => void
+}) {
+  const { language } = useLanguage()
+  const { frequency } = task
+
+  switch (form) {
+    case 'dueOn':
+      if (isWeekend(frequency)) {
+        return (
+          <MoveWeekendForm
+            taskId={task.id}
+            taskName={name}
+            options={moveWeekendOptions(task, round, today)}
+            onSaved={onMovedWeekend}
+            onClose={onClose}
+          />
+        )
+      }
+      return (
+        <DueOnForm
+          taskId={task.id}
+          taskName={name}
+          dueOn={dueDate(frequency, round)}
+          // US-41 · En las de cada N días, desde mañana si ya se ha hecho hoy (no se podría
+          // volver a marcar hasta entonces).
+          min={frequency.kind === 'oneOff' ? today : earliestNextDueOn(today, task.lastCompletedOn)}
+          validate={(value) =>
+            frequency.kind === 'oneOff'
+              ? dueOnError(value || null, today, language)
+              : nextDueOnError(value, today, task.lastCompletedOn, language)
+          }
+          save={(dueOn) =>
+            frequency.kind === 'oneOff' ? setTaskDueOn(task.id, dueOn) : setTaskNextDueOn(task.id, dueOn)
+          }
+          // Solo la fecha de una puntual se puede quitar: una de cada N días siempre toca algún día.
+          remove={frequency.kind === 'oneOff' ? () => setTaskDueOn(task.id, null) : undefined}
+          onSaved={onDueOnChanged}
+          onClose={onClose}
+          onStale={onStale}
+        />
+      )
+    case 'frequency':
+      return (
+        <FrequencyForm
+          task={task}
+          taskName={name}
+          round={round}
+          today={today}
+          onSaved={onFrequencyChanged}
+          onClose={onClose}
+          onStale={onStale}
+        />
+      )
+    case 'name':
+      return <RenameForm task={task} otherTasks={otherTasks} onSaved={onRenamed} onClose={onClose} onStale={onStale} />
+    case 'parts':
+      return (
+        <PartsForm task={task} taskName={name} round={round} onSaved={onPartsChanged} onClose={onClose} onStale={onStale} />
+      )
+  }
+}

@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, formatShortDate } from '../../src/domain/dates'
-import { newTaskForm, signIn, task, todayInMadrid } from './helpers/app'
+import { newTaskForm, signIn, signInInEnglish, task, todayInMadrid } from './helpers/app'
 import { setTaskCreatedOn, setTaskNextDueOn } from './helpers/database'
-import { uniqueEmail, waitForSignInEmail } from './helpers/mailbox'
+import { uniqueEmail } from './helpers/mailbox'
 
 // US-50 · Elegir desde qué día toca una tarea de cada N días (#81)
 //
@@ -124,10 +124,7 @@ test.describe('US-50 · Elegir desde qué día toca una tarea de cada N días', 
 
     test('el campo y el aviso salen en inglés', async ({ page }) => {
       const email = uniqueEmail()
-      await page.goto('/')
-      await page.getByLabel('Email').fill(email)
-      await page.getByRole('button', { name: 'Continue' }).click()
-      await page.goto((await waitForSignInEmail(email)).link)
+      await signInInEnglish(page, email)
 
       await page.getByRole('button', { name: 'Add task' }).click()
       const form = page.getByRole('form', { name: 'New task' })

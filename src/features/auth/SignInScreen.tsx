@@ -62,7 +62,7 @@ export function SignInScreen() {
     const sentTo = step.email
     updateSent(sentTo, { error: null, resent: false, busy: 'checking' })
     try {
-      // Si es correcto, la sesión cambia y la app pasa sola a la pantalla de Inicio.
+      // Si es correcto, la sesión cambia y la app pasa sola a «Qué toca».
       await verifyEmailCode(sentTo, code)
     } catch (error) {
       updateSent(sentTo, { error: errorCode(error, 'codeServer'), busy: null })

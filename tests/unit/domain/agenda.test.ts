@@ -118,7 +118,7 @@ describe('dueStatus: las puntuales con fecha, como las de cada N días', () => {
   })
 })
 
-describe('agenda: el orden de «Tus tareas»', () => {
+describe('agenda: el orden de «Qué toca»', () => {
   // Un miércoles: la vuelta de fin de semana es la del sábado 24 oct (retraso 3 días).
   const today = '2026-10-28'
   const task = (name: string, frequency: Frequency, createdOn = '2026-10-01', lastCompletedOn: LocalDate | null = null) => ({

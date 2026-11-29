@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays } from '../../src/domain/dates'
-import { openTaskParts, openTaskActions, taskActions, openSettings, signIn, task, taskParts, todayInMadrid } from './helpers/app'
+import { languageButton, openSettings, openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
 import { archivePart, setAllTasksCreatedOn } from './helpers/database'
-import { uniqueEmail, waitForSignInEmail } from './helpers/mailbox'
+import { uniqueEmail } from './helpers/mailbox'
 
 // US-51 · Cambiar las partes de una tarea (#83)
 //
@@ -38,17 +38,7 @@ async function signInWithSurfaces(page: Page) {
   await expect(markPart(page, 'Superficies', 'Cocina')).toBeVisible()
 }
 
-function languageButton(page: Page, name: 'Español' | 'English') {
-  return page.getByRole('button', { name, exact: true })
-}
 
-/** La tarjeta de una tarea en inglés. */
-function taskInEnglish(page: Page, name: string) {
-  return page
-    .getByRole('list', { name: 'Your tasks' })
-    .getByRole('listitem')
-    .filter({ has: page.getByRole('heading', { level: 3, name, exact: true }) })
-}
 
 async function save(page: Page, taskName: string) {
   await partsForm(page, taskName).getByRole('button', { name: 'Guardar' }).click()
@@ -425,14 +415,8 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
 
     test('el botón, el formulario y las partes salen en inglés', async ({ page }) => {
       const email = uniqueEmail()
-      await page.goto('/')
-      await page.getByLabel('Email').fill(email)
-      await page.getByRole('button', { name: 'Continue' }).click()
-      await page.goto((await waitForSignInEmail(email)).link)
-      const card = page
-        .getByRole('list', { name: 'Your tasks' })
-        .getByRole('listitem')
-        .filter({ has: page.getByRole('heading', { level: 3, name: 'Surfaces', exact: true }) })
+      await signInInEnglish(page, email)
+      const card = taskInEnglish(page, 'Surfaces')
 
       await openTaskActions(card)
       await card.getByRole('button', { name: 'Change parts of Surfaces' }).click()
@@ -440,10 +424,7 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
       await expect(form.getByLabel('Part 1', { exact: true })).toHaveValue('Kitchen')
       await expect(form).toContainText('Total: 100 %')
       await page.getByRole('button', { name: 'Cancel' }).click()
-      const bathroom = page
-        .getByRole('list', { name: 'Your tasks' })
-        .getByRole('listitem')
-        .filter({ has: page.getByRole('heading', { level: 3, name: 'Bathroom', exact: true }) })
+      const bathroom = taskInEnglish(page, 'Bathroom')
       await openTaskActions(bathroom)
       await expect(bathroom.getByRole('button', { name: 'Add parts to Bathroom' })).toHaveText('Add parts')
     })

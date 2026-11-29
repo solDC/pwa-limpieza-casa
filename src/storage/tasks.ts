@@ -1,4 +1,4 @@
-import { AppError } from '../domain/errors'
+import { AppError, type ErrorCode } from '../domain/errors'
 import type { Round } from '../domain/frequency'
 import { MAX_PARTS, type NewTask } from '../domain/new-task'
 import type { PartsChange } from '../domain/edit-parts'
@@ -83,10 +83,8 @@ export async function completeTask(task: Task, round: Round): Promise<LocalDate>
     .single()
   // Códigos de error de PostgreSQL de las reglas de task_rounds.
   // 23505: ya hay una vuelta igual, o una del mismo día.
-  if (error?.code === '23505') throw new AlreadyDoneError()
   // 23514: la vuelta no incluye el día de hoy, porque la fecha del dispositivo va mal.
-  if (error?.code === '23514') throw new AppError('deviceDate')
-  if (error) throw new AppError('saveFailed')
+  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate }, 'saveFailed')
   return (data as { completed_on: string }).completed_on
 }
 
@@ -111,9 +109,8 @@ export async function completeParts(task: Task, round: Round, partIds: string[])
     .select('completed_on')
   // Los mismos códigos que en `completeTask`: 23505, la parte ya estaba hecha en esta vuelta
   // (o la tarea ya se ha terminado hoy); 23514, la fecha del dispositivo va mal.
-  if (error?.code === '23505') throw new AlreadyDoneError()
-  if (error?.code === '23514') throw new AppError('deviceDate')
-  if (error || !data?.length) throw new AppError('saveFailed')
+  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate }, 'saveFailed')
+  if (!data?.length) throw new AppError('saveFailed')
   return (data as { completed_on: string }[])[0].completed_on
 }
 
@@ -138,12 +135,14 @@ export async function createTask(householdId: string, task: NewTask): Promise<vo
   // 23514 con fecha: ya ha pasado para la base de datos (hoy en Madrid), porque la fecha del
   // dispositivo va mal (US-38 y US-50). Sin fecha, 23514 es otra regla de la tabla (el
   // formulario ya la comprueba): un fallo general, no uno de la fecha.
-  const hasDueOn = dueOnOf(frequency) !== null
-  if (error?.code === '23514' && hasDueOn) throw new AppError('deviceDate')
   // 23505: ya hay otra tarea con ese nombre (US-54). El formulario ya lo comprueba con la
   // lista; llega aquí si se ha añadido en otro dispositivo.
-  if (error?.code === '23505') throw new AppError('duplicateTaskName')
-  if (error) throw new AppError('taskSaveFailed')
+  const hasDueOn = dueOnOf(frequency) !== null
+  throwOnError(
+    error,
+    { '23505': duplicateTaskName, ...(hasDueOn ? { '23514': deviceDate } : {}) },
+    'taskSaveFailed',
+  )
 }
 
 /**
@@ -160,11 +159,9 @@ export async function renameTask(taskId: string, rename: TaskRename): Promise<vo
     part_names: rename.parts.map((part) => part.name),
   })
   // 23505: ya hay otra tarea con ese nombre (añadida o renombrada en otro dispositivo).
-  if (error?.code === '23505') throw new AppError('duplicateTaskName')
   // 22023: alguna parte ya no es de la tarea (se ha quitado en otro dispositivo, US-51), o
   // la tarea se ha cancelado: hay que volver a cargarla.
-  if (error?.code === '22023') throw new StalePartsError()
-  if (error) throw new AppError('saveFailed')
+  throwOnError(error, { '23505': duplicateTaskName, '22023': staleParts }, 'saveFailed')
 }
 
 /** Las partes de la tarea han cambiado en otro dispositivo (US-51): hay que volver a cargarla. */
@@ -218,10 +215,8 @@ export async function setTaskParts(
   // cambiado en otro dispositivo); 23505, la tarea ya se ha terminado hoy (en otro dispositivo);
   // 23514, al terminar la vuelta, la fecha del dispositivo no es la de la vuelta (los pesos
   // que no suman 100 también lo dan, pero el formulario ya lo comprueba).
-  if (error?.code === '22023') throw new StalePartsError()
-  if (error?.code === '23505') throw new AlreadyDoneError()
-  if (error?.code === '23514') throw new AppError('deviceDate')
-  if (error || !data) throw new AppError('saveFailed')
+  throwOnError(error, { '22023': staleParts, '23505': alreadyDone, '23514': deviceDate }, 'saveFailed')
+  if (!data) throw new AppError('saveFailed')
   const result = data as { new_part_ids: string[]; completed_on: string | null }
   return { newPartIds: result.new_part_ids, completedOn: result.completed_on }
 }
@@ -238,9 +233,7 @@ export async function setTaskDueOn(taskId: string, dueOn: LocalDate | null): Pro
   })
   // Los códigos de set_task_due_on: 23505, ya está hecha; 23514, la fecha ya ha pasado
   // para la base de datos (hoy en Madrid), porque la fecha del dispositivo va mal.
-  if (error?.code === '23505') throw new AlreadyDoneError()
-  if (error?.code === '23514') throw new AppError('deviceDate')
-  if (error) throw new AppError('saveFailed')
+  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate }, 'saveFailed')
 }
 
 /**
@@ -258,9 +251,7 @@ export async function setTaskNextDueOn(taskId: string, nextDueOn: LocalDate): Pr
   // porque el formulario no deja elegir hoy si se ha hecho en este) y se ha elegido hoy;
   // 23514, el día ya ha pasado para la base de datos (hoy en Madrid), porque la fecha del
   // dispositivo va mal.
-  if (error?.code === '23505') throw new AlreadyDoneError()
-  if (error?.code === '23514') throw new AppError('deviceDate')
-  if (error) throw new AppError('saveFailed')
+  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate }, 'saveFailed')
 }
 
 /**
@@ -274,8 +265,7 @@ export async function moveWeekendTask(taskId: string, saturday: LocalDate): Prom
   })
   // 23514: el finde ya ha pasado para la base de datos (hoy en Madrid), porque la fecha del
   // dispositivo va mal.
-  if (error?.code === '23514') throw new AppError('deviceDate')
-  if (error) throw new AppError('saveFailed')
+  throwOnError(error, { '23514': deviceDate }, 'saveFailed')
 }
 
 /**
@@ -283,7 +273,8 @@ export async function moveWeekendTask(taskId: string, saturday: LocalDate): Prom
  * de datos pone desde qué día cuenta y, en las de cada N días, si toca hoy (`nextDueOn`). Si
  * la vuelta estaba a medias, sus partes hechas pasan a la vuelta nueva cuando se puede
  * (`carriedTo`: el día en que empieza, `null` en una puntual); si no, se quedan en la de
- * antes (`carriedTo` sin definir). Y el último día en que se hizo, con cualquier frecuencia. Lo devuelve para poner la tarea al día sin volver a cargarla.
+ * antes (`carriedTo` sin definir). Y el último día en que se hizo, con cualquier frecuencia.
+ * Lo devuelve para poner la tarea al día sin volver a cargarla.
  */
 export async function changeTaskFrequency(
   taskId: string,
@@ -305,10 +296,10 @@ export async function changeTaskFrequency(
   })
   // 23514 con fecha (el primer finde o la de una puntual): ya ha pasado para la base de datos
   // (hoy en Madrid), porque la fecha del dispositivo va mal. Lo demás lo comprueba el formulario.
+  // 22023: la tarea ha cambiado en otro dispositivo y ya no se le puede cambiar así.
   const hasDate = frequency.kind === 'weekendBiweekly' || (frequency.kind === 'oneOff' && frequency.dueOn !== null)
-  if (error?.code === '23514' && hasDate) throw new AppError('deviceDate')
-  if (error?.code === '22023') throw new StaleTaskError()
-  if (error || !data) throw new AppError('saveFailed')
+  throwOnError(error, { '22023': staleTask, ...(hasDate ? { '23514': deviceDate } : {}) }, 'saveFailed')
+  if (!data) throw new AppError('saveFailed')
   const saved = data as {
     frequency_changed_on: string
     next_due_on: string | null
@@ -380,11 +371,12 @@ function toTask(row: TaskRow): Task {
   }
 }
 
-/** Las columnas de la frecuencia, en `tasks` y en `task_frequency_periods` (US-53). */
-export type FrequencyColumns = Pick<
-  TaskRow,
-  'name' | 'frequency' | 'interval_days' | 'biweekly_start_on' | 'weekly_start_on' | 'due_on' | 'next_due_on'
->
+/**
+ * Las columnas de la frecuencia, en `tasks` y en `task_frequency_periods` (US-53; esta no tiene
+ * la fecha de la puntual ni el día elegido para la próxima vez, que no le hacen falta).
+ */
+export type FrequencyColumns = Pick<TaskRow, 'frequency' | 'interval_days' | 'biweekly_start_on' | 'weekly_start_on'> &
+  Partial<Pick<TaskRow, 'due_on' | 'next_due_on'>>
 
 export function toFrequency(row: FrequencyColumns): Frequency {
   switch (row.frequency) {
@@ -393,17 +385,37 @@ export function toFrequency(row: FrequencyColumns): Frequency {
     case 'weekend_biweekly':
       return { kind: 'weekendBiweekly', startOn: required(row.biweekly_start_on, row) }
     case 'interval':
-      return { kind: 'interval', days: required(row.interval_days, row), nextDueOn: row.next_due_on }
+      return { kind: 'interval', days: required(row.interval_days, row), nextDueOn: row.next_due_on ?? null }
     case 'one_off':
-      return { kind: 'oneOff', dueOn: row.due_on }
+      return { kind: 'oneOff', dueOn: row.due_on ?? null }
   }
 }
 
 // Programación defensiva: las reglas (check) de la tabla tasks impiden que falte este dato,
-// así que no debería pasar nunca. Si pasara, mejor avisar que inventarse una frecuencia.
+// así que no debería pasar nunca. Si pasara, mejor avisar que inventarse una frecuencia (la
+// pantalla dice que no se ha podido cargar, con su propio aviso).
 function required<T>(value: T | null, row: FrequencyColumns): T {
   if (value === null) {
-    throw new Error(`La tarea «${row.name}» tiene una frecuencia incompleta.`)
+    throw new Error(`Una frecuencia «${row.frequency}» está incompleta en la base de datos.`)
   }
   return value
 }
+
+/** Los fallos de la base de datos que tienen su propio aviso, por su código de PostgreSQL. */
+type ErrorsByCode = Partial<Record<'22023' | '23505' | '23514', () => AppError>>
+
+/**
+ * Si la base de datos ha fallado, lanza el aviso de su código (`known`) o, si no tiene uno, el
+ * general de esa operación (`fallback`). Qué significa cada código lo dice cada función.
+ */
+function throwOnError(error: { code?: string } | null, known: ErrorsByCode, fallback: ErrorCode): void {
+  if (!error) return
+  const make = known[error.code as keyof ErrorsByCode]
+  throw make ? make() : new AppError(fallback)
+}
+
+const alreadyDone = () => new AlreadyDoneError()
+const deviceDate = () => new AppError('deviceDate')
+const duplicateTaskName = () => new AppError('duplicateTaskName')
+const staleParts = () => new StalePartsError()
+const staleTask = () => new StaleTaskError()

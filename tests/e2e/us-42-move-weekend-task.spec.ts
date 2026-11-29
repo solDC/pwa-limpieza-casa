@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, dayOfWeek, formatDayMonth } from '../../src/domain/dates'
-import { openTaskParts, openTaskActions, taskActions, signIn, task, todayInMadrid } from './helpers/app'
+import { openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskActions, taskInEnglish, todayInMadrid } from './helpers/app'
 import { setAllTasksCreatedOn } from './helpers/database'
-import { uniqueEmail, waitForSignInEmail } from './helpers/mailbox'
+import { uniqueEmail } from './helpers/mailbox'
 
 // US-42 · Mover una tarea de fin de semana a otro finde (#60)
 //
@@ -211,14 +211,8 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
 
     test('el botón, el formulario y los findes salen en inglés', async ({ page }) => {
       const email = uniqueEmail()
-      await page.goto('/')
-      await page.getByLabel('Email').fill(email)
-      await page.getByRole('button', { name: 'Continue' }).click()
-      await page.goto((await waitForSignInEmail(email)).link)
-      const card = page
-        .getByRole('list', { name: 'Your tasks' })
-        .getByRole('listitem')
-        .filter({ has: page.getByRole('heading', { level: 3, name: 'Surfaces', exact: true }) })
+      await signInInEnglish(page, email)
+      const card = taskInEnglish(page, 'Surfaces')
 
       await openTaskActions(card)
       await card.getByRole('button', { name: 'Move Surfaces to another weekend' }).click()

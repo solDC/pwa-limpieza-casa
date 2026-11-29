@@ -68,14 +68,14 @@ export async function listFrequencyPeriods(): Promise<FrequencyPeriod[]> {
     .select('task_id, frequency, interval_days, biweekly_start_on, weekly_start_on, starts_on, ends_on')
   if (error) throw new AppError('historyLoad')
   return (
-    data as (Omit<FrequencyColumns, 'name' | 'due_on' | 'next_due_on'> & {
+    data as (FrequencyColumns & {
       task_id: string
       starts_on: string
       ends_on: string
     })[]
   ).map((row) => ({
     taskId: row.task_id,
-    frequency: toFrequency({ ...row, name: row.task_id, due_on: null, next_due_on: null }),
+    frequency: toFrequency(row),
     startsOn: row.starts_on,
     endsOn: row.ends_on,
   }))

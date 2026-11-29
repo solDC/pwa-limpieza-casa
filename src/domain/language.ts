@@ -11,12 +11,3 @@ export const LANGUAGES: readonly Language[] = ['es', 'en']
 export function detectLanguage(deviceLanguage: string | undefined): Language {
   return deviceLanguage?.toLowerCase().startsWith('es') ? 'es' : 'en'
 }
-
-/** El nombre que la base de datos pone a un hogar nuevo. */
-const DEFAULT_HOUSEHOLD_NAME = 'Mi casa'
-
-/** El nombre del hogar: el de por defecto se ve en el idioma elegido; otro, tal cual. */
-export function householdDisplayName(name: string, language: Language): string {
-  if (name === DEFAULT_HOUSEHOLD_NAME && language === 'en') return 'My home'
-  return name
-}

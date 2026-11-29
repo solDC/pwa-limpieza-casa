@@ -102,47 +102,87 @@ export function historyDays(
   today: LocalDate,
   periods: FrequencyPeriod[] = [],
 ): HistoryDay[] {
-  const byId = new Map(tasks.map((task, position) => [task.id, { task, position }]))
-  const inRange = (day: LocalDate) => day >= from && day <= to
-  const key = (taskId: string, startsOn: LocalDate | null) => `${taskId}|${startsOn}`
-  const completed = new Set(rounds.map((round) => key(round.taskId, round.startsOn)))
+  const range = { from, to, today }
+  const completed = new Set(rounds.map((round) => roundKey(round.taskId, round.startsOn)))
+  const { entries: partial, withParts } = partialRounds(parts, completed, range)
+  const found = [
+    ...completedRounds(rounds, range),
+    ...partial,
+    ...notCompletedRounds(tasks, periods, rounds, completed, withParts, range),
+  ]
+  return groupByDay(found, tasks)
+}
 
-  const items: { day: LocalDate; position: number; entry: HistoryEntry }[] = []
-  function add(taskId: string, day: LocalDate, outcome: RoundOutcome) {
-    const found = byId.get(taskId)
-    if (found) items.push({ day, position: found.position, entry: { task: found.task, outcome } })
-  }
+/** Una vuelta del histórico, antes de agruparlas por día: de qué tarea, qué día y cómo acabó. */
+type FoundRound = { taskId: string; day: LocalDate; outcome: RoundOutcome }
 
-  for (const round of rounds) {
-    if (inRange(round.completedOn)) add(round.taskId, round.completedOn, { status: 'completed' })
-  }
+/** Los días del histórico que se piden (`from` a `to`) y hoy. */
+type HistoryRange = { from: LocalDate; to: LocalDate; today: LocalDate }
 
-  // Las vueltas con alguna parte hecha. Las que no tienen plazo siguen en la lista hasta que
-  // se terminan: solo llegan al histórico como completadas.
+/** La clave de una vuelta: su tarea y desde cuándo tocaba. */
+function roundKey(taskId: string, startsOn: LocalDate | null): string {
+  return `${taskId}|${startsOn}`
+}
+
+function inRange(day: LocalDate, { from, to }: HistoryRange): boolean {
+  return day >= from && day <= to
+}
+
+/** Las completadas: cada vuelta terminada, el día en que se terminó. */
+function completedRounds(rounds: CompletedRound[], range: HistoryRange): FoundRound[] {
+  return rounds
+    .filter((round) => inRange(round.completedOn, range))
+    .map((round) => ({ taskId: round.taskId, day: round.completedOn, outcome: { status: 'completed' } }))
+}
+
+/**
+ * Las parciales: las vueltas de fin de semana con alguna parte hecha que no se terminaron, el
+ * día en que acabó su plazo. Las que no tienen plazo siguen en la lista hasta que se terminan:
+ * solo llegan al histórico como completadas. También devuelve qué vueltas tienen alguna parte
+ * hecha (`withParts`), que ya no salen como no completadas.
+ */
+function partialRounds(
+  parts: DonePart[],
+  completed: Set<string>,
+  range: HistoryRange,
+): { entries: FoundRound[]; withParts: Set<string> } {
   const withParts = new Set<string>()
   const partial = new Map<string, { taskId: string; weekend: LocalDate; dueBy: LocalDate; percent: number }>()
   for (const part of parts) {
     // Quitada en esa vuelta (o antes de que acabe): ya no cuenta, como en la lista.
     if (part.removedOn !== null && (part.dueBy === null || part.removedOn <= part.dueBy)) continue
-    withParts.add(key(part.taskId, part.startsOn))
+    const key = roundKey(part.taskId, part.startsOn)
+    withParts.add(key)
     if (part.startsOn === null || part.dueBy === null) continue
-    if (part.dueBy >= today || !inRange(part.dueBy)) continue
-    const roundKey = key(part.taskId, part.startsOn)
-    if (completed.has(roundKey)) continue
-    const round = partial.get(roundKey) ?? {
-      taskId: part.taskId,
-      weekend: part.startsOn,
-      dueBy: part.dueBy,
-      percent: 0,
-    }
-    partial.set(roundKey, { ...round, percent: round.percent + part.weight })
+    if (part.dueBy >= range.today || !inRange(part.dueBy, range) || completed.has(key)) continue
+    const round = partial.get(key) ?? { taskId: part.taskId, weekend: part.startsOn, dueBy: part.dueBy, percent: 0 }
+    partial.set(key, { ...round, percent: round.percent + part.weight })
   }
-  for (const round of partial.values()) {
-    add(round.taskId, round.dueBy, { status: 'partial', percent: round.percent, weekend: round.weekend })
-  }
+  const entries = [...partial.values()].map(
+    (round): FoundRound => ({
+      taskId: round.taskId,
+      day: round.dueBy,
+      outcome: { status: 'partial', percent: round.percent, weekend: round.weekend },
+    }),
+  )
+  return { entries, withParts }
+}
 
-  // Las de cada frecuencia de la tarea: la de ahora y las de antes. Un mismo finde de dos
-  // frecuencias (cambiada en domingo a otra de fin de semana desde ese finde) sale una vez.
+/**
+ * Las no completadas: las vueltas de fin de semana sin nada hecho, el día en que acabó su
+ * plazo, según cada frecuencia de la tarea: la de ahora y las de antes (US-53), en los días en
+ * que valieron. Una vuelta que se hizo dentro de ese finde, aunque fuera con otra frecuencia,
+ * no sale, y un mismo finde de dos frecuencias (cambiada en domingo a otra de fin de semana
+ * desde ese finde) sale una vez.
+ */
+function notCompletedRounds(
+  tasks: HistoryTask[],
+  periods: FrequencyPeriod[],
+  rounds: CompletedRound[],
+  completed: Set<string>,
+  withParts: Set<string>,
+  { from, to, today }: HistoryRange,
+): FoundRound[] {
   const calendars = [
     ...tasks.map((task) => ({ taskId: task.id, task, before: undefined as LocalDate | undefined })),
     ...periods.map((period) => ({
@@ -151,23 +191,36 @@ export function historyDays(
       before: period.endsOn,
     })),
   ]
-  const notCompleted = new Set<string>()
+  const seen = new Set<string>()
+  const found: FoundRound[] = []
   for (const { taskId, task, before } of calendars) {
     for (const round of pastWeekendRounds(task, from, to, today, before)) {
       // `pastWeekendRounds()` solo da vueltas con fecha y plazo.
       const startsOn = round.startsOn as LocalDate
       const dueBy = round.dueBy as LocalDate
-      const roundKey = key(taskId, startsOn)
-      if (completed.has(roundKey) || withParts.has(roundKey) || notCompleted.has(roundKey)) continue
+      const key = roundKey(taskId, startsOn)
+      if (completed.has(key) || withParts.has(key) || seen.has(key)) continue
       const doneThatWeekend = rounds.some(
         (done) => done.taskId === taskId && done.completedOn >= startsOn && done.completedOn <= dueBy,
       )
       if (doneThatWeekend) continue
-      notCompleted.add(roundKey)
-      add(taskId, dueBy, { status: 'notCompleted', weekend: startsOn })
+      seen.add(key)
+      found.push({ taskId, day: dueBy, outcome: { status: 'notCompleted', weekend: startsOn } })
     }
   }
+  return found
+}
 
+/**
+ * Agrupa las vueltas por día, de lo más reciente a lo más antiguo; dentro de cada día, por
+ * estado y en el orden de las tareas. Solo de esas tareas: las que no están (canceladas) no salen.
+ */
+function groupByDay(found: FoundRound[], tasks: HistoryTask[]): HistoryDay[] {
+  const byId = new Map(tasks.map((task, position) => [task.id, { task, position }]))
+  const items = found.flatMap(({ taskId, day, outcome }) => {
+    const known = byId.get(taskId)
+    return known ? [{ day, position: known.position, entry: { task: known.task, outcome } }] : []
+  })
   items.sort(
     (a, b) =>
       (a.day < b.day ? 1 : a.day > b.day ? -1 : 0) ||

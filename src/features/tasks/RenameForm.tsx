@@ -92,7 +92,7 @@ export function RenameForm({
   return (
     <form
       ref={form}
-      className="stack due-on-form"
+      className="stack"
       aria-label={t.tasks.renameForm(shownName)}
       onSubmit={handleSubmit}
       noValidate

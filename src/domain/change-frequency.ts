@@ -1,7 +1,7 @@
 // US-53 · Cambiar cada cuánto toca una tarea. TypeScript puro.
 
-import { addDays, dayOfWeek } from './dates'
-import type { Round } from './frequency'
+import { addDays } from './dates'
+import { doneInWeekend, saturdayOnOrBefore, type Round } from './frequency'
 import type { Language } from './language'
 import { nextWeekends, validateFrequency, type FrequencyDraft, type FrequencyErrors } from './new-task'
 import { roundProgress } from './progress'
@@ -28,11 +28,6 @@ const CHANGE_TEXTS = {
   en: { cannotBeOneOffAgain: 'It can’t be a one-off again: it already has parts done as a one-off.' },
 } satisfies Record<Language, Record<string, string>>
 
-/** El sábado de esta semana, de sábado a viernes: el de la vuelta de fin de semana de ahora. */
-function weekStart(today: LocalDate): LocalDate {
-  return addDays(today, -((dayOfWeek(today) + 1) % 7))
-}
-
 /** Las partes hechas en la vuelta que se muestra (si la hay, está a medias). */
 function doneInRound(task: Pick<Task, 'partCompletions'>, round: Round | null) {
   if (round === null) return []
@@ -53,9 +48,8 @@ export function weekendCarryStart(
   today: LocalDate,
 ): LocalDate | null {
   const done = doneInRound(task, round)
-  const saturday = weekStart(today)
-  const friday = addDays(saturday, 6)
-  const doneThisWeek = task.lastCompletedOn !== null && task.lastCompletedOn >= saturday && task.lastCompletedOn <= friday
+  const saturday = saturdayOnOrBefore(today)
+  const doneThisWeek = doneInWeekend(task.lastCompletedOn, saturday)
   const doneParts = new Set(done.map((completion) => completion.partId))
   const alreadyInThisWeekend =
     round?.startsOn !== saturday &&

@@ -52,7 +52,7 @@ export function MoveWeekendForm({
   }
 
   return (
-    <form className="stack due-on-form" aria-label={t.tasks.moveWeekendForm(taskName)} onSubmit={handleSubmit}>
+    <form className="stack" aria-label={t.tasks.moveWeekendForm(taskName)} onSubmit={handleSubmit}>
       <label htmlFor={fieldId}>{t.tasks.moveWeekendTo}</label>
       <select
         id={fieldId}

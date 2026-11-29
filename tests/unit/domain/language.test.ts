@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { formatDayMonth, formatShortDate } from '../../../src/domain/dates'
 import { describeDue } from '../../../src/domain/frequency'
-import { detectLanguage, householdDisplayName } from '../../../src/domain/language'
+import { detectLanguage } from '../../../src/domain/language'
 import { emptyDraft, validateNewTask } from '../../../src/domain/new-task'
 
 const TODAY = '2026-11-08'
@@ -113,12 +113,6 @@ describe('los nombres de las tareas por defecto, en el idioma elegido', () => {
 
   it('con una clave que la app no conoce, el nombre guardado', () => {
     expect(taskDisplayName({ name: 'Otra', defaultKey: 'unknown' }, 'en')).toBe('Otra')
-  })
-
-  it('el hogar por defecto, «Mi casa», también; con otro nombre, el suyo', () => {
-    expect(householdDisplayName('Mi casa', 'en')).toBe('My home')
-    expect(householdDisplayName('Mi casa', 'es')).toBe('Mi casa')
-    expect(householdDisplayName('Casa de la playa', 'en')).toBe('Casa de la playa')
   })
 })
 

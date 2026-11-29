@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays } from '../../src/domain/dates'
-import { openTaskParts, openTaskActions, taskActions, openSettings, newTaskForm, signIn, task, taskNames, taskParts, todayInMadrid } from './helpers/app'
+import { languageButton, newTaskForm, openSettings, openTaskActions, openTaskParts, signIn, task, taskActions, taskInEnglish, taskNames, taskParts, todayInMadrid } from './helpers/app'
 import { archivePart, movePartWeight, setAllTasksCreatedOn } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
@@ -19,17 +19,7 @@ function renameForm(page: Page, taskName: string) {
   return page.getByRole('form', { name: `Nombre de ${taskName}` })
 }
 
-function languageButton(page: Page, name: 'Español' | 'English') {
-  return page.getByRole('button', { name, exact: true })
-}
 
-/** La tarjeta de una tarea en inglés. */
-function taskInEnglish(page: Page, name: string) {
-  return page
-    .getByRole('list', { name: 'Your tasks' })
-    .getByRole('listitem')
-    .filter({ has: page.getByRole('heading', { level: 3, name, exact: true }) })
-}
 
 test.describe('US-54 · Cambiar el nombre de una tarea y de sus partes', () => {
   test('«Cambiar nombre» muestra el nombre de la tarea y el de cada parte', async ({ page }) => {

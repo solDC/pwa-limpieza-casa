@@ -85,7 +85,7 @@ export function FrequencyForm({
   return (
     <form
       ref={formRef}
-      className="stack due-on-form"
+      className="stack"
       aria-label={t.tasks.frequencyForm(taskName)}
       onSubmit={handleSubmit}
       noValidate
