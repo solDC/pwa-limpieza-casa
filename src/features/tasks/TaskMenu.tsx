@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { LineIcon } from '../../components/LineIcon'
 import { isWeekend } from '../../domain/frequency'
 import type { Task } from '../../domain/task'
@@ -36,7 +36,23 @@ export function TaskMenu({
   const { t } = useLanguage()
   const [open, setOpen] = useState(false)
   const area = useRef<HTMLDivElement>(null)
+  const menu = useRef<HTMLDivElement>(null)
   const menuId = useId()
+  // Si no cabe por debajo (la última tarea, en el escritorio), se abre hacia arriba, si ahí
+  // hay más sitio: sin contar la cabecera fija, que lo taparía.
+  const [up, setUp] = useState(false)
+  useLayoutEffect(() => {
+    if (!open || !menu.current || !buttonRef.current) {
+      setUp(false)
+      return
+    }
+    const height = menu.current.offsetHeight
+    const button = buttonRef.current.getBoundingClientRect()
+    const header = document.querySelector('.home-navigation')?.getBoundingClientRect().bottom ?? 0
+    const below = window.innerHeight - button.bottom
+    const above = button.top - header
+    setUp(below < height + 8 && above > below)
+  }, [open, buttonRef])
 
   const close = useCallback(() => setOpen(false), [])
   useDismissable(active && open, close, area, buttonRef)
@@ -73,7 +89,7 @@ export function TaskMenu({
       >
         <LineIcon name="more" />
       </button>
-      <div id={menuId} className="task-menu card" hidden={!open}>
+      <div ref={menu} id={menuId} className={up ? 'task-menu task-menu-up card' : 'task-menu card'} hidden={!open}>
         <button type="button" aria-label={dueAction.label} onClick={() => choose('dueOn')}>
           <LineIcon name="calendar" />
           {dueAction.text}

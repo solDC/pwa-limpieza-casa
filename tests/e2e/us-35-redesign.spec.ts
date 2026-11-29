@@ -91,3 +91,17 @@ test('el menú de una tarea se cierra al salir de él con Tab: no quedan dos abi
   await expect(move).toBeHidden()
   await expect(taskActions(surfaces)).toHaveAttribute('aria-expanded', 'false')
 })
+
+test('en el escritorio, el menú de la última tarea se ve entero sin desplazar la página: si no cabe abajo, se abre hacia arriba', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await signIn(page, uniqueEmail())
+  const cards = page.getByRole('list', { name: 'Tus tareas' }).getByRole('listitem')
+  const last = cards.filter({ has: page.getByRole('heading', { level: 3 }) }).last()
+  await last.scrollIntoViewIfNeeded()
+  await openTaskActions(last)
+  const options = last.locator('.task-menu').getByRole('button')
+  await expect(options).toHaveCount(4)
+  for (const option of await options.all()) await expect(option).toBeInViewport({ ratio: 1 })
+})

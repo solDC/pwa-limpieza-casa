@@ -609,6 +609,11 @@ body:has(.update-dialog[open]) {
   box-shadow: 0 4px 14px rgb(43 42 39 / 0.1);
 }
 
+.task-menu-up {
+  top: auto;
+  bottom: calc(100% + 0.25rem);
+}
+
 .task-menu button {
   display: flex;
   align-items: center;
