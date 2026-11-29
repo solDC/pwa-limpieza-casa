@@ -15,7 +15,7 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 - **Cuenta de usuario:** se entra por email, sin contraseña, con el enlace o con el código que llega en el email.
 - **Mis tareas por defecto:** Superficies (cocina, salón y dormitorio), Baño, Aspirar cosas de Cati, Cristales y espejos, Cepillar suelo y Limpiar juntas.
 - **Qué toca:** lo que toca hoy y lo retrasado, con su progreso.
-- **Marcar como hecha** una tarea entera o una parte, y deshacer una parte marcada por error.
+- **Marcar como hecha** una tarea entera o una parte.
 - **Cambiar cuándo toca:** poner fecha a una puntual, cambiar la próxima vez de una de cada N días o mover una de fin de semana a otro finde.
 - **Añadir** tareas nuevas, con sus partes y el peso de cada una, eligiendo desde qué día tocan las de cada N días, y, después, **cambiar** su nombre y sus partes, con su peso.
 - **Histórico:** cómo acabó cada vuelta (completada, parcial o no completada), también las que no se hicieron, por días.
@@ -26,7 +26,7 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 
 Las historias se agrupan por *milestone* (MVP, MMP, MLP y Multicasa), en [`docs/user-stories.md`](docs/user-stories.md) y en los issues de GitHub.
 
-- **MMP (v1.0):** cambiar cada cuánto toca una tarea (ya hecha), cancelar una tarea (ya hecho; desde el histórico se deshace) o recuperarla más tarde, deshacer lo marcado (ya hecho: una parte o, desde el histórico, una tarea entera), saltarse una vuelta, marcar como hecha en un día anterior, que la lista se ponga al día al volver a la app, volver del histórico con el botón atrás y avisos de error más visibles.
+- **MMP (v1.0):** cambiar cada cuánto toca una tarea (ya hecha), cancelar una tarea (ya hecho; sus vueltas pasadas siguen en el histórico y la cancelación se deshace desde allí), ver la lista de canceladas y recuperarlas como nuevas, deshacer lo marcado (ya hecho: una parte o, desde el histórico, una tarea entera), saltarse una vuelta, marcar como hecha en un día anterior, que la lista se ponga al día al volver a la app, volver del histórico con el botón atrás y avisos de error más visibles.
 - **MLP:** el rediseño de la interfaz y el icono de la app con la casa del logo (los dos ya hechos).
 - **Multicasa (v2.0):** tener varias casas y cambiar entre ellas.
 - **Compartir el hogar** con otras personas. La base de datos ya está pensada para ello: todo cuelga del hogar, no del usuario. Está descrito en la sección «Visión» de [`docs/user-stories.md`](docs/user-stories.md).
