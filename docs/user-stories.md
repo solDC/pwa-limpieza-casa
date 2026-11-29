@@ -68,7 +68,7 @@ Mejoras centradas en la experiencia de uso.
 | ID | Historia | Prioridad | Estado | Issue |
 |---|---|---|---|---|
 | US-35 | Épica: Rediseño de la interfaz | Backlog | Hecha | [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44) |
-| US-57 | Icono de la app con la casa del logo | Backlog | Pendiente | — |
+| US-57 | Icono de la app con la casa del logo | Backlog | Pendiente | [#111](https://github.com/solDC/pwa-limpieza-casa/issues/111) |
 
 ### Multicasa (v2.0)
 
@@ -387,7 +387,7 @@ para disfrutar usándola cada día.
 
 *Hecha con el rediseño «Hogar tranquilo» (#108; el sistema visual, en `docs/design/hogar-tranquilo.md`). El icono de la app, que también estaba en esta épica, pasa a la US-57.*
 
-### US-57 · Icono de la app con la casa del logo
+### US-57 · Icono de la app con la casa del logo · [#111](https://github.com/solDC/pwa-limpieza-casa/issues/111)
 Como usuario,
 quiero que el icono de la app sea la casa del logo,
 para reconocerla en la pantalla de inicio del móvil y en la pestaña del navegador.
