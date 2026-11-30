@@ -4,7 +4,7 @@ Aplicación web progresiva (PWA) para organizar las tareas de mantenimiento del 
 
 **La app:** https://my-house-cleaning.vercel.app (la dirección anterior, https://pwa-limpieza-casa.vercel.app, sigue funcionando: las dos son la misma app, con los mismos datos. La sesión, el idioma elegido y la app instalada son de cada dirección: en la nueva hay que volver a entrar, y la app instalada desde la anterior sigue en la anterior).
 
-✅ **MVP y MMP terminados (versión 1.0.0).** Ya se puede entrar por email (con el enlace o con el código) y cerrar sesión. Cada usuario tiene su hogar con las tareas por defecto, ve cuándo toca cada una y qué va con retraso, primero lo más urgente, puede marcarlas como hechas, enteras o por partes, puede añadir tareas nuevas, con el peso de cada parte, que no empiezan con retraso, ponerle fecha a una puntual, elegir o cambiar cuándo toca una de cada N días, mover una de fin de semana a otro finde, cambiar el nombre de una tarea y de sus partes, sin repetir el de otra tarea, cambiar sus partes (los nombres, los pesos, añadir y quitar) y ver en el histórico cómo acabó cada vuelta. La app está en castellano y en inglés (US-01, US-02, US-03, US-26, US-27, US-28, US-29, US-30, US-31, US-33, US-34, US-38, US-39, US-41, US-42, US-48, US-50, US-51, US-52 y US-54). Del MMP, se puede cambiar cada cuánto toca una tarea (US-53), cancelar una tarea (US-32) y deshacer lo marcado: una parte (US-44) o, desde el histórico, una tarea entera (US-43). El resto de historias, en [`docs/user-stories.md`](docs/user-stories.md). Del MLP, el rediseño de la interfaz (US-35).
+✅ **MVP y MMP terminados (versión 1.0.0).** Ya se puede entrar por email (con el enlace o con el código) y cerrar sesión. Cada usuario tiene su hogar con las tareas por defecto, ve cuándo toca cada una y qué va con retraso, primero lo más urgente, puede marcarlas como hechas, enteras o por partes, puede añadir tareas nuevas, con el peso de cada parte, que no empiezan con retraso, ponerle fecha a una puntual, elegir o cambiar cuándo toca una de cada N días, mover una de fin de semana a otro finde, cambiar el nombre de una tarea y de sus partes, sin repetir el de otra tarea, cambiar sus partes (los nombres, los pesos, añadir y quitar) y ver en el histórico cómo acabó cada vuelta. La app está en castellano y en inglés (US-01, US-02, US-03, US-26, US-27, US-28, US-29, US-30, US-31, US-33, US-34, US-38, US-39, US-41, US-42, US-48, US-50, US-51, US-52 y US-54). Del MMP, se puede cambiar cada cuánto toca una tarea (US-53), cancelar una tarea (US-32) y deshacer lo marcado: una parte (US-44) o, desde el histórico, una tarea entera (US-43). De las próximas versiones, marcar una tarea como hecha en un día anterior (US-46). El resto de historias, en [`docs/user-stories.md`](docs/user-stories.md). Del MLP, el rediseño de la interfaz (US-35).
 
 ## Qué hace el MVP
 
@@ -15,7 +15,7 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 - **Cuenta de usuario:** se entra por email, sin contraseña, con el enlace o con el código que llega en el email.
 - **Mis tareas por defecto:** Superficies (cocina, salón y dormitorio), Baño, Aspirar cosas de Cati, Cristales y espejos, Cepillar suelo y Limpiar juntas.
 - **Qué toca:** lo que toca hoy y lo retrasado, con su progreso.
-- **Marcar como hecha** una tarea entera o una parte.
+- **Marcar como hecha** una tarea entera o una parte, la tarea también en un día anterior (US-46).
 - **Cambiar cuándo toca:** poner fecha a una puntual, cambiar la próxima vez de una de cada N días o mover una de fin de semana a otro finde.
 - **Añadir** tareas nuevas, con sus partes y el peso de cada una, eligiendo desde qué día tocan las de cada N días, y, después, **cambiar** su nombre y sus partes, con su peso.
 - **Histórico:** cómo acabó cada vuelta (completada, parcial o no completada), también las que no se hicieron, por días.
@@ -27,7 +27,7 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 Las historias se agrupan por *milestone* (MVP, MMP, MLP y Multicasa, más las de próximas versiones), en [`docs/user-stories.md`](docs/user-stories.md) y en los issues de GitHub.
 
 - **MMP (v1.0, terminado):** cambiar cada cuánto toca una tarea, cancelar una tarea (sus vueltas pasadas siguen en el histórico y la cancelación se deshace desde allí) y deshacer lo marcado (una parte o, desde el histórico, una tarea entera).
-- **Próximas versiones:** volver del histórico con el botón atrás, que la lista se ponga al día al volver a la app, marcar como hecha en un día anterior, ver el detalle de cada vuelta en el histórico (para cuándo era, cuándo se hizo y sus partes), ver la lista de canceladas y recuperarlas como nuevas, avisos de error más visibles y saltarse una vuelta.
+- **Próximas versiones:** marcar como hecha en un día anterior (ya hecho), volver del histórico con el botón atrás, que la lista se ponga al día al volver a la app, marcar una parte en un día anterior, un recorrido de bienvenida (onboarding), ver el detalle de cada vuelta en el histórico (para cuándo era, cuándo se hizo y sus partes), ver la lista de canceladas y recuperarlas como nuevas, avisos de error más visibles y saltarse una vuelta.
 - **MLP:** el rediseño de la interfaz y el icono de la app con la casa del logo (los dos ya hechos).
 - **Multicasa (v2.0):** tener varias casas y cambiar entre ellas.
 - **Compartir el hogar** con otras personas. La base de datos ya está pensada para ello: todo cuelga del hogar, no del usuario. Está descrito en la sección «Visión» de [`docs/user-stories.md`](docs/user-stories.md).
@@ -82,7 +82,7 @@ La lógica de tareas, frecuencias y progreso va en `src/domain/`. Esa carpeta no
 │   ├── features/
 │   │   ├── auth/           Entrar con el código o el enlace del email, y la sesión
 │   │   ├── home/           Arriba, el nombre y Ajustes (email, idioma, cerrar sesión); las pestañas «Qué toca» e «Histórico»
-│   │   ├── tasks/          «Qué toca»: la lista, cada tarea, sus formularios (fecha, mover de finde, frecuencia, nombre, partes, cancelar) y el de tarea nueva
+│   │   ├── tasks/          «Qué toca»: la lista, cada tarea, sus formularios (marcar en otro día, fecha, mover de finde, frecuencia, nombre, partes, cancelar) y el de tarea nueva
 │   │   ├── history/        «Histórico»: cómo acabó cada vuelta, por días
 │   │   └── app-update/     El aviso de que hay una versión nueva de la app
 │   ├── components/         Componentes visuales comunes a varias pantallas

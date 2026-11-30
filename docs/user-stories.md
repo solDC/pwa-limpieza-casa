@@ -80,8 +80,10 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 |---|---|---|---|---|
 | US-56 | Volver con el botón atrás | Backlog | Pendiente | [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106) |
 | US-55 | La lista se pone al día al volver a la app | Backlog | Pendiente | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
-| US-46 | Marcar como hecha en un día anterior | Backlog | Pendiente | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
+| US-46 | Marcar como hecha en un día anterior | Backlog | Hecha | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
 | US-58 | Detalle de cada vuelta en el histórico | Backlog | Pendiente | [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115) |
+| US-59 | Marcar una parte en un día anterior | Backlog | Pendiente | [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117) |
+| US-60 | Recorrido de bienvenida (onboarding) | Backlog | Pendiente | — |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Pendiente | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
@@ -354,7 +356,7 @@ Las historias US-04 a US-25 eran del MVP original, más amplio. Así quedan con 
 
 ## Backlog
 
-Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasaron al MMP como Must have y están hechas. La US-46, la US-55 y la US-56 eran del MMP y pasaron aquí al cerrarlo, sin hacer.
+Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasaron al MMP como Must have y están hechas. La US-46, la US-55 y la US-56 eran del MMP y pasaron aquí al cerrarlo, sin hacer; la US-46 ya está hecha.
 
 ### US-35 · Épica: Rediseño de la interfaz · [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44)
 Como usuario,
@@ -442,7 +444,7 @@ para volver a hacerla sin crearla de nuevo.
 Como usuario de la app en el móvil,
 quiero que los errores al guardar salgan en un aviso que se vea bien,
 para darme cuenta de que algo no se ha guardado.
-- Si no se puede guardar una tarea o sus partes (con «Marcar» o con «Marcar todo como hecho»), aparece un aviso flotante con el nombre de la tarea, el de la parte si es solo una, y el motivo, visible aunque haya bajado en la lista.
+- Si no se puede guardar una tarea o sus partes (con «Marcar», «Marcar todo como hecho» o «Marcar en otro día»), aparece un aviso flotante con el nombre de la tarea, el de la parte si es solo una, y el motivo, visible aunque haya bajado en la lista.
 - El aviso se queda en pantalla hasta que lo cierro con «Cerrar».
 - Si la tarea o la parte ya estaba hecha en otro dispositivo y la tarea desaparece de la lista (una puntual), el aviso se ve igual.
 - Si al marcar una tarea o una parte acaba de cambiar el día (por ejemplo, el viernes justo a medianoche), el aviso dice que ha cambiado el día, no que la fecha del dispositivo esté mal, y la lista se pone al día con el día nuevo.
@@ -489,10 +491,31 @@ Como usuario,
 quiero elegir el día en que hice una tarea al marcarla,
 para que la app cuente bien aunque me acuerde de marcarla tarde.
 - Al marcar una tarea, puedo dejar «hoy» o elegir un día anterior.
-- No puedo elegir un día futuro, ni anterior al inicio de la vuelta en curso (en las de fin de semana, su sábado; en las de cada N días, el día en que se hizo la anterior).
+- No puedo elegir un día futuro, ni anterior al inicio de la vuelta en curso (en las de fin de semana, su sábado; en todas, después de la última vez que se hizo).
 - La próxima vez que toca se cuenta desde el día elegido.
 
-*Depende de la US-30.*
+*Depende de la US-30. Se decidió al implementarla: «Marcar» sigue marcando hoy (se probó «Hecha hoy», pero ocupaba demasiado en el móvil; que otro día se marca desde el menú se contará en un paseo de bienvenida); otro día se elige con «Marcar en otro día», en el menú de tres puntos, con ayer ya elegido. Solo sale si hay algún día anterior que valga. Con cualquier frecuencia, el primer día que vale es el siguiente a la última vez (las vueltas se apuntan en orden, y una de fin de semana solo puede ser la de ahora); en todas, no antes del día en que se creó la tarea o se cambió su frecuencia (US-53), ni, si ya hay partes hechas en la vuelta, antes del último día en que se hizo una. En una tarea con partes, las que faltan quedan hechas ese día; elegir el día de cada parte es la US-59. Sin límite de días hacia atrás: las reglas de arriba ya impiden tocar otras vueltas.*
+
+### US-59 · Marcar una parte en un día anterior · [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117)
+Como usuario,
+quiero elegir el día en que hice una parte al marcarla,
+para que la vuelta cuente bien aunque la marque tarde.
+- Al marcar una parte, puedo dejar «hoy» o elegir un día anterior.
+- No puedo elegir un día futuro, ni anterior al inicio de la vuelta en curso (los mismos límites que en la US-46).
+- Si con esa parte se terminan todas, la vuelta queda terminada el día de la última parte hecha, y la próxima vez se cuenta desde ese día.
+
+*Depende de la US-39 y de la US-46.*
+
+### US-60 · Recorrido de bienvenida (onboarding)
+Como usuario que entra por primera vez,
+quiero un recorrido corto que me enseñe la app,
+para saber qué puedo hacer sin tener que descubrirlo solo.
+- La primera vez que entro, sale un recorrido de pocos pasos que señala «Qué toca», cómo marcar una tarea o sus partes, el menú de tres puntos (con «Marcar en otro día») y el histórico.
+- Puedo pasar al paso siguiente, volver al anterior o saltármelo en cualquier momento.
+- Una vez terminado o saltado, no vuelve a salir; lo puedo ver otra vez desde Ajustes.
+- Sale en el idioma elegido.
+
+*Depende de la US-46: el recorrido es donde se cuenta que otro día se marca desde el menú.*
 
 ### US-58 · Detalle de cada vuelta en el histórico · [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115)
 Como usuario,

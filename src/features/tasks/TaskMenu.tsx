@@ -6,10 +6,11 @@ import { useDismissable } from '../../hooks/use-dismissable'
 import { useLanguage } from '../../i18n/language-context'
 
 /** Los formularios que se abren desde el menú de una tarea. */
-export type TaskForm = 'dueOn' | 'frequency' | 'name' | 'parts' | 'cancel'
+export type TaskForm = 'doneOn' | 'dueOn' | 'frequency' | 'name' | 'parts' | 'cancel'
 
 /**
- * El menú de tres puntos de una tarea: «Poner fecha» o «Cambiar fecha» (US-38 y US-41), o
+ * El menú de tres puntos de una tarea: «Marcar en otro día» (US-46, si hay algún día anterior
+ * que valga), «Poner fecha» o «Cambiar fecha» (US-38 y US-41), o
  * «Mover a otro finde» (US-42); «Cambiar frecuencia» (US-53), «Cambiar nombre» (US-54) y
  * «Añadir partes» o «Cambiar partes» (US-51), y al final, aparte, «Cancelar tarea» (US-32). Flota sobre la lista y se cierra al elegir, con
  * Escape, al tocar fuera, al salir con Tab y al pasar al histórico (`active`).
@@ -19,6 +20,7 @@ export function TaskMenu({
   name,
   active,
   disabled,
+  canMarkEarlier,
   buttonRef,
   onOpen,
 }: {
@@ -29,6 +31,8 @@ export function TaskMenu({
   active: boolean
   /** Mientras se guarda algo o hay un formulario abierto. */
   disabled: boolean
+  /** Si sale «Marcar en otro día» (US-46): ver `canMarkEarlier()`. */
+  canMarkEarlier: boolean
   /** El botón de los tres puntos: al cerrar un formulario, el foco vuelve a él. */
   buttonRef: RefObject<HTMLButtonElement | null>
   onOpen: (form: TaskForm) => void
@@ -90,6 +94,12 @@ export function TaskMenu({
         <LineIcon name="more" />
       </button>
       <div ref={menu} id={menuId} className={up ? 'task-menu task-menu-up card' : 'task-menu card'} hidden={!open}>
+        {canMarkEarlier && (
+          <button type="button" aria-label={t.tasks.markEarlierLabel(name)} onClick={() => choose('doneOn')}>
+            <LineIcon name="check" />
+            {t.tasks.markEarlier}
+          </button>
+        )}
         <button type="button" aria-label={dueAction.label} onClick={() => choose('dueOn')}>
           <LineIcon name="calendar" />
           {dueAction.text}

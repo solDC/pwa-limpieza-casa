@@ -7,6 +7,7 @@ import type { Frequency, LocalDate, Task } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
 import { setTaskDueOn, setTaskNextDueOn } from '../../storage/tasks'
 import { CancelTaskForm } from './CancelTaskForm'
+import { DoneOnForm } from './DoneOnForm'
 import { DueOnForm } from './DueOnForm'
 import { FrequencyForm } from './FrequencyForm'
 import { MoveWeekendForm } from './MoveWeekendForm'
@@ -17,7 +18,8 @@ import type { TaskForm } from './TaskMenu'
 /**
  * El formulario abierto en la tarjeta de una tarea, el que se ha elegido en su menú: la fecha
  * de una puntual o de una de cada N días (US-38 y US-41), el finde de una de fin de semana
- * (US-42), la frecuencia (US-53), el nombre (US-54), las partes (US-51) o cancelarla (US-32).
+ * (US-42), la frecuencia (US-53), el nombre (US-54), las partes (US-51), cancelarla (US-32) o
+ * marcarla como hecha en un día anterior (US-46).
  */
 export function TaskFormSlot({
   form,
@@ -32,6 +34,7 @@ export function TaskFormSlot({
   onRenamed,
   onPartsChanged,
   onCancelled,
+  onMarkedEarlier,
   onClose,
   onStale,
 }: {
@@ -49,6 +52,8 @@ export function TaskFormSlot({
   onPartsChanged: (change: PartsChange, newPartIds: string[], completedOn: LocalDate | null) => void
   /** Se ha cancelado la tarea (US-32): sale de la lista. */
   onCancelled: () => void
+  /** Se ha marcado como hecha ese día (US-46): con partes, también las que faltaban. */
+  onMarkedEarlier: (doneOn: LocalDate) => void
   onClose: () => void
   onStale: () => void
 }) {
@@ -56,6 +61,18 @@ export function TaskFormSlot({
   const { frequency } = task
 
   switch (form) {
+    case 'doneOn':
+      return (
+        <DoneOnForm
+          task={task}
+          taskName={name}
+          round={round}
+          today={today}
+          onSaved={onMarkedEarlier}
+          onClose={onClose}
+          onStale={onStale}
+        />
+      )
     case 'dueOn':
       if (isWeekend(frequency)) {
         return (

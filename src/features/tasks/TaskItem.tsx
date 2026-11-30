@@ -3,6 +3,7 @@ import { ErrorMessage } from '../../components/ErrorMessage'
 import type { FrequencyChangeSaved } from '../../domain/change-frequency'
 import type { PartsChange } from '../../domain/edit-parts'
 import { errorCode, type ErrorCode } from '../../domain/errors'
+import { canMarkEarlier } from '../../domain/done-on'
 import { canMarkDone, describeDue, type Round } from '../../domain/frequency'
 import { roundProgress } from '../../domain/progress'
 import type { TaskRename } from '../../domain/rename-task'
@@ -14,7 +15,7 @@ import { TaskMenu, type TaskForm } from './TaskMenu'
 import { TaskPartsPanel } from './TaskPartsPanel'
 
 // La tarjeta de una tarea: su frecuencia y cuándo toca (US-28 y US-29). Sin partes, el botón
-// para marcarla como hecha (US-30); con partes, sus partes plegadas (`TaskPartsPanel`, US-39).
+// para marcarla como hecha hoy (US-30; otro día, desde el menú, US-46); con partes, sus partes plegadas (`TaskPartsPanel`, US-39).
 // Arriba, el menú de tres puntos (`TaskMenu`), que abre en la tarjeta uno de sus formularios
 // (`TaskFormSlot`).
 
@@ -147,6 +148,17 @@ export function TaskItem({
     setEditing(null)
   }
 
+  // US-46 · Marcada en otro día: como al marcarla hoy, con las partes que faltaban, si las hay.
+  function handleMarkedEarlier(doneOn: LocalDate) {
+    closeForm()
+    if (task.parts.length > 0) {
+      const remaining = roundProgress(task, round).remaining.map((part) => part.id)
+      onPartsDone(task.id, round, remaining, doneOn)
+    } else {
+      onCompleted(task.id, doneOn)
+    }
+  }
+
   const canMark = canMarkDone(task, round, today)
   const hasParts = task.parts.length > 0
   const name = taskDisplayName(task, language)
@@ -161,6 +173,7 @@ export function TaskItem({
           name={name}
           active={active}
           disabled={saving || editing !== null}
+          canMarkEarlier={canMarkEarlier(task, round, today)}
           buttonRef={menuButton}
           onOpen={setEditing}
         />
@@ -209,6 +222,7 @@ export function TaskItem({
           onRenamed={(rename) => onRenamed(task.id, rename)}
           onPartsChanged={(change, newPartIds, completedOn) => onPartsChanged(task.id, change, newPartIds, completedOn)}
           onCancelled={() => onCancelled(task.id)}
+          onMarkedEarlier={handleMarkedEarlier}
           onClose={closeForm}
           onStale={onStale}
         />
