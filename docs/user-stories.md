@@ -82,7 +82,8 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-55 | La lista se pone al día al volver a la app | Backlog | Pendiente | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
 | US-46 | Marcar como hecha en un día anterior | Backlog | Hecha | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
 | US-58 | Detalle de cada vuelta en el histórico | Backlog | Pendiente | [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115) |
-| US-59 | Marcar una parte en un día anterior | Backlog | Pendiente | — |
+| US-59 | Marcar una parte en un día anterior | Backlog | Pendiente | [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117) |
+| US-60 | Recorrido de bienvenida (onboarding) | Backlog | Pendiente | — |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Pendiente | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
@@ -495,7 +496,7 @@ para que la app cuente bien aunque me acuerde de marcarla tarde.
 
 *Depende de la US-30. Se decidió al implementarla: «Marcar» sigue marcando hoy (se probó «Hecha hoy», pero ocupaba demasiado en el móvil; que otro día se marca desde el menú se contará en un paseo de bienvenida); otro día se elige con «Marcar en otro día», en el menú de tres puntos, con ayer ya elegido. Solo sale si hay algún día anterior que valga. Con cualquier frecuencia, el primer día que vale es el siguiente a la última vez (las vueltas se apuntan en orden, y una de fin de semana solo puede ser la de ahora); en todas, no antes del día en que se creó la tarea o se cambió su frecuencia (US-53), ni, si ya hay partes hechas en la vuelta, antes del último día en que se hizo una. En una tarea con partes, las que faltan quedan hechas ese día; elegir el día de cada parte es la US-59. Sin límite de días hacia atrás: las reglas de arriba ya impiden tocar otras vueltas.*
 
-### US-59 · Marcar una parte en un día anterior
+### US-59 · Marcar una parte en un día anterior · [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117)
 Como usuario,
 quiero elegir el día en que hice una parte al marcarla,
 para que la vuelta cuente bien aunque la marque tarde.
@@ -504,6 +505,17 @@ para que la vuelta cuente bien aunque la marque tarde.
 - Si con esa parte se terminan todas, la vuelta queda terminada el día de la última parte hecha, y la próxima vez se cuenta desde ese día.
 
 *Depende de la US-39 y de la US-46.*
+
+### US-60 · Recorrido de bienvenida (onboarding)
+Como usuario que entra por primera vez,
+quiero un recorrido corto que me enseñe la app,
+para saber qué puedo hacer sin tener que descubrirlo solo.
+- La primera vez que entro, sale un recorrido de pocos pasos que señala «Qué toca», cómo marcar una tarea o sus partes, el menú de tres puntos (con «Marcar en otro día») y el histórico.
+- Puedo pasar al paso siguiente, volver al anterior o saltármelo en cualquier momento.
+- Una vez terminado o saltado, no vuelve a salir; lo puedo ver otra vez desde Ajustes.
+- Sale en el idioma elegido.
+
+*Depende de la US-46: el recorrido es donde se cuenta que otro día se marca desde el menú.*
 
 ### US-58 · Detalle de cada vuelta en el histórico · [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115)
 Como usuario,
