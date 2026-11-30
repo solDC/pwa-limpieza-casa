@@ -12,7 +12,6 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
   - En una tarea con partes, las que faltan quedan hechas ese día. Elegir el día de cada parte queda para la US-59.
   - **En la base de datos** (migración nueva, `…_complete_task_on.sql`): la función `complete_task_on`, que apunta la vuelta (y las partes que faltan) el día elegido después de comprobar el hogar, la tarea y el día. La app sigue sin poder escribir el día directamente.
 
-
 ### Fixed
 - **Arreglos de la revisión del código** (todo el proyecto, después de la versión 1.0.0):
   - Una tarea de cada N días hecha antes de tiempo y cambiada de frecuencia ese día o el siguiente se quedaba sin poder marcarse nunca: su vuelta nueva empezaba el mismo día que la ya guardada. Ahora empieza, como pronto, el día siguiente.

@@ -69,9 +69,6 @@ export function TaskList({
     setAdding(false)
   }
 
-  // US-32 · Al cancelar una tarea, sale de la lista. Para que el foco no se pierda, pasa al
-  // nombre de la siguiente (o, si era la última, de la anterior; si no queda ninguna, a
-  // «Añadir tarea»).
   const listRef = useRef<HTMLUListElement>(null)
   // Si una tarea sale de la lista (al cancelarla, o al hacer una puntual, que ya no vuelve), su
   // tarjeta desaparece y el foco se perdería: pasa a la tarea siguiente (o a la anterior), o a
