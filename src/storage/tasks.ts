@@ -114,7 +114,7 @@ export async function completeTaskOn(task: Task, round: Round, doneOn: LocalDate
     done_on: doneOn,
   })
   // 23505: la vuelta ya está hecha, o hay otra hecha ese día (en otro dispositivo).
-  // 23514: un día futuro, porque la fecha del dispositivo va mal.
+  // 23514: un día futuro, porque la fecha del dispositivo va mal, o fuera de su vuelta.
   // 22023: la tarea se ha cancelado, o el día ya no vale porque ha cambiado en otro
   // dispositivo (se ha hecho una parte, por ejemplo): hay que volver a cargar la lista.
   throwOnError(error, { '23505': alreadyDone, '23514': deviceDate, '22023': staleTask }, 'saveFailed')

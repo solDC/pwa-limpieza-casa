@@ -19,7 +19,8 @@
 -- La app sigue sin poder escribir completed_on directamente: solo con esta función, que
 -- comprueba el hogar, la tarea y el día.
 --
--- Compatible con la versión anterior de la app: solo añade una función.
+-- Compatible con la versión anterior de la app: añade una función y cambia el trigger que
+-- termina la vuelta, que con la app anterior sigue haciendo lo mismo.
 
 -- Con todas las partes (no archivadas) hechas, la vuelta queda terminada. La misma función
 -- que en …_edit_task_parts.sql, pero sin intentarlo si la vuelta ya está apuntada: con un día

@@ -15,7 +15,7 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 - **Cuenta de usuario:** se entra por email, sin contraseña, con el enlace o con el código que llega en el email.
 - **Mis tareas por defecto:** Superficies (cocina, salón y dormitorio), Baño, Aspirar cosas de Cati, Cristales y espejos, Cepillar suelo y Limpiar juntas.
 - **Qué toca:** lo que toca hoy y lo retrasado, con su progreso.
-- **Marcar como hecha** una tarea entera o una parte.
+- **Marcar como hecha** una tarea entera o una parte, la tarea también en un día anterior (US-46).
 - **Cambiar cuándo toca:** poner fecha a una puntual, cambiar la próxima vez de una de cada N días o mover una de fin de semana a otro finde.
 - **Añadir** tareas nuevas, con sus partes y el peso de cada una, eligiendo desde qué día tocan las de cada N días, y, después, **cambiar** su nombre y sus partes, con su peso.
 - **Histórico:** cómo acabó cada vuelta (completada, parcial o no completada), también las que no se hicieron, por días.
@@ -82,7 +82,7 @@ La lógica de tareas, frecuencias y progreso va en `src/domain/`. Esa carpeta no
 │   ├── features/
 │   │   ├── auth/           Entrar con el código o el enlace del email, y la sesión
 │   │   ├── home/           Arriba, el nombre y Ajustes (email, idioma, cerrar sesión); las pestañas «Qué toca» e «Histórico»
-│   │   ├── tasks/          «Qué toca»: la lista, cada tarea, sus formularios (fecha, mover de finde, frecuencia, nombre, partes, cancelar) y el de tarea nueva
+│   │   ├── tasks/          «Qué toca»: la lista, cada tarea, sus formularios (marcar en otro día, fecha, mover de finde, frecuencia, nombre, partes, cancelar) y el de tarea nueva
 │   │   ├── history/        «Histórico»: cómo acabó cada vuelta, por días
 │   │   └── app-update/     El aviso de que hay una versión nueva de la app
 │   ├── components/         Componentes visuales comunes a varias pantallas
