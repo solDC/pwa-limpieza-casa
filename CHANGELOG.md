@@ -14,7 +14,7 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 
 ### Fixed
 - **Arreglos de la revisión del código** (todo el proyecto, después de la versión 1.0.0):
-  - Una tarea de cada N días hecha antes de tiempo y cambiada de frecuencia ese día o el siguiente se quedaba sin poder marcarse nunca: su vuelta nueva empezaba el mismo día que la ya guardada. Ahora empieza, como pronto, el día siguiente.
+  - Una tarea de cada N días hecha antes de tiempo y cambiada de frecuencia ese día o el siguiente se quedaba sin poder marcarse nunca: su vuelta nueva empezaba el mismo día que la ya guardada. Ahora empieza, como pronto, el día siguiente. Por lo mismo, si se pasa a fin de semana con partes a medias, no pasan a este finde cuando ya hay una vuelta guardada de un finde posterior.
   - A una tarea hecha con otra frecuencia y pasada a puntual no se le podía cambiar ni quitar la fecha (decía que ya estaba hecha). Ahora solo cuenta como hecha si se hizo como puntual, como en el resto de la app.
   - Una puntual hecha ese mismo día con otra frecuencia se podía volver a marcar, y la base de datos lo rechazaba con «ya estaba hecha». Ahora la app sabe la última vez con cualquier frecuencia y no lo ofrece (tampoco ese día en «Marcar en otro día»).
   - «Cambiar fecha» y «Mover a otro finde» decían «Revisa la conexión» si la tarea se había cancelado o cambiado en otro dispositivo, y cada intento fallaba igual. Ahora dicen que ha cambiado y la lista se pone al día.

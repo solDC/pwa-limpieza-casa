@@ -6,8 +6,9 @@
 -- 1. change_task_frequency (US-53): la vuelta nueva no puede empezar en un día que ya tiene
 --    vuelta guardada. Pasaba con una tarea de cada N días hecha antes de tiempo (su vuelta
 --    empezaba mañana) y cambiada de frecuencia: la vuelta nueva empezaba ese mismo día y la
---    tarea ya no se podía marcar nunca. La misma función que en
---    …_keep_half_done_round_on_frequency_change.sql, con ese arreglo.
+--    tarea ya no se podía marcar nunca. Por lo mismo, las partes a medias no pasan a la vuelta
+--    de este finde si ya hay una vuelta guardada de un finde posterior. La misma función que en
+--    …_keep_half_done_round_on_frequency_change.sql, con esos dos arreglos.
 -- 2. set_task_due_on (US-38): una puntual está hecha si tiene su vuelta sin fecha, como en
 --    check_task_name_free y change_task_frequency (US-53). Antes contaba cualquier vuelta, y
 --    a una tarea hecha con otra frecuencia y pasada a puntual no se le podía cambiar la fecha.
@@ -153,7 +154,9 @@ begin
         and not exists (
           select 1 from public.task_rounds r
           where r.task_id = target_task_id
-            and (r.completed_on between week_start and week_start + 6 or r.starts_on = week_start)
+            -- Arreglo: tampoco si ya hay una vuelta guardada de un finde posterior (hecha antes de
+            -- tiempo): la semanal chocaría con ella ese finde.
+            and (r.completed_on between week_start and week_start + 6 or r.starts_on >= week_start)
         )
         and not exists (
           select 1

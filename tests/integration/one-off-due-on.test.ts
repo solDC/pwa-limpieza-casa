@@ -159,7 +159,11 @@ describe('US-38 · en una tarea puntual que ya existe', () => {
         [ana],
       )
       const { id, household_id } = rows[0]
-      await query('insert into public.task_rounds (household_id, task_id, starts_on) values ($1, $2, current_date)', [household_id, id])
+      await query('insert into public.task_rounds (household_id, task_id, starts_on) values ($1, $2, $3)', [
+        household_id,
+        id,
+        await madridDay(0),
+      ])
       await query("select public.change_task_frequency($1, 'one_off')", [id])
       await query('select public.set_task_due_on($1, $2)', [id, dueOn])
       const { rows: after } = await query("select to_char(due_on, 'YYYY-MM-DD') as due_on from public.tasks where id = $1", [id])

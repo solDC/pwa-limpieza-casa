@@ -43,8 +43,9 @@ export function FrequencyFields({
   const invalid = (message: string | undefined) => (message ? true : undefined)
   const id = (field: string) => `${idPrefix}-${field}`
 
-  // Los findes que se ofrecen cambian si el formulario sigue abierto al pasar el domingo: si
-  // el elegido ya no está (ya ha pasado), se elige el primero, para no guardar uno pasado.
+  // Los findes que se ofrecen pueden cambiar con el formulario abierto (al pasar el domingo o,
+  // en «Cambiar frecuencia», si cambian las partes hechas): si el elegido ya no está, se elige
+  // el primero de la lista, que es el que se ve marcado, para no guardar uno que ya no vale.
   const staleWeekend =
     draft.frequencyKind === 'weekendBiweekly' &&
     draft.biweeklyStartOn !== null &&
