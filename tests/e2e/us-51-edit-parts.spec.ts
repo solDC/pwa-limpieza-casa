@@ -172,7 +172,12 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
   })
 
   test('puedo quitarlas todas: la tarea se marca entera', async ({ page }) => {
-    await signIn(page, uniqueEmail())
+    const email = uniqueEmail()
+    await signIn(page, email)
+    // Creadas hace un mes: si fueran de hoy y hoy es entre semana, la vuelta de Superficies
+    // sería la del sábado siguiente y aún no se podría marcar (US-48).
+    await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -30))
+    await page.reload()
     await openTaskActions(task(page, 'Superficies'))
     await partsButton(page, 'Superficies').click()
     const form = partsForm(page, 'Superficies')
