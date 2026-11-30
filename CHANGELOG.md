@@ -12,6 +12,18 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
   - En una tarea con partes, las que faltan quedan hechas ese día. Elegir el día de cada parte queda para la US-59.
   - **En la base de datos** (migración nueva, `…_complete_task_on.sql`): la función `complete_task_on`, que apunta la vuelta (y las partes que faltan) el día elegido después de comprobar el hogar, la tarea y el día. La app sigue sin poder escribir el día directamente.
 
+
+### Fixed
+- **Arreglos de la revisión del código** (todo el proyecto, después de la versión 1.0.0):
+  - Una tarea de cada N días hecha antes de tiempo y cambiada de frecuencia ese día o el siguiente se quedaba sin poder marcarse nunca: su vuelta nueva empezaba el mismo día que la ya guardada. Ahora empieza, como pronto, el día siguiente.
+  - A una tarea hecha con otra frecuencia y pasada a puntual no se le podía cambiar ni quitar la fecha (decía que ya estaba hecha). Ahora solo cuenta como hecha si se hizo como puntual, como en el resto de la app.
+  - Una puntual hecha ese mismo día con otra frecuencia se podía volver a marcar, y la base de datos lo rechazaba con «ya estaba hecha». Ahora la app sabe la última vez con cualquier frecuencia y no lo ofrece (tampoco ese día en «Marcar en otro día»).
+  - «Cambiar fecha» y «Mover a otro finde» decían «Revisa la conexión» si la tarea se había cancelado o cambiado en otro dispositivo, y cada intento fallaba igual. Ahora dicen que ha cambiado y la lista se pone al día.
+  - Deshacer una parte ya no funciona en una tarea cancelada, como el resto de acciones.
+  - **Accesibilidad:** el foco ya no se pierde al desaparecer una puntual hecha (pasa a la tarea siguiente) ni en la pantalla de entrar (va a «Revisa tu correo» y, al cambiar de correo, al campo del email). «Marcar en otro día», «Mover a otro finde» y «Cancelar tarea» tienen un nombre accesible que empieza por el texto que se ve, para que se encuentren también por voz.
+  - En el histórico, «Ver más» espera mientras se deshace algo (antes podían faltar semanas). En una tarea nueva de cada 15 días, si el formulario sigue abierto al pasar el domingo, ya no se guarda un finde pasado.
+  - **En la base de datos** (migración nueva, `…_code_review_fixes.sql`): cambian `change_task_frequency`, `set_task_due_on` y `undo_part_completion`, con los mismos argumentos y permisos.
+
 ## [1.0.0] - 2026-11-29
 
 El MMP terminado: deshacer lo marcado por error (una parte desde «Qué toca» y una tarea entera desde el histórico) y cancelar una tarea, con su «Deshacer» en el histórico. Junto con cambiar la frecuencia (US-53, en la 0.2.0), es lo que hacía falta para usar la app a diario sin miedo a equivocarse. Lo que se pensó para el MMP y no se ha hecho (volver con el botón atrás, marcar en un día anterior, el detalle de cada vuelta en el histórico…) pasa a próximas versiones.
