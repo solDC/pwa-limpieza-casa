@@ -82,6 +82,7 @@ export function TaskFormSlot({
             options={moveWeekendOptions(task, round, today)}
             onSaved={onMovedWeekend}
             onClose={onClose}
+            onStale={onStale}
           />
         )
       }

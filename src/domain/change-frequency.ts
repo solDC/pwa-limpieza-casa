@@ -156,7 +156,7 @@ export type FrequencyChangeSaved = {
  * (como lo lee `storage/`).
  */
 export function withFrequencyChanged<
-  T extends Pick<Task, 'frequency' | 'frequencySince' | 'lastCompletedOn' | 'partCompletions'>,
+  T extends Pick<Task, 'frequency' | 'frequencySince' | 'lastCompletedOn' | 'lastRoundOn' | 'partCompletions'>,
 >(task: T, frequency: Frequency, saved: FrequencyChangeSaved): T {
   const { carried } = saved
   return {
@@ -164,6 +164,7 @@ export function withFrequencyChanged<
     frequency: frequency.kind === 'interval' ? { ...frequency, nextDueOn: saved.nextDueOn } : frequency,
     frequencySince: saved.frequencySince,
     lastCompletedOn: frequency.kind === 'oneOff' ? null : saved.lastCompletedOn,
+    lastRoundOn: saved.lastCompletedOn,
     partCompletions:
       carried === null
         ? task.partCompletions

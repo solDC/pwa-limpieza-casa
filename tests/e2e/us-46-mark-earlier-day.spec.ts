@@ -26,8 +26,8 @@ async function signInWithOldTasks(page: Page) {
 /** Abre «Marcar en otro día» de esa tarea. */
 async function openMarkEarlier(page: Page, name: string) {
   await openTaskActions(task(page, name))
-  await page.getByRole('button', { name: `Marcar ${name} en otro día` }).click()
-  return page.getByRole('form', { name: `Marcar ${name} en otro día` })
+  await page.getByRole('button', { name: `Marcar en otro día: ${name}` }).click()
+  return page.getByRole('form', { name: `Marcar en otro día: ${name}` })
 }
 
 test.describe('US-46 · Marcar como hecha en un día anterior', () => {
@@ -94,7 +94,7 @@ test.describe('US-46 · Marcar como hecha en un día anterior', () => {
     await signIn(page, uniqueEmail())
     await openTaskActions(task(page, 'Baño'))
     await expect(page.getByRole('button', { name: 'Cambiar frecuencia de Baño' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Marcar Baño en otro día' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Marcar en otro día: Baño' })).toHaveCount(0)
   })
 
   test('una puntual marcada ayer desaparece de «Qué toca»', async ({ page }) => {
@@ -141,8 +141,8 @@ test.describe('US-46 · Marcar como hecha en un día anterior', () => {
       await setAllTasksCreatedOn(email, daysAgo(30))
       await page.reload()
       await openTaskActions(taskInEnglish(page, 'Bathroom'))
-      await page.getByRole('button', { name: 'Mark Bathroom on another day' }).click()
-      const form = page.getByRole('form', { name: 'Mark Bathroom on another day' })
+      await page.getByRole('button', { name: 'Mark on another day: Bathroom' }).click()
+      const form = page.getByRole('form', { name: 'Mark on another day: Bathroom' })
       await expect(form.getByLabel('Day you did it')).toHaveValue(daysAgo(1))
       await form.getByLabel('Day you did it').fill(addDays(today(), 1))
       await form.getByRole('button', { name: 'Save' }).click()

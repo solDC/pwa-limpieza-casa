@@ -12,7 +12,7 @@ function cancelForm(page: Page, taskName: string) {
 
 async function openCancelForm(page: Page, taskName: string) {
   await openTaskActions(task(page, taskName))
-  await page.getByRole('button', { name: `Cancelar ${taskName}`, exact: true }).click()
+  await page.getByRole('button', { name: `Cancelar tarea: ${taskName}` }).click()
   await expect(cancelForm(page, taskName)).toBeVisible()
   return cancelForm(page, taskName)
 }
@@ -119,8 +119,8 @@ test.describe('US-32 · Cancelar una tarea', () => {
       await signInInEnglish(page, uniqueEmail())
       const card = taskInEnglish(page, 'Bathroom')
       await openTaskActions(card)
-      await expect(card.getByRole('button', { name: 'Cancel Bathroom', exact: true })).toHaveText('Cancel task')
-      await card.getByRole('button', { name: 'Cancel Bathroom', exact: true }).click()
+      await expect(card.getByRole('button', { name: 'Cancel task: Bathroom' })).toHaveText('Cancel task')
+      await card.getByRole('button', { name: 'Cancel task: Bathroom' }).click()
       const form = page.getByRole('form', { name: 'Cancel Bathroom' })
       await expect(form).toContainText('Cancel “Bathroom”? It will no longer show in What’s due.')
       await form.getByRole('button', { name: 'Cancel task' }).click()

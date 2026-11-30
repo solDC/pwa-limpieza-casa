@@ -148,6 +148,26 @@ describe('US-38 · en una tarea puntual que ya existe', () => {
     expect(saved).toBe(today)
   })
 
+  it('se puede poner fecha a una puntual que se hizo antes con otra frecuencia (US-53)', async () => {
+    // Baño, hecho hoy como «cada 3 días» y pasado a puntual: sigue pendiente en la lista.
+    const dueOn = await madridDay(3)
+    const saved = await asUser(db, ana, async (query) => {
+      const { rows } = await query(
+        `select t.id, t.household_id from public.tasks t
+         join public.household_members m on m.household_id = t.household_id
+         where m.user_id = $1 and t.name = 'Baño'`,
+        [ana],
+      )
+      const { id, household_id } = rows[0]
+      await query('insert into public.task_rounds (household_id, task_id, starts_on) values ($1, $2, current_date)', [household_id, id])
+      await query("select public.change_task_frequency($1, 'one_off')", [id])
+      await query('select public.set_task_due_on($1, $2)', [id, dueOn])
+      const { rows: after } = await query("select to_char(due_on, 'YYYY-MM-DD') as due_on from public.tasks where id = $1", [id])
+      return after[0].due_on
+    })
+    expect(saved).toBe(dueOn)
+  })
+
   it('no se puede poner fecha a una tarea que no es puntual', async () => {
     const tomorrow = await madridDay(1)
     await expect(

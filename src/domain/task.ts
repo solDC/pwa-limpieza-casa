@@ -61,6 +61,13 @@ export type Task = {
    * hizo como puntual: no cuentan las vueltas de la frecuencia que tenía antes (US-53).
    */
   lastCompletedOn: LocalDate | null
+  /**
+   * Día en que se apuntó la última vuelta con cualquier frecuencia. Solo es distinto de
+   * `lastCompletedOn` en una puntual que se hizo antes con otra frecuencia (US-53): la base de
+   * datos no deja apuntar dos vueltas el mismo día, ni una anterior. Opcional: si no se sabe,
+   * vale `lastCompletedOn`.
+   */
+  lastRoundOn?: LocalDate | null
   /** Las últimas partes hechas (US-39): las de la vuelta en curso están siempre. */
   partCompletions: PartCompletion[]
 }

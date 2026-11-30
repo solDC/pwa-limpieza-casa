@@ -205,12 +205,13 @@ export function dueDate(frequency: Frequency, round: Round): LocalDate | null {
  * hacen), pero no dos veces el mismo día.
  */
 export function canMarkDone(
-  task: Pick<Task, 'frequency' | 'lastCompletedOn'>,
+  task: Pick<Task, 'frequency' | 'lastCompletedOn' | 'lastRoundOn'>,
   round: Round,
   today: LocalDate,
 ): boolean {
   if (isWeekend(task.frequency)) return round.startsOn !== null && round.startsOn <= today
-  return task.lastCompletedOn !== today
+  // Una tarea no se hace dos veces el mismo día, tampoco si se pasó a puntual (`lastRoundOn`).
+  return task.lastCompletedOn !== today && task.lastRoundOn !== today
 }
 
 /**

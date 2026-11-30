@@ -7,7 +7,7 @@ import type { LocalDate, Task } from './task'
 // se muestra, y el aviso del formulario. Las mismas reglas que comprueba la base de datos
 // (complete_task_on), para que el día elegido no pise otras vueltas.
 
-type DoneOnTask = Pick<Task, 'frequency' | 'frequencySince' | 'lastCompletedOn' | 'partCompletions'>
+type DoneOnTask = Pick<Task, 'frequency' | 'frequencySince' | 'lastCompletedOn' | 'lastRoundOn' | 'partCompletions'>
 
 /**
  * El primer día en que se puede decir que se hizo la vuelta:
@@ -15,15 +15,16 @@ type DoneOnTask = Pick<Task, 'frequency' | 'frequencySince' | 'lastCompletedOn' 
  *   en que se cambió su frecuencia, US-53);
  * - las de fin de semana, desde el sábado de su vuelta;
  * - todas, desde el día siguiente a la última vez que se hizo (las vueltas se apuntan en
- *   orden). En una puntual, `lastCompletedOn` es solo la última vez como puntual: si se hizo
- *   con otra frecuencia y se pasó a puntual ese mismo día, la base de datos rechaza ese día;
+ *   orden), también con la frecuencia que tenía antes si se pasó a puntual (`lastRoundOn`);
  * - con partes ya hechas en la vuelta, desde el último día en que se hizo una: la vuelta no
  *   acaba antes que sus partes.
  */
 export function earliestDoneOn(task: DoneOnTask, round: Round): LocalDate {
   const days = [task.frequencySince]
   if (isWeekend(task.frequency) && round.startsOn !== null) days.push(round.startsOn)
-  if (task.lastCompletedOn !== null) days.push(addDays(task.lastCompletedOn, 1))
+  for (const last of [task.lastCompletedOn, task.lastRoundOn]) {
+    if (last) days.push(addDays(last, 1))
+  }
   for (const completion of task.partCompletions) {
     if (completion.startsOn === round.startsOn) days.push(completion.completedOn)
   }

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { LineIcon } from '../../components/LineIcon'
 import { ErrorMessage } from '../../components/ErrorMessage'
 import { agenda } from '../../domain/agenda'
+import type { Round } from '../../domain/frequency'
+import type { LocalDate } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
 import { NewTaskForm } from './NewTaskForm'
 import { TaskItem } from './TaskItem'
@@ -71,19 +73,34 @@ export function TaskList({
   // nombre de la siguiente (o, si era la última, de la anterior; si no queda ninguna, a
   // «Añadir tarea»).
   const listRef = useRef<HTMLUListElement>(null)
-  const focusAfterCancel = useRef<string | null | undefined>(undefined)
+  // Si una tarea sale de la lista (al cancelarla, o al hacer una puntual, que ya no vuelve), su
+  // tarjeta desaparece y el foco se perdería: pasa a la tarea siguiente (o a la anterior), o a
+  // «Añadir tarea» si no queda ninguna. Si la tarjeta sigue, el foco lo pone ella.
+  const focusIfGone = useRef<{ taskId: string; neighbour: string | null } | null>(null)
   const shown = state.status === 'loaded' ? agenda(state.tasks, today) : []
-  function handleCancelled(taskId: string) {
+  function rememberNeighbour(taskId: string) {
     const index = shown.findIndex(({ task }) => task.id === taskId)
     const neighbour = shown[index + 1] ?? shown[index - 1]
-    focusAfterCancel.current = neighbour?.task.id ?? null
+    focusIfGone.current = { taskId, neighbour: neighbour?.task.id ?? null }
+  }
+  function handleCancelled(taskId: string) {
+    rememberNeighbour(taskId)
     removeTask(taskId)
   }
+  function handleCompleted(taskId: string, completedOn: LocalDate) {
+    rememberNeighbour(taskId)
+    markCompleted(taskId, completedOn)
+  }
+  function handlePartsDone(taskId: string, round: Round, partIds: string[], completedOn: LocalDate) {
+    rememberNeighbour(taskId)
+    markPartsDone(taskId, round, partIds, completedOn)
+  }
   useEffect(() => {
-    if (focusAfterCancel.current === undefined) return
-    const target = focusAfterCancel.current
-    focusAfterCancel.current = undefined
-    const heading = target ? listRef.current?.querySelector<HTMLElement>(`[data-task="${target}"] h3`) : null
+    if (focusIfGone.current === null) return
+    const { taskId, neighbour } = focusIfGone.current
+    focusIfGone.current = null
+    if (listRef.current?.querySelector(`[data-task="${taskId}"]`)) return
+    const heading = neighbour ? listRef.current?.querySelector<HTMLElement>(`[data-task="${neighbour}"] h3`) : null
     ;(heading ?? addButtonRef.current)?.focus()
   })
 
@@ -137,8 +154,8 @@ export function TaskList({
               otherTasks={tasks}
               round={round}
               today={today}
-              onCompleted={markCompleted}
-              onPartsDone={markPartsDone}
+              onCompleted={handleCompleted}
+              onPartsDone={handlePartsDone}
               onPartUndone={undoPart}
               onDueOnChanged={changeDueOn}
               onMovedWeekend={moveWeekend}

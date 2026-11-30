@@ -35,7 +35,7 @@ test('el menú de tarea flota, se cierra fuera y devuelve el foco con Escape', a
   await signIn(page, uniqueEmail())
   const card = task(page, 'Superficies')
   const actions = taskActions(card)
-  const move = card.getByRole('button', { name: 'Mover Superficies a otro finde' })
+  const move = card.getByRole('button', { name: 'Mover a otro finde: Superficies' })
   const parts = card.getByRole('button', { name: 'Partes' })
   await expect(parts).toHaveAttribute('aria-expanded', 'false')
   await expect(card.getByRole('list', { name: 'Partes' })).toBeHidden()
@@ -84,7 +84,7 @@ test('el menú de una tarea se cierra al salir de él con Tab: no quedan dos abi
   await signIn(page, uniqueEmail())
   const surfaces = task(page, 'Superficies')
   await openTaskActions(surfaces)
-  const move = surfaces.getByRole('button', { name: 'Mover Superficies a otro finde' })
+  const move = surfaces.getByRole('button', { name: 'Mover a otro finde: Superficies' })
   await move.focus()
   // Tab por las opciones del menú hasta salir de él.
   for (let i = 0; i < 6 && (await move.isVisible()); i++) await page.keyboard.press('Tab')

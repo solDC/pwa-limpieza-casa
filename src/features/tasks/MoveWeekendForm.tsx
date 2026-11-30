@@ -4,7 +4,7 @@ import { errorCode, type ErrorCode } from '../../domain/errors'
 import { describeWeekend } from '../../domain/frequency'
 import type { LocalDate } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
-import { moveWeekendTask } from '../../storage/tasks'
+import { moveWeekendTask, StaleTaskError } from '../../storage/tasks'
 
 // US-42 · Mover una tarea de fin de semana a otro finde, dentro de su tarjeta. Se elige de
 // una lista de los próximos findes, así que siempre es un sábado y nunca uno pasado.
@@ -14,6 +14,7 @@ export function MoveWeekendForm({
   options,
   onSaved,
   onClose,
+  onStale,
 }: {
   taskId: string
   /** El nombre de la tarea, en el idioma elegido: para que se sepa de cuál es el formulario. */
@@ -23,6 +24,8 @@ export function MoveWeekendForm({
   /** Se ha movido al finde de ese sábado (ya guardado). */
   onSaved: (saturday: LocalDate) => void
   onClose: () => void
+  /** La lista no está al día (la tarea ha cambiado en otro dispositivo): hay que volver a cargarla. */
+  onStale: () => void
 }) {
   const { language, t } = useLanguage()
   const [chosen, setChosen] = useState(options[0])
@@ -48,6 +51,7 @@ export function MoveWeekendForm({
     } catch (moveError) {
       setSaveError(errorCode(moveError, 'saveFailed'))
       setSaving(false)
+      if (moveError instanceof StaleTaskError) onStale()
     }
   }
 

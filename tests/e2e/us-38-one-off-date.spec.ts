@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, formatShortDate } from '../../src/domain/dates'
 import { newTaskForm, openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskNames, todayInMadrid } from './helpers/app'
-import { completeOneOffTask, setTaskDueOn } from './helpers/database'
+import { cancelTask, completeOneOffTask, setTaskDueOn } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-38 · Poner fecha a una tarea puntual (#54)
@@ -218,6 +218,19 @@ test.describe('US-38 · Poner fecha a una tarea puntual', () => {
     await dueOnForm(page, 'Cepillar suelo').getByRole('button', { name: 'Guardar' }).click()
 
     // La lista se pone al día y la puntual, ya hecha, desaparece.
+    await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
+    await expect(task(page, 'Limpiar juntas')).toBeVisible()
+  })
+
+  test('si la tarea se ha cancelado en otro dispositivo, la lista se pone al día y la quita', async ({ page }) => {
+    const email = await signInAs(page)
+    await cancelTask(email, 'Cepillar suelo')
+
+    await openTaskActions(task(page, 'Cepillar suelo'))
+    await dueOnButton(page, 'Cepillar suelo').click()
+    await dueOnForm(page, 'Cepillar suelo').getByLabel('Fecha').fill(day(5))
+    await dueOnForm(page, 'Cepillar suelo').getByRole('button', { name: 'Guardar' }).click()
+
     await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
     await expect(task(page, 'Limpiar juntas')).toBeVisible()
   })

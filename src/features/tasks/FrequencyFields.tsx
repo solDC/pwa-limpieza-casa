@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { formatDayMonth } from '../../domain/dates'
 import type { FrequencyDraft, FrequencyErrors } from '../../domain/new-task'
 import type { Frequency, LocalDate } from '../../domain/task'
@@ -41,6 +42,16 @@ export function FrequencyFields({
   // Si el formulario ya no vale (para enlazar cada error con su campo).
   const invalid = (message: string | undefined) => (message ? true : undefined)
   const id = (field: string) => `${idPrefix}-${field}`
+
+  // Los findes que se ofrecen cambian si el formulario sigue abierto al pasar el domingo: si
+  // el elegido ya no está (ya ha pasado), se elige el primero, para no guardar uno pasado.
+  const staleWeekend =
+    draft.frequencyKind === 'weekendBiweekly' &&
+    draft.biweeklyStartOn !== null &&
+    !weekends.includes(draft.biweeklyStartOn)
+  useEffect(() => {
+    if (staleWeekend) onChange({ biweeklyStartOn: weekends[0] })
+  }, [staleWeekend, weekends, onChange])
 
   function chooseFrequency(kind: Frequency['kind']) {
     onChange({

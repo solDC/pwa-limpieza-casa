@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ErrorMessage } from '../../components/ErrorMessage'
 import { LanguageSwitch } from '../../components/LanguageSwitch'
 import { LineIcon } from '../../components/LineIcon'
@@ -34,6 +34,18 @@ export function SignInScreen() {
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [step, setStep] = useState<Step>(() => ({ name: 'form', error: takeSignInErrorFromUrl() }))
+
+  // El foco sigue a cada paso (teclado y lectores de pantalla): al enviar el email, a «Revisa
+  // tu correo»; al volver (con «Cambiar correo» o si falla el envío), al campo del email.
+  const sentHeading = useRef<HTMLHeadingElement>(null)
+  const emailInput = useRef<HTMLInputElement>(null)
+  const previousStep = useRef(step.name)
+  useEffect(() => {
+    const previous = previousStep.current
+    previousStep.current = step.name
+    if (step.name === 'sent' && previous !== 'sent') sentHeading.current?.focus()
+    else if (step.name === 'form' && previous !== 'form') emailInput.current?.focus()
+  }, [step.name])
 
   // Actualiza «Revisa tu correo» solo si sigue en pantalla para el mismo email: si mientras
   // tanto se ha cambiado de email, una respuesta que llega tarde no lo deshace.
@@ -91,9 +103,11 @@ export function SignInScreen() {
         <p>{t.signIn.claim}</p>
       </header>
       {step.name === 'sent' ? (
-        <section className="card login-card" aria-live="polite">
+        <section className="card login-card">
           <span className="login-mail"><LineIcon name="mail" /></span>
-          <h2>{t.signIn.checkEmail}</h2>
+          <h2 ref={sentHeading} tabIndex={-1}>
+            {t.signIn.checkEmail}
+          </h2>
           <p>
             {t.signIn.sentBefore}
             <strong>{step.email}</strong>
@@ -158,6 +172,7 @@ export function SignInScreen() {
           <label htmlFor="email">{t.signIn.email}</label>
           <input
             id="email"
+            ref={emailInput}
             type="email"
             required
             autoComplete="email"

@@ -507,3 +507,22 @@ describe('US-53 · seguridad', () => {
     ).rejects.toMatchObject({ code: '42501' })
   })
 })
+
+describe('revisión del código · la vuelta nueva no repite una vuelta ya guardada', () => {
+  it('una de cada N días hecha antes de tiempo, al cambiar su frecuencia, no empieza en el día de la vuelta ya hecha', async () => {
+    // Baño (cada 3 días) se marca hoy con la vuelta de mañana, antes de tiempo. Al pasarla a
+    // cada 1 día, su vuelta nueva empezaría mañana (hoy + 1), el mismo día que la ya guardada,
+    // y no se podría marcar nunca (task_rounds_task_id_starts_on_key).
+    const saved = await asUser(db, ana, async (query) => {
+      const id = await taskId(query, 'Baño')
+      await query('insert into public.task_rounds (household_id, task_id, starts_on) values ($1, $2, $3)', [
+        anaHousehold,
+        id,
+        await day(1),
+      ])
+      const { rows } = await change(query, id, 'interval', { days: 1 })
+      return rows[0].saved
+    })
+    expect(saved.frequency_changed_on).toBe(await day(2))
+  })
+})

@@ -28,8 +28,12 @@ function AppWithSession() {
   // que la cuenta dice otra cosa, porque con la app abierta en dos sitios en idiomas
   // distintos cada uno pisaría al otro sin parar.
   const userId = state.status === 'signed-in' ? state.session.userId : null
+  // El idioma de la cuenta se apunta en un efecto (no durante el render), antes del que lo lee.
   const accountLanguage = useRef<string | null>(null)
-  accountLanguage.current = state.status === 'signed-in' ? state.session.language : null
+  const sessionLanguage = state.status === 'signed-in' ? state.session.language : null
+  useEffect(() => {
+    accountLanguage.current = sessionLanguage
+  })
   useEffect(() => {
     if (userId !== null && accountLanguage.current !== language) {
       saveAccountLanguage(language).catch(() => {})

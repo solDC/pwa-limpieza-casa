@@ -76,6 +76,7 @@ export function withRoundDone(task: Task, completedOn: LocalDate): Task {
   return {
     ...task,
     lastCompletedOn: completedOn,
+    lastRoundOn: completedOn,
     frequency: frequency.kind === 'interval' ? { ...frequency, nextDueOn: null } : frequency,
   }
 }

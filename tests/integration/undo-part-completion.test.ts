@@ -92,6 +92,25 @@ describe('US-44 · deshacer una parte marcada como hecha', () => {
     expect(left).toEqual([])
   })
 
+  it('no en una tarea cancelada (22023)', async () => {
+    await expect(
+      asUser(db, ana, async (query) => {
+        const { rows } = await query(
+          `select public.create_task(household_id, 'Horno', 'one_off', null, null, '{Puerta,Bandejas}', '{50,50}') as id
+           from public.household_members limit 1`,
+        )
+        const task: string = rows[0].id
+        const { rows: partRows } = await query('select id, household_id from public.task_parts where task_id = $1 order by position', [task])
+        await query(
+          'insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by) values ($1, $2, $3, null, null)',
+          [partRows[0].household_id, task, partRows[0].id],
+        )
+        await query('select public.cancel_task($1)', [task])
+        await undo(query, task, partRows[0].id, null)
+      }),
+    ).rejects.toMatchObject({ code: '22023' })
+  })
+
   it('en una de cada N días, en su vuelta sin plazo', async () => {
     const left = await asUser(db, ana, async (query) => {
       const { rows } = await query(
