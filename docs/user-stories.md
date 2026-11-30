@@ -80,8 +80,9 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 |---|---|---|---|---|
 | US-56 | Volver con el botón atrás | Backlog | Pendiente | [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106) |
 | US-55 | La lista se pone al día al volver a la app | Backlog | Pendiente | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
-| US-46 | Marcar como hecha en un día anterior | Backlog | Pendiente | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
+| US-46 | Marcar como hecha en un día anterior | Backlog | Hecha | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
 | US-58 | Detalle de cada vuelta en el histórico | Backlog | Pendiente | [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115) |
+| US-59 | Marcar una parte en un día anterior | Backlog | Pendiente | — |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Pendiente | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
@@ -354,7 +355,7 @@ Las historias US-04 a US-25 eran del MVP original, más amplio. Así quedan con 
 
 ## Backlog
 
-Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasaron al MMP como Must have y están hechas. La US-46, la US-55 y la US-56 eran del MMP y pasaron aquí al cerrarlo, sin hacer.
+Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasaron al MMP como Must have y están hechas. La US-46, la US-55 y la US-56 eran del MMP y pasaron aquí al cerrarlo, sin hacer; la US-46 ya está hecha.
 
 ### US-35 · Épica: Rediseño de la interfaz · [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44)
 Como usuario,
@@ -492,7 +493,17 @@ para que la app cuente bien aunque me acuerde de marcarla tarde.
 - No puedo elegir un día futuro, ni anterior al inicio de la vuelta en curso (en las de fin de semana, su sábado; en las de cada N días, el día en que se hizo la anterior).
 - La próxima vez que toca se cuenta desde el día elegido.
 
-*Depende de la US-30.*
+*Depende de la US-30. Se decidió al implementarla: el botón de cada tarea dice «Hecha hoy» y marca hoy; otro día se elige con «Marcar en otro día», en el menú de tres puntos, con ayer ya elegido. Solo sale si hay algún día anterior que valga. En las de cada N días, el primer día que vale es el siguiente a la última vez (no se puede hacer dos veces el mismo día); en todas, no antes del día en que se creó la tarea o se cambió su frecuencia (US-53), ni, si ya hay partes hechas en la vuelta, antes del último día en que se hizo una. En una tarea con partes, las que faltan quedan hechas ese día; elegir el día de cada parte es la US-59. Sin límite de días hacia atrás: las reglas de arriba ya impiden tocar otras vueltas.*
+
+### US-59 · Marcar una parte en un día anterior
+Como usuario,
+quiero elegir el día en que hice una parte al marcarla,
+para que la vuelta cuente bien aunque la marque tarde.
+- Al marcar una parte, puedo dejar «hoy» o elegir un día anterior.
+- No puedo elegir un día futuro, ni anterior al inicio de la vuelta en curso (los mismos límites que en la US-46).
+- Si con esa parte se terminan todas, la vuelta queda terminada el día de la última parte hecha, y la próxima vez se cuenta desde ese día.
+
+*Depende de la US-39 y de la US-46.*
 
 ### US-58 · Detalle de cada vuelta en el histórico · [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115)
 Como usuario,

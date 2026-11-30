@@ -102,6 +102,26 @@ export async function completeTask(task: Task, round: Round): Promise<LocalDate>
 }
 
 /**
+ * US-46 · Marca como hecha la vuelta de una tarea un día anterior (o hoy), `doneOn`; en una
+ * tarea con partes, también las que faltan. La base de datos comprueba que el día vale (ver
+ * `earliestDoneOn()`). Devuelve ese día.
+ */
+export async function completeTaskOn(task: Task, round: Round, doneOn: LocalDate): Promise<LocalDate> {
+  const { data, error } = await getSupabase().rpc('complete_task_on', {
+    target_task_id: task.id,
+    round_starts_on: round.startsOn,
+    round_due_by: round.dueBy,
+    done_on: doneOn,
+  })
+  // 23505: la vuelta ya está hecha, o hay otra hecha ese día (en otro dispositivo).
+  // 23514: un día futuro, porque la fecha del dispositivo va mal.
+  // 22023: la tarea se ha cancelado, o el día ya no vale porque ha cambiado en otro
+  // dispositivo (se ha hecho una parte, por ejemplo): hay que volver a cargar la lista.
+  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate, '22023': staleTask }, 'saveFailed')
+  return data as LocalDate
+}
+
+/**
  * Marca como hechas esas partes en la vuelta de una tarea (US-39), todas o ninguna. La base
  * de datos apunta el día (hoy en Madrid) y el peso de cada parte y, si ya están todas, la
  * vuelta como terminada. Devuelve ese día.

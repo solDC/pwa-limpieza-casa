@@ -71,7 +71,12 @@ const es = {
     added: (name: string) => `Tarea añadida: ${name}.`,
     savedButNotReloaded:
       'La tarea se ha guardado, pero no se ha podido poner al día la lista. Vuelve a cargar la página para verla.',
-    markDone: 'Marcar como hecha',
+    // US-46 · «Hecha hoy»: otro día se elige con «Marcar en otro día», en el menú.
+    markDone: 'Marcar como hecha hoy',
+    doneToday: 'Hecha hoy',
+    markEarlier: 'Marcar en otro día',
+    markEarlierLabel: (name: string) => `Marcar ${name} en otro día`,
+    doneOn: 'Día en que la hiciste',
     saving: 'Guardando…',
     parts: 'Partes',
     progress: (percent: number) => `Llevas ${percent} %`,
@@ -249,7 +254,11 @@ const en: Messages = {
     added: (name: string) => `Task added: ${name}.`,
     savedButNotReloaded:
       'The task has been saved, but the list could not be updated. Reload the page to see it.',
-    markDone: 'Mark as done',
+    markDone: 'Mark as done today',
+    doneToday: 'Done today',
+    markEarlier: 'Mark on another day',
+    markEarlierLabel: (name: string) => `Mark ${name} on another day`,
+    doneOn: 'Day you did it',
     saving: 'Saving…',
     parts: 'Parts',
     progress: (percent: number) => `${percent} % done`,
