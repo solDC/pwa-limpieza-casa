@@ -8,10 +8,9 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 
 ### Added
 - **US-46 · Marcar como hecha en un día anterior** (#65). En el menú de tres puntos de cada tarea, «Marcar en otro día» abre en la tarjeta un campo con el día en que se hizo, con ayer ya elegido. Al guardar, la vuelta queda hecha ese día (también en el histórico) y la próxima vez se cuenta desde él. Así la app cuenta bien aunque te acuerdes de marcarla tarde.
-  - El botón de cada tarea pasa de «Marcar» a «Hecha hoy», para que se vea que marca hoy y que otro día se elige en el menú.
-  - Solo se puede elegir hasta hoy, y desde el primer día que no pisa otra vuelta: en las de fin de semana, el sábado de su vuelta; en las de cada N días, el siguiente a la última vez; nunca antes de que se creara la tarea o se cambiara su frecuencia, ni, con partes ya hechas en la vuelta, antes del último día en que se hizo una. Si no hay ningún día anterior que valga, la opción no sale.
+  - Solo se puede elegir hasta hoy, y desde el primer día que no pisa otra vuelta: en las de fin de semana, el sábado de su vuelta (y solo la vuelta de ahora); con cualquier frecuencia, el siguiente a la última vez; nunca antes de que se creara la tarea o se cambiara su frecuencia, ni, con partes ya hechas en la vuelta, antes del último día en que se hizo una. Si no hay ningún día anterior que valga, la opción no sale.
   - En una tarea con partes, las que faltan quedan hechas ese día. Elegir el día de cada parte queda para la US-59.
-  - **En la base de datos** (migración nueva, `…_complete_task_on.sql`): la función `complete_task_on`, que apunta la vuelta (y las partes que faltan) el día elegido después de comprobar el hogar, la tarea y el día. La app sigue sin poder escribir el día directamente. También cambia el trigger que termina la vuelta al hacer la última parte: ya no lo intenta si la vuelta está apuntada.
+  - **En la base de datos** (migración nueva, `…_complete_task_on.sql`): la función `complete_task_on`, que apunta la vuelta (y las partes que faltan) el día elegido después de comprobar el hogar, la tarea y el día. La app sigue sin poder escribir el día directamente.
 
 ## [1.0.0] - 2026-11-29
 

@@ -15,7 +15,7 @@ import { TaskMenu, type TaskForm } from './TaskMenu'
 import { TaskPartsPanel } from './TaskPartsPanel'
 
 // La tarjeta de una tarea: su frecuencia y cuándo toca (US-28 y US-29). Sin partes, el botón
-// para marcarla como hecha hoy, «Hecha hoy» (US-30; otro día, desde el menú, US-46); con partes, sus partes plegadas (`TaskPartsPanel`, US-39).
+// para marcarla como hecha hoy (US-30; otro día, desde el menú, US-46); con partes, sus partes plegadas (`TaskPartsPanel`, US-39).
 // Arriba, el menú de tres puntos (`TaskMenu`), que abre en la tarjeta uno de sus formularios
 // (`TaskFormSlot`).
 
@@ -192,7 +192,7 @@ export function TaskItem({
             disabled={saving}
             aria-busy={saving}
           >
-            {t.tasks.doneToday}
+            {t.tasks.markPart}
           </button>
         )}
       </div>

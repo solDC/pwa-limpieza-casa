@@ -7,9 +7,12 @@
 --
 -- El día se comprueba aquí, para que no pise otras vueltas:
 -- - Nunca un día futuro.
--- - Las de fin de semana, dentro de su vuelta: del sábado al viernes siguiente (ya lo
---   comprueba task_rounds_completed_on_check).
--- - Las de cada N días, después de la última vez que se hizo.
+-- - Las de fin de semana, solo la vuelta de ahora (la que tiene el plazo sin acabar), y
+--   dentro de ella: del sábado al viernes siguiente (ya lo comprueba
+--   task_rounds_completed_on_check). Así no se apunta a mano una vuelta antigua.
+-- - Todas, después de la última vez que se hizo, con cualquier frecuencia: las vueltas se
+--   apuntan siempre en orden, del que dependen la última vez (lastCompletedOn) y deshacer
+--   la última vuelta (undo_round, US-43).
 -- - Todas, no antes del día desde el que cuenta su frecuencia: el día en que se creó o en que
 --   se cambió (US-53).
 -- - Con partes ya hechas en la vuelta, no antes del último día en que se hizo una: la vuelta
@@ -19,47 +22,7 @@
 -- La app sigue sin poder escribir completed_on directamente: solo con esta función, que
 -- comprueba el hogar, la tarea y el día.
 --
--- Compatible con la versión anterior de la app: añade una función y cambia el trigger que
--- termina la vuelta, que con la app anterior sigue haciendo lo mismo.
-
--- Con todas las partes (no archivadas) hechas, la vuelta queda terminada. La misma función
--- que en …_edit_task_parts.sql, pero sin intentarlo si la vuelta ya está apuntada: con un día
--- anterior, complete_task_on la apunta antes que sus partes, y el intento con el día de hoy
--- fallaría por task_rounds_completed_on_check (que se comprueba antes que el «on conflict»)
--- si su plazo ya ha acabado.
-create or replace function public.complete_round_when_all_parts_done()
-returns trigger
-language plpgsql
-set search_path = ''
-as $$
-begin
-  if not exists (
-    select 1
-    from public.task_parts p
-    where p.task_id = new.task_id
-      and p.archived_on is null
-      and not exists (
-        select 1
-        from public.task_part_completions c
-        where c.part_id = p.id and c.starts_on is not distinct from new.starts_on
-      )
-  ) and not exists (
-    select 1
-    from public.task_rounds r
-    where r.task_id = new.task_id and r.starts_on is not distinct from new.starts_on
-  ) then
-    -- Al marcar varias partes de una vez, la vuelta se apunta con la primera y las demás
-    -- no hacen nada. Si ya hay otra vuelta de hoy (task_rounds_task_id_completed_on_key),
-    -- sí falla, y no se guarda ninguna parte.
-    insert into public.task_rounds (household_id, task_id, starts_on, due_by)
-    values (new.household_id, new.task_id, new.starts_on, new.due_by)
-    on conflict on constraint task_rounds_task_id_starts_on_key do nothing;
-  end if;
-  return null;
-end;
-$$;
-
-revoke execute on function public.complete_round_when_all_parts_done() from public, anon, authenticated;
+-- Compatible con la versión anterior de la app: solo añade una función.
 
 -- Apunta como hecha, el día `done_on`, la vuelta que empieza `round_starts_on` (vacío en una
 -- puntual) y acaba `round_due_by` (vacío si no tiene plazo) de una tarea del hogar del usuario.
@@ -67,8 +30,9 @@ revoke execute on function public.complete_round_when_all_parts_done() from publ
 -- Errores:
 -- - 42501: la tarea no existe o es de otro hogar.
 -- - 23514: el día es futuro (la fecha del dispositivo va mal) o no es de esa vuelta.
--- - 22023: la tarea está cancelada, o el día es anterior al primero que vale: ha cambiado en
---   otro dispositivo (por ejemplo, se ha hecho una parte o la vuelta anterior).
+-- - 22023: la tarea está cancelada, la vuelta de fin de semana ya no es la de ahora, o el día
+--   es anterior al primero que vale: ha cambiado en otro dispositivo (por ejemplo, se ha hecho
+--   una parte o la vuelta anterior).
 -- - 23505: esa vuelta ya está hecha, o ya hay otra hecha ese día.
 create function public.complete_task_on(
   target_task_id uuid,
@@ -103,14 +67,17 @@ begin
     raise exception using errcode = '23514', message = 'No puede ser un día futuro.';
   end if;
 
-  -- El primer día que vale: desde el que cuenta la frecuencia y, en las de cada N días, el
-  -- siguiente a la última vez; con partes hechas en esta vuelta, el último en que se hizo una.
-  earliest := coalesce(target.frequency_changed_on, target.created_on);
-  if target.frequency = 'interval' then
-    earliest := greatest(earliest, (
-      select max(r.completed_on) + 1 from public.task_rounds r where r.task_id = target.id
-    ));
+  -- Una vuelta con plazo (las de fin de semana) solo si es la de ahora: con el plazo sin acabar.
+  if round_due_by is not null and round_due_by < today then
+    raise exception using errcode = '22023', message = 'Esa vuelta ya no es la de ahora.';
   end if;
+
+  -- El primer día que vale: desde el que cuenta la frecuencia y el siguiente a la última vez
+  -- que se hizo; con partes hechas en esta vuelta, el último en que se hizo una.
+  earliest := coalesce(target.frequency_changed_on, target.created_on);
+  earliest := greatest(earliest, (
+    select max(r.completed_on) + 1 from public.task_rounds r where r.task_id = target.id
+  ));
   earliest := greatest(earliest, (
     select max(c.completed_on) from public.task_part_completions c
     where c.task_id = target.id and c.starts_on is not distinct from round_starts_on
@@ -120,7 +87,8 @@ begin
   end if;
 
   -- Primero la vuelta, con su día: así, al apuntar las partes que faltan, el trigger
-  -- complete_round_when_all_parts_done no la apunta otra vez con el día de hoy.
+  -- complete_round_when_all_parts_done no la apunta otra vez con el día de hoy (ve que ya
+  -- está: «on conflict do nothing»).
   insert into public.task_rounds (household_id, task_id, starts_on, due_by, completed_on)
   values (target.household_id, target.id, round_starts_on, round_due_by, done_on);
 

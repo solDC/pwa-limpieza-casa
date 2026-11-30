@@ -31,10 +31,10 @@ async function openMarkEarlier(page: Page, name: string) {
 }
 
 test.describe('US-46 · Marcar como hecha en un día anterior', () => {
-  test('el botón de la tarea dice «Hecha hoy» y la marca hoy', async ({ page }) => {
+  test('«Marcar», en la tarjeta, sigue marcándola hoy', async ({ page }) => {
     await signIn(page, uniqueEmail())
-    const button = task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha hoy' })
-    await expect(button).toHaveText('Hecha hoy')
+    const button = task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' })
+    await expect(button).toHaveText('Marcar')
 
     await button.click()
     await expect(task(page, 'Baño')).toContainText(`Toca: ${formatShortDate(addDays(today(), 3), 'es')}`)
@@ -129,17 +129,15 @@ test.describe('US-46 · Marcar como hecha en un día anterior', () => {
     await expect(form.getByRole('button', { name: 'Guardar' })).toBeEnabled()
     await form.getByRole('button', { name: 'Cancelar' }).click()
     await expect(taskActions(task(page, 'Baño'))).toBeFocused()
-    await expect(task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha hoy' })).toBeVisible()
+    await expect(task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' })).toBeVisible()
   })
 
   test.describe('en inglés', () => {
     test.use({ locale: 'en-US' })
 
-    test('«Done today» y «Mark on another day»', async ({ page }) => {
+    test('«Mark on another day»', async ({ page }) => {
       const email = uniqueEmail()
       await signInInEnglish(page, email)
-      await expect(taskInEnglish(page, 'Bathroom').getByRole('button', { name: 'Mark as done today' })).toHaveText('Done today')
-
       await setAllTasksCreatedOn(email, daysAgo(30))
       await page.reload()
       await openTaskActions(taskInEnglish(page, 'Bathroom'))

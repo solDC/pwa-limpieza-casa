@@ -14,14 +14,16 @@ type DoneOnTask = Pick<Task, 'frequency' | 'frequencySince' | 'lastCompletedOn' 
  * - nunca antes del día desde el que cuenta la frecuencia (el día en que se creó la tarea o
  *   en que se cambió su frecuencia, US-53);
  * - las de fin de semana, desde el sábado de su vuelta;
- * - las de cada N días, desde el día siguiente a la última vez que se hizo;
+ * - todas, desde el día siguiente a la última vez que se hizo (las vueltas se apuntan en
+ *   orden). En una puntual, `lastCompletedOn` es solo la última vez como puntual: si se hizo
+ *   con otra frecuencia y se pasó a puntual ese mismo día, la base de datos rechaza ese día;
  * - con partes ya hechas en la vuelta, desde el último día en que se hizo una: la vuelta no
  *   acaba antes que sus partes.
  */
 export function earliestDoneOn(task: DoneOnTask, round: Round): LocalDate {
   const days = [task.frequencySince]
   if (isWeekend(task.frequency) && round.startsOn !== null) days.push(round.startsOn)
-  if (task.frequency.kind === 'interval' && task.lastCompletedOn !== null) days.push(addDays(task.lastCompletedOn, 1))
+  if (task.lastCompletedOn !== null) days.push(addDays(task.lastCompletedOn, 1))
   for (const completion of task.partCompletions) {
     if (completion.startsOn === round.startsOn) days.push(completion.completedOn)
   }

@@ -32,6 +32,10 @@ describe('earliestDoneOn: el primer día que se puede elegir', () => {
     expect(earliestDoneOn(task(biweekly), weekend)).toBe('2026-11-28')
   })
 
+  it('en una de fin de semana, tampoco el mismo día que la última vez que se hizo', () => {
+    expect(earliestDoneOn(task(weekly, { lastCompletedOn: '2026-11-28' }), weekend)).toBe('2026-11-29')
+  })
+
   it('en una de cada N días, el día siguiente a la última vez', () => {
     expect(earliestDoneOn(task(bathroom, { lastCompletedOn: '2026-11-25' }), { startsOn: '2026-11-28', dueBy: null })).toBe(
       '2026-11-26',

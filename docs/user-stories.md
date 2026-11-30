@@ -443,7 +443,7 @@ para volver a hacerla sin crearla de nuevo.
 Como usuario de la app en el móvil,
 quiero que los errores al guardar salgan en un aviso que se vea bien,
 para darme cuenta de que algo no se ha guardado.
-- Si no se puede guardar una tarea o sus partes (con «Hecha hoy», «Marcar», «Marcar todo como hecho» o «Marcar en otro día»), aparece un aviso flotante con el nombre de la tarea, el de la parte si es solo una, y el motivo, visible aunque haya bajado en la lista.
+- Si no se puede guardar una tarea o sus partes (con «Marcar», «Marcar todo como hecho» o «Marcar en otro día»), aparece un aviso flotante con el nombre de la tarea, el de la parte si es solo una, y el motivo, visible aunque haya bajado en la lista.
 - El aviso se queda en pantalla hasta que lo cierro con «Cerrar».
 - Si la tarea o la parte ya estaba hecha en otro dispositivo y la tarea desaparece de la lista (una puntual), el aviso se ve igual.
 - Si al marcar una tarea o una parte acaba de cambiar el día (por ejemplo, el viernes justo a medianoche), el aviso dice que ha cambiado el día, no que la fecha del dispositivo esté mal, y la lista se pone al día con el día nuevo.
@@ -490,10 +490,10 @@ Como usuario,
 quiero elegir el día en que hice una tarea al marcarla,
 para que la app cuente bien aunque me acuerde de marcarla tarde.
 - Al marcar una tarea, puedo dejar «hoy» o elegir un día anterior.
-- No puedo elegir un día futuro, ni anterior al inicio de la vuelta en curso (en las de fin de semana, su sábado; en las de cada N días, el día siguiente a la última vez que se hizo).
+- No puedo elegir un día futuro, ni anterior al inicio de la vuelta en curso (en las de fin de semana, su sábado; en todas, después de la última vez que se hizo).
 - La próxima vez que toca se cuenta desde el día elegido.
 
-*Depende de la US-30. Se decidió al implementarla: el botón de cada tarea dice «Hecha hoy» y marca hoy; otro día se elige con «Marcar en otro día», en el menú de tres puntos, con ayer ya elegido. Solo sale si hay algún día anterior que valga. En las de cada N días, el primer día que vale es el siguiente a la última vez (no se puede hacer dos veces el mismo día); en todas, no antes del día en que se creó la tarea o se cambió su frecuencia (US-53), ni, si ya hay partes hechas en la vuelta, antes del último día en que se hizo una. En una tarea con partes, las que faltan quedan hechas ese día; elegir el día de cada parte es la US-59. Sin límite de días hacia atrás: las reglas de arriba ya impiden tocar otras vueltas.*
+*Depende de la US-30. Se decidió al implementarla: «Marcar» sigue marcando hoy (se probó «Hecha hoy», pero ocupaba demasiado en el móvil; que otro día se marca desde el menú se contará en un paseo de bienvenida); otro día se elige con «Marcar en otro día», en el menú de tres puntos, con ayer ya elegido. Solo sale si hay algún día anterior que valga. Con cualquier frecuencia, el primer día que vale es el siguiente a la última vez (las vueltas se apuntan en orden, y una de fin de semana solo puede ser la de ahora); en todas, no antes del día en que se creó la tarea o se cambió su frecuencia (US-53), ni, si ya hay partes hechas en la vuelta, antes del último día en que se hizo una. En una tarea con partes, las que faltan quedan hechas ese día; elegir el día de cada parte es la US-59. Sin límite de días hacia atrás: las reglas de arriba ya impiden tocar otras vueltas.*
 
 ### US-59 · Marcar una parte en un día anterior
 Como usuario,

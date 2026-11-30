@@ -163,48 +163,78 @@ describe('US-46 · marcar como hecha en un día anterior', () => {
     expect(doneOn).toBe(twoDaysAgo)
   })
 
+  /**
+   * «Superficies» pasada a cada 7 días (como administrador), con Cocina hecha hace 3 días en su
+   * vuelta en curso, la que empieza el día en que se creó. Así no depende del día de la semana.
+   */
+  async function surfacesWithKitchenDone(userId: string) {
+    const target = await taskOf(userId, 'Superficies')
+    await db.query(
+      `update public.tasks set frequency = 'interval', interval_days = 7, biweekly_start_on = null, weekly_start_on = null
+       where id = $1`,
+      [target.task],
+    )
+    const startsOn = await day(-30)
+    await db.query(
+      `insert into public.task_part_completions (household_id, task_id, part_id, starts_on, completed_on)
+       values ($1, $2, $3, $4, (now() at time zone 'Europe/Madrid')::date - 3)`,
+      [target.household, target.task, target.parts['Cocina'], startsOn],
+    )
+    return { ...target, startsOn }
+  }
+
   it('con partes, las que faltan quedan hechas ese día y la vuelta, terminada ese día', async () => {
     const ana = await newUser()
-    const { household, task, parts } = await taskOf(ana, 'Superficies')
-    const round = await weekend(-1)
-    const sunday = await db.query(`select to_char($1::date + 1, 'YYYY-MM-DD') as d`, [round.starts_on])
-    const monday = await db.query(`select to_char($1::date + 2, 'YYYY-MM-DD') as d`, [round.starts_on])
-    await db.query(
-      `insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by, completed_on)
-       values ($1, $2, $3, $4, $5, $6)`,
-      [household, task, parts['Cocina'], round.starts_on, round.due_by, sunday.rows[0].d],
-    )
+    const { task, startsOn } = await surfacesWithKitchenDone(ana)
+    const [threeDaysAgo, yesterday] = [await day(-3), await day(-1)]
     const result = await asUser(db, ana, async (query) => {
-      await completeOn(query, task, round.starts_on, round.due_by, monday.rows[0].d)
+      await completeOn(query, task, startsOn, null, yesterday)
       return { rounds: await rounds(query, task), parts: await partDays(query, task) }
     })
-    expect(result.rounds).toEqual([{ starts_on: round.starts_on, completed_on: monday.rows[0].d }])
-    expect(result.parts).toEqual({ Cocina: sunday.rows[0].d, Salón: monday.rows[0].d, Dormitorio: monday.rows[0].d })
+    expect(result.rounds).toEqual([{ starts_on: startsOn, completed_on: yesterday }])
+    expect(result.parts).toEqual({ Cocina: threeDaysAgo, Salón: yesterday, Dormitorio: yesterday })
   })
 
   it('con partes ya hechas, no antes del último día en que se hizo una (22023)', async () => {
     const ana = await newUser()
-    const { household, task, parts } = await taskOf(ana, 'Superficies')
-    const round = await weekend(-1)
-    const sunday = await db.query(`select to_char($1::date + 1, 'YYYY-MM-DD') as d`, [round.starts_on])
-    await db.query(
-      `insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by, completed_on)
-       values ($1, $2, $3, $4, $5, $6)`,
-      [household, task, parts['Cocina'], round.starts_on, round.due_by, sunday.rows[0].d],
-    )
-    await expect(
-      asUser(db, ana, (query) => completeOn(query, task, round.starts_on, round.due_by, round.starts_on)),
-    ).rejects.toMatchObject({ code: '22023' })
+    const { task, startsOn } = await surfacesWithKitchenDone(ana)
+    const fourDaysAgo = await day(-4)
+    await expect(asUser(db, ana, (query) => completeOn(query, task, startsOn, null, fourDaysAgo))).rejects.toMatchObject({
+      code: '22023',
+    })
   })
 
   it('una de fin de semana, solo dentro de su vuelta (23514)', async () => {
     const ana = await newUser()
     const { task } = await taskOf(ana, 'Superficies')
-    const round = await weekend(-1)
+    const round = await weekend()
     const friday = await db.query(`select to_char($1::date - 1, 'YYYY-MM-DD') as d`, [round.starts_on])
     await expect(
       asUser(db, ana, (query) => completeOn(query, task, round.starts_on, round.due_by, friday.rows[0].d)),
     ).rejects.toMatchObject({ code: '23514' })
+  })
+
+  it('una de fin de semana, solo la vuelta de ahora: no una antigua, aunque sea dentro de su plazo (22023)', async () => {
+    const ana = await newUser()
+    const { task } = await taskOf(ana, 'Superficies')
+    const old = await weekend(-1)
+    await expect(
+      asUser(db, ana, (query) => completeOn(query, task, old.starts_on, old.due_by, old.starts_on)),
+    ).rejects.toMatchObject({ code: '22023' })
+  })
+
+  it('con cualquier frecuencia, solo después de la última vez que se hizo (22023)', async () => {
+    // Una puntual hecha ayer con la frecuencia que tenía antes (US-53).
+    const ana = await newUser()
+    const { household, task } = await taskOf(ana, 'Cepillar suelo')
+    const yesterday = await day(-1)
+    await db.query(
+      `insert into public.task_rounds (household_id, task_id, starts_on, completed_on) values ($1, $2, $3, $3)`,
+      [household, task, yesterday],
+    )
+    await expect(asUser(db, ana, (query) => completeOn(query, task, null, null, yesterday))).rejects.toMatchObject({
+      code: '22023',
+    })
   })
 
   it('una puntual, en su vuelta sin fecha, y desaparece de las pendientes', async () => {
@@ -221,7 +251,12 @@ describe('US-46 · marcar como hecha en un día anterior', () => {
   it('no una vuelta ya hecha (23505)', async () => {
     const ana = await newUser()
     const { household, task } = await taskOf(ana, 'Cepillar suelo')
-    await db.query('insert into public.task_rounds (household_id, task_id) values ($1, $2)', [household, task])
+    // Hecha como puntual hace 2 días: ayer va después, pero la vuelta (sin fecha) ya está.
+    await db.query(
+      `insert into public.task_rounds (household_id, task_id, completed_on)
+       values ($1, $2, (now() at time zone 'Europe/Madrid')::date - 2)`,
+      [household, task],
+    )
     const yesterday = await day(-1)
     await expect(asUser(db, ana, (query) => completeOn(query, task, null, null, yesterday))).rejects.toMatchObject({
       code: '23505',
