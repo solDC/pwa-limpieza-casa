@@ -83,7 +83,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-46 | Marcar como hecha en un día anterior | Backlog | Hecha | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
 | US-58 | Detalle de cada vuelta en el histórico | Backlog | Pendiente | [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115) |
 | US-59 | Marcar una parte en un día anterior | Backlog | Pendiente | [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117) |
-| US-60 | Recorrido de bienvenida (onboarding) | Backlog | Pendiente | — |
+| US-60 | Recorrido de bienvenida (onboarding) | Backlog | Pendiente | [#119](https://github.com/solDC/pwa-limpieza-casa/issues/119) |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Pendiente | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
@@ -506,7 +506,7 @@ para que la vuelta cuente bien aunque la marque tarde.
 
 *Depende de la US-39 y de la US-46.*
 
-### US-60 · Recorrido de bienvenida (onboarding)
+### US-60 · Recorrido de bienvenida (onboarding) · [#119](https://github.com/solDC/pwa-limpieza-casa/issues/119)
 Como usuario que entra por primera vez,
 quiero un recorrido corto que me enseñe la app,
 para saber qué puedo hacer sin tener que descubrirlo solo.
