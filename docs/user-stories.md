@@ -84,8 +84,8 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-58 | Detalle de cada vuelta en el histórico | Backlog | Pendiente | [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115) |
 | US-59 | Marcar una parte en un día anterior | Backlog | Pendiente | [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117) |
 | US-60 | Recorrido de bienvenida (onboarding) | Backlog | Pendiente | [#119](https://github.com/solDC/pwa-limpieza-casa/issues/119) |
-| US-61 | La app se entiende con lector de pantalla | Backlog | Pendiente | — |
-| US-62 | Lista vacía y volver a intentar | Backlog | Pendiente | — |
+| US-61 | La app se entiende con lector de pantalla | Backlog | Pendiente | [#121](https://github.com/solDC/pwa-limpieza-casa/issues/121) |
+| US-62 | Lista vacía y volver a intentar | Backlog | Pendiente | [#122](https://github.com/solDC/pwa-limpieza-casa/issues/122) |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Pendiente | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
@@ -529,7 +529,7 @@ para saber para cuándo era, cuándo la hice y qué partes hice.
 
 *Depende de la US-31. Se decidió al escribirla: el nombre de cada parte al acabar la vuelta se guarda en la base de datos, como su peso, para que renombrar una parte (US-54 y US-51) no cambie las vueltas pasadas.*
 
-### US-61 · La app se entiende con lector de pantalla
+### US-61 · La app se entiende con lector de pantalla · [#121](https://github.com/solDC/pwa-limpieza-casa/issues/121)
 Como usuario de un lector de pantalla (VoiceOver o TalkBack),
 quiero que la app me diga solo lo que cambia y que cada botón diga de qué tarea es,
 para usarla sin perderme.
@@ -539,7 +539,7 @@ para usarla sin perderme.
 
 *Sale de la revisión del código: el foco y los nombres del menú ya se arreglaron entonces.*
 
-### US-62 · Lista vacía y volver a intentar
+### US-62 · Lista vacía y volver a intentar · [#122](https://github.com/solDC/pwa-limpieza-casa/issues/122)
 Como usuario,
 quiero que la app me diga qué hacer cuando no hay tareas o no se han podido cargar,
 para no quedarme ante una pantalla vacía.
