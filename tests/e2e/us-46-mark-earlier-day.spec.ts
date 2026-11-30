@@ -104,9 +104,10 @@ test.describe('US-46 · Marcar como hecha en un día anterior', () => {
     await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
   })
 
-  test('con partes, las que faltan quedan hechas ese día, y las de antes, como estaban', async ({ page }) => {
+  test('con partes, las que faltan quedan hechas ese día y la vuelta, terminada ese día', async ({ page }) => {
     const email = await signInWithOldTasks(page)
-    // «Superficies», de cada 7 días, con Cocina hecha hace 3 días.
+    // «Superficies», de cada 7 días, con Cocina hecha hace 3 días. Que Cocina sigue con su día
+    // se comprueba en tests/integration/complete-task-on.test.ts.
     await makeIntervalWithPartDoneDaysAgo(email, 'Superficies', 'Cocina', 3)
     await page.reload()
     const form = await openMarkEarlier(page, 'Superficies')
