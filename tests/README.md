@@ -12,7 +12,7 @@ Las pruebas automáticas comprueban que la app hace lo que dicen las historias d
 
 `npm run test:all` ejecuta todo.
 
-Las de integración y casi todas las e2e necesitan **Supabase en local** arrancado (`npx supabase start`) y el `.env` creado (`npm run env:local`). Ver el README. Lo buscan en `127.0.0.1`, en los puertos de Supabase local; para otro sitio, `SUPABASE_DB_URL` (la base de datos, en las de integración y en `e2e/helpers/database.ts`) y `MAILPIT_URL` (el buzón de pruebas).
+Las de integración y casi todas las e2e necesitan **Supabase en local** arrancado (`npx supabase start`) y el `.env` creado (`npm run env:local`). Ver el README. Lo buscan en `127.0.0.1`, en los puertos de Supabase local; para otro sitio, `SUPABASE_DB_URL` (la base de datos, en las de integración y en `e2e/helpers/database.ts`) y `MAILPIT_URL` (el buzón de pruebas), y en las e2e también `VITE_SUPABASE_URL` en el `.env`, porque la app compilada la lleva dentro.
 
 ## Convenciones
 

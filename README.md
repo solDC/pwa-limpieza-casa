@@ -12,14 +12,15 @@ El detalle, con las historias de usuario y su prioridad, está en [`docs/user-st
 
 Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 
-- **Cuenta de usuario:** se entra por email, sin contraseña, con el enlace o con el código que llega en el email.
+- **Cuenta de usuario:** se entra por email, sin contraseña, con el enlace o con el código que llega en el email, y se cierra sesión desde Ajustes, que muestra también el email con el que se ha entrado.
 - **Mis tareas por defecto:** Superficies (cocina, salón y dormitorio), Baño, Aspirar cosas de Cati, Cristales y espejos, Cepillar suelo y Limpiar juntas.
 - **Qué toca:** lo que toca hoy y lo retrasado, con su progreso.
 - **Marcar como hecha** una tarea entera o una parte, y la tarea también en un día anterior. Lo marcado por error se deshace: una parte, en la lista, y una tarea entera, desde el histórico.
 - **Cambiar cuándo toca:** poner fecha a una puntual, cambiar la próxima vez de una de cada N días, mover una de fin de semana a otro finde o cambiar cada cuánto toca.
-- **Añadir** tareas nuevas, con sus partes y el peso de cada una, eligiendo desde qué día tocan las de cada N días, y, después, **cambiar** su nombre y sus partes, con su peso, o **cancelarla** (sus vueltas pasadas siguen en el histórico, y la cancelación se deshace desde allí).
+- **Añadir** tareas nuevas, con sus partes y el peso de cada una, eligiendo desde qué día tocan las de cada N días.
+- **Cambiar** el nombre y las partes (con su peso) de cualquier tarea, también las de por defecto, o **cancelarla** (sus vueltas pasadas siguen en el histórico, y la cancelación se deshace desde allí).
 - **Histórico:** cómo acabó cada vuelta (completada, parcial o no completada), también las que no se hicieron, por días.
-- **En castellano y en inglés:** la app, las fechas, las tareas por defecto y el email para entrar.
+- **En castellano y en inglés:** la app, las fechas, las tareas por defecto y el email para entrar; el idioma se cambia en Ajustes.
 - **Instalable** como una PWA. Necesita conexión a internet.
 
 ## Versiones y lo que viene

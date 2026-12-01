@@ -149,7 +149,7 @@ Además de las automáticas, Sol prueba cada historia a mano en el despliegue de
 
 El entorno de desarrollo es el **dev container** (`.devcontainer/`), que construye el mismo `Dockerfile` que `docker-compose.yml` (Node 22, la misma versión que Vercel). No usa Compose porque las versiones recientes rechazan el Dockerfile temporal que genera la extensión de VS Code. Dentro del dev container los comandos son los de `npm` directamente: `npm run dev`, `npm test`, `npm run build`, `npm install X`.
 
-Desde fuera del contenedor, con Docker Compose (sin Supabase local: solo la app, las unitarias y la compilación; para la base de datos y las e2e, el dev container):
+Desde fuera del contenedor, con Docker Compose (sin Supabase local: solo la app, las unitarias, la compilación y las e2e `app-shell` y `app-update`; para la base de datos y el resto de las e2e, el dev container):
 
 ```
 docker compose up --build              # arranca Vite en http://localhost:5173

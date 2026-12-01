@@ -73,6 +73,8 @@ Todo con `gh api` (REST). El cuerpo, en un archivo fuera del repositorio (el scr
   gh api repos/solDC/pwa-limpieza-casa/issues -X POST -f title='US-xx · Título' -F body=@<archivo> -f 'labels[]=user-story' -f 'labels[]=must have' -F milestone=<número> --jq .html_url
   ```
 
+  Sin `-F milestone` las de «Próximas versiones», que no tienen.
+
 - **Actualizar:** `gh api repos/solDC/pwa-limpieza-casa/issues/<n> -X PATCH -f title='…' -F body=@<archivo>`. Etiquetas: `-X PUT …/issues/<n>/labels -f 'labels[]=…'` (sustituye todas). *Milestone*: `-X PATCH … -F milestone=<número>` (`-F milestone=null` para quitarlo). Los números de los *milestones*: `gh api "repos/solDC/pwa-limpieza-casa/milestones?state=all" --jq '.[] | "\(.number) \(.title)"'`.
 
 - **Cerrar:** primero el comentario que explica por qué y qué historia la sustituye (`gh api …/issues/<n>/comments -X POST -F body=@<archivo>`) y después el estado *closed* con motivo *not planned* (`gh api …/issues/<n> -X PATCH -f state=closed -f state_reason=not_planned`).

@@ -209,7 +209,7 @@ El MVP terminado: entrar, las tareas de la casa con sus frecuencias y partes, ma
 - Los **datos de ejemplo** (`src/demo/`), sustituidos por las tareas por defecto.
 - `nginx.conf` y la etapa de nginx del Dockerfile: Vercel sirve la app en producción y ya no hace falta.
 
-## [0.1.0] - 2026-11-01
+## 0.1.0 - 2026-11-01
 
 ### Added
 - Base del proyecto: React + TypeScript + Vite, PWA con vite-plugin-pwa, Vitest, Docker con nginx, README y `.gitignore`.

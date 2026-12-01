@@ -11,7 +11,7 @@ Escribe historias nuevas para `docs/user-stories.md`. No las implementa (eso es 
 
 ## 1. Entender la idea
 
-1. Lee `docs/user-stories.md` entero: el MVP, la tabla de resumen, «Conceptos» (tareas, partes, vueltas, frecuencias), las historias y el backlog. La columna «Estado» de sus tablas dice qué está hecho.
+1. Lee `docs/user-stories.md` entero: el MVP, las tablas de resumen (una por *milestone* y «Próximas versiones»), «Conceptos» (tareas, partes, vueltas, frecuencias), las historias y el backlog. La columna «Estado» de sus tablas dice qué está hecho.
 2. **Pregunta antes de escribir** lo que falte para que la historia no sea ambigua. Pocas preguntas, concretas y con una propuesta cada una. Por ejemplo:
    - Qué problema resuelve y en qué situación lo usa Sol (¿en el iPhone con la app instalada?, ¿en el ordenador?).
    - Casos límite: qué pasa si no hay conexión, si se hace dos veces, si acaba el plazo, si se cancela.
