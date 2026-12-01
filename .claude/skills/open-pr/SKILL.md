@@ -125,7 +125,7 @@ Antes de abrir el pull request, enséñale a Sol:
 
 Los commits de borrador pueden estar ya hechos y subidos (ver «Cómo trabajar con Sol» en `CLAUDE.md`). Con el ok de Sol, deja la rama lista:
 
-- Commit con Conventional Commits, tipo en inglés y descripción en español: `feat: <qué puede hacer el usuario> (US-xx)`, `fix: …`, `chore: …`. Incluye el código, las pruebas, el CHANGELOG y «Estado» de `CLAUDE.md` en el mismo commit.
+- Commit con Conventional Commits, tipo en inglés y descripción en español: `feat: <qué puede hacer el usuario> (US-xx)`, `fix: …`, `chore: …`. Incluye el código, las pruebas, el CHANGELOG y la documentación (la historia «Hecha» en `docs/user-stories.md`) en el mismo commit.
 
 ```bash
 git push -u origin <rama>
@@ -133,12 +133,18 @@ git push -u origin <rama>
 
 ## 5. Crear el pull request
 
-Base `main`, con las herramientas de GitHub de la sesión (`create_pull_request`) o con `gh pr create`. Borrador si quedó algo sin comprobar.
+Base `main`, con `gh api` (la API REST de GitHub), que funciona en todos los entornos. `gh pr create` y los demás comandos de `gh` que no son `gh api` usan GraphQL, y en las sesiones en la nube fallan. Borrador si quedó algo sin comprobar (`-F draft=true`).
+
+Escribe la descripción en un archivo fuera del repositorio (el scratchpad de la sesión) y créalo con:
+
+```bash
+gh api repos/solDC/pwa-limpieza-casa/pulls -X POST -f title='<título>' -f head=<rama> -f base=main -F draft=false -F body=@<archivo> --jq '.html_url'
+```
 
 ## 6. Después
 
 - Da a Sol el enlace del PR y un resumen de dos o tres líneas: qué incluye, si hay migración que aplicar y si queda algo pendiente.
-- Ofrece vigilar la CI y los comentarios del PR. Si la CI falla, primero reprodúcelo en local; nunca se salta ni se desactiva una prueba para ponerla en verde.
+- Ofrece vigilar la CI y los comentarios del PR. El estado de la CI está en `gh api repos/solDC/pwa-limpieza-casa/commits/<sha>/check-runs`. Si la CI falla, primero reprodúcelo en local; nunca se salta ni se desactiva una prueba para ponerla en verde.
 - Si Sol pide cambios en el pull request, propónselos y espera su ok antes de subirlos.
 - Si Sol encuentra un fallo al probarlo a mano: primero la prueba que lo reproduce (`write-tests`), luego el arreglo, en la misma rama.
 

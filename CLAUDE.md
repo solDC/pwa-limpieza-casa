@@ -4,9 +4,9 @@ Contexto para la IA que trabaja en este repositorio. Léelo antes de cambiar nad
 
 ## Qué es
 
-PWA para organizar las tareas de mantenimiento del hogar: qué toca hoy, qué se ha retrasado y cuánto llevas de cada tarea. El detalle del producto y del modelo de tareas está en el `README.md`; el alcance del MVP, en `docs/user-stories.md` (historias con prioridad Must have / Nice to have).
+PWA para organizar las tareas de mantenimiento del hogar: qué toca hoy, qué se ha retrasado y cuánto llevas de cada tarea. El detalle del producto y del modelo de tareas está en el `README.md`; las historias, por *milestone* (MVP, MMP, MLP, Multicasa y próximas versiones) y con su estado, en `docs/user-stories.md`.
 
-**Estado:** MVP y MMP terminados (versión 1.0.0); lo que queda está en «Próximas versiones» de `docs/user-stories.md`. Hecho el rediseño de la interfaz (US-35, «Hogar tranquilo»; su encargo, en `docs/design/hogar-tranquilo.md`) y el icono de la app con su logo (US-57). Hechas US-01 (entrar con enlace mágico), US-02 (hogar automático), US-03 (cerrar sesión), US-26 (entrar con código desde la app instalada), US-27 (mis tareas por defecto), US-28 (frecuencias), US-29 (qué toca), US-30 (marcar una tarea como hecha), US-31 (histórico de cada vuelta), US-33 (añadir una tarea), US-34 (elegir el peso de las partes), US-38 (poner fecha a una tarea puntual), US-39 (marcar una parte como hecha), US-41 (cambiar cuándo toca la próxima vez), US-42 (mover una tarea de fin de semana a otro finde), US-48 (las tareas nuevas no empiezan con retraso), US-50 (elegir desde qué día toca una tarea de cada N días), US-51 (cambiar las partes de una tarea), US-52 (la app en inglés y en castellano) y US-54 (cambiar el nombre de una tarea y de sus partes). Del MMP: US-53 (cambiar cada cuánto toca una tarea), US-44 (deshacer una parte marcada como hecha), US-32 (cancelar una tarea) y US-43 (deshacer una tarea marcada como hecha). De las próximas versiones: US-46 (marcar como hecha en un día anterior).
+**Estado:** MVP y MMP terminados (versión 1.0.0); el rediseño de la interfaz (US-35, «Hogar tranquilo»; su encargo, en `docs/design/hogar-tranquilo.md`) y el icono de la app (US-57), también. Qué historias están hechas y cuáles quedan lo dice **solo** la columna «Estado» de las tablas de `docs/user-stories.md`: no se repite aquí, para que no se desfase.
 
 **Nombre de la app:** «My House Cleaning» en ambos idiomas, también en el email para entrar y en la app instalada (`name` y `short_name` del manifiesto; el corto es el que propone el iPhone al instalarla, porque la etiqueta `apple-mobile-web-app-title` no le sirve).
 
@@ -149,12 +149,11 @@ Además de las automáticas, Sol prueba cada historia a mano en el despliegue de
 
 El entorno de desarrollo es el **dev container** (`.devcontainer/`), que construye el mismo `Dockerfile` que `docker-compose.yml` (Node 22, la misma versión que Vercel). No usa Compose porque las versiones recientes rechazan el Dockerfile temporal que genera la extensión de VS Code. Dentro del dev container los comandos son los de `npm` directamente: `npm run dev`, `npm test`, `npm run build`, `npm install X`.
 
-Desde fuera del contenedor, con Docker:
+Desde fuera del contenedor, con Docker Compose (sin Supabase local: solo la app, las unitarias, la compilación y las e2e `app-shell` y `app-update`; para la base de datos y el resto de las e2e, el dev container):
 
 ```
 docker compose up --build              # arranca Vite en http://localhost:5173
 docker compose exec app npm test       # pruebas unitarias (Vitest)
-docker compose exec app npm run test:e2e  # pruebas en navegador (Playwright)
 docker compose exec app npm run build  # comprobación de tipos + compilación
 docker compose exec app npm install X  # añadir una dependencia
 docker compose up --build -V           # tras cambiar dependencias

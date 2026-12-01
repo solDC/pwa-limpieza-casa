@@ -23,6 +23,9 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
   - En el histórico, «Ver más» espera mientras se deshace algo (antes podían faltar semanas). En una tarea nueva de cada 15 días, si el formulario sigue abierto al pasar el domingo, ya no se guarda un finde pasado.
   - **En la base de datos** (migración nueva, `…_code_review_fixes.sql`): cambian `change_task_frequency`, `set_task_due_on` y `undo_part_completion`, con los mismos argumentos y permisos.
 
+### Changed
+- **El dev container fija la versión de Docker dentro del contenedor** (`.devcontainer/devcontainer-lock.json`, docker-in-docker 2.17.0). VS Code crea ese archivo al construir el contenedor; ahora está en el repositorio, así que todos los ordenadores construyen el mismo entorno, como con la versión fijada de Playwright. Para usar una versión nueva, se borra el archivo, se reconstruye el contenedor y se sube el que se crea.
+
 ## [1.0.0] - 2026-11-29
 
 El MMP terminado: deshacer lo marcado por error (una parte desde «Qué toca» y una tarea entera desde el histórico) y cancelar una tarea, con su «Deshacer» en el histórico. Junto con cambiar la frecuencia (US-53, en la 0.2.0), es lo que hacía falta para usar la app a diario sin miedo a equivocarse. Lo que se pensó para el MMP y no se ha hecho (volver con el botón atrás, marcar en un día anterior, el detalle de cada vuelta en el histórico…) pasa a próximas versiones.
@@ -172,7 +175,7 @@ El MVP terminado: entrar, las tareas de la casa con sus frecuencias y partes, ma
   - **Arriba**, el nombre de la app y Ajustes (el engranaje), con el email con el que se ha entrado, el idioma y «Cerrar sesión». Ya no sale el hogar: hoy cada usuario tiene uno solo. Ajustes se cierra con Escape, al tocar fuera o al salir con Tab, como el menú de cada tarea.
   - **«Qué toca» e «Histórico» son pestañas**, en lugar del botón «Histórico» y la pantalla con «Volver». Al cambiar de pestaña se conserva lo que se estaba escribiendo en un formulario, el foco y la posición de la lista. El histórico dice cuántas semanas se ven («Últimas 4 semanas», «Últimas 8 semanas» tras «Ver más»).
   - **Cada tarea** tiene sus acciones (cambiar fecha, mover a otro finde, frecuencia, nombre y partes) en un menú de tres puntos, y sus partes plegadas detrás de la barra de progreso, que se abre al pulsarla.
-  - **El nombre de la app es «My House Cleaning» en los dos idiomas**, también en el email para entrar en castellano («Tu acceso a My House Cleaning: 123456»). Antes, en castellano, era «Limpieza de casa». Hay que volver a pegar la plantilla y el asunto en los dos proyectos de Supabase (README, «Plantilla del email»).
+  - **El nombre de la app es «My House Cleaning» en los dos idiomas**, también en el email para entrar en castellano («Tu acceso a My House Cleaning: 123456»). Antes, en castellano, era «Limpieza de casa». Hay que volver a pegar la plantilla y el asunto en los dos proyectos de Supabase (README, «Puesta en producción», paso 3).
 - **Orden interno tras el rediseño, sin cambios en lo que se ve.** La tarjeta de una tarea se parte en su menú (`TaskMenu.tsx`), sus partes (`TaskPartsPanel.tsx`) y el formulario abierto (`TaskFormSlot.tsx`). Los hooks que usan varias pantallas van en `src/hooks/` (`useToday()` y `useDismissable()`, el cierre común de los menús). En `storage/`, los errores de la base de datos se convierten en avisos en un solo sitio (`throwOnError()`), y en `src/domain/` se quitan las copias de `saturdayOnOrBefore()` y `doneInWeekend()`, que quedan solo en `frequency.ts`, y el nombre traducido del hogar, que ya no se muestra.
 - **La app se llama «My House Cleaning»** en inglés (al principio no llevaba el «My»), como su dirección y el remitente del email: el título dentro de la app, la app instalada y el email para entrar en inglés. En castellano seguía siendo «Limpieza de casa» (con el rediseño, más abajo, también pasa a «My House Cleaning»). La plantilla y el asunto del email hay que volver a pegarlos en Supabase.
 - **La app tiene dirección nueva:** https://my-house-cleaning.vercel.app, a juego con el nombre «My House Cleaning». La anterior, https://pwa-limpieza-casa.vercel.app, sigue funcionando: las dos llevan a la misma app y a los mismos datos, pero la sesión, el idioma elegido y la app instalada son de cada dirección. En el Supabase de producción, la Site URL pasa a la nueva y las dos quedan en Redirect URLs. El remitente del email para entrar pasa a llamarse «My House Cleaning».
@@ -209,7 +212,11 @@ El MVP terminado: entrar, las tareas de la casa con sus frecuencias y partes, ma
 - Los **datos de ejemplo** (`src/demo/`), sustituidos por las tareas por defecto.
 - `nginx.conf` y la etapa de nginx del Dockerfile: Vercel sirve la app en producción y ya no hace falta.
 
-## [0.1.0] - 2026-11-01
+## 0.1.0 - 2026-11-01
 
 ### Added
 - Base del proyecto: React + TypeScript + Vite, PWA con vite-plugin-pwa, Vitest, Docker con nginx, README y `.gitignore`.
+
+[Unreleased]: https://github.com/solDC/pwa-limpieza-casa/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/solDC/pwa-limpieza-casa/compare/v0.2.0...v1.0.0
+[0.2.0]: https://github.com/solDC/pwa-limpieza-casa/releases/tag/v0.2.0

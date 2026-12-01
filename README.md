@@ -4,30 +4,31 @@ Aplicación web progresiva (PWA) para organizar las tareas de mantenimiento del 
 
 **La app:** https://my-house-cleaning.vercel.app (la dirección anterior, https://pwa-limpieza-casa.vercel.app, sigue funcionando: las dos son la misma app, con los mismos datos. La sesión, el idioma elegido y la app instalada son de cada dirección: en la nueva hay que volver a entrar, y la app instalada desde la anterior sigue en la anterior).
 
-✅ **MVP y MMP terminados (versión 1.0.0).** Ya se puede entrar por email (con el enlace o con el código) y cerrar sesión. Cada usuario tiene su hogar con las tareas por defecto, ve cuándo toca cada una y qué va con retraso, primero lo más urgente, puede marcarlas como hechas, enteras o por partes, puede añadir tareas nuevas, con el peso de cada parte, que no empiezan con retraso, ponerle fecha a una puntual, elegir o cambiar cuándo toca una de cada N días, mover una de fin de semana a otro finde, cambiar el nombre de una tarea y de sus partes, sin repetir el de otra tarea, cambiar sus partes (los nombres, los pesos, añadir y quitar) y ver en el histórico cómo acabó cada vuelta. La app está en castellano y en inglés (US-01, US-02, US-03, US-26, US-27, US-28, US-29, US-30, US-31, US-33, US-34, US-38, US-39, US-41, US-42, US-48, US-50, US-51, US-52 y US-54). Del MMP, se puede cambiar cada cuánto toca una tarea (US-53), cancelar una tarea (US-32) y deshacer lo marcado: una parte (US-44) o, desde el histórico, una tarea entera (US-43). De las próximas versiones, marcar una tarea como hecha en un día anterior (US-46). El resto de historias, en [`docs/user-stories.md`](docs/user-stories.md). Del MLP, el rediseño de la interfaz (US-35).
+✅ **MVP y MMP terminados (versión 1.0.0).** Lo que hace la app, en «Qué hace la app»; qué historias están hechas y cuáles quedan, en las tablas de [`docs/user-stories.md`](docs/user-stories.md).
 
-## Qué hace el MVP
+## Qué hace la app
 
 El detalle, con las historias de usuario y su prioridad, está en [`docs/user-stories.md`](docs/user-stories.md).
 
 Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 
-- **Cuenta de usuario:** se entra por email, sin contraseña, con el enlace o con el código que llega en el email.
+- **Cuenta de usuario:** se entra por email, sin contraseña, con el enlace o con el código que llega en el email, y se cierra sesión desde Ajustes, que muestra también el email con el que se ha entrado.
 - **Mis tareas por defecto:** Superficies (cocina, salón y dormitorio), Baño, Aspirar cosas de Cati, Cristales y espejos, Cepillar suelo y Limpiar juntas.
 - **Qué toca:** lo que toca hoy y lo retrasado, con su progreso.
-- **Marcar como hecha** una tarea entera o una parte, la tarea también en un día anterior (US-46).
-- **Cambiar cuándo toca:** poner fecha a una puntual, cambiar la próxima vez de una de cada N días o mover una de fin de semana a otro finde.
-- **Añadir** tareas nuevas, con sus partes y el peso de cada una, eligiendo desde qué día tocan las de cada N días, y, después, **cambiar** su nombre y sus partes, con su peso.
+- **Marcar como hecha** una tarea entera o una parte, y la tarea también en un día anterior. Lo marcado por error se deshace: una parte, en la lista, y una tarea entera, desde el histórico.
+- **Cambiar cuándo toca:** poner fecha a una puntual, cambiar la próxima vez de una de cada N días, mover una de fin de semana a otro finde o cambiar cada cuánto toca.
+- **Añadir** tareas nuevas, con sus partes y el peso de cada una, eligiendo desde qué día tocan las de cada N días.
+- **Cambiar** el nombre y las partes (con su peso) de cualquier tarea, también las de por defecto, o **cancelarla** (sus vueltas pasadas siguen en el histórico, y la cancelación se deshace desde allí).
 - **Histórico:** cómo acabó cada vuelta (completada, parcial o no completada), también las que no se hicieron, por días.
-- **En castellano y en inglés:** la app, las fechas, las tareas por defecto y el email para entrar.
+- **En castellano y en inglés:** la app, las fechas, las tareas por defecto y el email para entrar; el idioma se cambia en Ajustes.
 - **Instalable** como una PWA. Necesita conexión a internet.
 
-## Después del MVP
+## Versiones y lo que viene
 
 Las historias se agrupan por *milestone* (MVP, MMP, MLP y Multicasa, más las de próximas versiones), en [`docs/user-stories.md`](docs/user-stories.md) y en los issues de GitHub.
 
 - **MMP (v1.0, terminado):** cambiar cada cuánto toca una tarea, cancelar una tarea (sus vueltas pasadas siguen en el histórico y la cancelación se deshace desde allí) y deshacer lo marcado (una parte o, desde el histórico, una tarea entera).
-- **Próximas versiones:** marcar como hecha en un día anterior (ya hecho), volver del histórico con el botón atrás, que la lista se ponga al día al volver a la app, marcar una parte en un día anterior, un recorrido de bienvenida (onboarding), que se entienda bien con lector de pantalla, qué hacer con la lista vacía o si no carga, ver el detalle de cada vuelta en el histórico (para cuándo era, cuándo se hizo y sus partes), ver la lista de canceladas y recuperarlas como nuevas, avisos de error más visibles y saltarse una vuelta.
+- **Próximas versiones:** marcar como hecha en un día anterior (ya hecho), volver del histórico con el botón atrás, que la lista se ponga al día al volver a la app, marcar una parte en un día anterior, un recorrido de bienvenida (onboarding), que se entienda bien con lector de pantalla, qué hacer con la lista vacía o si no carga, ver el detalle de cada vuelta en el histórico (para cuándo era, cuándo se hizo y sus partes), que la vuelta en curso de una tarea cancelada salga como «Cancelada» en el histórico, ver la lista de canceladas y recuperarlas como nuevas, avisos de error más visibles y saltarse una vuelta.
 - **MLP:** el rediseño de la interfaz y el icono de la app con la casa del logo (los dos ya hechos).
 - **Multicasa (v2.0):** tener varias casas y cambiar entre ellas.
 - **Compartir el hogar** con otras personas. La base de datos ya está pensada para ello: todo cuelga del hogar, no del usuario. Está descrito en la sección «Visión» de [`docs/user-stories.md`](docs/user-stories.md).
@@ -172,7 +173,7 @@ npx supabase db reset    # borrar los datos y volver a aplicar las migraciones
 
 ### En desarrollo, con Docker desde la terminal
 
-Con esta opción, Supabase local no puede ir dentro del contenedor: habría que arrancarlo en tu ordenador (`npx supabase start`, con Node instalado). Para trabajar con la base de datos, usa el dev container.
+Con esta opción no hay Supabase local: el contenedor no lo lleva dentro y tampoco ve uno arrancado en tu ordenador (las pruebas lo buscan en `127.0.0.1`, que dentro del contenedor es el propio contenedor). Sirve para la app, las pruebas unitarias, la compilación y las pruebas e2e que no entran en la app (`app-shell` y `app-update`). Para la base de datos, las pruebas de integración y el resto de las e2e, usa el dev container.
 
 
 ```
@@ -188,7 +189,7 @@ docker compose exec app npm test
 ```
 
 ```
-docker compose exec app npm run test:e2e
+docker compose exec app npx playwright test tests/e2e/app-shell.spec.ts tests/e2e/app-update.spec.ts
 ```
 
 ```
