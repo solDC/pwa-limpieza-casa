@@ -1,6 +1,6 @@
 ---
 name: docs-reviewer
-description: Revisa que la documentación del proyecto (README.md, CLAUDE.md, tests/README.md, docs/user-stories.md, docs/test-data.md y CHANGELOG.md) cuente lo mismo que el código de la rama actual, con una mirada independiente. Solo lee e informa; no cambia nada. Úsalo antes de abrir un pull request, junto con code-reviewer, o cuando pidan «revisa la documentación», «¿está la documentación al día?» o «¿falta actualizar el README?».
+description: Revisa que la documentación del proyecto (README.md, CLAUDE.md, AGENTS.md, tests/README.md, docs/, CHANGELOG.md y las skills y agentes de .claude/) cuente lo mismo que el código de la rama actual, con una mirada independiente. Solo lee e informa; no cambia nada. Úsalo antes de abrir un pull request, junto con code-reviewer, o cuando pidan «revisa la documentación», «¿está la documentación al día?» o «¿falta actualizar el README?».
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -40,17 +40,20 @@ grep -rn "<nombre>" README.md CLAUDE.md CHANGELOG.md tests/README.md docs/ .clau
 Y lee enteros estos documentos, comparándolos con el código tal como queda en la rama:
 
 **`README.md`**
-- La línea de estado y «Qué hace el MVP»: las historias hechas y sus prioridades.
+- La línea de estado y «Qué hace la app»: lo que puede hacer el usuario, con las historias hechas (no las enumera: remite a `docs/user-stories.md`).
 - «Estructura del proyecto»: cada carpeta y archivo del árbol existe (`ls`), y no falta ninguna carpeta de `src/`, `tests/`, `supabase/`, `scripts/` o `docs/`.
 - Comandos y scripts: existen en `package.json` y hacen lo que se dice.
 - «Puesta en producción»: migraciones, variables de Vercel, plantillas del email (el asunto y el contenido coinciden con `supabase/config.toml` y `supabase/templates/`).
 - Nombres de pantallas, botones y de la app: coinciden con `src/i18n/messages.ts` y `vite.config.ts`.
 
 **`CLAUDE.md`**
-- «Estado»: las historias hechas, las mismas que en el README y en `docs/user-stories.md`.
+- «Estado»: no enumera las historias hechas, remite a `docs/user-stories.md`; lo que sí dice (versión, rediseño) es cierto.
 - «Carpetas», «Reglas de dependencias», «Modelo de datos», «Idiomas» y «Base de datos»: describen lo que hay (rutas de archivos, nombres de funciones, tablas y migraciones citadas).
 - «Flujo de trabajo de una historia» y «Otras skills»: cada skill y agente de `.claude/` está registrado, y los que se citan existen.
 - Comandos: existen y funcionan con las versiones fijadas (si hay dudas con `npx supabase …`, compruébalo con `--help`).
+
+**`AGENTS.md`**
+- Su apartado «Cómo trabajar con Sol» es una copia del de `CLAUDE.md` (salvo «Codex» por «Claude»): si uno cambia, el otro también.
 
 **`tests/README.md`**
 - Los niveles de pruebas, cómo se ejecutan, los archivos y helpers que cita, y lo que necesita cada uno.
@@ -59,7 +62,10 @@ Y lee enteros estos documentos, comparándolos con el código tal como queda en 
 - La tabla de resumen: el estado de cada historia (una historia implementada en la rama está como «Hecha») y su prioridad, igual que el título de la historia más abajo.
 - Si la rama cambia un criterio o una nota, que lo que se ha implementado y lo que dice la historia coincidan.
 - «Conceptos» sigue describiendo cómo funciona la app.
-- Si puedes leer los issues (`gh` no está siempre disponible), que su texto, prioridad y estado coincidan con el documento; si no puedes, dilo en «No comprobado».
+- Que el texto, la prioridad, el estado y el *milestone* de los issues coincidan con el documento, también los de los cerrados. Se leen con `gh api` (REST): `gh api "repos/solDC/pwa-limpieza-casa/issues?state=all&per_page=100" --paginate`, o uno con `gh api repos/solDC/pwa-limpieza-casa/issues/<n>`. Si `gh` no funciona, dilo en «No comprobado».
+
+**`docs/design/`**
+- Las notas de lo que cambió después del encargo siguen contando lo que hay en la app.
 
 **`docs/test-data.md`**
 - Las consultas siguen valiendo con las tablas y columnas actuales, y lo que dicen que se verá en la app sigue siendo cierto.

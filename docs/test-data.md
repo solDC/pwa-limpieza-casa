@@ -47,7 +47,7 @@ order by p.position;
 
 ## Dejar todas las tareas sin hacer
 
-Borra lo que se ha marcado como hecho. Las puntuales vuelven a aparecer. También olvida el día elegido para la próxima vez en las de cada N días (US-41). No devuelve las partes quitadas (US-51), que siguen archivadas, ni deshace el cambio de finde de una tarea movida (US-42) ni el cambio de frecuencia (US-53), que sigue contando desde el día del cambio, ni recupera las tareas canceladas (US-32; para eso, «Recuperar una tarea cancelada»): para tener las tareas como al principio, entra con otra cuenta. También vacía el histórico (US-31): solo quedan las vueltas de fin de semana pasadas, como «No completada».
+Borra lo que se ha marcado como hecho. Las puntuales vuelven a aparecer. También olvida el día elegido para la próxima vez en las de cada N días (US-41), o para la primera vez al crearlas (US-50). No devuelve las partes quitadas (US-51), que siguen archivadas, ni deshace el cambio de finde de una tarea movida (US-42) ni el cambio de frecuencia (US-53), que sigue contando desde el día del cambio, ni recupera las tareas canceladas (US-32; para eso, «Recuperar una tarea cancelada»): para tener las tareas como al principio, entra con otra cuenta. También vacía el histórico (US-31): solo quedan las vueltas de fin de semana pasadas, como «No completada».
 
 ```sql
 delete from public.task_rounds r
@@ -61,7 +61,7 @@ using public.household_members m, auth.users u
 where c.household_id = m.household_id and m.user_id = u.id
   and u.email = 'mariasol.dc+prueba1@gmail.com' and u.email like '%+prueba%';
 
--- Y el día elegido para la próxima vez (US-41).
+-- Y el día elegido para la próxima vez (US-41) o para la primera (US-50).
 update public.tasks t
 set next_due_on = null
 from public.household_members m, auth.users u

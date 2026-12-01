@@ -11,7 +11,7 @@ Escribe historias nuevas para `docs/user-stories.md`. No las implementa (eso es 
 
 ## 1. Entender la idea
 
-1. Lee `docs/user-stories.md` entero: el MVP, la tabla de resumen, «Conceptos» (tareas, partes, vueltas, frecuencias), las historias y el backlog. Mira «Estado» en `CLAUDE.md` para saber qué está hecho.
+1. Lee `docs/user-stories.md` entero: el MVP, la tabla de resumen, «Conceptos» (tareas, partes, vueltas, frecuencias), las historias y el backlog. La columna «Estado» de sus tablas dice qué está hecho.
 2. **Pregunta antes de escribir** lo que falte para que la historia no sea ambigua. Pocas preguntas, concretas y con una propuesta cada una. Por ejemplo:
    - Qué problema resuelve y en qué situación lo usa Sol (¿en el iPhone con la app instalada?, ¿en el ordenador?).
    - Casos límite: qué pasa si no hay conexión, si se hace dos veces, si acaba el plazo, si se cancela.
@@ -71,8 +71,8 @@ Enséñale el borrador completo, la prioridad propuesta, la sección y lo que en
 
 Con el ok de Sol:
 
-- La historia, en su sección de `docs/user-stories.md`.
-- Su fila en la tabla de resumen (ID, historia, prioridad, estado «Pendiente», issue «—»), o en «Backlog» si es para más adelante.
+- La historia, en su sección de `docs/user-stories.md`, o en «Backlog» si es para más adelante.
+- Su fila en la tabla de su *milestone* (ID, historia, prioridad, estado «Pendiente», issue «—»), o en «Próximas versiones», con prioridad «Backlog», si aún no tiene *milestone*.
 - Los cambios en «Conceptos» o en «Historias anteriores», si los hay.
 - No va en el CHANGELOG: no cambia la app.
 

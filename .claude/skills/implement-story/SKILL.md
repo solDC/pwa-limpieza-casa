@@ -15,9 +15,9 @@ Las reglas están en `CLAUDE.md`; aquí está el orden en que se aplican.
 
 ## 1. Elegir y entender la historia
 
-1. **Si no se ha dicho cuál**, propón la siguiente: la primera **Must have** de la tabla de `docs/user-stories.md` que no esté hecha (mira «Estado» en `CLAUDE.md` y el `CHANGELOG.md`) y cuyas dependencias sí lo estén (por ejemplo, US-30 necesita las tareas de US-27).
+1. **Si no se ha dicho cuál**, propón la siguiente: la primera **Must have** de las tablas de `docs/user-stories.md` que no esté «Hecha» y cuyas dependencias sí lo estén (por ejemplo, US-30 necesita las tareas de US-27). Si no queda ninguna Must have, pregunta a Sol cuál quiere de «Próximas versiones».
 2. **Lee:**
-   - La historia y sus criterios de aceptación en `docs/user-stories.md`, y su issue (enlazado en la tabla; con las herramientas de GitHub si están disponibles).
+   - La historia y sus criterios de aceptación en `docs/user-stories.md`, y su issue (enlazado en la tabla), con `gh api repos/solDC/pwa-limpieza-casa/issues/<n> --jq .body`.
    - «Cómo se modelan las tareas» en `README.md` y «Modelo de datos» en `CLAUDE.md`.
    - «Conceptos» en `docs/user-stories.md` (tareas, partes, vueltas, frecuencias) y las notas en cursiva bajo la historia, por si depende de otra.
    - El código que ya existe y que vas a tocar.
@@ -87,9 +87,9 @@ Todas deben pasar. Si alguna no se puede ejecutar, dilo claramente; no la des po
 En el mismo commit que el código:
 
 - **`CHANGELOG.md`**, en `## [Unreleased]` → `### Added`: `**US-xx · Título** (#issue).` y qué puede hacer ahora el usuario, qué decisiones se tomaron y por qué. Mira las entradas de US-01 y US-02 como modelo.
-- **`CLAUDE.md`**, línea «Estado»: añade la historia a las hechas.
-- **`README.md`**, si cambia cómo se instala, se configura o se usa.
-- **`docs/user-stories.md`**, solo si Sol ha aclarado o cambiado un criterio.
+- **`docs/user-stories.md`**: la historia pasa a «Hecha» en la columna «Estado» de su tabla (es el único sitio donde se apunta qué está hecho) y, si Sol ha aclarado o cambiado un criterio, el criterio.
+- **`README.md`**: lo que puede hacer ahora el usuario, en «Qué hace la app», y lo que cambie en cómo se instala o se configura.
+- **`CLAUDE.md`**: lo que cambie en la arquitectura o en el modelo de datos (tablas, columnas, funciones de la base de datos y sus reglas).
 
 ## 7. Revisión
 
@@ -117,6 +117,6 @@ Antes del pull request, enséñale a Sol:
 - [ ] Los días son `'YYYY-MM-DD'`, nunca `Date` con hora.
 - [ ] `npm test`, `npm run test:integration`, `npm run build` y `npm run test:e2e` pasan, o se ha dicho cuáles no se pudieron ejecutar.
 - [ ] Ni `code-reviewer` ni `docs-reviewer` dejan bloqueantes o importantes sin resolver.
-- [ ] CHANGELOG y «Estado» de `CLAUDE.md` actualizados, para ir en el mismo commit que el código.
+- [ ] CHANGELOG, la tabla de `docs/user-stories.md` («Hecha») y «Qué hace la app» del README actualizados, para ir en el mismo commit que el código.
 - [ ] Sol ha dado su ok al resumen (paso 8) antes de pasar a `open-pr`.
 - [ ] Nada fuera del alcance de la historia.

@@ -1,4 +1,4 @@
-# Historias de usuario del MVP
+# Historias de usuario
 
 Formato: *Como [tipo de usuario], quiero [qué], para [para qué].* Debajo de cada historia, los criterios de aceptación.
 
@@ -193,6 +193,8 @@ para que la app sepa qué he limpiado ya.
 - Al completar una vuelta, la tarea muestra cuándo vuelve a tocar (las puntuales desaparecen).
 - Se apunta como día de hecho el día en que la marco.
 - Si falla el guardado (sin conexión o un error), la app lo dice y no la muestra como hecha.
+
+*Marcarla en otro día, desde el menú de la tarea, es la US-46.*
 
 ### US-39 · Marcar una parte como hecha (Must have)
 Como usuario,
