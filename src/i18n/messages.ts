@@ -61,6 +61,11 @@ const es = {
     undoLabel: (name: string) => `Deshacer ${name}`,
     restoreLabel: (name: string) => `Deshacer la cancelación de ${name}`,
     undoing: 'Deshaciendo…',
+    // US-58 · El detalle de cada vuelta.
+    detailLabel: (name: string) => `Detalle de ${name}`,
+    dueFor: 'Era para',
+    doneOn: 'Hecha el',
+    partNotDone: 'Sin hacer',
   },
 
   tasks: {
@@ -243,6 +248,10 @@ const en: Messages = {
     undoLabel: (name: string) => `Undo ${name}`,
     restoreLabel: (name: string) => `Undo cancelling ${name}`,
     undoing: 'Undoing…',
+    detailLabel: (name: string) => `Details of ${name}`,
+    dueFor: 'Due',
+    doneOn: 'Done on',
+    partNotDone: 'Not done',
   },
 
   tasks: {

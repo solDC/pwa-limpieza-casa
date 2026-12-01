@@ -8,9 +8,10 @@ import {
   type FrequencyPeriod,
   type HistoryDay,
   type HistoryTask,
+  type PartHistory,
 } from '../../domain/history'
 import type { LocalDate } from '../../domain/task'
-import { listFrequencyPeriods, listHistory } from '../../storage/history'
+import { listFrequencyPeriods, listHistory, listPartHistory } from '../../storage/history'
 import { listTasks } from '../../storage/tasks'
 
 export type HistoryState =
@@ -44,6 +45,8 @@ export function useHistory(today: LocalDate) {
   const tasks = useRef<HistoryTask[]>([])
   // US-53 · Las frecuencias de antes de las tareas, para sus vueltas no completadas.
   const periods = useRef<FrequencyPeriod[]>([])
+  // US-58 · Las partes de las tareas y lo que tuvieron antes, para el detalle de cada vuelta.
+  const partHistory = useRef<PartHistory>({ parts: [], periods: [] })
   const pages = useRef(0)
   const mounted = useRef(true)
   // Cada carga (la primera y cada recarga al deshacer algo, US-32 y US-43) tiene su número: lo
@@ -56,18 +59,20 @@ export function useHistory(today: LocalDate) {
     const isCurrent = () => mounted.current && current === generation.current
     const { from, to } = historyPage(openedOn, 0)
     try {
-      const [loadedTasks, { rounds, parts }, loadedPeriods] = await Promise.all([
+      const [loadedTasks, { rounds, parts }, loadedPeriods, loadedParts] = await Promise.all([
         listTasks({ includeCancelled: true }),
         listHistory(from, to),
         listFrequencyPeriods(),
+        listPartHistory(),
       ])
       if (!isCurrent()) return
       tasks.current = loadedTasks
       periods.current = loadedPeriods
+      partHistory.current = loadedParts
       pages.current = 1
       setState({
         status: 'loaded',
-        days: historyDays(loadedTasks, rounds, parts, from, to, openedOn, loadedPeriods),
+        days: historyDays(loadedTasks, rounds, parts, from, to, openedOn, loadedPeriods, loadedParts),
         weeks: HISTORY_PAGE_DAYS / 7,
         hasMore: hasOlderHistory(loadedTasks, from),
         loadingMore: false,
@@ -97,7 +102,7 @@ export function useHistory(today: LocalDate) {
       .then(({ rounds, parts }) => {
         if (!isCurrent()) return
         pages.current += 1
-        const older = historyDays(tasks.current, rounds, parts, from, to, openedOn, periods.current)
+        const older = historyDays(tasks.current, rounds, parts, from, to, openedOn, periods.current, partHistory.current)
         setState((previous) =>
           previous.status === 'loaded'
             ? {
