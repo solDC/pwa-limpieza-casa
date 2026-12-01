@@ -100,7 +100,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
   | Estado | Cuándo |
   |---|---|
   | **Completada** | Se han hecho la tarea entera o todas sus partes |
-  | **Parcial (X %)** | Se acaba el plazo con algunas partes hechas; X es la suma de sus pesos |
+  | **Parcial (X %)** | Se acaba el plazo con algunas partes hechas; X es la suma de sus pesos (en el histórico, en la barra de su detalle, US-58) |
   | **No completada** | Se acaba el plazo sin hacer nada |
   | **Cancelada** | Se cancela la tarea con la vuelta en curso (US-40; hoy, la US-32 muestra «Cancelada» el día en que se cancela la tarea, no como estado de la vuelta) |
   | **Saltada** | Me la salto a propósito, por ejemplo un finde que no estoy en casa (US-49) |
