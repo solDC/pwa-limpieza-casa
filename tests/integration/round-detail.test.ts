@@ -191,3 +191,87 @@ describe('US-58 · para cuándo era cada vuelta', () => {
     ).rejects.toThrow(/permission denied/)
   })
 })
+
+describe('US-58 · las partes hechas con su vuelta (history_part_completions)', () => {
+  it('da cada parte hecha con el día en que se completó su vuelta y el día en que se quitó la parte', async () => {
+    const today = await madridDay(0)
+    const rows = await asUser(db, ana, async (query) => {
+      const { rows: created } = await query(
+        `select public.create_task($1, 'Horno', 'one_off', null, null, '{Puerta,Bandejas}', '{50,50}') as id`,
+        [anaHousehold],
+      )
+      const id = created[0].id
+      const parts = await query('select id from public.task_parts where task_id = $1 order by position', [id])
+      // Marcar las dos partes termina la vuelta (sin fecha, la de una puntual).
+      for (const part of parts.rows) {
+        await query('insert into public.task_part_completions (household_id, task_id, part_id) values ($1, $2, $3)', [
+          anaHousehold,
+          id,
+          part.id,
+        ])
+      }
+      const { rows } = await query(
+        `select weight, archived_on, to_char(round_completed_on, 'YYYY-MM-DD') as round_completed_on
+         from public.history_part_completions where task_id = $1`,
+        [id],
+      )
+      return rows
+    })
+    expect(rows).toEqual([
+      { weight: 50, archived_on: null, round_completed_on: today },
+      { weight: 50, archived_on: null, round_completed_on: today },
+    ])
+  })
+
+  it('una parte hecha de una vuelta sin terminar, sin día de la vuelta', async () => {
+    const rows = await asUser(db, ana, async (query) => {
+      const task = await surfaces(query)
+      const { rows: weekend } = await query(
+        `select d - ((extract(dow from d)::int + 1) % 7) as saturday
+         from (select (now() at time zone 'Europe/Madrid')::date as d) as madrid`,
+      )
+      await query(
+        'insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by) values ($1, $2, $3, $4, $4::date + 6)',
+        [anaHousehold, task.id, task.parts[0], weekend[0].saturday],
+      )
+      const { rows } = await query('select round_completed_on from public.history_part_completions where task_id = $1', [
+        task.id,
+      ])
+      return rows
+    })
+    expect(rows).toEqual([{ round_completed_on: null }])
+  })
+
+  it('un usuario no ve las de otro hogar', async () => {
+    const seen = await asUser(db, ana, async (query) => {
+      const { rows: created } = await query(
+        `select public.create_task($1, 'Horno', 'one_off', null, null, '{Puerta,Bandejas}', '{50,50}') as id`,
+        [anaHousehold],
+      )
+      const parts = await query('select id from public.task_parts where task_id = $1', [created[0].id])
+      await query('insert into public.task_part_completions (household_id, task_id, part_id) values ($1, $2, $3)', [
+        anaHousehold,
+        created[0].id,
+        parts.rows[0].id,
+      ])
+      await query(`select set_config('request.jwt.claims', $1, true)`, [
+        JSON.stringify({ sub: bruno, role: 'authenticated' }),
+      ])
+      const { rows } = await query('select count(*)::int as count from public.history_part_completions where task_id = $1', [
+        created[0].id,
+      ])
+      return rows[0].count
+    })
+    expect(seen).toBe(0)
+  })
+
+  it('sin sesión no se puede leer, y nadie puede escribir en ella', async () => {
+    await expect(asUser(db, null, (query) => query('select * from public.history_part_completions'))).rejects.toThrow(
+      /permission denied/,
+    )
+    await expect(
+      asUser(db, ana, (query) => query('delete from public.history_part_completions')),
+      // Con el join, la base de datos ya no deja escribir en la vista, antes de mirar los permisos.
+    ).rejects.toThrow(/permission denied|cannot delete from view/)
+  })
+})

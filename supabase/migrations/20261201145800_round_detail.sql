@@ -150,3 +150,37 @@ update public.task_rounds r
 set due_on = t.due_on
 from public.tasks t
 where r.task_id = t.id and r.starts_on is null and t.frequency = 'one_off';
+
+-- ---------------------------------------------------------------------------
+-- Las partes hechas con su vuelta, para el histórico
+-- ---------------------------------------------------------------------------
+
+-- Cada parte hecha con el día en que se quitó la parte (US-51), si se quitó, y el día en que
+-- se completó su vuelta, si se completó. Así el histórico pide de una vez, a la vez que las
+-- vueltas, las partes de las vueltas de fin de semana cuyo plazo acaba esos días y las de las
+-- vueltas completadas esos días (las de una puntual o de cada N días pueden haberse hecho
+-- mucho antes de completar la vuelta). Con security_invoker, la vista se consulta con los
+-- permisos de quien la lee: valen las reglas RLS de las tres tablas, y cada usuario solo ve
+-- lo de su hogar.
+create view public.history_part_completions
+with (security_invoker = true)
+as
+select
+  c.household_id,
+  c.task_id,
+  c.part_id,
+  c.starts_on,
+  c.due_by,
+  c.weight,
+  p.archived_on,
+  r.completed_on as round_completed_on
+from public.task_part_completions c
+join public.task_parts p on p.id = c.part_id
+left join public.task_rounds r on r.task_id = c.task_id and r.starts_on is not distinct from c.starts_on;
+
+comment on view public.history_part_completions is
+  'US-58 · Las partes hechas con el día en que se quitó la parte y el día en que se completó su vuelta (para el histórico).';
+
+-- Permisos por rol: anon no puede leerla; authenticated, solo leerla.
+revoke all on public.history_part_completions from anon, authenticated;
+grant select on public.history_part_completions to authenticated;

@@ -14,90 +14,64 @@ import { toFrequency, type FrequencyColumns } from './tasks'
  * esos días o la semana anterior (las de fin de semana cuyo plazo acaba esos días pueden
  * haberse terminado hasta 6 días antes) y las partes hechas de las vueltas de fin de semana
  * cuyo plazo acaba esos días, con el día en que se quitó la parte (US-51), si se quitó. US-58 ·
- * Y también las partes hechas de esas vueltas terminadas, para su detalle.
+ * Y también las partes hechas de esas vueltas terminadas, para su detalle: la vista
+ * `history_part_completions` da cada parte con el día en que se completó su vuelta, así que
+ * todo llega a la vez.
  */
 export async function listHistory(
   from: LocalDate,
   to: LocalDate,
 ): Promise<{ rounds: CompletedRound[]; parts: DonePart[] }> {
   const supabase = getSupabase()
+  const roundsFrom = addDays(from, -6)
   const [rounds, parts] = await Promise.all([
     supabase
       .from('task_rounds')
       .select('task_id, starts_on, due_by, due_on, completed_on')
-      .gte('completed_on', addDays(from, -6))
+      .gte('completed_on', roundsFrom)
       .lte('completed_on', to),
-    supabase.from('task_part_completions').select(PART_COLUMNS).gte('due_by', from).lte('due_by', to),
+    supabase
+      .from('history_part_completions')
+      .select('task_id, part_id, starts_on, due_by, weight, archived_on')
+      .or(
+        `and(due_by.gte.${from},due_by.lte.${to}),and(round_completed_on.gte.${roundsFrom},round_completed_on.lte.${to})`,
+      ),
   ])
   if (rounds.error || parts.error) throw new AppError('historyLoad')
-  const completed = (rounds.data as RoundRow[]).map(
-    (row): CompletedRound => ({
+  return {
+    rounds: (
+      rounds.data as {
+        task_id: string
+        starts_on: string | null
+        due_by: string | null
+        due_on: string | null
+        completed_on: string
+      }[]
+    ).map((row) => ({
       taskId: row.task_id,
       startsOn: row.starts_on,
       dueBy: row.due_by,
       dueOn: row.due_on,
       completedOn: row.completed_on,
-    }),
-  )
-  const done = [...(parts.data as unknown as PartRow[]).map(toDonePart), ...(await listRoundParts(completed))]
-  // Una parte puede llegar dos veces (de una vuelta de fin de semana terminada): una sola.
-  const unique = new Map(done.map((part) => [`${part.partId}|${part.startsOn}`, part]))
-  return { rounds: completed, parts: [...unique.values()] }
-}
-
-const PART_COLUMNS =
-  'task_id, part_id, starts_on, due_by, weight, task_parts!task_part_completions_part_fkey (archived_on)'
-
-type RoundRow = {
-  task_id: string
-  starts_on: string | null
-  due_by: string | null
-  due_on: string | null
-  completed_on: string
-}
-
-type PartRow = {
-  task_id: string
-  part_id: string
-  starts_on: string | null
-  due_by: string | null
-  weight: number
-  task_parts: { archived_on: string | null }
-}
-
-function toDonePart(row: PartRow): DonePart {
-  return {
-    taskId: row.task_id,
-    partId: row.part_id,
-    startsOn: row.starts_on,
-    dueBy: row.due_by,
-    weight: row.weight,
-    removedOn: row.task_parts.archived_on,
+    })),
+    parts: (
+      parts.data as {
+        task_id: string
+        part_id: string
+        starts_on: string | null
+        due_by: string | null
+        weight: number
+        archived_on: string | null
+      }[]
+    ).map((row) => ({
+      taskId: row.task_id,
+      partId: row.part_id,
+      startsOn: row.starts_on,
+      dueBy: row.due_by,
+      weight: row.weight,
+      removedOn: row.archived_on,
+    })),
   }
-}
-
-/**
- * US-58 · Las partes hechas de esas vueltas terminadas: las de sus tareas con esos días de
- * inicio (o sin fecha, las puntuales), y de ellas, las de cada vuelta.
- */
-async function listRoundParts(rounds: CompletedRound[]): Promise<DonePart[]> {
-  if (rounds.length === 0) return []
-  const taskIds = [...new Set(rounds.map((round) => round.taskId))]
-  const days = [...new Set(rounds.flatMap((round) => (round.startsOn ? [round.startsOn] : [])))]
-  const startsOn = [
-    ...(days.length ? [`starts_on.in.(${days.join(',')})`] : []),
-    ...(rounds.some((round) => round.startsOn === null) ? ['starts_on.is.null'] : []),
-  ]
-  const { data, error } = await getSupabase()
-    .from('task_part_completions')
-    .select(PART_COLUMNS)
-    .in('task_id', taskIds)
-    .or(startsOn.join(','))
-  if (error) throw new AppError('historyLoad')
-  const keys = new Set(rounds.map((round) => `${round.taskId}|${round.startsOn}`))
-  return (data as unknown as PartRow[])
-    .map(toDonePart)
-    .filter((part) => keys.has(`${part.taskId}|${part.startsOn}`))
 }
 
 /**
