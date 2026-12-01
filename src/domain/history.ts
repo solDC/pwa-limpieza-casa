@@ -323,7 +323,8 @@ function cancelledTasks(tasks: HistoryTask[], range: HistoryRange): FoundRound[]
  * no se terminó, el último día de su plazo; sus partes son las que tenía la tarea ese día (las
  * añadidas hasta E y no quitadas hasta E, como el % de las parciales), con el nombre y el peso
  * de ese día. Las hechas, con el peso guardado al hacerlas (que la base de datos pone al día si
- * se cambian los pesos en esa vuelta, US-31). En una completada salen solo sus partes hechas;
+ * se cambian los pesos en esa vuelta, US-31), también si se añadieron después de E (una vuelta
+ * marcada en otro día, US-46). En una completada salen solo sus partes hechas;
  * si no tiene ninguna guardada (se marcó entera antes de la US-39), todas, como hechas.
  */
 class RoundDetails {
@@ -385,7 +386,12 @@ class RoundDetails {
   /** Las partes de la tarea el día `end`, como eran ese día, y si se hicieron en la vuelta. */
   private partsOn(taskId: string, end: LocalDate, done: Map<string, DonePart> | undefined): RoundPart[] {
     return (this.partsByTask.get(taskId) ?? [])
-      .filter((part) => part.createdOn <= end && (part.removedOn === null || part.removedOn > end))
+      // Una parte hecha en la vuelta sale aunque se añadiera después de `end`: con «Marcar en
+      // otro día» (US-46), la vuelta se termina un día anterior con todas sus partes.
+      .filter(
+        (part) =>
+          (part.createdOn <= end || done?.has(part.id)) && (part.removedOn === null || part.removedOn > end),
+      )
       .map((part) => {
         // Lo del primer periodo que acaba después de `end`; si no hay, lo de ahora.
         const then = this.periodsByPart.get(part.id)?.find((period) => period.endsOn > end) ?? part

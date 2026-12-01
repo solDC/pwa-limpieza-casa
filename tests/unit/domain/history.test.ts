@@ -561,6 +561,24 @@ describe('el detalle de cada vuelta', () => {
     ])
   })
 
+  it('una completada en otro día (US-46) muestra también una parte hecha que se añadió después de ese día', () => {
+    // El lunes 23 se añade la despensa y se marca la vuelta como hecha el domingo 22: la base
+    // de datos apunta todas las partes, también la nueva.
+    const pantry = part('pantry', 'Despensa', 10, 4, { createdOn: '2026-11-23' })
+    const result = detailOf(
+      [weekly],
+      [{ taskId: 'weekly', startsOn: '2026-11-21', dueBy: '2026-11-27', dueOn: null, completedOn: '2026-11-22' }],
+      [done('kitchen', 40, '2026-11-21'), done('living', 25, '2026-11-21'), done('bedroom', 25, '2026-11-21'), done('pantry', 10, '2026-11-21')],
+      [kitchen, living, bedroom, pantry],
+    )
+    expect(result[0]?.details[0]?.parts.map((p) => [p.name, p.weight])).toEqual([
+      ['Cocina', 40],
+      ['Salón', 25],
+      ['Dormitorio', 25],
+      ['Despensa', 10],
+    ])
+  })
+
   it('la cancelación de una tarea no tiene detalle', () => {
     const cancelledTask: HistoryTask = { ...interval, cancelledOn: '2026-11-22' }
     expect(detailOf([cancelledTask], [], [], [])).toEqual([{ day: '2026-11-22', details: [undefined] }])
