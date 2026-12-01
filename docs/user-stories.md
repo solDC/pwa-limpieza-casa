@@ -82,7 +82,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-56 | Volver con el botón atrás | Backlog | Pendiente | [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106) |
 | US-55 | La lista se pone al día al volver a la app | Backlog | Pendiente | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
 | US-46 | Marcar como hecha en un día anterior | Backlog | Hecha | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
-| US-58 | Detalle de cada vuelta en el histórico | Backlog | Pendiente | [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115) |
+| US-58 | Detalle de cada vuelta en el histórico | Backlog | Hecha | [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115) |
 | US-59 | Marcar una parte en un día anterior | Backlog | Pendiente | [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117) |
 | US-60 | Recorrido de bienvenida (onboarding) | Backlog | Pendiente | [#119](https://github.com/solDC/pwa-limpieza-casa/issues/119) |
 | US-61 | La app se entiende con lector de pantalla | Backlog | Pendiente | [#121](https://github.com/solDC/pwa-limpieza-casa/issues/121) |
@@ -342,7 +342,7 @@ quiero ver cómo acabó cada vuelta de mis tareas, también las que no hice,
 para saber cómo voy con la limpieza.
 - La pestaña «Histórico» abre el histórico y «Qué toca» vuelve a las tareas conservando el formulario y la posición de la lista.
 - Todo lo que desaparece de la lista sale en el histórico: cada vuelta completada (también las puntuales hechas) y cada vuelta de fin de semana que pasa de su plazo (el viernes) sin terminar.
-- El estado de cada vuelta es **Completada**, **Parcial (X %)** o **No completada**, como dice la tabla de «Conceptos»; X es la suma de los pesos de sus partes hechas al acabar la vuelta, como se veía en la lista (si se cambian los pesos a mitad de vuelta, cuentan los nuevos; una parte quitada en esa vuelta ya no cuenta).
+- El estado de cada vuelta es **Completada**, **Parcial (X %)** o **No completada**, como dice la tabla de «Conceptos»; X es la suma de los pesos de sus partes hechas al acabar la vuelta, como se veía en la lista (si se cambian los pesos a mitad de vuelta, cuentan los nuevos; una parte quitada en esa vuelta ya no cuenta). Desde la US-58, el % de una parcial sale en la barra de su detalle, no en el texto del estado.
 - Las completadas salen el día en que se hicieron; las parciales y las no completadas, el viernes en que acaba su plazo, con su fin de semana («Finde del 14-15 nov»).
 - Sale lo de las últimas 4 semanas, agrupado por día, de lo más reciente a lo más antiguo; «Ver más» carga 4 semanas más.
 
@@ -530,7 +530,7 @@ para saber para cuándo era, cuándo la hice y qué partes hice.
 - Si la tarea tiene partes, se ve cada una con su peso y si se hizo, con el nombre que tenía al acabar la vuelta.
 - Las partes que se añadieron o se quitaron después no cambian lo que se ve de las vueltas pasadas.
 
-*Depende de la US-31. Se decidió al escribirla: el nombre de cada parte al acabar la vuelta se guarda en la base de datos, como su peso, para que renombrar una parte (US-54 y US-51) no cambie las vueltas pasadas.*
+*Depende de la US-31. Se decidió al escribirla: el nombre de cada parte al acabar la vuelta se guarda en la base de datos, como su peso, para que renombrar una parte (US-54 y US-51) no cambie las vueltas pasadas. Se decidió al implementarla, con Sol: se guarda el nombre y el peso de antes de cada cambio de una parte, con el día en que dejaron de valer (como las frecuencias de antes, US-53), así que también las partes no hechas salen como eran; un cambio vale desde el día en que se hace, también para la vuelta que acaba ese día. Lo cambiado antes de esta historia no se sabe: esas vueltas salen con los nombres y pesos de ahora. Para cuándo era una de cada N días (el día elegido, US-41, o el que tocaba) o una puntual (su fecha, o «Sin fecha») se guarda al hacerla. El detalle se despliega con el mismo botón que las partes de «Qué toca»: con partes, la barra con su % (el de una parcial ya no va en el texto: «Parcial», no «Parcial (60 %)»); sin partes, solo la flecha. En una completada salen sus partes hechas (si se marcó entera antes de la US-39, todas). Una parte quitada el mismo día en que se terminó la vuelta ya no sale en ella, como en la lista.*
 
 ### US-61 · La app se entiende con lector de pantalla · [#121](https://github.com/solDC/pwa-limpieza-casa/issues/121)
 Como usuario de un lector de pantalla (VoiceOver o TalkBack),

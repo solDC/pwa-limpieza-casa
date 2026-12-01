@@ -91,11 +91,19 @@ Para tener tareas de **fin de semana** retrasadas. Una tarea nueva no empieza co
 
 Como la de arriba, solo cambia algo en las tareas que nunca se han marcado como hechas, ni, si son semanales, se han movido a otro finde desde la app (US-42), ni se les ha cambiado la frecuencia (US-53). Para eso, entra con otra cuenta.
 
+La segunda consulta hace lo mismo con las partes: el detalle de cada vuelta del histórico (US-58) solo muestra las partes que ya existían al acabar la vuelta, y sin ella las vueltas pasadas saldrían sin partes.
+
 ```sql
 update public.tasks t
 set created_on = (now() at time zone 'Europe/Madrid')::date - 28
 from public.household_members m, auth.users u
 where t.household_id = m.household_id and m.user_id = u.id
+  and u.email = 'mariasol.dc+prueba1@gmail.com' and u.email like '%+prueba%';
+
+update public.task_parts p
+set created_at = now() - interval '28 days'
+from public.household_members m, auth.users u
+where p.household_id = m.household_id and m.user_id = u.id
   and u.email = 'mariasol.dc+prueba1@gmail.com' and u.email like '%+prueba%';
 ```
 

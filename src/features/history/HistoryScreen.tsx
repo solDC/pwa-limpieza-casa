@@ -7,13 +7,14 @@ import { taskDisplayName } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
 import { restoreTask, StaleTaskError, undoRound } from '../../storage/tasks'
 import { useToday } from '../../hooks/use-today'
+import { RoundDetailPanel } from './RoundDetailPanel'
 import { useHistory } from './use-history'
 
 // US-31 · «Histórico»: cómo acabó cada vuelta de las tareas, agrupado por día, de lo más
 // reciente a lo más antiguo, de 4 en 4 semanas («Ver más»). US-43 · La última vuelta
 // completada de cada tarea tiene «Deshacer». US-32 · El día en que se cancela una tarea sale
 // «Cancelada», con «Deshacer». Al deshacer, el histórico y «Qué toca» se ponen
-// al día (`onTasksChanged`).
+// al día (`onTasksChanged`). US-58 · Cada vuelta tiene su detalle, plegado.
 export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }) {
   const { language, t } = useLanguage()
   const today = useToday()
@@ -82,7 +83,7 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                 {describeHistoryDay(day, openedOn, language)}
               </h3>
               <ul role="list" className="history-list">
-                {entries.map(({ task, outcome, undo, restore }) => (
+                {entries.map(({ task, outcome, detail, undo, restore }) => (
                   <li key={`${task.id}-${outcome.status}`} className="card history-entry">
                     <span className="history-task">{taskDisplayName(task, language)}</span>
                     <span className={`history-status history-${outcome.status}`}>
@@ -114,6 +115,7 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                         {undoing === task.id ? t.history.undoing : t.history.undo}
                       </button>
                     )}
+                    {detail && <RoundDetailPanel detail={detail} taskName={taskDisplayName(task, language)} />}
                   </li>
                 ))}
               </ul>

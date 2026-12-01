@@ -98,9 +98,10 @@ test.describe('US-31 · Histórico de cada vuelta', () => {
     await expect(dayHeadings(page).first()).toHaveText('Hoy')
     // (Cada una es la última vuelta de su tarea: se puede deshacer, US-43.)
     await expect(historyDay(page, today).getByRole('listitem')).toHaveText([
-      /^Superficies\s*Completada\s*Deshacer$/,
-      /^Baño\s*Completada\s*Deshacer$/,
-      /^Cepillar suelo\s*Completada\s*Deshacer$/,
+      // (Después, su detalle plegado, US-58.)
+      /^Superficies\s*Completada\s*Deshacer/,
+      /^Baño\s*Completada\s*Deshacer/,
+      /^Cepillar suelo\s*Completada\s*Deshacer/,
     ])
   })
 
@@ -114,7 +115,9 @@ test.describe('US-31 · Histórico de cada vuelta', () => {
 
     const { saturday, friday } = previousWeekend()
     const partial = historyEntry(page, friday, 'Superficies')
-    await expect(partial).toContainText('Parcial (50 %)')
+    // El % sale en la barra de su detalle (US-58).
+    await expect(partial).toContainText('Parcial')
+    await expect(partial.getByRole('button', { name: 'Detalle de Superficies · 50 %' })).toBeVisible()
     await expect(partial).toContainText(describeWeekendDays(saturday, 'es'))
 
     // El finde anterior, nada.
@@ -142,7 +145,7 @@ test.describe('US-31 · Histórico de cada vuelta', () => {
     await addPastPartCompletions(email, 'Superficies', ['Salón'], 1)
     await openHistory(page)
 
-    await expect(historyEntry(page, friday, 'Superficies')).toContainText('Parcial (90 %)')
+    await expect(historyEntry(page, friday, 'Superficies').getByRole('button', { name: 'Detalle de Superficies · 90 %' })).toBeVisible()
   })
 
   test('una parte hecha y quitada en esa misma vuelta ya no cuenta, como en la lista', async ({ page }) => {
@@ -158,7 +161,7 @@ test.describe('US-31 · Histórico de cada vuelta', () => {
     })
     await openHistory(page)
 
-    await expect(historyEntry(page, friday, 'Superficies')).toContainText('Parcial (75 %)')
+    await expect(historyEntry(page, friday, 'Superficies').getByRole('button', { name: 'Detalle de Superficies · 75 %' })).toBeVisible()
   })
 
   test('sale lo de las últimas 4 semanas, de lo más reciente a lo más antiguo, y «Ver más» carga 4 semanas más', async ({

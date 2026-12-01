@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest'
+import { addDays } from '../../../src/domain/dates'
 import {
   describeHistoryDay,
+  describeRoundDue,
   describeOutcome,
   describeWeekendDays,
   hasOlderHistory,
   historyDays,
   historyPage,
+  type HistoryPart,
   type HistoryTask,
+  type PartPeriod,
 } from '../../../src/domain/history'
 
 // US-31 · Histórico de cada vuelta (#40).
@@ -43,17 +47,21 @@ const oneOff: HistoryTask = {
   cancelledOn: null,
 }
 const today = '2026-11-23'
+// Sin el detalle de cada vuelta (US-58), que se prueba aparte.
 const days = (tasks: HistoryTask[], rounds = [] as Parameters<typeof historyDays>[1], parts = [] as Parameters<typeof historyDays>[2]) =>
-  historyDays(tasks, rounds, parts, '2026-10-27', today, today)
+  historyDays(tasks, rounds, parts, '2026-10-27', today, today).map((day) => ({
+    ...day,
+    entries: day.entries.map(({ detail: _detail, ...entry }) => entry),
+  }))
 
 describe('qué sale en el histórico', () => {
   it('una vuelta completada, el día en que se hizo (también las de cada N días y las puntuales)', () => {
     const result = days(
       [weekly, interval, oneOff],
       [
-        { taskId: 'weekly', startsOn: '2026-11-21', completedOn: '2026-11-22' },
-        { taskId: 'interval', startsOn: '2026-11-20', completedOn: '2026-11-22' },
-        { taskId: 'one-off', startsOn: null, completedOn: '2026-11-23' },
+        { taskId: 'weekly', startsOn: '2026-11-21', dueBy: null, dueOn: null, completedOn: '2026-11-22' },
+        { taskId: 'interval', startsOn: '2026-11-20', dueBy: null, dueOn: null, completedOn: '2026-11-22' },
+        { taskId: 'one-off', startsOn: null, dueBy: null, dueOn: null, completedOn: '2026-11-23' },
       ],
     )
     expect(result.slice(0, 2)).toEqual([
@@ -72,12 +80,12 @@ describe('qué sale en el histórico', () => {
     const result = days(
       [weekly],
       [
-        { taskId: 'weekly', startsOn: '2026-11-07', completedOn: '2026-11-07' },
-        { taskId: 'weekly', startsOn: '2026-11-21', completedOn: '2026-11-21' },
+        { taskId: 'weekly', startsOn: '2026-11-07', dueBy: null, dueOn: null, completedOn: '2026-11-07' },
+        { taskId: 'weekly', startsOn: '2026-11-21', dueBy: null, dueOn: null, completedOn: '2026-11-21' },
       ],
       [
-        { taskId: 'weekly', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 40, removedOn: null },
-        { taskId: 'weekly', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 25, removedOn: null },
+        { taskId: 'weekly', partId: 'part-6', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 40, removedOn: null },
+        { taskId: 'weekly', partId: 'part-7', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 25, removedOn: null },
       ],
     )
     expect(result.find((day) => day.day === '2026-11-20')).toEqual({
@@ -91,10 +99,10 @@ describe('qué sale en el histórico', () => {
       [weekly],
       [],
       [
-        { taskId: 'weekly', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 40, removedOn: '2026-11-15' },
-        { taskId: 'weekly', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 30, removedOn: null },
+        { taskId: 'weekly', partId: 'part-8', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 40, removedOn: '2026-11-15' },
+        { taskId: 'weekly', partId: 'part-9', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 30, removedOn: null },
         // Quitada después de la vuelta: en esa vuelta sí cuenta.
-        { taskId: 'weekly', startsOn: '2026-11-07', dueBy: '2026-11-13', weight: 20, removedOn: '2026-11-15' },
+        { taskId: 'weekly', partId: 'part-10', startsOn: '2026-11-07', dueBy: '2026-11-13', weight: 20, removedOn: '2026-11-15' },
       ],
     )
     expect(result.find((day) => day.day === '2026-11-20')?.entries[0].outcome).toEqual({
@@ -110,7 +118,7 @@ describe('qué sale en el histórico', () => {
   })
 
   it('si se quitaron todas las partes hechas de la vuelta, sale como no completada', () => {
-    const parts = [{ taskId: 'weekly', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 40, removedOn: '2026-11-15' }]
+    const parts = [{ taskId: 'weekly', partId: 'part-11', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 40, removedOn: '2026-11-15' }]
     expect(days([weekly], [], parts)[0]).toEqual({
       day: '2026-11-20',
       entries: [{ task: weekly, outcome: { status: 'notCompleted', weekend: '2026-11-14' } }],
@@ -130,7 +138,7 @@ describe('qué sale en el histórico', () => {
   it('la vuelta en curso no sale, aunque vaya con retraso: sigue en la lista hasta el viernes', () => {
     const friday = historyDays([weekly], [], [], '2026-10-27', '2026-11-20', '2026-11-20')
     expect(friday.map((day) => day.day)).toEqual(['2026-11-13', '2026-11-06'])
-    const parts = [{ taskId: 'weekly', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 50, removedOn: null }]
+    const parts = [{ taskId: 'weekly', partId: 'part-12', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 50, removedOn: null }]
     expect(historyDays([weekly], [], parts, '2026-10-27', '2026-11-20', '2026-11-20')[0].day).toBe('2026-11-13')
   })
 
@@ -139,8 +147,8 @@ describe('qué sale en el histórico', () => {
       [interval, oneOff],
       [],
       [
-        { taskId: 'interval', startsOn: '2026-11-01', dueBy: null, weight: 50, removedOn: null },
-        { taskId: 'one-off', startsOn: null, dueBy: null, weight: 50, removedOn: null },
+        { taskId: 'interval', partId: 'part-13', startsOn: '2026-11-01', dueBy: null, weight: 50, removedOn: null },
+        { taskId: 'one-off', partId: 'part-14', startsOn: null, dueBy: null, weight: 50, removedOn: null },
       ],
     )
     expect(result).toEqual([])
@@ -171,21 +179,21 @@ describe('qué sale en el histórico', () => {
 
   it('las vueltas a medias salen siempre, también las de antes de mover la tarea', () => {
     const moved: HistoryTask = { ...weekly, frequency: { kind: 'weekendWeekly', startOn: '2026-11-14' } }
-    const parts = [{ taskId: 'weekly', startsOn: '2026-11-07', dueBy: '2026-11-13', weight: 30, removedOn: null }]
+    const parts = [{ taskId: 'weekly', partId: 'part-15', startsOn: '2026-11-07', dueBy: '2026-11-13', weight: 30, removedOn: null }]
     expect(days([moved], [], parts).map((day) => day.day)).toEqual(['2026-11-20', '2026-11-13'])
   })
 
   it('solo lo de los días que se piden: del primero al último, los dos incluidos', () => {
     const rounds = [
-      { taskId: 'interval', startsOn: null, completedOn: '2026-11-10' },
-      { taskId: 'interval', startsOn: null, completedOn: '2026-11-09' },
+      { taskId: 'interval', startsOn: null, dueBy: null, dueOn: null, completedOn: '2026-11-10' },
+      { taskId: 'interval', startsOn: null, dueBy: null, dueOn: null, completedOn: '2026-11-09' },
     ]
     const result = historyDays([interval], rounds, [], '2026-11-10', '2026-11-16', today)
     expect(result.map((day) => day.day)).toEqual(['2026-11-10'])
   })
 
   it('las tareas que no se pasan no salen', () => {
-    const rounds = [{ taskId: 'cancelled', startsOn: null, completedOn: '2026-11-22' }]
+    const rounds = [{ taskId: 'cancelled', startsOn: null, dueBy: null, dueOn: null, completedOn: '2026-11-22' }]
     expect(days([interval], rounds)).toEqual([])
   })
 
@@ -194,8 +202,8 @@ describe('qué sale en el histórico', () => {
     const third: HistoryTask = { ...interval, id: 'third', name: 'Juntas' }
     const result = days(
       [weekly, other, third],
-      [{ taskId: 'third', startsOn: '2026-11-17', completedOn: '2026-11-20' }],
-      [{ taskId: 'other', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 50, removedOn: null }],
+      [{ taskId: 'third', startsOn: '2026-11-17', dueBy: null, dueOn: null, completedOn: '2026-11-20' }],
+      [{ taskId: 'other', partId: 'part-20', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 50, removedOn: null }],
     )
     expect(result[0].entries.map((entry) => [entry.task.id, entry.outcome.status])).toEqual([
       ['third', 'completed'],
@@ -212,9 +220,9 @@ describe('US-43 · deshacer la última vuelta completada', () => {
     const result = days(
       [done, oneOffDone],
       [
-        { taskId: 'interval', startsOn: '2026-11-10', completedOn: '2026-11-12' },
-        { taskId: 'interval', startsOn: '2026-11-20', completedOn: '2026-11-22' },
-        { taskId: 'one-off', startsOn: null, completedOn: '2026-11-23' },
+        { taskId: 'interval', startsOn: '2026-11-10', dueBy: null, dueOn: null, completedOn: '2026-11-12' },
+        { taskId: 'interval', startsOn: '2026-11-20', dueBy: null, dueOn: null, completedOn: '2026-11-22' },
+        { taskId: 'one-off', startsOn: null, dueBy: null, dueOn: null, completedOn: '2026-11-23' },
       ],
     )
     expect(result).toEqual([
@@ -231,7 +239,7 @@ describe('US-32 · las tareas canceladas', () => {
     // martes 17: el finde del 7-8, sin hacer, sale el viernes 13; el del 14-15 aún tenía plazo al
     // cancelarla, y el del 21-22 ya no era suyo.
     const cancelled: HistoryTask = { ...weekly, cancelledOn: '2026-11-17' }
-    const result = days([cancelled], [{ taskId: 'weekly', startsOn: '2026-10-31', completedOn: '2026-10-31' }])
+    const result = days([cancelled], [{ taskId: 'weekly', startsOn: '2026-10-31', dueBy: null, dueOn: null, completedOn: '2026-10-31' }])
     expect(result.map(({ day, entries }) => [day, entries[0].outcome.status])).toEqual([
       ['2026-11-17', 'cancelled'],
       ['2026-11-13', 'notCompleted'],
@@ -243,7 +251,7 @@ describe('US-32 · las tareas canceladas', () => {
 describe('US-43 · en una tarea cancelada', () => {
   it('su última vuelta completada no se puede deshacer (la cancelación sí)', () => {
     const cancelled: HistoryTask = { ...interval, lastCompletedOn: '2026-11-20', cancelledOn: '2026-11-22' }
-    const result = days([cancelled], [{ taskId: 'interval', startsOn: '2026-11-18', completedOn: '2026-11-20' }])
+    const result = days([cancelled], [{ taskId: 'interval', startsOn: '2026-11-18', dueBy: null, dueOn: null, completedOn: '2026-11-20' }])
     expect(result).toEqual([
       { day: '2026-11-22', entries: [{ task: cancelled, outcome: { status: 'cancelled' }, restore: true }] },
       { day: '2026-11-20', entries: [{ task: cancelled, outcome: { status: 'completed' } }] },
@@ -254,7 +262,7 @@ describe('US-43 · en una tarea cancelada', () => {
 describe('US-32 · el día en que se cancela una tarea', () => {
   it('sale como «Cancelada», y se puede deshacer', () => {
     const cancelled: HistoryTask = { ...interval, cancelledOn: '2026-11-22' }
-    const result = days([cancelled, weekly], [{ taskId: 'weekly', startsOn: '2026-11-21', completedOn: '2026-11-22' }])
+    const result = days([cancelled, weekly], [{ taskId: 'weekly', startsOn: '2026-11-21', dueBy: null, dueOn: null, completedOn: '2026-11-22' }])
     expect(result[0]).toEqual({
       day: '2026-11-22',
       entries: [
@@ -275,7 +283,7 @@ describe('US-32 · el día en que se cancela una tarea', () => {
 describe('US-32 · las tareas canceladas, casos límite', () => {
   it('cancelada el viernes de plazo: esa vuelta aún tenía plazo, no sale como no completada', () => {
     const cancelled: HistoryTask = { ...weekly, cancelledOn: '2026-11-20' }
-    const result = days([cancelled], [{ taskId: 'weekly', startsOn: '2026-10-31', completedOn: '2026-10-31' }])
+    const result = days([cancelled], [{ taskId: 'weekly', startsOn: '2026-10-31', dueBy: null, dueOn: null, completedOn: '2026-10-31' }])
     expect(result.map(({ day }) => day)).toEqual(['2026-11-20', '2026-11-13', '2026-10-31'])
   })
 
@@ -283,8 +291,8 @@ describe('US-32 · las tareas canceladas, casos límite', () => {
     const cancelled: HistoryTask = { ...weekly, cancelledOn: '2026-11-15' }
     const result = days(
       [cancelled],
-      [{ taskId: 'weekly', startsOn: '2026-10-31', completedOn: '2026-10-31' }],
-      [{ taskId: 'weekly', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 50, removedOn: null }],
+      [{ taskId: 'weekly', startsOn: '2026-10-31', dueBy: null, dueOn: null, completedOn: '2026-10-31' }],
+      [{ taskId: 'weekly', partId: 'part-29', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 50, removedOn: null }],
     )
     expect(result[0]).toEqual({
       day: '2026-11-20',
@@ -332,7 +340,7 @@ describe('US-53 · con la frecuencia cambiada', () => {
   it('una vuelta que se hizo con la frecuencia de antes dentro de ese finde cuenta como hecha', () => {
     // Cada 3 días, hecha el sábado 14; el lunes 16 pasó a semanal desde ese día.
     const changed: HistoryTask = { ...weekly, frequencySince: '2026-11-14' }
-    const rounds = [{ taskId: 'weekly', startsOn: '2026-11-11', completedOn: '2026-11-14' }]
+    const rounds = [{ taskId: 'weekly', startsOn: '2026-11-11', dueBy: null, dueOn: null, completedOn: '2026-11-14' }]
     const result = historyDays([changed], rounds, [], '2026-11-10', today, today)
     expect(result.map((day) => [day.day, day.entries[0].outcome.status])).toEqual([['2026-11-14', 'completed']])
   })
@@ -371,10 +379,10 @@ describe('textos', () => {
 
   it('el estado', () => {
     expect(describeOutcome({ status: 'completed' }, 'es')).toBe('Completada')
-    expect(describeOutcome({ status: 'partial', percent: 60, weekend: '2026-11-14' }, 'es')).toBe('Parcial (60 %)')
+    expect(describeOutcome({ status: 'partial', percent: 60, weekend: '2026-11-14' }, 'es')).toBe('Parcial')
     expect(describeOutcome({ status: 'notCompleted', weekend: '2026-11-14' }, 'es')).toBe('No completada')
     expect(describeOutcome({ status: 'completed' }, 'en')).toBe('Completed')
-    expect(describeOutcome({ status: 'partial', percent: 60, weekend: '2026-11-14' }, 'en')).toBe('Partial (60%)')
+    expect(describeOutcome({ status: 'partial', percent: 60, weekend: '2026-11-14' }, 'en')).toBe('Partial')
     expect(describeOutcome({ status: 'notCompleted', weekend: '2026-11-14' }, 'en')).toBe('Not completed')
   })
 
@@ -383,5 +391,186 @@ describe('textos', () => {
     expect(describeWeekendDays('2026-10-31', 'es')).toBe('Finde del 31 oct-1 nov')
     expect(describeWeekendDays('2026-11-14', 'en')).toBe('Weekend of 14-15 Nov')
     expect(describeWeekendDays('2027-01-30', 'en')).toBe('Weekend of 30-31 Jan')
+  })
+})
+
+// US-58 · Detalle de cada vuelta en el histórico (#115).
+describe('el detalle de cada vuelta', () => {
+  // Superficies: Cocina 50, Salón 25, Dormitorio 25, desde el 1 de noviembre.
+  const part = (id: string, name: string, weight: number, position: number, extra: Partial<HistoryPart> = {}): HistoryPart => ({
+    id,
+    taskId: 'weekly',
+    name,
+    defaultKey: null,
+    weight,
+    position,
+    createdOn: '2026-11-01',
+    removedOn: null,
+    ...extra,
+  })
+  const kitchen = part('kitchen', 'Cocina', 50, 1)
+  const living = part('living', 'Salón', 25, 2)
+  const bedroom = part('bedroom', 'Dormitorio', 25, 3)
+  const done = (partId: string, weight: number, startsOn = '2026-11-14') => ({
+    taskId: 'weekly',
+    partId,
+    startsOn,
+    dueBy: addDays(startsOn, 6),
+    weight,
+    removedOn: null,
+  })
+  const detailOf = (
+    tasks: HistoryTask[],
+    rounds: Parameters<typeof historyDays>[1],
+    doneParts: Parameters<typeof historyDays>[2],
+    parts: HistoryPart[],
+    periods: PartPeriod[] = [],
+  ) =>
+    historyDays(tasks, rounds, doneParts, '2026-10-27', today, today, [], { parts, periods }).map((day) => ({
+      day: day.day,
+      details: day.entries.map((entry) => entry.detail),
+    }))
+
+  it('una completada de fin de semana: su finde, el día en que se hizo y sus partes hechas, con su peso guardado', () => {
+    const result = detailOf(
+      [weekly],
+      [{ taskId: 'weekly', startsOn: '2026-11-21', dueBy: '2026-11-27', dueOn: null, completedOn: '2026-11-22' }],
+      [done('kitchen', 50, '2026-11-21'), done('living', 25, '2026-11-21'), done('bedroom', 25, '2026-11-21')],
+      [bedroom, kitchen, living],
+    )
+    expect(result[0]).toEqual({
+      day: '2026-11-22',
+      details: [
+        {
+          due: { kind: 'weekend', saturday: '2026-11-21' },
+          doneOn: '2026-11-22',
+          percent: 100,
+          parts: [
+            { id: 'kitchen', name: 'Cocina', defaultKey: null, weight: 50, done: true },
+            { id: 'living', name: 'Salón', defaultKey: null, weight: 25, done: true },
+            { id: 'bedroom', name: 'Dormitorio', defaultKey: null, weight: 25, done: true },
+          ],
+        },
+      ],
+    })
+  })
+
+  it('una de cada N días, para cuándo era; una puntual sin fecha, «sin fecha»; sin partes, ninguna', () => {
+    const result = detailOf(
+      [interval, oneOff],
+      [
+        { taskId: 'interval', startsOn: '2026-11-20', dueBy: null, dueOn: '2026-11-21', completedOn: '2026-11-22' },
+        { taskId: 'one-off', startsOn: null, dueBy: null, dueOn: null, completedOn: '2026-11-23' },
+      ],
+      [],
+      [],
+    )
+    expect(result).toEqual([
+      { day: '2026-11-23', details: [{ due: { kind: 'none' }, doneOn: '2026-11-23', percent: 100, parts: [] }] },
+      {
+        day: '2026-11-22',
+        details: [{ due: { kind: 'date', day: '2026-11-21' }, doneOn: '2026-11-22', percent: 100, parts: [] }],
+      },
+    ])
+  })
+
+  it('una parcial: cada parte con su peso y si se hizo, sin día en que se hizo', () => {
+    const result = detailOf([weekly], [], [done('kitchen', 50)], [kitchen, living, bedroom])
+    expect(result.find((day) => day.day === '2026-11-20')?.details).toEqual([
+      {
+        due: { kind: 'weekend', saturday: '2026-11-14' },
+        doneOn: null,
+        percent: 50,
+        parts: [
+          { id: 'kitchen', name: 'Cocina', defaultKey: null, weight: 50, done: true },
+          { id: 'living', name: 'Salón', defaultKey: null, weight: 25, done: false },
+          { id: 'bedroom', name: 'Dormitorio', defaultKey: null, weight: 25, done: false },
+        ],
+      },
+    ])
+  })
+
+  it('una no completada: todas sus partes, sin hacer', () => {
+    const result = detailOf([weekly], [], [], [kitchen, living])
+    const detail = result.find((day) => day.day === '2026-11-20')?.details[0]
+    expect(detail?.percent).toBe(0)
+    expect(detail?.parts.map((p) => [p.name, p.done])).toEqual([
+      ['Cocina', false],
+      ['Salón', false],
+    ])
+  })
+
+  it('con el nombre y el peso que tenían al acabar la vuelta, aunque se cambien después', () => {
+    // El martes 24 (después del viernes 20) se renombró Cocina y se cambiaron los pesos; la
+    // clave de las por defecto, también la de entonces.
+    const periods: PartPeriod[] = [
+      { partId: 'kitchen', name: 'Cocina', defaultKey: 'kitchen', weight: 50, endsOn: '2026-11-24' },
+      { partId: 'living', name: 'Salón', defaultKey: null, weight: 25, endsOn: '2026-11-24' },
+    ]
+    const now = [part('kitchen', 'Cocina y despensa', 30, 1), part('living', 'Salón', 45, 2), bedroom]
+    const result = detailOf([weekly], [], [done('bedroom', 25)], now, periods)
+    expect(result.find((day) => day.day === '2026-11-20')?.details[0]?.parts).toEqual([
+      { id: 'kitchen', name: 'Cocina', defaultKey: 'kitchen', weight: 50, done: false },
+      { id: 'living', name: 'Salón', defaultKey: null, weight: 25, done: false },
+      { id: 'bedroom', name: 'Dormitorio', defaultKey: null, weight: 25, done: true },
+    ])
+  })
+
+  it('un cambio dentro de la vuelta sí cuenta: así se veía al acabar', () => {
+    // Renombrada el miércoles 18, antes de que acabe el plazo (el viernes 20).
+    const periods: PartPeriod[] = [{ partId: 'kitchen', name: 'Cocina', defaultKey: null, weight: 50, endsOn: '2026-11-18' }]
+    const now = [part('kitchen', 'Cocina y despensa', 50, 1), living, bedroom]
+    const result = detailOf([weekly], [], [], now, periods)
+    expect(result.find((day) => day.day === '2026-11-20')?.details[0]?.parts[0]?.name).toBe('Cocina y despensa')
+    // La vuelta anterior (plazo hasta el viernes 13), con el nombre de antes.
+    expect(result.find((day) => day.day === '2026-11-13')?.details[0]?.parts[0]?.name).toBe('Cocina')
+  })
+
+  it('de varios cambios, lo que valía al acabar la vuelta', () => {
+    const periods: PartPeriod[] = [
+      { partId: 'kitchen', name: 'Cocina 2', defaultKey: null, weight: 50, endsOn: '2026-11-22' },
+      { partId: 'kitchen', name: 'Cocina 1', defaultKey: null, weight: 50, endsOn: '2026-11-10' },
+    ]
+    const now = [part('kitchen', 'Cocina 3', 50, 1), living, bedroom]
+    const result = detailOf([weekly], [], [], now, periods)
+    expect(result.find((day) => day.day === '2026-11-20')?.details[0]?.parts[0]?.name).toBe('Cocina 2')
+    expect(result.find((day) => day.day === '2026-11-06')?.details[0]?.parts[0]?.name).toBe('Cocina 1')
+  })
+
+  it('las partes añadidas después no salen; las quitadas después, sí; las quitadas en la vuelta, no', () => {
+    const added = part('bath', 'Baño', 10, 4, { createdOn: '2026-11-21' })
+    const removedLater = part('hall', 'Entrada', 10, 5, { removedOn: '2026-11-21' })
+    const removedDuring = part('garage', 'Garaje', 10, 6, { removedOn: '2026-11-20' })
+    const result = detailOf([weekly], [], [], [kitchen, added, removedLater, removedDuring])
+    expect(result.find((day) => day.day === '2026-11-20')?.details[0]?.parts.map((p) => p.name)).toEqual([
+      'Cocina',
+      'Entrada',
+    ])
+  })
+
+  it('una completada sin partes guardadas (marcada entera), con todas las de entonces como hechas', () => {
+    const result = detailOf(
+      [weekly],
+      [{ taskId: 'weekly', startsOn: '2026-11-21', dueBy: '2026-11-27', dueOn: null, completedOn: '2026-11-21' }],
+      [],
+      [kitchen, living],
+    )
+    expect(result[0]?.details[0]?.parts.map((p) => [p.name, p.done])).toEqual([
+      ['Cocina', true],
+      ['Salón', true],
+    ])
+  })
+
+  it('la cancelación de una tarea no tiene detalle', () => {
+    const cancelledTask: HistoryTask = { ...interval, cancelledOn: '2026-11-22' }
+    expect(detailOf([cancelledTask], [], [], [])).toEqual([{ day: '2026-11-22', details: [undefined] }])
+  })
+
+  it('para cuándo era, en los dos idiomas', () => {
+    expect(describeRoundDue({ kind: 'weekend', saturday: '2026-11-14' }, 'es')).toBe('Finde del 14-15 nov')
+    expect(describeRoundDue({ kind: 'date', day: '2026-12-03' }, 'es')).toBe('jue 3 dic')
+    expect(describeRoundDue({ kind: 'date', day: '2026-12-03' }, 'en')).toBe('Thu 3 Dec')
+    expect(describeRoundDue({ kind: 'none' }, 'es')).toBe('Sin fecha')
+    expect(describeRoundDue({ kind: 'none' }, 'en')).toBe('No date')
   })
 })

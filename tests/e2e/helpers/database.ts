@@ -19,6 +19,7 @@ export async function setTaskCreatedOn(email: string, taskName: string, createdO
       [email, taskName, createdOn],
     )
     if (rowCount !== 1) throw new Error(`No se ha encontrado la tarea «${taskName}» de ${email}`)
+    await backdateParts(db, email, createdOn, taskName)
   } finally {
     await db.end()
   }
@@ -40,9 +41,24 @@ export async function setAllTasksCreatedOn(email: string, createdOn: string) {
       [email, createdOn],
     )
     if (!rowCount) throw new Error(`No se han encontrado tareas de ${email}`)
+    await backdateParts(db, email, createdOn)
   } finally {
     await db.end()
   }
+}
+
+/**
+ * US-58 · Las partes de esas tareas (o de todas), como si se hubieran creado con la tarea: el
+ * detalle de cada vuelta del histórico solo muestra las que ya existían al acabar la vuelta.
+ */
+async function backdateParts(db: pg.Client, email: string, createdOn: string, taskName?: string) {
+  await db.query(
+    `update public.task_parts p set created_at = ($2::date + time '12:00') at time zone 'Europe/Madrid'
+     from public.tasks t, public.household_members m, auth.users u
+     where t.id = p.task_id and m.household_id = t.household_id and u.id = m.user_id
+       and u.email = $1 and ($3::text is null or t.name = $3)`,
+    [email, createdOn, taskName ?? null],
+  )
 }
 
 /** El idioma guardado en la cuenta de ese usuario (US-52), o `null` si no tiene. */
@@ -365,6 +381,41 @@ export async function cancelTask(email: string, taskName: string) {
       [email, taskName],
     )
     if (rowCount !== 1) throw new Error(`No se ha encontrado la tarea «${taskName}» de ${email}`)
+  } finally {
+    await db.end()
+  }
+}
+
+/**
+ * US-58 · Añade una parte a una tarea del hogar de ese usuario, como si se hiciera hoy desde
+ * otro dispositivo, y quita a otra parte su peso para que sigan sumando 100.
+ */
+export async function addPart(email: string, taskName: string, partName: string, weight: number, fromPart: string) {
+  const db = new pg.Client({ connectionString })
+  await db.connect()
+  try {
+    await db.query('begin')
+    const { rowCount } = await db.query(
+      `update public.task_parts p set weight = p.weight - $4
+       from public.tasks t, public.household_members m, auth.users u
+       where t.id = p.task_id and m.household_id = t.household_id and u.id = m.user_id
+         and u.email = $1 and t.name = $2 and p.name = $3 and p.archived_on is null`,
+      [email, taskName, fromPart, weight],
+    )
+    if (rowCount !== 1) throw new Error(`No se ha encontrado la parte «${fromPart}» de «${taskName}» de ${email}`)
+    await db.query(
+      `insert into public.task_parts (household_id, task_id, name, position, weight)
+       select t.household_id, t.id, $3, 100, $4
+       from public.tasks t
+       join public.household_members m on m.household_id = t.household_id
+       join auth.users u on u.id = m.user_id
+       where u.email = $1 and t.name = $2`,
+      [email, taskName, partName, weight],
+    )
+    await db.query('commit')
+  } catch (error) {
+    await db.query('rollback')
+    throw error
   } finally {
     await db.end()
   }

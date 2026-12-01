@@ -716,6 +716,61 @@ body:has(.update-dialog[open]) {
   font-size: 0.875rem;
 }
 
+/* US-58 · El detalle de cada vuelta: el botón, a lo ancho como en «Qué toca» o, sin partes,
+   solo la flecha al final de la línea. */
+.history-detail-toggle {
+  flex: 1 1 100%;
+}
+
+.history-detail-icon {
+  height: 2.75rem;
+  margin: -0.75rem -0.5rem -0.75rem auto;
+  align-self: center;
+}
+
+.history-detail-icon[aria-expanded='true'] .line-icon {
+  transform: rotate(180deg);
+}
+
+.history-undo + .history-detail-icon {
+  margin-left: 0;
+}
+
+.history-detail {
+  flex: 1 1 100%;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.9rem;
+}
+
+.history-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0 0 0.25rem;
+}
+
+.history-facts div {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.history-facts dt {
+  color: var(--color-text-muted);
+}
+
+.history-facts dd {
+  margin: 0;
+}
+
+.history-detail .parts li {
+  min-height: 2rem;
+}
+
+.part-status-pending {
+  color: var(--color-text-muted);
+}
+
 .history-cancelled {
   color: var(--color-text-muted);
 }
