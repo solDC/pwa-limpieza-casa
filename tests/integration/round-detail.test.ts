@@ -265,13 +265,40 @@ describe('US-58 · las partes hechas con su vuelta (history_part_completions)', 
     expect(seen).toBe(0)
   })
 
-  it('sin sesión no se puede leer, y nadie puede escribir en ella', async () => {
+  it('sin sesión no se puede leer, y la app solo puede leerla', async () => {
     await expect(asUser(db, null, (query) => query('select * from public.history_part_completions'))).rejects.toThrow(
       /permission denied/,
     )
-    await expect(
-      asUser(db, ana, (query) => query('delete from public.history_part_completions')),
-      // Con el join, la base de datos ya no deja escribir en la vista, antes de mirar los permisos.
-    ).rejects.toThrow(/permission denied|cannot delete from view/)
+    const { rows } = await db.query(
+      `select has_table_privilege('authenticated', 'public.history_part_completions', 'INSERT, UPDATE, DELETE') as can_write,
+              has_table_privilege('authenticated', 'public.history_part_completions', 'SELECT') as can_read`,
+    )
+    expect(rows[0]).toEqual({ can_write: false, can_read: true })
+  })
+
+  it('una vuelta de fin de semana completada da su día', async () => {
+    const today = await madridDay(0)
+    const rows = await asUser(db, ana, async (query) => {
+      const task = await surfaces(query)
+      const { rows: weekend } = await query(
+        `select to_char(d - ((extract(dow from d)::int + 1) % 7), 'YYYY-MM-DD') as saturday
+         from (select (now() at time zone 'Europe/Madrid')::date as d) as madrid`,
+      )
+      const saturday = weekend[0].saturday
+      // Las tres partes: la última termina la vuelta, hoy.
+      for (const partId of task.parts) {
+        await query(
+          'insert into public.task_part_completions (household_id, task_id, part_id, starts_on, due_by) values ($1, $2, $3, $4, $4::date + 6)',
+          [anaHousehold, task.id, partId, saturday],
+        )
+      }
+      const { rows } = await query(
+        `select distinct to_char(round_completed_on, 'YYYY-MM-DD') as round_completed_on
+         from public.history_part_completions where task_id = $1`,
+        [task.id],
+      )
+      return rows
+    })
+    expect(rows).toEqual([{ round_completed_on: today }])
   })
 })
