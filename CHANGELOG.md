@@ -23,6 +23,9 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
   - En el histórico, «Ver más» espera mientras se deshace algo (antes podían faltar semanas). En una tarea nueva de cada 15 días, si el formulario sigue abierto al pasar el domingo, ya no se guarda un finde pasado.
   - **En la base de datos** (migración nueva, `…_code_review_fixes.sql`): cambian `change_task_frequency`, `set_task_due_on` y `undo_part_completion`, con los mismos argumentos y permisos.
 
+### Changed
+- **El dev container fija la versión de Docker dentro del contenedor** (`.devcontainer/devcontainer-lock.json`, docker-in-docker 2.17.0). VS Code crea ese archivo al construir el contenedor; ahora está en el repositorio, así que todos los ordenadores construyen el mismo entorno, como con la versión fijada de Playwright. Para usar una versión nueva, se borra el archivo, se reconstruye el contenedor y se sube el que se crea.
+
 ## [1.0.0] - 2026-11-29
 
 El MMP terminado: deshacer lo marcado por error (una parte desde «Qué toca» y una tarea entera desde el histórico) y cancelar una tarea, con su «Deshacer» en el histórico. Junto con cambiar la frecuencia (US-53, en la 0.2.0), es lo que hacía falta para usar la app a diario sin miedo a equivocarse. Lo que se pensó para el MMP y no se ha hecho (volver con el botón atrás, marcar en un día anterior, el detalle de cada vuelta en el histórico…) pasa a próximas versiones.
