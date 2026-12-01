@@ -87,6 +87,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-60 | Recorrido de bienvenida (onboarding) | Backlog | Pendiente | [#119](https://github.com/solDC/pwa-limpieza-casa/issues/119) |
 | US-61 | La app se entiende con lector de pantalla | Backlog | Pendiente | [#121](https://github.com/solDC/pwa-limpieza-casa/issues/121) |
 | US-62 | Lista vacía y volver a intentar | Backlog | Pendiente | [#122](https://github.com/solDC/pwa-limpieza-casa/issues/122) |
+| US-63 | «No la hice» y «Reactivar» en el menú del histórico, con plazo | Backlog | Pendiente | — |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Pendiente | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
@@ -551,6 +552,19 @@ para no quedarme ante una pantalla vacía.
 - Si no se puede cargar el hogar, no sale «Añadir tarea» (no se podría guardar).
 
 *Sale de la revisión del código. Recupera, con otro motivo, la US-19 descartada: la lista puede quedarse vacía al cancelar todas las tareas.*
+
+### US-63 · «No la hice» y «Reactivar» en el menú del histórico, con plazo
+Como usuario,
+quiero deshacer lo que marqué por error desde el menú de tres puntos del histórico, y solo cuando aún tiene sentido,
+para que el histórico quede limpio y no me ofrezca deshacer cosas antiguas que ya no se deberían deshacer.
+- En el histórico, las entradas que se pueden deshacer tienen un menú de tres puntos con «No la hice» (una vuelta completada) o «Reactivar» (una tarea cancelada), cada una con su icono, y ya no tienen el botón «Deshacer» en la tarjeta. Las demás entradas no tienen menú. Se deshace al pulsar, sin confirmación.
+- Una vuelta completada solo se puede deshacer si es la última completada de su tarea y se hizo hace 7 días o menos. Por ejemplo, hecha el sábado 5, se puede deshacer hasta el sábado 12, incluido. Vale para todas las frecuencias.
+- Una puntual no tiene «No la hice» si ya hay en «Qué toca» otra tarea con su nombre.
+- La cancelación de una tarea se puede deshacer siempre, sin plazo, como ahora.
+- Si al pulsar «No la hice» o «Reactivar» ya no se puede (ha pasado el plazo con la pantalla abierta, o ha cambiado en otro dispositivo), la app lo dice y el histórico se pone al día.
+- Sale en el idioma elegido: «Not done» y «Reactivate» en inglés.
+
+*Depende de la US-43 y la US-32. Cambia el primer criterio de la US-43: antes, la última vuelta completada de cada tarea tenía «Deshacer» sin plazo. Se decidió al escribirla: el plazo es de 7 días desde el día en que se hizo, igual para todas las frecuencias, porque un error al marcar se nota pronto (en las puntuales con el mismo nombre salían varios «Deshacer» que fallaban); las cancelaciones siguen sin plazo (US-32), porque cancelar no es un error al marcar. Texto e icono en cada opción, para distinguir qué deshace cada una. «Reactivar» es lo que la US-45 llamaba recuperar una tarea cancelada como estaba; lo que le quedaría a la US-45 es la lista de canceladas y recuperarlas como recién creadas. La US-49 (Saltarse una vuelta) añadirá a este mismo menú lo de deshacer una vuelta saltada.*
 
 ## Visión
 
