@@ -351,3 +351,21 @@ export async function makeIntervalWithPartDoneDaysAgo(email: string, taskName: s
     await db.end()
   }
 }
+
+/** US-32 · Cancela una tarea del hogar de ese usuario, como si se hiciera desde otro dispositivo. */
+export async function cancelTask(email: string, taskName: string) {
+  const db = new pg.Client({ connectionString })
+  await db.connect()
+  try {
+    const { rowCount } = await db.query(
+      `update public.tasks t set cancelled_on = (now() at time zone 'Europe/Madrid')::date
+       from public.household_members m
+       join auth.users u on u.id = m.user_id
+       where m.household_id = t.household_id and u.email = $1 and t.name = $2`,
+      [email, taskName],
+    )
+    if (rowCount !== 1) throw new Error(`No se ha encontrado la tarea «${taskName}» de ${email}`)
+  } finally {
+    await db.end()
+  }
+}

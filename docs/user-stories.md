@@ -84,6 +84,8 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-58 | Detalle de cada vuelta en el histórico | Backlog | Pendiente | [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115) |
 | US-59 | Marcar una parte en un día anterior | Backlog | Pendiente | [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117) |
 | US-60 | Recorrido de bienvenida (onboarding) | Backlog | Pendiente | [#119](https://github.com/solDC/pwa-limpieza-casa/issues/119) |
+| US-61 | La app se entiende con lector de pantalla | Backlog | Pendiente | [#121](https://github.com/solDC/pwa-limpieza-casa/issues/121) |
+| US-62 | Lista vacía y volver a intentar | Backlog | Pendiente | [#122](https://github.com/solDC/pwa-limpieza-casa/issues/122) |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Pendiente | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
@@ -317,7 +319,7 @@ para adaptarla cuando cambia cómo la hago.
 - Si la vuelta en curso estaba a medias, sigue con sus partes hechas: a una de fin de semana, la vuelta es la de este finde (en las de cada 15 días, si se elige este finde como el primero); a una de cada N días o puntual, la vuelta de ahora, y los N días se cuentan desde que se termine.
 - Las vueltas ya terminadas se conservan, y el histórico (US-31) sigue mostrando las de antes del cambio con la frecuencia que tenían.
 
-*Depende de la US-30 y la US-31. Cambiar el nombre o las partes de la tarea no entra aquí. Se decidió al implementarla: en las de cada N días, el formulario no pide el día de la primera vez (lo calcula la base de datos; si se quiere otro, «Cambiar fecha», US-41); en una puntual, la fecha se cambia con «Cambiar fecha» (US-38), así que el formulario solo la pide al pasar a puntual; cada frecuencia que deja de valer se guarda con los días en que valió, para que el histórico calcule con ella sus vueltas no completadas; un finde en que la tarea se hizo, aunque fuera con la frecuencia de antes, no sale como no completado, ni el que aún tenía plazo el día del cambio (se cambió a propósito, como la vuelta movida de la US-42); una puntual ya hecha no se puede cambiar (ya no está en la lista), ni se puede volver a puntual una tarea a la que se le quedaron partes hechas como puntual (la vuelta nueva se quedaría con ellas); al probarla, Sol decidió que la vuelta a medias sigue con sus partes hechas (antes, la nueva empezaba después, con todas por hacer), salvo si se hicieron antes de este finde y se pasa a una de fin de semana, o si este finde ya se hizo: entonces la vuelta nueva empieza después, y las partes se quedan en la de antes, que en el histórico sale como parcial si es de fin de semana; y al cambiarla se quita lo de la de antes: el finde al que se movió (US-42), la fecha de la puntual y el día elegido para la próxima vez (US-41). Las vueltas a medias de cada N días o puntuales que se dejan al cambiar la frecuencia no salen en el histórico, como las demás sin plazo (solo salen las completadas).*
+*Depende de la US-30 y la US-31. Cambiar el nombre o las partes de la tarea no entra aquí. Se decidió al implementarla: en las de cada N días, el formulario no pide el día de la primera vez (lo calcula la base de datos; si se quiere otro, «Cambiar fecha», US-41); en una puntual, la fecha se cambia con «Cambiar fecha» (US-38), así que el formulario solo la pide al pasar a puntual; cada frecuencia que deja de valer se guarda con los días en que valió, para que el histórico calcule con ella sus vueltas no completadas; un finde en que la tarea se hizo, aunque fuera con la frecuencia de antes, no sale como no completado, ni el que aún tenía plazo el día del cambio (se cambió a propósito, como la vuelta movida de la US-42); una puntual ya hecha no se puede cambiar (ya no está en la lista), ni se puede volver a puntual una tarea a la que se le quedaron partes hechas como puntual (la vuelta nueva se quedaría con ellas); al probarla, Sol decidió que la vuelta a medias sigue con sus partes hechas (antes, la nueva empezaba después, con todas por hacer), salvo si se hicieron antes de este finde y se pasa a una de fin de semana, o si este finde ya se hizo: entonces la vuelta nueva empieza después, y las partes se quedan en la de antes, que en el histórico sale como parcial si es de fin de semana; y al cambiarla se quita lo de la de antes: el finde al que se movió (US-42), la fecha de la puntual y el día elegido para la próxima vez (US-41). Las vueltas a medias de cada N días o puntuales que se dejan al cambiar la frecuencia no salen en el histórico, como las demás sin plazo (solo salen las completadas). Se corrigió en la revisión del código: la frecuencia nueva no empieza en un día que ya tiene vuelta guardada (una de cada N días hecha antes de tiempo); como pronto, el siguiente.*
 
 ### US-54 · Cambiar el nombre de una tarea y de sus partes (Must have)
 Como usuario,
@@ -527,8 +529,29 @@ para saber para cuándo era, cuándo la hice y qué partes hice.
 
 *Depende de la US-31. Se decidió al escribirla: el nombre de cada parte al acabar la vuelta se guarda en la base de datos, como su peso, para que renombrar una parte (US-54 y US-51) no cambie las vueltas pasadas.*
 
+### US-61 · La app se entiende con lector de pantalla · [#121](https://github.com/solDC/pwa-limpieza-casa/issues/121)
+Como usuario de un lector de pantalla (VoiceOver o TalkBack),
+quiero que la app me diga solo lo que cambia y que cada botón diga de qué tarea es,
+para usarla sin perderme.
+- Al cambiar de idioma o de día con la app abierta, el lector no lee el «Toca: …» ni el % de cada tarjeta a la vez: solo se anuncia lo que cambia al marcar una tarea o una parte.
+- Los botones «Marcar» y «Partes» de cada tarea dicen de qué tarea son (por ejemplo, «Marcar Baño como hecha»), empezando por el texto que se ve.
+- En la lista de botones del lector, no hay dos con el mismo nombre en «Qué toca».
+
+*Sale de la revisión del código: el foco y los nombres del menú ya se arreglaron entonces.*
+
+### US-62 · Lista vacía y volver a intentar · [#122](https://github.com/solDC/pwa-limpieza-casa/issues/122)
+Como usuario,
+quiero que la app me diga qué hacer cuando no hay tareas o no se han podido cargar,
+para no quedarme ante una pantalla vacía.
+- Si no queda ninguna tarea en «Qué toca» (por ejemplo, porque se han cancelado todas), la lista lo dice y deja añadir una tarea.
+- Si no se puede cargar el hogar o la lista, la app lo dice y tiene un botón «Volver a intentar» que vuelve a cargarlos.
+- Si no se puede cargar el hogar, no sale «Añadir tarea» (no se podría guardar).
+
+*Sale de la revisión del código. Recupera, con otro motivo, la US-19 descartada: la lista puede quedarse vacía al cancelar todas las tareas.*
+
 ## Visión
 
 Ideas para más adelante, todavía sin historia.
 
+- **Deuda técnica: comprobar en la base de datos cada vuelta que manda la app.** Al marcar una tarea o una parte, la app manda cuándo empieza la vuelta y su plazo, y la base de datos solo comprueba que el día de hoy cae dentro. No comprueba que esa vuelta encaje con la frecuencia de la tarea (por ejemplo, una de fin de semana sin plazo). Solo afectaría a los datos del propio hogar, con llamadas hechas a mano, así que no es un fallo de seguridad; se blindaría con un trigger que calcule la vuelta según `tasks.frequency`. Salió de la revisión del código.
 - **Compartir la casa con otras personas:** invitar a alguien por email; las dos personas ven las mismas tareas, pueden marcarlas y el histórico dice quién hizo cada cosa; quien creó la casa puede quitar a otras personas. La base de datos ya está preparada: todo cuelga del hogar y un hogar puede tener varios miembros.

@@ -129,7 +129,9 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
               type="button"
               className="button-secondary"
               onClick={loadMore}
-              disabled={state.loadingMore}
+              // Mientras se deshace algo, el histórico se va a volver a cargar: «Ver más» esperaría
+              // las semanas de antes y las pondría detrás de las nuevas.
+              disabled={state.loadingMore || undoing !== null}
             >
               {state.loadingMore ? t.history.loadingMore : t.history.more}
             </button>

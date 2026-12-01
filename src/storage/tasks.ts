@@ -311,7 +311,8 @@ export async function setTaskDueOn(taskId: string, dueOn: LocalDate | null): Pro
   })
   // Los códigos de set_task_due_on: 23505, ya está hecha; 23514, la fecha ya ha pasado
   // para la base de datos (hoy en Madrid), porque la fecha del dispositivo va mal.
-  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate }, 'saveFailed')
+  // 22023: la tarea se ha cancelado o ya no es de esa frecuencia (en otro dispositivo).
+  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate, '22023': staleTask }, 'saveFailed')
 }
 
 /**
@@ -329,7 +330,8 @@ export async function setTaskNextDueOn(taskId: string, nextDueOn: LocalDate): Pr
   // porque el formulario no deja elegir hoy si se ha hecho en este) y se ha elegido hoy;
   // 23514, el día ya ha pasado para la base de datos (hoy en Madrid), porque la fecha del
   // dispositivo va mal.
-  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate }, 'saveFailed')
+  // 22023: la tarea se ha cancelado o ya no es de esa frecuencia (en otro dispositivo).
+  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate, '22023': staleTask }, 'saveFailed')
 }
 
 /**
@@ -343,7 +345,8 @@ export async function moveWeekendTask(taskId: string, saturday: LocalDate): Prom
   })
   // 23514: el finde ya ha pasado para la base de datos (hoy en Madrid), porque la fecha del
   // dispositivo va mal.
-  throwOnError(error, { '23514': deviceDate }, 'saveFailed')
+  // 22023: la tarea se ha cancelado o ya no es de fin de semana (en otro dispositivo).
+  throwOnError(error, { '23514': deviceDate, '22023': staleTask }, 'saveFailed')
 }
 
 /**
@@ -453,6 +456,7 @@ function toTask(row: TaskRow): Task {
     frequencySince: row.frequency_changed_on ?? row.created_on,
     cancelledOn: row.cancelled_on,
     lastCompletedOn: lastCompletedOn(row),
+    lastRoundOn: row.task_rounds[0]?.completed_on ?? null,
     partCompletions: partCompletionsOf(row),
   }
 }

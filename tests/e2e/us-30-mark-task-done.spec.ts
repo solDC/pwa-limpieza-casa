@@ -76,6 +76,16 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
     await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
   })
 
+  test('al desaparecer la puntual, el foco pasa a la tarea siguiente', async ({ page }) => {
+    await signIn(page, uniqueEmail())
+    // Cepillar suelo va justo antes de Limpiar juntas (las dos, puntuales sin fecha).
+    await markDone(page, 'Cepillar suelo').focus()
+    await page.keyboard.press('Enter')
+
+    await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
+    await expect(task(page, 'Limpiar juntas').getByRole('heading', { name: 'Limpiar juntas' })).toBeFocused()
+  })
+
   test('si falla el guardado, la app lo dice y la tarea no se muestra como hecha', async ({ page }) => {
     await signIn(page, uniqueEmail())
     await expect(task(page, 'Baño')).toContainText('Toca: hoy')

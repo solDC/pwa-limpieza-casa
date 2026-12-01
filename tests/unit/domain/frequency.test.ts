@@ -394,6 +394,12 @@ describe('canMarkDone: si se puede marcar como hecha la vuelta que se muestra', 
     return shown !== null && canMarkDone({ frequency, lastCompletedOn }, shown, today)
   }
 
+  it('una puntual hecha hoy con otra frecuencia (US-53): no hasta mañana', () => {
+    const shown = { startsOn: null, dueBy: null }
+    expect(canMarkDone({ frequency: oneOff, lastCompletedOn: null, lastRoundOn: '2026-11-14' }, shown, '2026-11-14')).toBe(false)
+    expect(canMarkDone({ frequency: oneOff, lastCompletedOn: null, lastRoundOn: '2026-11-14' }, shown, '2026-11-15')).toBe(true)
+  })
+
   it('de fin de semana: sí durante la vuelta, del sábado al viernes', () => {
     expect(can(weekly, null, '2026-11-14')).toBe(true)
     expect(can(weekly, null, '2026-11-18')).toBe(true)

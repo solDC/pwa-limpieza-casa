@@ -507,3 +507,116 @@ describe('US-53 · seguridad', () => {
     ).rejects.toMatchObject({ code: '42501' })
   })
 })
+
+describe('revisión del código · la vuelta nueva no repite una vuelta ya guardada', () => {
+  it('una de cada N días hecha antes de tiempo, al cambiar su frecuencia, no empieza en el día de la vuelta ya hecha', async () => {
+    // Baño (cada 3 días) se marca hoy con la vuelta de mañana, antes de tiempo. Al pasarla a
+    // cada 1 día, su vuelta nueva empezaría mañana (hoy + 1), el mismo día que la ya guardada,
+    // y no se podría marcar nunca (task_rounds_task_id_starts_on_key).
+    const saved = await asUser(db, ana, async (query) => {
+      const id = await taskId(query, 'Baño')
+      await query('insert into public.task_rounds (household_id, task_id, starts_on) values ($1, $2, $3)', [
+        anaHousehold,
+        id,
+        await day(1),
+      ])
+      const { rows } = await change(query, id, 'interval', { days: 1 })
+      return rows[0].saved
+    })
+    expect(saved.frequency_changed_on).toBe(await day(2))
+  })
+
+  /**
+   * Un usuario nuevo con «Superficies» pasada a cada 7 días (como administrador) y su vuelta
+   * `roundStartsOn` hecha antes de tiempo el día `completedDaysAgo` (hace esos días). Devuelve
+   * el usuario, su hogar y la tarea; se borra al final de cada prueba.
+   */
+  async function earlyDoneSurfaces(roundStartsOn: string, completedDaysAgo: number) {
+    const user = await createUser(db)
+    const { rows } = await db.query(
+      `update public.tasks t set frequency = 'interval', interval_days = 7, biweekly_start_on = null, weekly_start_on = null,
+         created_on = (now() at time zone 'Europe/Madrid')::date - 30
+       from public.household_members m
+       where m.household_id = t.household_id and m.user_id = $1 and t.name = 'Superficies'
+       returning t.id, t.household_id`,
+      [user],
+    )
+    const { id, household_id } = rows[0]
+    await db.query(
+      `insert into public.task_rounds (household_id, task_id, starts_on, completed_on)
+       values ($1, $2, $3, (now() at time zone 'Europe/Madrid')::date - $4::int)`,
+      [household_id, id, roundStartsOn, completedDaysAgo],
+    )
+    return { user, household: household_id as string, task: id as string }
+  }
+
+  /** Apunta Cocina hecha hoy en la vuelta que empieza `startsOn` (sin plazo), como administrador. */
+  async function kitchenDoneToday(household: string, task: string, startsOn: string) {
+    await db.query(
+      `insert into public.task_part_completions (household_id, task_id, part_id, starts_on)
+       select $1, $2, p.id, $3 from public.task_parts p where p.task_id = $2 and p.name = 'Cocina'`,
+      [household, task, startsOn],
+    )
+  }
+
+  it('después del cambio, la vuelta siguiente se puede apuntar (antes chocaba con la ya guardada)', async () => {
+    // Hecha ayer con la vuelta de mañana. Pasada a cada 2 días, la vuelta nueva empezaría
+    // mañana (ayer + 2), el día de la ya guardada.
+    const { user, household, task } = await earlyDoneSurfaces(await day(1), 1)
+    try {
+      await asUser(db, user, async (query) => {
+        const { rows } = await change(query, task, 'interval', { days: 2 })
+        const since: string = rows[0].saved.frequency_changed_on
+        // La vuelta que muestra la app: la última vez + 2 días, o desde el cambio.
+        const startsOn = await maxDay(since, await day(-1), 2)
+        await query('insert into public.task_rounds (household_id, task_id, starts_on) values ($1, $2, $3)', [
+          household,
+          task,
+          startsOn,
+        ])
+      })
+    } finally {
+      await deleteUsers(db, [user])
+    }
+  })
+
+  it('con la vuelta a medias, sus partes pasan a una vuelta que no choca con la ya guardada', async () => {
+    const { user, household, task } = await earlyDoneSurfaces(await day(1), 1)
+    try {
+      // La vuelta en curso empieza la última vez + 7 días: hace 1 día + 7 = dentro de 6.
+      const current = await day(6)
+      await kitchenDoneToday(household, task, current)
+      const result = await asUser(db, user, async (query) => {
+        const { rows } = await change(query, task, 'interval', { days: 2, roundStartsOn: current })
+        return { saved: rows[0].saved, completions: await completionsOf(query, task) }
+      })
+      expect(result.saved.carried).toBe(true)
+      expect(result.saved.round_starts_on).toBe(await day(2))
+      expect(result.completions).toEqual([{ starts_on: await day(2), due_by: null }])
+    } finally {
+      await deleteUsers(db, [user])
+    }
+  })
+
+  it('a fin de semana, las partes no pasan a este finde si ya hay una vuelta guardada de un finde posterior', async () => {
+    // Una de cada N días hecha el viernes pasado con la vuelta del sábado de la semana que
+    // viene, y con Cocina hecha hoy en la vuelta en curso. Si sus partes pasaran a la vuelta
+    // de este finde, la semanal chocaría el finde siguiente con la vuelta ya guardada.
+    const nextSaturday = await weekStart(7)
+    const friday = await weekStart(-1)
+    const { rows: ago } = await db.query(`select ((now() at time zone 'Europe/Madrid')::date - $1::date) as days`, [friday])
+    const { user, household, task } = await earlyDoneSurfaces(nextSaturday, ago[0].days)
+    try {
+      const current = await weekStart(0)
+      await kitchenDoneToday(household, task, current)
+      const saved = await asUser(db, user, async (query) => {
+        const { rows } = await change(query, task, 'weekend_weekly', { roundStartsOn: current })
+        return rows[0].saved
+      })
+      expect(saved.carried).toBe(false)
+      expect(saved.frequency_changed_on > nextSaturday).toBe(true)
+    } finally {
+      await deleteUsers(db, [user])
+    }
+  })
+})

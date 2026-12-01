@@ -3,7 +3,7 @@ import { ErrorMessage } from '../../components/ErrorMessage'
 import { errorCode, type ErrorCode } from '../../domain/errors'
 import type { LocalDate } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
-import { AlreadyDoneError } from '../../storage/tasks'
+import { AlreadyDoneError, StaleTaskError } from '../../storage/tasks'
 import { FieldError } from './FieldError'
 
 // La fecha de una tarea que ya existe, dentro de su tarjeta. Solo hoy o un día futuro.
@@ -37,7 +37,7 @@ export function DueOnForm({
   /** Se ha guardado la fecha nueva (o `null`, si se ha quitado). */
   onSaved: (dueOn: LocalDate | null) => void
   onClose: () => void
-  /** La lista no está al día (la tarea ya se hizo en otro dispositivo): hay que volver a cargarla. */
+  /** La lista no está al día (la tarea ya se hizo, o ha cambiado, en otro dispositivo): hay que volver a cargarla. */
   onStale: () => void
 }) {
   const { t } = useLanguage()
@@ -65,7 +65,7 @@ export function DueOnForm({
     } catch (saveFailure) {
       setSaveError(errorCode(saveFailure, 'saveFailed'))
       setSaving(null)
-      if (saveFailure instanceof AlreadyDoneError) onStale()
+      if (saveFailure instanceof AlreadyDoneError || saveFailure instanceof StaleTaskError) onStale()
     }
   }
 

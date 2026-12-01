@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, dayOfWeek, formatDayMonth } from '../../src/domain/dates'
 import { openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
-import { setAllTasksCreatedOn } from './helpers/database'
+import { cancelTask, setAllTasksCreatedOn } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-42 · Mover una tarea de fin de semana a otro finde (#60)
@@ -25,7 +25,7 @@ const currentSaturday = (() => {
 const weekendOf = (saturday: string) => `finde del ${formatDayMonth(saturday, 'es')}`
 
 function moveButton(page: Page, taskName: string) {
-  return task(page, taskName).getByRole('button', { name: `Mover ${taskName} a otro finde` })
+  return task(page, taskName).getByRole('button', { name: `Mover a otro finde: ${taskName}` })
 }
 
 function moveForm(page: Page, taskName: string) {
@@ -56,6 +56,16 @@ async function signInWithOldTasks(page: Page) {
 }
 
 test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
+  test('si la tarea se ha cancelado en otro dispositivo, la lista se pone al día y la quita', async ({ page }) => {
+    const email = await signInWithOldTasks(page)
+    await cancelTask(email, 'Superficies')
+
+    await moveTo(page, 'Superficies', addDays(currentSaturday, 7))
+
+    await expect(task(page, 'Superficies')).toHaveCount(0)
+    await expect(task(page, 'Baño')).toBeVisible()
+  })
+
   test('puedo mover una semanal a otro finde, a partir del actual', async ({ page }) => {
     await signIn(page, uniqueEmail())
     const card = task(page, 'Superficies')
@@ -217,7 +227,7 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
       const card = taskInEnglish(page, 'Surfaces')
 
       await openTaskActions(card)
-      await card.getByRole('button', { name: 'Move Surfaces to another weekend' }).click()
+      await card.getByRole('button', { name: 'Move to another weekend: Surfaces' }).click()
       const form = page.getByRole('form', { name: 'Move Surfaces' })
       const saturday = addDays(currentSaturday, 14)
       await expect(form.getByLabel('Move to the weekend of').getByRole('option').first()).toHaveText(

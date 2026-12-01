@@ -5,8 +5,8 @@ import { useLanguage } from '../../i18n/language-context'
 import { cancelTask, StaleTaskError } from '../../storage/tasks'
 
 // US-32 · Cancelar una tarea, dentro de su tarjeta: pide confirmación antes, porque la tarea
-// deja de salir en «Qué toca» (se recupera con la US-45, aún no hecha). Lo hecho sigue en el
-// histórico.
+// deja de salir en «Qué toca» (la cancelación se deshace desde el histórico). Lo hecho sigue
+// en el histórico.
 export function CancelTaskForm({
   taskId,
   taskName,

@@ -69,6 +69,11 @@ describe('earliestDoneOn: el primer día que se puede elegir', () => {
     expect(earliestDoneOn(changed, { startsOn: '2026-11-24', dueBy: null })).toBe('2026-11-24')
   })
 
+  it('en una puntual hecha antes con otra frecuencia, desde el día siguiente a esa vez (US-53)', () => {
+    const changed = task(oneOff, { frequencySince: '2026-11-28', lastRoundOn: '2026-11-28' })
+    expect(earliestDoneOn(changed, { startsOn: null, dueBy: null })).toBe('2026-11-29')
+  })
+
   it('con partes hechas en la vuelta, desde el último día en que se hizo una', () => {
     const halfDone = task(weekly, {
       partCompletions: [

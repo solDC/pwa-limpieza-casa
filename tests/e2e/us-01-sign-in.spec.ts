@@ -68,6 +68,14 @@ test.describe('US-01 · Entrar con enlace mágico', () => {
     await expect(page.getByRole('button', { name: 'Continuar' })).toBeVisible()
   })
 
+  test('el foco sigue a cada paso: a «Revisa tu correo» al enviar, y al email al cambiarlo', async ({ page }) => {
+    await requestSignInEmail(page, uniqueEmail())
+    await expect(page.getByRole('heading', { name: 'Revisa tu correo' })).toBeFocused()
+
+    await page.getByRole('button', { name: 'Cambiar correo' }).click()
+    await expect(page.getByLabel('Correo electrónico')).toBeFocused()
+  })
+
   test('un enlace caducado avisa y deja pedir otro', async ({ page }) => {
     await page.goto('/#error=access_denied&error_code=otp_expired&error_description=expired')
 
