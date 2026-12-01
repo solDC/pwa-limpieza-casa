@@ -87,7 +87,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-60 | Recorrido de bienvenida (onboarding) | Backlog | Pendiente | [#119](https://github.com/solDC/pwa-limpieza-casa/issues/119) |
 | US-61 | La app se entiende con lector de pantalla | Backlog | Pendiente | [#121](https://github.com/solDC/pwa-limpieza-casa/issues/121) |
 | US-62 | Lista vacía y volver a intentar | Backlog | Pendiente | [#122](https://github.com/solDC/pwa-limpieza-casa/issues/122) |
-| US-63 | «No la hice» y «Reactivar» en el menú del histórico, con plazo | Backlog | Pendiente | — |
+| US-63 | «No la hice» y «Reactivar» en el menú del histórico, con plazo | Backlog | Pendiente | [#126](https://github.com/solDC/pwa-limpieza-casa/issues/126) |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Pendiente | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
@@ -444,7 +444,7 @@ para volver a hacerla sin crearla de nuevo.
 - Su próxima vuelta se calcula como si se acabara de crear: las de «cada N días», desde el día en que se recupera.
 - Si falla el guardado, la app lo dice y la tarea sigue cancelada.
 
-*Depende de la US-32, que ya deja deshacer la cancelación desde su entrada «Cancelada» del histórico, sin límite de tiempo, y la tarea vuelve como estaba. Lo que añadiría esta: la lista de canceladas y recuperarlas como recién creadas. Revisar si sigue haciendo falta.*
+*Depende de la US-32, que ya deja deshacer la cancelación desde su entrada «Cancelada» del histórico, sin límite de tiempo, y la tarea vuelve como estaba (con la US-63, con «Reactivar» en el menú de tres puntos de esa entrada). Lo que añadiría esta: la lista de canceladas y recuperarlas como recién creadas. Revisar si sigue haciendo falta.*
 
 ### US-47 · Avisos de error visibles · [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67)
 Como usuario de la app en el móvil,
@@ -553,7 +553,7 @@ para no quedarme ante una pantalla vacía.
 
 *Sale de la revisión del código. Recupera, con otro motivo, la US-19 descartada: la lista puede quedarse vacía al cancelar todas las tareas.*
 
-### US-63 · «No la hice» y «Reactivar» en el menú del histórico, con plazo
+### US-63 · «No la hice» y «Reactivar» en el menú del histórico, con plazo · [#126](https://github.com/solDC/pwa-limpieza-casa/issues/126)
 Como usuario,
 quiero deshacer lo que marqué por error desde el menú de tres puntos del histórico, y solo cuando aún tiene sentido,
 para que el histórico quede limpio y no me ofrezca deshacer cosas antiguas que ya no se deberían deshacer.
