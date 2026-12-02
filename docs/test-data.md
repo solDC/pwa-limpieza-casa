@@ -109,7 +109,7 @@ where p.household_id = m.household_id and m.user_id = u.id
 
 ## Que una tarea de cada N días se hiciera hace unos días
 
-Apunta que se hizo por última vez hace 10 días. Con Baño (cada 3 días), tocaba hace 7 y sale «Retrasada 7 días». Solo para las de **cada N días**; si la tarea ya se ha marcado después, primero deja las tareas sin hacer (arriba). En el histórico (US-31) sale como «Completada» hace 10 días. La app también puede marcarla en un día anterior con «Marcar en otro día» (US-46), pero solo desde el día en que se creó la tarea.
+Apunta que se hizo por última vez hace 10 días. Con Baño (cada 3 días), tocaba hace 7 y sale «Retrasada 7 días». Solo para las de **cada N días**; si la tarea ya se ha marcado después, primero deja las tareas sin hacer (arriba). En el histórico (US-31) sale como «Completada» hace 10 días; como es de hace más de 7 días, no tiene «No la hice» (US-63). La app también puede marcarla en un día anterior con «Marcar en otro día» (US-46), pero solo desde el día en que se creó la tarea.
 
 ```sql
 insert into public.task_rounds (household_id, task_id, starts_on, completed_on)
@@ -138,7 +138,7 @@ where t.household_id = m.household_id and m.user_id = u.id
 
 ## Recuperar una tarea cancelada
 
-La app deja deshacer la cancelación desde el histórico, en «Cancelada» (US-32). Esta consulta hace lo mismo sin buscarla allí, para repetir la prueba de cancelarla. A diferencia de la app, **no comprueba el nombre**: si ya hay otra tarea con ese nombre en la lista (por ejemplo, una creada después de cancelarla), renómbrala antes, o quedarán dos con el mismo. Si hay varias canceladas con ese nombre, las recupera todas.
+La app deja deshacer la cancelación desde el histórico, con «Reactivar» en el menú de tres puntos de «Cancelada» (US-32 y US-63). Esta consulta hace lo mismo sin buscarla allí, para repetir la prueba de cancelarla. A diferencia de la app, **no comprueba el nombre**: si ya hay otra tarea con ese nombre en la lista (por ejemplo, una creada después de cancelarla), renómbrala antes, o quedarán dos con el mismo. Si hay varias canceladas con ese nombre, las recupera todas.
 
 ```sql
 update public.tasks t set cancelled_on = null

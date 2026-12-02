@@ -57,9 +57,13 @@ const es = {
     emptyMore: 'Nada en las 4 semanas anteriores.',
     more: 'Ver más',
     loadingMore: 'Cargando…',
-    undo: 'Deshacer',
-    undoLabel: (name: string) => `Deshacer ${name}`,
-    restoreLabel: (name: string) => `Deshacer la cancelación de ${name}`,
+    // US-63 · En el menú de tres puntos de la entrada.
+    notDone: 'No la hice',
+    notDoneLabel: (name: string) => `No la hice: ${name}`,
+    reactivate: 'Reactivar',
+    reactivateLabel: (name: string) => `Reactivar: ${name}`,
+    reactivateNameTaken: (name: string) =>
+      `Ya hay otra tarea llamada «${name}» en Qué toca. Cámbiale el nombre para reactivar esta.`,
     undoing: 'Deshaciendo…',
     // US-58 · El detalle de cada vuelta.
     detailLabel: (name: string) => `Detalle de ${name}`,
@@ -244,9 +248,12 @@ const en: Messages = {
     emptyMore: 'Nothing in the previous 4 weeks.',
     more: 'See more',
     loadingMore: 'Loading…',
-    undo: 'Undo',
-    undoLabel: (name: string) => `Undo ${name}`,
-    restoreLabel: (name: string) => `Undo cancelling ${name}`,
+    notDone: 'Not done',
+    notDoneLabel: (name: string) => `Not done: ${name}`,
+    reactivate: 'Reactivate',
+    reactivateLabel: (name: string) => `Reactivate: ${name}`,
+    reactivateNameTaken: (name: string) =>
+      `There is already a task called “${name}” in What’s due. Rename it to reactivate this one.`,
     undoing: 'Undoing…',
     detailLabel: (name: string) => `Details of ${name}`,
     dueFor: 'Due',

@@ -11,6 +11,7 @@ import {
   type HistoryPart,
   type HistoryTask,
   type PartPeriod,
+  withinUndoDays,
 } from '../../../src/domain/history'
 
 // US-31 · Histórico de cada vuelta (#40).
@@ -229,6 +230,89 @@ describe('US-43 · deshacer la última vuelta completada', () => {
       { day: '2026-11-23', entries: [{ task: oneOffDone, outcome: { status: 'completed' }, undo: { startsOn: null } }] },
       { day: '2026-11-22', entries: [{ task: done, outcome: { status: 'completed' }, undo: { startsOn: '2026-11-20' } }] },
       { day: '2026-11-12', entries: [{ task: done, outcome: { status: 'completed' } }] },
+    ])
+  })
+})
+
+// US-63 · «No la hice» y «Reactivar» en el menú del histórico, con plazo (#126). Hoy, el lunes 23.
+describe('US-63 · qué se puede deshacer', () => {
+  // Las completadas de ese día, sin las no completadas (de la otra tarea, de fin de semana).
+  const undoOf = (result: ReturnType<typeof days>, day: string) =>
+    result
+      .find((entry) => entry.day === day)
+      ?.entries.filter((entry) => entry.outcome.status === 'completed')
+      .map((entry) => entry.undo)
+
+  it('la última vuelta completada, solo si se hizo hace 7 días o menos', () => {
+    const sevenDaysAgo: HistoryTask = { ...interval, lastCompletedOn: '2026-11-16' }
+    const eightDaysAgo: HistoryTask = { ...weekly, lastCompletedOn: '2026-11-15' }
+    const result = days(
+      [sevenDaysAgo, eightDaysAgo],
+      [
+        { taskId: 'interval', startsOn: '2026-11-13', dueBy: null, dueOn: '2026-11-13', completedOn: '2026-11-16' },
+        { taskId: 'weekly', startsOn: '2026-11-14', dueBy: '2026-11-20', dueOn: null, completedOn: '2026-11-15' },
+      ],
+    )
+    expect(undoOf(result, '2026-11-16')).toEqual([{ startsOn: '2026-11-13' }])
+    expect(undoOf(result, '2026-11-15')).toEqual([undefined])
+  })
+
+  it('con cualquier frecuencia: una de cada 15 días o una puntual de hace 8 días, tampoco', () => {
+    const biweekly: HistoryTask = {
+      ...weekly,
+      id: 'biweekly',
+      frequency: { kind: 'weekendBiweekly', startOn: '2026-11-14' },
+      lastCompletedOn: '2026-11-15',
+    }
+    const oneOffDone: HistoryTask = { ...oneOff, lastCompletedOn: '2026-11-15' }
+    const result = days(
+      [biweekly, oneOffDone],
+      [
+        { taskId: 'biweekly', startsOn: '2026-11-14', dueBy: '2026-11-20', dueOn: null, completedOn: '2026-11-15' },
+        { taskId: 'one-off', startsOn: null, dueBy: null, dueOn: null, completedOn: '2026-11-15' },
+      ],
+    )
+    expect(undoOf(result, '2026-11-15')).toEqual([undefined, undefined])
+  })
+
+  it('una puntual, no si otra tarea de la lista tiene su nombre (sin distinguir mayúsculas ni espacios)', () => {
+    const oneOffDone: HistoryTask = { ...oneOff, lastCompletedOn: '2026-11-20' }
+    const sameName: HistoryTask = { ...interval, id: 'same-name', name: '  horno ' }
+    const round = { taskId: 'one-off', startsOn: null, dueBy: null, dueOn: null, completedOn: '2026-11-20' }
+    expect(undoOf(days([oneOffDone, sameName], [round]), '2026-11-20')).toEqual([undefined])
+  })
+
+  it('sí, si la otra con su nombre está cancelada o es una puntual ya hecha (no salen en la lista)', () => {
+    const oneOffDone: HistoryTask = { ...oneOff, lastCompletedOn: '2026-11-20' }
+    const cancelledSameName: HistoryTask = { ...interval, id: 'cancelled', name: 'Horno', cancelledOn: '2026-11-02' }
+    const doneSameName: HistoryTask = { ...oneOff, id: 'old-one-off', lastCompletedOn: '2026-10-10' }
+    const round = { taskId: 'one-off', startsOn: null, dueBy: null, dueOn: null, completedOn: '2026-11-20' }
+    const result = days([oneOffDone, cancelledSameName, doneSameName], [round])
+    expect(undoOf(result, '2026-11-20')).toEqual([{ startsOn: null }])
+  })
+
+  it('una tarea de la lista con el nombre de una que no es puntual no le quita «No la hice»', () => {
+    const done: HistoryTask = { ...interval, lastCompletedOn: '2026-11-20' }
+    const sameName: HistoryTask = { ...weekly, id: 'same-name', name: 'Cristales' }
+    const round = { taskId: 'interval', startsOn: '2026-11-17', dueBy: null, dueOn: '2026-11-17', completedOn: '2026-11-20' }
+    expect(undoOf(days([done, sameName], [round]), '2026-11-20')).toEqual([{ startsOn: '2026-11-17' }])
+  })
+
+  it('el plazo de 7 días, también entre meses y en un año bisiesto', () => {
+    expect(withinUndoDays('2026-11-26', '2026-12-03')).toBe(true)
+    expect(withinUndoDays('2026-11-25', '2026-12-03')).toBe(false)
+    // 2028 es bisiesto: del 23 de febrero al 1 de marzo, 7 días.
+    expect(withinUndoDays('2028-02-23', '2028-03-01')).toBe(true)
+    expect(withinUndoDays('2028-02-22', '2028-03-01')).toBe(false)
+    expect(withinUndoDays('2026-12-31', '2027-01-07')).toBe(true)
+    expect(withinUndoDays('2026-12-30', '2027-01-07')).toBe(false)
+  })
+
+  it('la cancelación de una tarea se puede deshacer siempre, sin plazo', () => {
+    const cancelled: HistoryTask = { ...interval, cancelledOn: '2026-10-28' }
+    const result = days([cancelled])
+    expect(result.find((entry) => entry.day === '2026-10-28')?.entries).toEqual([
+      { task: cancelled, outcome: { status: 'cancelled' }, restore: true },
     ])
   })
 })

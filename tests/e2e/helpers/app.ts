@@ -103,3 +103,24 @@ export function taskInEnglish(page: Page, name: string) {
 export function languageButton(page: Page, name: 'Español' | 'English') {
   return page.getByRole('button', { name, exact: true })
 }
+
+/**
+ * US-63 · Deshace algo desde el histórico: abre el menú de tres puntos de esa tarea y pulsa
+ * «No la hice» o «Reactivar» (en inglés, «Not done» o «Reactivate»).
+ */
+export async function undoFromHistory(
+  page: Page,
+  taskName: string,
+  option: 'No la hice' | 'Reactivar' | 'Not done' | 'Reactivate',
+) {
+  const history = page.getByRole('region', { name: /^(Histórico|History)$/ })
+  await history.getByRole('button', { name: new RegExp(`^(Acciones de|Actions for) ${taskName}$`) }).click()
+  await history.getByRole('button', { name: `${option}: ${taskName}`, exact: true }).click()
+}
+
+/** US-63 · El menú de tres puntos de esa tarea en el histórico (solo lo tiene lo que se puede deshacer). */
+export function historyMenu(page: Page, taskName: string) {
+  return page
+    .getByRole('region', { name: /^(Histórico|History)$/ })
+    .getByRole('button', { name: new RegExp(`^(Acciones de|Actions for) ${taskName}$`) })
+}

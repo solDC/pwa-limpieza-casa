@@ -101,7 +101,7 @@ test('en el escritorio, el menú de la última tarea se ve entero sin desplazar 
   const last = cards.filter({ has: page.getByRole('heading', { level: 3 }) }).last()
   await last.scrollIntoViewIfNeeded()
   await openTaskActions(last)
-  const options = last.locator('.task-menu').getByRole('button')
+  const options = last.locator('.action-menu').getByRole('button')
   await expect(options).toHaveCount(5)
   for (const option of await options.all()) await expect(option).toBeInViewport({ ratio: 1 })
 })

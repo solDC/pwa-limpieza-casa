@@ -98,10 +98,10 @@ test.describe('US-31 · Histórico de cada vuelta', () => {
     await expect(dayHeadings(page).first()).toHaveText('Hoy')
     // (Cada una es la última vuelta de su tarea: se puede deshacer, US-43.)
     await expect(historyDay(page, today).getByRole('listitem')).toHaveText([
-      // (Después, su detalle plegado, US-58.)
-      /^Superficies\s*Completada\s*Deshacer/,
-      /^Baño\s*Completada\s*Deshacer/,
-      /^Cepillar suelo\s*Completada\s*Deshacer/,
+      // (Con su menú de tres puntos, US-63, y su detalle plegado, US-58.)
+      /^Superficies.*Completada/,
+      /^Baño.*Completada/,
+      /^Cepillar suelo.*Completada/,
     ])
   })
 

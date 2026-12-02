@@ -15,10 +15,10 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 - **Cuenta de usuario:** se entra por email, sin contraseña, con el enlace o con el código que llega en el email, y se cierra sesión desde Ajustes, que muestra también el email con el que se ha entrado.
 - **Mis tareas por defecto:** Superficies (cocina, salón y dormitorio), Baño, Aspirar cosas de Cati, Cristales y espejos, Cepillar suelo y Limpiar juntas.
 - **Qué toca:** lo que toca hoy y lo retrasado, con su progreso.
-- **Marcar como hecha** una tarea entera o una parte, y la tarea también en un día anterior. Lo marcado por error se deshace: una parte, en la lista, y una tarea entera, desde el histórico.
+- **Marcar como hecha** una tarea entera o una parte, y la tarea también en un día anterior. Lo marcado por error se deshace: una parte, en la lista, y una tarea entera, desde el histórico («No la hice», en su menú de tres puntos, hasta 7 días después de hacerla).
 - **Cambiar cuándo toca:** poner fecha a una puntual, cambiar la próxima vez de una de cada N días, mover una de fin de semana a otro finde o cambiar cada cuánto toca.
 - **Añadir** tareas nuevas, con sus partes y el peso de cada una, eligiendo desde qué día tocan las de cada N días.
-- **Cambiar** el nombre y las partes (con su peso) de cualquier tarea, también las de por defecto, o **cancelarla** (sus vueltas pasadas siguen en el histórico, y la cancelación se deshace desde allí).
+- **Cambiar** el nombre y las partes (con su peso) de cualquier tarea, también las de por defecto, o **cancelarla** (sus vueltas pasadas siguen en el histórico, y la cancelación se deshace desde allí, con «Reactivar»).
 - **Histórico:** cómo acabó cada vuelta (completada, parcial o no completada), también las que no se hicieron, por días. Cada vuelta se despliega para ver para cuándo era, el día en que se hizo y sus partes, con el nombre y el peso que tenían entonces y si se hicieron.
 - **En castellano y en inglés:** la app, las fechas, las tareas por defecto y el email para entrar; el idioma se cambia en Ajustes.
 - **Instalable** como una PWA. Necesita conexión a internet.
@@ -28,7 +28,7 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 Las historias se agrupan por *milestone* (MVP, MMP, MLP y Multicasa, más las de próximas versiones), en [`docs/user-stories.md`](docs/user-stories.md) y en los issues de GitHub.
 
 - **MMP (v1.0, terminado):** cambiar cada cuánto toca una tarea, cancelar una tarea (sus vueltas pasadas siguen en el histórico y la cancelación se deshace desde allí) y deshacer lo marcado (una parte o, desde el histórico, una tarea entera).
-- **Próximas versiones:** marcar como hecha en un día anterior y el detalle de cada vuelta en el histórico (ya hechos), volver del histórico con el botón atrás, que la lista se ponga al día al volver a la app, marcar una parte en un día anterior, un recorrido de bienvenida (onboarding), que se entienda bien con lector de pantalla, qué hacer con la lista vacía o si no carga, que la vuelta en curso de una tarea cancelada salga como «Cancelada» en el histórico, ver la lista de canceladas y recuperarlas como nuevas, avisos de error más visibles y saltarse una vuelta.
+- **Próximas versiones:** marcar como hecha en un día anterior, el detalle de cada vuelta en el histórico y deshacer desde su menú de tres puntos, con plazo (ya hechos), volver del histórico con el botón atrás, que la lista se ponga al día al volver a la app, marcar una parte en un día anterior, un recorrido de bienvenida (onboarding), que se entienda bien con lector de pantalla, qué hacer con la lista vacía o si no carga, que la vuelta en curso de una tarea cancelada salga como «Cancelada» en el histórico, ver la lista de canceladas y recuperarlas como nuevas, avisos de error más visibles y saltarse una vuelta.
 - **MLP:** el rediseño de la interfaz y el icono de la app con la casa del logo (los dos ya hechos).
 - **Multicasa (v2.0):** tener varias casas y cambiar entre ellas.
 - **Compartir el hogar** con otras personas. La base de datos ya está pensada para ello: todo cuelga del hogar, no del usuario. Está descrito en la sección «Visión» de [`docs/user-stories.md`](docs/user-stories.md).

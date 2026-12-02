@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import type { RefObject } from 'react'
+import { ActionMenu } from '../../components/ActionMenu'
 import { LineIcon } from '../../components/LineIcon'
 import { isWeekend } from '../../domain/frequency'
 import type { Task } from '../../domain/task'
-import { useDismissable } from '../../hooks/use-dismissable'
 import { useLanguage } from '../../i18n/language-context'
 
 /** Los formularios que se abren desde el menú de una tarea. */
@@ -12,8 +12,9 @@ export type TaskForm = 'doneOn' | 'dueOn' | 'frequency' | 'name' | 'parts' | 'ca
  * El menú de tres puntos de una tarea: «Marcar en otro día» (US-46, si hay algún día anterior
  * que valga), «Poner fecha» o «Cambiar fecha» (US-38 y US-41), o
  * «Mover a otro finde» (US-42); «Cambiar frecuencia» (US-53), «Cambiar nombre» (US-54) y
- * «Añadir partes» o «Cambiar partes» (US-51), y al final, aparte, «Cancelar tarea» (US-32). Flota sobre la lista y se cierra al elegir, con
- * Escape, al tocar fuera, al salir con Tab y al pasar al histórico (`active`).
+ * «Añadir partes» o «Cambiar partes» (US-51), y al final, aparte, «Cancelar tarea» (US-32). Es
+ * un `ActionMenu`: se cierra al elegir, con Escape, al tocar fuera, al salir con Tab y al pasar
+ * al histórico (`active`).
  */
 export function TaskMenu({
   task,
@@ -38,36 +39,6 @@ export function TaskMenu({
   onOpen: (form: TaskForm) => void
 }) {
   const { t } = useLanguage()
-  const [open, setOpen] = useState(false)
-  const area = useRef<HTMLDivElement>(null)
-  const menu = useRef<HTMLDivElement>(null)
-  const menuId = useId()
-  // Si no cabe por debajo (la última tarea, en el escritorio), se abre hacia arriba, si ahí
-  // hay más sitio: sin contar la cabecera fija, que lo taparía.
-  const [up, setUp] = useState(false)
-  useLayoutEffect(() => {
-    if (!open || !menu.current || !buttonRef.current) {
-      setUp(false)
-      return
-    }
-    const height = menu.current.offsetHeight
-    const button = buttonRef.current.getBoundingClientRect()
-    const header = document.querySelector('.home-navigation')?.getBoundingClientRect().bottom ?? 0
-    const below = window.innerHeight - button.bottom
-    const above = button.top - header
-    setUp(below < height + 8 && above > below)
-  }, [open, buttonRef])
-
-  const close = useCallback(() => setOpen(false), [])
-  useDismissable(active && open, close, area, buttonRef)
-  useEffect(() => {
-    if (!active) setOpen(false)
-  }, [active])
-
-  function choose(form: TaskForm) {
-    setOpen(false)
-    onOpen(form)
-  }
 
   const { frequency } = task
   const hasParts = task.parts.length > 0
@@ -80,51 +51,37 @@ export function TaskMenu({
       : { label: t.tasks.changeDueOnLabel(name), text: t.tasks.changeDueOn }
 
   return (
-    <div className="task-menu-area" ref={area}>
-      <button
-        ref={buttonRef}
-        type="button"
-        className="icon-button"
-        aria-label={t.tasks.actions(name)}
-        aria-expanded={open}
-        aria-controls={menuId}
-        disabled={disabled}
-        onClick={() => setOpen(!open)}
-      >
-        <LineIcon name="more" />
+    <ActionMenu label={t.tasks.actions(name)} active={active} disabled={disabled} buttonRef={buttonRef}>
+      {canMarkEarlier && (
+        <button type="button" aria-label={t.tasks.markEarlierLabel(name)} onClick={() => onOpen('doneOn')}>
+          <LineIcon name="check" />
+          {t.tasks.markEarlier}
+        </button>
+      )}
+      <button type="button" aria-label={dueAction.label} onClick={() => onOpen('dueOn')}>
+        <LineIcon name="calendar" />
+        {dueAction.text}
       </button>
-      <div ref={menu} id={menuId} className={up ? 'task-menu task-menu-up card' : 'task-menu card'} hidden={!open}>
-        {canMarkEarlier && (
-          <button type="button" aria-label={t.tasks.markEarlierLabel(name)} onClick={() => choose('doneOn')}>
-            <LineIcon name="check" />
-            {t.tasks.markEarlier}
-          </button>
-        )}
-        <button type="button" aria-label={dueAction.label} onClick={() => choose('dueOn')}>
-          <LineIcon name="calendar" />
-          {dueAction.text}
-        </button>
-        <button type="button" aria-label={t.tasks.changeFrequencyLabel(name)} onClick={() => choose('frequency')}>
-          <LineIcon name="repeat" />
-          {t.tasks.changeFrequency}
-        </button>
-        <button type="button" aria-label={t.tasks.renameLabel(name)} onClick={() => choose('name')}>
-          <LineIcon name="pencil" />
-          {t.tasks.rename}
-        </button>
-        <button
-          type="button"
-          aria-label={hasParts ? t.tasks.editPartsLabel(name) : t.tasks.addPartsLabel(name)}
-          onClick={() => choose('parts')}
-        >
-          <LineIcon name="list" />
-          {hasParts ? t.tasks.editParts : t.tasks.addParts}
-        </button>
-        <button type="button" className="task-menu-danger" aria-label={t.tasks.cancelTaskLabel(name)} onClick={() => choose('cancel')}>
-          <LineIcon name="cross" />
-          {t.tasks.cancelTask}
-        </button>
-      </div>
-    </div>
+      <button type="button" aria-label={t.tasks.changeFrequencyLabel(name)} onClick={() => onOpen('frequency')}>
+        <LineIcon name="repeat" />
+        {t.tasks.changeFrequency}
+      </button>
+      <button type="button" aria-label={t.tasks.renameLabel(name)} onClick={() => onOpen('name')}>
+        <LineIcon name="pencil" />
+        {t.tasks.rename}
+      </button>
+      <button
+        type="button"
+        aria-label={hasParts ? t.tasks.editPartsLabel(name) : t.tasks.addPartsLabel(name)}
+        onClick={() => onOpen('parts')}
+      >
+        <LineIcon name="list" />
+        {hasParts ? t.tasks.editParts : t.tasks.addParts}
+      </button>
+      <button type="button" className="action-menu-danger" aria-label={t.tasks.cancelTaskLabel(name)} onClick={() => onOpen('cancel')}>
+        <LineIcon name="cross" />
+        {t.tasks.cancelTask}
+      </button>
+    </ActionMenu>
   )
 }

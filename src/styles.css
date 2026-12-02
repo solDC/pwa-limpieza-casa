@@ -317,7 +317,8 @@ body:has(.update-dialog[open]) {
 .history-entry {
   flex-direction: row;
   flex-wrap: wrap;
-  align-items: baseline;
+  /* El estado (con su icono) y su finde, centrados en la misma línea. */
+  align-items: center;
   gap: 0.25rem 0.75rem;
   padding: 0.75rem 1rem;
 }
@@ -330,6 +331,11 @@ body:has(.update-dialog[open]) {
 .history-status {
   font-size: 0.875rem;
   font-weight: 600;
+}
+
+/* El finde de una vuelta, del mismo tamaño que su estado, para leerse como una sola línea. */
+.history-weekend {
+  font-size: 0.875rem;
 }
 
 .history-completed {
@@ -593,12 +599,12 @@ body:has(.update-dialog[open]) {
   font-weight: 600;
 }
 
-.task-menu-area {
+.action-menu-area {
   position: relative;
   flex: none;
 }
 
-.task-menu {
+.action-menu {
   position: absolute;
   z-index: 1;
   top: calc(100% + 0.25rem);
@@ -609,12 +615,12 @@ body:has(.update-dialog[open]) {
   box-shadow: 0 4px 14px rgb(43 42 39 / 0.1);
 }
 
-.task-menu-up {
+.action-menu-up {
   top: auto;
   bottom: calc(100% + 0.25rem);
 }
 
-.task-menu button {
+.action-menu button {
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -624,7 +630,7 @@ body:has(.update-dialog[open]) {
   text-align: start;
 }
 
-.task-menu .task-menu-danger {
+.action-menu .action-menu-danger {
   border-top: 1px solid var(--color-border);
   border-radius: 0;
   color: var(--color-error);
@@ -636,7 +642,7 @@ body:has(.update-dialog[open]) {
   color: #fff;
 }
 
-.task-menu button:hover, .task-menu button:focus-visible {
+.action-menu button:hover, .action-menu button:focus-visible {
   background: var(--color-accent-soft);
 }
 
@@ -650,6 +656,13 @@ body:has(.update-dialog[open]) {
   color: var(--color-accent);
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* El % siempre con el ancho de «100 %», alineado a la derecha: así todas las barras acaben en el
+   mismo sitio, también de una tarjeta a otra. */
+.progress-toggle .progress {
+  min-width: 3.4em;
+  text-align: right;
 }
 
 .progress-toggle[aria-expanded='true'] .line-icon {
@@ -711,8 +724,32 @@ body:has(.update-dialog[open]) {
   margin: 0;
 }
 
-.history-undo {
-  margin-left: auto;
+.history-entry-head {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.history-entry-head .history-task {
+  flex: 1 1 auto;
+}
+
+/* US-63 · El menú de tres puntos, a la derecha del nombre, sin hacer más alta la tarjeta. */
+.history-entry-head .action-menu-area {
+  margin: -0.6rem -0.6rem -0.6rem 0;
+}
+
+.history-entry-error {
+  flex: 1 1 100%;
+}
+
+.history-entry-error .error {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+}
+
+.history-undoing {
   font-size: 0.875rem;
 }
 
@@ -730,10 +767,6 @@ body:has(.update-dialog[open]) {
 
 .history-detail-icon[aria-expanded='true'] .line-icon {
   transform: rotate(180deg);
-}
-
-.history-undo + .history-detail-icon {
-  margin-left: 0;
 }
 
 .history-detail {
