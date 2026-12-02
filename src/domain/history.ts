@@ -3,7 +3,7 @@
 // el calendario que tiene ahora cada tarea (`pastWeekendRounds()`), sin guardar nada.
 
 import { addDays, formatDayMonth, formatLongDate, formatShortDate } from './dates'
-import { pastWeekendRounds } from './frequency'
+import { currentRound, dueDate, isWeekend, pastWeekendRounds, type Round } from './frequency'
 import type { Language } from './language'
 import { blocksItsName, sameTaskName } from './new-task'
 import type { Frequency, LocalDate, Task } from './task'
@@ -102,7 +102,12 @@ export type RoundOutcome =
 export type HistoryTask = Pick<
   Task,
   'id' | 'name' | 'defaultKey' | 'frequency' | 'createdOn' | 'frequencySince' | 'lastCompletedOn' | 'cancelledOn'
->
+> &
+  /**
+   * US-40 · Las partes hechas recientes (las de la vuelta en curso están siempre): de una
+   * cancelada, las de la vuelta que se cerró al cancelarla.
+   */
+  Partial<Pick<Task, 'partCompletions'>>
 
 /**
  * US-53 · Una frecuencia que tuvo una tarea antes de la actual (una fila de
@@ -202,12 +207,16 @@ export function historyDays(
 ): HistoryDay[] {
   const range = { from, to, today }
   const completed = new Set(rounds.map((round) => roundKey(round.taskId, round.startsOn)))
-  const { entries: partial, withParts } = partialRounds(parts, completed, range)
+  // US-40 · La vuelta en curso de cada tarea cancelada se cierra con «Cancelada»: no sale
+  // después como parcial.
+  const closed = closedRounds(tasks)
+  const closedKeys = new Set([...closed].map(([taskId, round]) => roundKey(taskId, round.startsOn)))
+  const { entries: partial, withParts } = partialRounds(parts, completed, closedKeys, range)
   const found = [
     ...completedRounds(rounds, range),
     ...partial,
     ...notCompletedRounds(tasks, periods, rounds, completed, withParts, range),
-    ...cancelledTasks(tasks, range),
+    ...cancelledTasks(tasks, closed, range),
   ]
   return groupByDay(found, tasks, new RoundDetails(parts, partHistory), today)
 }
@@ -223,7 +232,15 @@ type FoundRound = {
   startsOn?: LocalDate | null
   /** US-58 · En las completadas, la vuelta guardada, para su detalle. */
   round?: CompletedRound
+  /** US-40 · En la cancelación de una tarea, la vuelta que se cerró al cancelarla, si la hay. */
+  closed?: ClosedRound
 }
+
+/**
+ * US-40 · La vuelta en curso de una tarea cuando se canceló: cuándo empezaba, para cuándo era y
+ * qué partes se habían hecho.
+ */
+type ClosedRound = Round & { due: RoundDue; done: Set<string> }
 
 /** Los días del histórico que se piden (`from` a `to`) y hoy. */
 type HistoryRange = { from: LocalDate; to: LocalDate; today: LocalDate }
@@ -259,6 +276,7 @@ function completedRounds(rounds: CompletedRound[], range: HistoryRange): FoundRo
 function partialRounds(
   parts: DonePart[],
   completed: Set<string>,
+  closed: Set<string>,
   range: HistoryRange,
 ): { entries: FoundRound[]; withParts: Set<string> } {
   const withParts = new Set<string>()
@@ -269,7 +287,7 @@ function partialRounds(
     const key = roundKey(part.taskId, part.startsOn)
     withParts.add(key)
     if (part.startsOn === null || part.dueBy === null) continue
-    if (part.dueBy >= range.today || !inRange(part.dueBy, range) || completed.has(key)) continue
+    if (part.dueBy >= range.today || !inRange(part.dueBy, range) || completed.has(key) || closed.has(key)) continue
     const round = partial.get(key) ?? { taskId: part.taskId, weekend: part.startsOn, dueBy: part.dueBy, percent: 0 }
     partial.set(key, { ...round, percent: round.percent + part.weight })
   }
@@ -327,13 +345,58 @@ function notCompletedRounds(
   return found
 }
 
-/** US-32 · Las tareas canceladas, el día en que se cancelaron. */
-function cancelledTasks(tasks: HistoryTask[], range: HistoryRange): FoundRound[] {
+/**
+ * US-32 · Las tareas canceladas, el día en que se cancelaron. US-40 · Con la vuelta que se
+ * cerró al cancelarlas, si la hay.
+ */
+function cancelledTasks(
+  tasks: HistoryTask[],
+  closed: Map<string, ClosedRound>,
+  range: HistoryRange,
+): FoundRound[] {
   return tasks.flatMap((task) =>
     task.cancelledOn !== null && inRange(task.cancelledOn, range)
-      ? [{ taskId: task.id, day: task.cancelledOn, outcome: { status: 'cancelled' } as RoundOutcome }]
+      ? [
+          {
+            taskId: task.id,
+            day: task.cancelledOn,
+            outcome: { status: 'cancelled' } as RoundOutcome,
+            closed: closed.get(task.id),
+          },
+        ]
       : [],
   )
+}
+
+/**
+ * US-40 · La vuelta en curso de cada tarea cancelada el día en que se canceló (`currentRound()`
+ * de ese día): la que tocaba o iba retrasada, o una que aún no tocaba pero ya tenía partes
+ * hechas. Una que aún no había empezado y sin nada hecho (por ejemplo, la del finde siguiente
+ * de una hecha este finde) no cuenta: no hay vuelta que cerrar.
+ */
+function closedRounds(tasks: HistoryTask[]): Map<string, ClosedRound> {
+  const closed = new Map<string, ClosedRound>()
+  for (const task of tasks) {
+    if (task.cancelledOn === null) continue
+    const round = currentRound(task, task.cancelledOn)
+    if (round === null) continue
+    const done = new Set(
+      (task.partCompletions ?? [])
+        .filter((completion) => completion.startsOn === round.startsOn)
+        .map((completion) => completion.partId),
+    )
+    const started = round.startsOn === null || round.startsOn <= task.cancelledOn
+    if (!started && done.size === 0) continue
+    const dueOn = dueDate(task.frequency, round)
+    const due: RoundDue =
+      isWeekend(task.frequency) && round.startsOn !== null
+        ? { kind: 'weekend', saturday: round.startsOn }
+        : dueOn !== null
+          ? { kind: 'date', day: dueOn }
+          : { kind: 'none' }
+    closed.set(task.id, { ...round, due, done })
+  }
+  return closed
 }
 
 /**
@@ -369,10 +432,15 @@ class RoundDetails {
     }
   }
 
-  of({ taskId, day, outcome, round }: FoundRound): RoundDetail | undefined {
+  of({ taskId, day, outcome, round, closed }: FoundRound): RoundDetail | undefined {
     switch (outcome.status) {
-      case 'cancelled':
-        return undefined
+      case 'cancelled': {
+        // US-40 · La vuelta que se cerró al cancelarla, como era ese día.
+        if (!closed) return undefined
+        const parts = this.partsOn(taskId, day, new Map([...closed.done].map((partId) => [partId, {}])))
+        const percent = parts.filter((part) => part.done).reduce((sum, part) => sum + part.weight, 0)
+        return { due: closed.due, doneOn: null, percent, parts }
+      }
       case 'completed': {
         const startsOn = round?.startsOn ?? null
         const due: RoundDue =
@@ -402,7 +470,7 @@ class RoundDetails {
   }
 
   /** Las partes de la tarea el día `end`, como eran ese día, y si se hicieron en la vuelta. */
-  private partsOn(taskId: string, end: LocalDate, done: Map<string, DonePart> | undefined): RoundPart[] {
+  private partsOn(taskId: string, end: LocalDate, done: Map<string, { weight?: number }> | undefined): RoundPart[] {
     return (this.partsByTask.get(taskId) ?? [])
       // Una parte hecha en la vuelta sale aunque se añadiera después de `end`: con «Marcar en
       // otro día» (US-46), la vuelta se termina un día anterior con todas sus partes.
@@ -418,7 +486,8 @@ class RoundDetails {
           id: part.id,
           name: then.name,
           defaultKey: then.defaultKey,
-          weight: doneThen ? doneThen.weight : then.weight,
+          // El peso guardado al hacerla, si se sabe; si no (US-40), el de ese día.
+          weight: doneThen?.weight ?? then.weight,
           done: doneThen !== undefined,
         }
       })
@@ -453,7 +522,7 @@ function groupByDay(
     const entry: HistoryEntry = last
       ? { task: known.task, outcome, detail, undo: { startsOn: startsOn ?? null } }
       : outcome.status === 'cancelled'
-        ? { task: known.task, outcome, restore: true }
+        ? { task: known.task, outcome, ...(detail && { detail }), restore: true }
         : { task: known.task, outcome, detail }
     return [{ day, position: known.position, entry }]
   })

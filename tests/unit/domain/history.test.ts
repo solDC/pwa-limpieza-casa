@@ -371,17 +371,142 @@ describe('US-32 · las tareas canceladas, casos límite', () => {
     expect(result.map(({ day }) => day)).toEqual(['2026-11-20', '2026-11-13', '2026-10-31'])
   })
 
-  it('la vuelta en curso a medias al cancelarla sale como parcial al acabar su plazo (su estado Cancelada es la US-40)', () => {
+  it('la vuelta en curso a medias al cancelarla ya no sale como parcial al acabar su plazo: va en «Cancelada» (US-40)', () => {
     const cancelled: HistoryTask = { ...weekly, cancelledOn: '2026-11-15' }
     const result = days(
       [cancelled],
       [{ taskId: 'weekly', startsOn: '2026-10-31', dueBy: null, dueOn: null, completedOn: '2026-10-31' }],
       [{ taskId: 'weekly', partId: 'part-29', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 50, removedOn: null }],
     )
-    expect(result[0]).toEqual({
-      day: '2026-11-20',
-      entries: [{ task: cancelled, outcome: { status: 'partial', percent: 50, weekend: '2026-11-14' } }],
-    })
+    expect(result.map(({ day, entries }) => [day, entries[0].outcome.status])).toEqual([
+      ['2026-11-15', 'cancelled'],
+      ['2026-11-13', 'notCompleted'],
+      ['2026-10-31', 'completed'],
+    ])
+  })
+})
+
+// US-40 · Ver en el histórico las tareas canceladas (#58): la vuelta en curso se cierra con
+// «Cancelada», el día en que se canceló, con su detalle (US-58). Hoy, el lunes 23.
+describe('US-40 · la vuelta en curso de una tarea cancelada', () => {
+  const part = (id: string, taskId: string, name: string, weight: number, position: number): HistoryPart => ({
+    id,
+    taskId,
+    name,
+    defaultKey: null,
+    weight,
+    position,
+    createdOn: '2026-11-01',
+    removedOn: null,
+  })
+  const surfaces = [part('kitchen', 'weekly', 'Cocina', 50, 1), part('living', 'weekly', 'Salón', 25, 2), part('bedroom', 'weekly', 'Dormitorio', 25, 3)]
+  const windows = [part('glass', 'interval', 'Cristales', 60, 1), part('mirrors', 'interval', 'Espejos', 40, 2)]
+  const cancelledDetail = (
+    tasks: HistoryTask[],
+    rounds: Parameters<typeof historyDays>[1] = [],
+    done: Parameters<typeof historyDays>[2] = [],
+  ) =>
+    historyDays(tasks, rounds, done, '2026-10-27', today, today, [], { parts: [...surfaces, ...windows], periods: [] })
+      .flatMap(({ day, entries }) => entries.map((entry) => ({ day, entry })))
+      .filter(({ entry }) => entry.outcome.status === 'cancelled')
+      .map(({ day, entry }) => ({ day, detail: entry.detail }))
+
+  it('de fin de semana, a medias: «Cancelada» con su finde, su % y cada parte, hecha o no', () => {
+    // Semanal, cancelada el domingo 15 con la cocina hecha el sábado 14.
+    const cancelled: HistoryTask = {
+      ...weekly,
+      cancelledOn: '2026-11-15',
+      partCompletions: [{ partId: 'kitchen', startsOn: '2026-11-14', completedOn: '2026-11-14' }],
+    }
+    expect(cancelledDetail([cancelled])).toEqual([
+      {
+        day: '2026-11-15',
+        detail: {
+          due: { kind: 'weekend', saturday: '2026-11-14' },
+          doneOn: null,
+          percent: 50,
+          parts: [
+            { id: 'kitchen', name: 'Cocina', defaultKey: null, weight: 50, done: true },
+            { id: 'living', name: 'Salón', defaultKey: null, weight: 25, done: false },
+            { id: 'bedroom', name: 'Dormitorio', defaultKey: null, weight: 25, done: false },
+          ],
+        },
+      },
+    ])
+  })
+
+  it('de fin de semana, empezada y sin nada hecho: «Cancelada» al 0 %', () => {
+    const cancelled: HistoryTask = { ...weekly, cancelledOn: '2026-11-17', partCompletions: [] }
+    const [{ detail }] = cancelledDetail([cancelled])
+    expect(detail?.percent).toBe(0)
+    expect(detail?.due).toEqual({ kind: 'weekend', saturday: '2026-11-14' })
+    expect(detail?.parts.map((p) => p.done)).toEqual([false, false, false])
+  })
+
+  it('de cada N días, a medias: con la fecha en que tocaba y sus partes (antes no salían nunca)', () => {
+    // Cada 3 días, hecha el lunes 16: tocaba el jueves 19. Cancelada el viernes 20 con los
+    // cristales hechos.
+    const cancelled: HistoryTask = {
+      ...interval,
+      lastCompletedOn: '2026-11-16',
+      cancelledOn: '2026-11-20',
+      partCompletions: [{ partId: 'glass', startsOn: '2026-11-19', completedOn: '2026-11-20' }],
+    }
+    const rounds = [{ taskId: 'interval', startsOn: '2026-11-13', dueBy: null, dueOn: '2026-11-13', completedOn: '2026-11-16' }]
+    expect(cancelledDetail([cancelled], rounds)).toEqual([
+      {
+        day: '2026-11-20',
+        detail: {
+          due: { kind: 'date', day: '2026-11-19' },
+          doneOn: null,
+          percent: 60,
+          parts: [
+            { id: 'glass', name: 'Cristales', defaultKey: null, weight: 60, done: true },
+            { id: 'mirrors', name: 'Espejos', defaultKey: null, weight: 40, done: false },
+          ],
+        },
+      },
+    ])
+  })
+
+  it('de cada N días con el día elegido para la próxima vez (US-41): para cuándo era, ese día', () => {
+    const cancelled: HistoryTask = {
+      ...interval,
+      frequency: { kind: 'interval', days: 3, nextDueOn: '2026-11-21' },
+      lastCompletedOn: '2026-11-16',
+      cancelledOn: '2026-11-20',
+      partCompletions: [],
+    }
+    expect(cancelledDetail([cancelled])[0]?.detail?.due).toEqual({ kind: 'date', day: '2026-11-21' })
+  })
+
+  it('una puntual sin partes: con su fecha, o «sin fecha», y sin partes', () => {
+    const dated: HistoryTask = { ...oneOff, frequency: { kind: 'oneOff', dueOn: '2026-11-25' }, cancelledOn: '2026-11-22', partCompletions: [] }
+    expect(cancelledDetail([dated])).toEqual([
+      { day: '2026-11-22', detail: { due: { kind: 'date', day: '2026-11-25' }, doneOn: null, percent: 0, parts: [] } },
+    ])
+    const undated: HistoryTask = { ...oneOff, cancelledOn: '2026-11-22', partCompletions: [] }
+    expect(cancelledDetail([undated])[0]?.detail?.due).toEqual({ kind: 'none' })
+  })
+
+  it('si la vuelta en curso aún no había empezado y no tenía nada hecho, «Cancelada» va sin detalle', () => {
+    // Semanal hecha el sábado 21 y cancelada el domingo 22: la siguiente es la del finde 28-29.
+    const cancelled: HistoryTask = { ...weekly, lastCompletedOn: '2026-11-21', cancelledOn: '2026-11-22', partCompletions: [] }
+    const rounds = [{ taskId: 'weekly', startsOn: '2026-11-21', dueBy: '2026-11-27', dueOn: null, completedOn: '2026-11-21' }]
+    expect(cancelledDetail([cancelled], rounds)).toEqual([{ day: '2026-11-22', detail: undefined }])
+  })
+
+  it('una de cada N días adelantada (con partes hechas antes de que tocara) sí lleva su detalle', () => {
+    // Hecha el viernes 20: tocaba el lunes 23. El sábado 21 se hicieron los espejos, y se canceló.
+    const cancelled: HistoryTask = {
+      ...interval,
+      lastCompletedOn: '2026-11-20',
+      cancelledOn: '2026-11-21',
+      partCompletions: [{ partId: 'mirrors', startsOn: '2026-11-23', completedOn: '2026-11-21' }],
+    }
+    const [{ detail }] = cancelledDetail([cancelled])
+    expect(detail?.percent).toBe(40)
+    expect(detail?.due).toEqual({ kind: 'date', day: '2026-11-23' })
   })
 })
 
@@ -663,9 +788,12 @@ describe('el detalle de cada vuelta', () => {
     ])
   })
 
-  it('la cancelación de una tarea no tiene detalle', () => {
+  it('la cancelación de una tarea lleva el detalle de la vuelta que se cerró (US-40)', () => {
+    // Cada 3 días, nunca hecha: tocaba desde el día en que se creó.
     const cancelledTask: HistoryTask = { ...interval, cancelledOn: '2026-11-22' }
-    expect(detailOf([cancelledTask], [], [], [])).toEqual([{ day: '2026-11-22', details: [undefined] }])
+    expect(detailOf([cancelledTask], [], [], [])).toEqual([
+      { day: '2026-11-22', details: [{ due: { kind: 'date', day: '2026-11-01' }, doneOn: null, percent: 0, parts: [] }] },
+    ])
   })
 
   it('para cuándo era, en los dos idiomas', () => {
