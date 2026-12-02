@@ -368,17 +368,17 @@ export async function makeIntervalWithPartDoneDaysAgo(email: string, taskName: s
   }
 }
 
-/** US-32 · Cancela una tarea del hogar de ese usuario, como si se hiciera desde otro dispositivo. */
-export async function cancelTask(email: string, taskName: string) {
+/** US-32 · Cancela una tarea del hogar de ese usuario, como si se hiciera desde otro dispositivo, hoy o hace `daysAgo` días. */
+export async function cancelTask(email: string, taskName: string, daysAgo = 0) {
   const db = new pg.Client({ connectionString })
   await db.connect()
   try {
     const { rowCount } = await db.query(
-      `update public.tasks t set cancelled_on = (now() at time zone 'Europe/Madrid')::date
+      `update public.tasks t set cancelled_on = (now() at time zone 'Europe/Madrid')::date - $3::int
        from public.household_members m
        join auth.users u on u.id = m.user_id
        where m.household_id = t.household_id and u.email = $1 and t.name = $2`,
-      [email, taskName],
+      [email, taskName, daysAgo],
     )
     if (rowCount !== 1) throw new Error(`No se ha encontrado la tarea «${taskName}» de ${email}`)
   } finally {
@@ -416,6 +416,26 @@ export async function addPart(email: string, taskName: string, partName: string,
   } catch (error) {
     await db.query('rollback')
     throw error
+  } finally {
+    await db.end()
+  }
+}
+
+/**
+ * US-63 · Borra las vueltas completadas de una tarea del hogar de ese usuario, como si se
+ * hubieran deshecho desde otro dispositivo.
+ */
+export async function deleteRounds(email: string, taskName: string) {
+  const db = new pg.Client({ connectionString })
+  await db.connect()
+  try {
+    await db.query(
+      `delete from public.task_rounds r
+       using public.tasks t, public.household_members m, auth.users u
+       where r.task_id = t.id and m.household_id = t.household_id and u.id = m.user_id
+         and u.email = $1 and t.name = $2`,
+      [email, taskName],
+    )
   } finally {
     await db.end()
   }

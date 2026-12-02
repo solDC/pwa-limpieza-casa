@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { newTaskForm, openTaskActions, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskNames } from './helpers/app'
+import { historyMenu, newTaskForm, openTaskActions, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskNames, undoFromHistory } from './helpers/app'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-32 · Cancelar una tarea (#41)
@@ -61,7 +61,7 @@ test.describe('US-32 · Cancelar una tarea', () => {
     await expect(todayGroup.getByRole('listitem').filter({ hasText: 'Baño' }).filter({ hasText: 'Completada' })).toBeVisible()
   })
 
-  test('en el histórico, la tarea sale como «Cancelada» el día en que se cancela; con «Deshacer», vuelve a «Qué toca»', async ({
+  test('en el histórico, la tarea sale como «Cancelada» el día en que se cancela; con «Reactivar» (US-63), vuelve a «Qué toca»', async ({
     page,
   }) => {
     await signIn(page, uniqueEmail())
@@ -71,8 +71,8 @@ test.describe('US-32 · Cancelar una tarea', () => {
 
     await page.getByRole('button', { name: 'Histórico' }).click()
     const cancelled = page.getByRole('region', { name: 'Hoy', exact: true }).getByRole('listitem').filter({ hasText: 'Cancelada' })
-    await expect(cancelled).toHaveText(/^Baño\s*Cancelada\s*Deshacer$/)
-    await cancelled.getByRole('button', { name: 'Deshacer la cancelación de Baño' }).click()
+    await expect(cancelled).toContainText('Baño')
+    await undoFromHistory(page, 'Baño', 'Reactivar')
     await expect(page.getByText('Cancelada')).toHaveCount(0)
 
     await page.getByRole('button', { name: 'Qué toca' }).click()
@@ -94,12 +94,12 @@ test.describe('US-32 · Cancelar una tarea', () => {
     await expect(task(page, 'Baño')).toBeVisible()
 
     await page.getByRole('button', { name: 'Histórico' }).click()
-    await page.getByRole('button', { name: 'Deshacer la cancelación de Baño' }).click()
+    await undoFromHistory(page, 'Baño', 'Reactivar')
     // El aviso, bajo el título del histórico, donde queda el foco.
     await expect(page.getByRole('alert')).toHaveText('Ya tienes una tarea con ese nombre.')
     await expect(page.getByRole('heading', { name: 'Histórico' })).toBeFocused()
     // La cancelación sigue ahí.
-    await expect(page.getByRole('button', { name: 'Deshacer la cancelación de Baño' })).toBeVisible()
+    await expect(historyMenu(page, 'Baño')).toBeVisible()
   })
 
   test('si falla el guardado, la app lo dice y la tarea sigue', async ({ page }) => {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ActionMenu } from '../../components/ActionMenu'
 import { LineIcon } from '../../components/LineIcon'
 import { ErrorMessage } from '../../components/ErrorMessage'
 import { describeHistoryDay, describeOutcome, describeWeekendDays } from '../../domain/history'
@@ -12,9 +13,11 @@ import { useHistory } from './use-history'
 
 // US-31 · «Histórico»: cómo acabó cada vuelta de las tareas, agrupado por día, de lo más
 // reciente a lo más antiguo, de 4 en 4 semanas («Ver más»). US-43 · La última vuelta
-// completada de cada tarea tiene «Deshacer». US-32 · El día en que se cancela una tarea sale
-// «Cancelada», con «Deshacer». Al deshacer, el histórico y «Qué toca» se ponen
-// al día (`onTasksChanged`). US-58 · Cada vuelta tiene su detalle, plegado.
+// completada de cada tarea se puede deshacer. US-32 · El día en que se cancela una tarea sale
+// «Cancelada», y se puede deshacer. US-63 · Las dos cosas, desde el menú de tres puntos de la
+// entrada: «No la hice» (hasta 7 días después de hacerla) y «Reactivar». Al deshacer, el
+// histórico y «Qué toca» se ponen al día (`onTasksChanged`). US-58 · Cada vuelta tiene su
+// detalle, plegado.
 export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }) {
   const { language, t } = useLanguage()
   const today = useToday()
@@ -83,41 +86,50 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                 {describeHistoryDay(day, openedOn, language)}
               </h3>
               <ul role="list" className="history-list">
-                {entries.map(({ task, outcome, detail, undo, restore }) => (
-                  <li key={`${task.id}-${outcome.status}`} className="card history-entry">
-                    <span className="history-task">{taskDisplayName(task, language)}</span>
-                    <span className={`history-status history-${outcome.status}`}>
-                      <LineIcon name={outcome.status === 'completed' ? 'check' : outcome.status === 'partial' ? 'partial' : 'cross'} />
-                      {describeOutcome(outcome, language)}
-                    </span>
-                    {(outcome.status === 'partial' || outcome.status === 'notCompleted') && (
-                      <span className="muted">{describeWeekendDays(outcome.weekend, language)}</span>
-                    )}
-                    {undo && (
-                      <button
-                        type="button"
-                        className="button-secondary history-undo"
-                        aria-label={t.history.undoLabel(taskDisplayName(task, language))}
-                        onClick={() => handleUndo(task.id, () => undoRound(task.id, undo.startsOn))}
-                        disabled={undoing !== null}
-                      >
-                        {undoing === task.id ? t.history.undoing : t.history.undo}
-                      </button>
-                    )}
-                    {restore && (
-                      <button
-                        type="button"
-                        className="button-secondary history-undo"
-                        aria-label={t.history.restoreLabel(taskDisplayName(task, language))}
-                        onClick={() => handleUndo(task.id, () => restoreTask(task.id))}
-                        disabled={undoing !== null}
-                      >
-                        {undoing === task.id ? t.history.undoing : t.history.undo}
-                      </button>
-                    )}
-                    {detail && <RoundDetailPanel detail={detail} taskName={taskDisplayName(task, language)} />}
-                  </li>
-                ))}
+                {entries.map(({ task, outcome, detail, undo, restore }) => {
+                  const name = taskDisplayName(task, language)
+                  return (
+                    <li key={`${task.id}-${outcome.status}`} className="card history-entry">
+                      <div className="history-entry-head">
+                        <span className="history-task">{name}</span>
+                        {/* US-63 · Lo que se puede deshacer, en su menú de tres puntos. */}
+                        {(undo || restore) && (
+                          <ActionMenu label={t.tasks.actions(name)} disabled={undoing !== null}>
+                            {undo && (
+                              <button
+                                type="button"
+                                aria-label={t.history.notDoneLabel(name)}
+                                onClick={() => handleUndo(task.id, () => undoRound(task.id, undo.startsOn))}
+                              >
+                                <LineIcon name="undo" />
+                                {t.history.notDone}
+                              </button>
+                            )}
+                            {restore && (
+                              <button
+                                type="button"
+                                aria-label={t.history.reactivateLabel(name)}
+                                onClick={() => handleUndo(task.id, () => restoreTask(task.id))}
+                              >
+                                <LineIcon name="undo" />
+                                {t.history.reactivate}
+                              </button>
+                            )}
+                          </ActionMenu>
+                        )}
+                      </div>
+                      <span className={`history-status history-${outcome.status}`}>
+                        <LineIcon name={outcome.status === 'completed' ? 'check' : outcome.status === 'partial' ? 'partial' : 'cross'} />
+                        {describeOutcome(outcome, language)}
+                      </span>
+                      {(outcome.status === 'partial' || outcome.status === 'notCompleted') && (
+                        <span className="muted">{describeWeekendDays(outcome.weekend, language)}</span>
+                      )}
+                      {undoing === task.id && <span className="muted history-undoing">{t.history.undoing}</span>}
+                      {detail && <RoundDetailPanel detail={detail} taskName={name} />}
+                    </li>
+                  )
+                })}
               </ul>
             </section>
           ))}

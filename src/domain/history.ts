@@ -5,6 +5,7 @@
 import { addDays, formatDayMonth, formatLongDate, formatShortDate } from './dates'
 import { pastWeekendRounds } from './frequency'
 import type { Language } from './language'
+import { blocksItsName, sameTaskName } from './new-task'
 import type { Frequency, LocalDate, Task } from './task'
 
 /** Una vuelta terminada (una fila de `task_rounds`). */
@@ -130,6 +131,12 @@ export type HistoryEntry = {
 /** Lo de un día: las completadas ese día y las de fin de semana cuyo plazo acabó ese día. */
 export type HistoryDay = { day: LocalDate; entries: HistoryEntry[] }
 
+/**
+ * US-63 · Hasta cuántos días después de hacerla se puede deshacer una vuelta completada («No
+ * la hice»): hecha el sábado 5, hasta el sábado 12, incluido. Como en `undo_round`.
+ */
+export const UNDO_DAYS = 7
+
 /** Cuántos días se ven cada vez: las últimas 4 semanas, y «Ver más» carga 4 más. */
 export const HISTORY_PAGE_DAYS = 28
 
@@ -191,7 +198,7 @@ export function historyDays(
     ...notCompletedRounds(tasks, periods, rounds, completed, withParts, range),
     ...cancelledTasks(tasks, range),
   ]
-  return groupByDay(found, tasks, new RoundDetails(parts, partHistory))
+  return groupByDay(found, tasks, new RoundDetails(parts, partHistory), today)
 }
 
 /**
@@ -411,16 +418,26 @@ class RoundDetails {
  * Agrupa las vueltas por día, de lo más reciente a lo más antiguo; dentro de cada día, por
  * estado y en el orden de las tareas. Solo de esas tareas: las que no se pasan no salen.
  */
-function groupByDay(found: FoundRound[], tasks: HistoryTask[], details: RoundDetails): HistoryDay[] {
+function groupByDay(
+  found: FoundRound[],
+  tasks: HistoryTask[],
+  details: RoundDetails,
+  today: LocalDate,
+): HistoryDay[] {
   const byId = new Map(tasks.map((task, position) => [task.id, { task, position }]))
   const items = found.flatMap((item) => {
     const { taskId, day, outcome, startsOn } = item
     const known = byId.get(taskId)
     if (!known) return []
     // US-43 · La última vuelta completada de la tarea se puede deshacer (si no está cancelada).
-    // US-32 · Su cancelación, también.
+    // US-63 · Solo hasta 7 días después de hacerla, y una puntual no si otra tarea de la lista
+    // tiene su nombre (no podría volver a la lista). US-32 · Su cancelación, siempre.
     const last =
-      outcome.status === 'completed' && known.task.lastCompletedOn === day && known.task.cancelledOn === null
+      outcome.status === 'completed' &&
+      known.task.lastCompletedOn === day &&
+      known.task.cancelledOn === null &&
+      day >= addDays(today, -UNDO_DAYS) &&
+      !(startsOn === null && known.task.frequency.kind === 'oneOff' && nameTaken(known.task, tasks))
     const detail = details.of(item)
     const entry: HistoryEntry = last
       ? { task: known.task, outcome, detail, undo: { startsOn: startsOn ?? null } }
@@ -442,6 +459,17 @@ function groupByDay(found: FoundRound[], tasks: HistoryTask[], details: RoundDet
     else days.push({ day: item.day, entries: [item.entry] })
   }
   return days
+}
+
+/**
+ * US-63 · Si otra tarea de «Qué toca» tiene el nombre de esta: sin las canceladas ni las
+ * puntuales ya hechas, que no salen en la lista (como en la base de datos).
+ */
+function nameTaken(task: HistoryTask, tasks: HistoryTask[]): boolean {
+  return tasks.some(
+    (other) =>
+      other.id !== task.id && other.cancelledOn === null && blocksItsName(other) && sameTaskName(other.name, task.name),
+  )
 }
 
 /** El título de un día: «Hoy», «Ayer» o «Sábado 21 de noviembre». */

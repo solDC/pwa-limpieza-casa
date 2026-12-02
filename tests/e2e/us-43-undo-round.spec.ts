@@ -1,12 +1,24 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, formatShortDate } from '../../src/domain/dates'
-import { newTaskForm, openTaskParts, signIn, signInInEnglish, task, taskInEnglish, todayInMadrid } from './helpers/app'
+import {
+  historyMenu,
+  newTaskForm,
+  openTaskParts,
+  signIn,
+  signInInEnglish,
+  task,
+  taskInEnglish,
+  todayInMadrid,
+  undoFromHistory,
+} from './helpers/app'
 import { addPastRound, makeIntervalWithPartDoneDaysAgo, setAllTasksCreatedOn } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-43 · Deshacer una tarea marcada como hecha (#62)
 //
 // Necesitan Supabase en local (npx supabase start): usan su buzón de pruebas.
+// Desde la US-63, se deshace con «No la hice», en el menú de tres puntos de la entrada, y solo
+// hasta 7 días después de hacerla: eso se prueba en tests/e2e/us-63-history-undo-menu.spec.ts.
 
 function historyEntry(page: Page, day: string, taskName: string) {
   return page.getByRole('region', { name: day, exact: true }).getByRole('listitem').filter({ hasText: taskName })
@@ -28,7 +40,7 @@ async function signInWithOldTasks(page: Page) {
 }
 
 test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
-  test('en el histórico, solo la última vuelta completada de cada tarea tiene «Deshacer»', async ({ page }) => {
+  test('en el histórico, solo la última vuelta completada de cada tarea se puede deshacer', async ({ page }) => {
     const email = await signInWithOldTasks(page)
     // Baño (cada 3 días), hecho hace 10 días y hoy.
     const tenDaysAgo = addDays(todayInMadrid(), -10)
@@ -40,10 +52,9 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     await openHistory(page)
     const today = historyEntry(page, 'Hoy', 'Baño')
     await expect(today).toContainText('Completada')
-    await expect(today.getByRole('button', { name: 'Deshacer Baño' })).toHaveText('Deshacer')
-    const before = page.getByRole('listitem').filter({ hasText: 'Baño' }).filter({ hasNotText: 'Deshacer' })
-    await expect(before).toHaveCount(1)
-    await expect(page.getByRole('button', { name: 'Deshacer Baño' })).toHaveCount(1)
+    // Solo la de hoy tiene su menú, con «No la hice» (US-63).
+    await expect(today.getByRole('button', { name: 'Acciones de Baño' })).toBeVisible()
+    await expect(historyMenu(page, 'Baño')).toHaveCount(1)
   })
 
   test('al deshacer, la vuelta sale del histórico y en «Qué toca» la tarea vuelve a como estaba', async ({ page }) => {
@@ -57,7 +68,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     await expect(task(page, 'Baño')).toContainText(`Toca: ${formatShortDate(addDays(todayInMadrid(), 3), 'es')}`)
 
     await openHistory(page)
-    await page.getByRole('button', { name: 'Deshacer Baño' }).click()
+    await undoFromHistory(page, 'Baño', 'No la hice')
     await expect(historyEntry(page, 'Hoy', 'Baño')).toHaveCount(0)
 
     await page.getByRole('button', { name: 'Qué toca' }).click()
@@ -72,7 +83,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
 
     await openHistory(page)
-    await page.getByRole('button', { name: 'Deshacer Cepillar suelo' }).click()
+    await undoFromHistory(page, 'Cepillar suelo', 'No la hice')
     await expect(historyEntry(page, 'Hoy', 'Cepillar suelo')).toHaveCount(0)
     await page.getByRole('button', { name: 'Qué toca' }).click()
     await expect(task(page, 'Cepillar suelo')).toContainText('Sin fecha')
@@ -86,7 +97,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     await expect(surfaces).not.toContainText('Llevas')
 
     await openHistory(page)
-    await page.getByRole('button', { name: 'Deshacer Superficies' }).click()
+    await undoFromHistory(page, 'Superficies', 'No la hice')
     await expect(historyEntry(page, 'Hoy', 'Superficies')).toHaveCount(0)
     await page.getByRole('button', { name: 'Qué toca' }).click()
     await expect(surfaces).toContainText('Llevas 0 %')
@@ -106,7 +117,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     await expect(surfaces).toContainText(`Toca: ${formatShortDate(addDays(todayInMadrid(), 7), 'es')}`)
 
     await openHistory(page)
-    await page.getByRole('button', { name: 'Deshacer Superficies' }).click()
+    await undoFromHistory(page, 'Superficies', 'No la hice')
     await expect(historyEntry(page, 'Hoy', 'Superficies')).toHaveCount(0)
     await page.getByRole('button', { name: 'Qué toca' }).click()
     await expect(surfaces).toContainText('Llevas 50 %')
@@ -115,7 +126,9 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     await expect(surfaces.getByRole('button', { name: 'Marcar Salón como hecha' })).toBeVisible()
   })
 
-  test('una puntual no vuelve si ya hay otra tarea con su nombre: lo dice', async ({ page }) => {
+  test('una puntual no se puede deshacer si ya hay otra tarea con su nombre (US-63: no tiene «No la hice»)', async ({
+    page,
+  }) => {
     await signIn(page, uniqueEmail())
     await task(page, 'Cepillar suelo').getByRole('button', { name: 'Marcar como hecha' }).click()
     await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
@@ -127,9 +140,8 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     await expect(task(page, 'Cepillar suelo')).toBeVisible()
 
     await openHistory(page)
-    await page.getByRole('button', { name: 'Deshacer Cepillar suelo' }).click()
-    await expect(page.getByRole('alert')).toHaveText('Ya tienes una tarea con ese nombre.')
-    await expect(page.getByRole('heading', { name: 'Histórico' })).toBeFocused()
+    await expect(historyEntry(page, 'Hoy', 'Cepillar suelo')).toContainText('Completada')
+    await expect(historyMenu(page, 'Cepillar suelo')).toHaveCount(0)
   })
 
   test('si falla el guardado, la app lo dice y la vuelta sigue completada', async ({ page }) => {
@@ -139,7 +151,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     await page.route('**/rest/v1/rpc/undo_round*', (route) => route.abort('internetdisconnected'))
 
     await openHistory(page)
-    await page.getByRole('button', { name: 'Deshacer Baño' }).click()
+    await undoFromHistory(page, 'Baño', 'No la hice')
     // El aviso, bajo el título del histórico, donde queda el foco.
     await expect(page.getByRole('alert')).toHaveText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
     await expect(page.getByRole('heading', { name: 'Histórico' })).toBeFocused()
@@ -149,12 +161,13 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
   test.describe('en inglés', () => {
     test.use({ locale: 'en-US' })
 
-    test('el botón sale en inglés', async ({ page }) => {
+    test('«No la hice» sale en inglés: «Not done»', async ({ page }) => {
       await signInInEnglish(page, uniqueEmail())
       await taskInEnglish(page, 'Bathroom').getByRole('button', { name: 'Mark as done' }).click()
       await expect(taskInEnglish(page, 'Bathroom')).toContainText('Due:')
       await page.getByRole('button', { name: 'History' }).click()
-      await expect(page.getByRole('button', { name: 'Undo Bathroom' })).toHaveText('Undo')
+      await historyMenu(page, 'Bathroom').click()
+      await expect(page.getByRole('button', { name: 'Not done: Bathroom' })).toHaveText('Not done')
     })
   })
 })

@@ -7,6 +7,12 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 ## [Unreleased]
 
 ### Added
+- **US-63 · «No la hice» y «Reactivar» en el menú del histórico, con plazo** (#126). El botón «Deshacer» de las tarjetas del histórico pasa a un menú de tres puntos, como el de «Qué toca», con una opción con icono: «No la hice» en la última vuelta completada de una tarea y «Reactivar» en una cancelación. Lo que no se puede deshacer no tiene menú. Así el histórico queda más limpio y dice qué deshace cada opción.
+  - Una vuelta completada solo se puede deshacer hasta 7 días después de hacerla (hecha el sábado 5, hasta el sábado 12), con cualquier frecuencia: un error al marcar se nota pronto, y antes salían «Deshacer» de vueltas muy antiguas.
+  - Una puntual no tiene «No la hice» si ya hay otra tarea en la lista con su nombre: al repetir una puntual con el mismo nombre salían varios «Deshacer» que siempre fallaban.
+  - Las cancelaciones se pueden reactivar siempre, sin plazo, como antes.
+  - Se deshace al pulsar, sin confirmación. Si ya no se puede (pasó el plazo con el histórico abierto, o cambió en otro dispositivo), la app lo dice y el histórico se pone al día.
+  - **En la base de datos** (migración nueva, `…_undo_round_within_a_week.sql`): `undo_round` rechaza una vuelta hecha hace más de 7 días. Mismos argumentos y permisos.
 - **US-58 · Detalle de cada vuelta en el histórico** (#115). Cada vuelta del histórico se despliega con el mismo botón que las partes de «Qué toca»: si la tarea tiene partes, la barra con lo que se llevó y su %; si no, solo la flecha. Dentro sale para cuándo era (su finde, su fecha o «Sin fecha»), el día en que se hizo, si se completó, y cada parte con su peso y si se hizo («Hecha» o «Sin hacer»). Así se sabe qué se hizo de verdad en cada vuelta, no solo cómo acabó.
   - Las partes salen como eran el día en que acabó la vuelta, con el nombre y el peso de ese día: renombrar una parte, cambiar los pesos o añadir y quitar partes después no cambia las vueltas pasadas. Un cambio hecho dentro de la vuelta sí cuenta, como se veía en la lista. Lo que se cambió antes de esta versión no se guardó: esas vueltas salen con los nombres y pesos de ahora.
   - El % de una parcial pasa a la barra: el estado dice «Parcial», no «Parcial (60 %)».

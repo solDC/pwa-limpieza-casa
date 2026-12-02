@@ -138,7 +138,7 @@ where t.household_id = m.household_id and m.user_id = u.id
 
 ## Recuperar una tarea cancelada
 
-La app deja deshacer la cancelación desde el histórico, en «Cancelada» (US-32). Esta consulta hace lo mismo sin buscarla allí, para repetir la prueba de cancelarla. A diferencia de la app, **no comprueba el nombre**: si ya hay otra tarea con ese nombre en la lista (por ejemplo, una creada después de cancelarla), renómbrala antes, o quedarán dos con el mismo. Si hay varias canceladas con ese nombre, las recupera todas.
+La app deja deshacer la cancelación desde el histórico, con «Reactivar» en el menú de tres puntos de «Cancelada» (US-32 y US-63). Esta consulta hace lo mismo sin buscarla allí, para repetir la prueba de cancelarla. A diferencia de la app, **no comprueba el nombre**: si ya hay otra tarea con ese nombre en la lista (por ejemplo, una creada después de cancelarla), renómbrala antes, o quedarán dos con el mismo. Si hay varias canceladas con ese nombre, las recupera todas.
 
 ```sql
 update public.tasks t set cancelled_on = null
