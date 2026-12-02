@@ -96,7 +96,8 @@ export type RoundOutcome =
 
 /**
  * Una tarea del histórico, también las canceladas (US-32): sus vueltas, hasta que se cancelaron.
- * `lastCompletedOn`: su última vuelta, la que se puede deshacer (US-43).
+ * `lastCompletedOn`: su última vuelta, la que se puede deshacer (US-43), si es de hace `UNDO_DAYS`
+ * días o menos (US-63).
  */
 export type HistoryTask = Pick<
   Task,
@@ -115,9 +116,10 @@ export type FrequencyPeriod = {
 }
 
 /**
- * Una vuelta del histórico. `undo`: si es la última vuelta completada de su tarea, se puede
- * deshacer (US-43), con la vuelta (cuándo empezaba; `null` en una puntual). `restore`: es la
- * cancelación de la tarea, que se puede deshacer (US-32).
+ * Una vuelta del histórico. `undo`: si es la última vuelta completada de su tarea, de hace
+ * `UNDO_DAYS` días o menos y, en una puntual, con su nombre libre, se puede deshacer («No la
+ * hice», US-43 y US-63), con la vuelta (cuándo empezaba; `null` en una puntual). `restore`: es
+ * la cancelación de la tarea, que se puede deshacer siempre («Reactivar», US-32 y US-63).
  */
 export type HistoryEntry = {
   task: HistoryTask
