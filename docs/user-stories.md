@@ -458,6 +458,8 @@ para darme cuenta de que algo no se ha guardado.
 
 *Depende de la US-30 y de la US-39. Solo para errores: cuando se guarda bien, ya cambia la tarea en la lista.*
 
+*Para revisar con esta historia: en el histórico, mientras se deshace algo con «No la hice» o «Reactivar» (US-63), la tarjeta dice «Deshaciendo…», y a Sol no le convence; habría que pensar cómo se cuenta mientras se guarda, junto con los avisos.*
+
 *El aviso de versión nueva de la app (#76) ya es una ventana en el centro de la pantalla, con el fondo oscurecido. En esta historia se convierte en un componente común (`src/components/`), que reutilizan los avisos de error con lo que piden los criterios de arriba.*
 
 ### US-49 · Saltarse una vuelta · [#72](https://github.com/solDC/pwa-limpieza-casa/issues/72)
