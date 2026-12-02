@@ -317,7 +317,8 @@ body:has(.update-dialog[open]) {
 .history-entry {
   flex-direction: row;
   flex-wrap: wrap;
-  align-items: baseline;
+  /* El estado (con su icono) y su finde, centrados en la misma línea. */
+  align-items: center;
   gap: 0.25rem 0.75rem;
   padding: 0.75rem 1rem;
 }
@@ -330,6 +331,11 @@ body:has(.update-dialog[open]) {
 .history-status {
   font-size: 0.875rem;
   font-weight: 600;
+}
+
+/* El finde de una vuelta, del mismo tamaño que su estado, para leerse como una sola línea. */
+.history-weekend {
+  font-size: 0.875rem;
 }
 
 .history-completed {
@@ -650,6 +656,13 @@ body:has(.update-dialog[open]) {
   color: var(--color-accent);
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* El % siempre con el ancho de «100 %», alineado a la derecha: así todas las barras acaben en el
+   mismo sitio, también de una tarjeta a otra. */
+.progress-toggle .progress {
+  min-width: 3.4em;
+  text-align: right;
 }
 
 .progress-toggle[aria-expanded='true'] .line-icon {

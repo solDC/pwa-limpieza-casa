@@ -24,6 +24,7 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
   - **En la base de datos** (migración nueva, `…_complete_task_on.sql`): la función `complete_task_on`, que apunta la vuelta (y las partes que faltan) el día elegido después de comprobar el hogar, la tarea y el día. La app sigue sin poder escribir el día directamente.
 
 ### Fixed
+- **Las tarjetas del histórico, alineadas.** El estado («Parcial», «No completada») y su finde salían a distinta altura, y las barras de lo que se llevaba no acababan en el mismo sitio de una tarjeta a otra (el % ocupaba más o menos según el número). Ahora el estado y el finde van centrados y con el mismo tamaño, y el % tiene siempre el ancho de «100 %», también en las partes de «Qué toca».
 - **Arreglos de la revisión del código** (todo el proyecto, después de la versión 1.0.0):
   - Una tarea de cada N días hecha antes de tiempo y cambiada de frecuencia ese día o el siguiente se quedaba sin poder marcarse nunca: su vuelta nueva empezaba el mismo día que la ya guardada. Ahora empieza, como pronto, el día siguiente. Por lo mismo, si se pasa a fin de semana con partes a medias, no pasan a este finde cuando ya hay una vuelta guardada de un finde posterior.
   - A una tarea hecha con otra frecuencia y pasada a puntual no se le podía cambiar ni quitar la fecha (decía que ya estaba hecha). Ahora solo cuenta como hecha si se hizo como puntual, como en el resto de la app.

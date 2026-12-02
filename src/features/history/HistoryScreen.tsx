@@ -168,7 +168,7 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                         {describeOutcome(outcome, language)}
                       </span>
                       {(outcome.status === 'partial' || outcome.status === 'notCompleted') && (
-                        <span className="muted">{describeWeekendDays(outcome.weekend, language)}</span>
+                        <span className="muted history-weekend">{describeWeekendDays(outcome.weekend, language)}</span>
                       )}
                       {undoing === task.id && (
                         <span className="muted history-undoing" role="status">
