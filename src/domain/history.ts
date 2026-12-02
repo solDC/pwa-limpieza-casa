@@ -139,6 +139,15 @@ export type HistoryDay = { day: LocalDate; entries: HistoryEntry[] }
  */
 export const UNDO_DAYS = 7
 
+/**
+ * US-63 · Si una vuelta hecha el día `doneOn` aún se puede deshacer hoy: hasta `UNDO_DAYS` días
+ * después, ese día incluido. La pantalla lo vuelve a mirar con el día de hoy al día, por si
+ * pasa la medianoche con el histórico abierto.
+ */
+export function withinUndoDays(doneOn: LocalDate, today: LocalDate): boolean {
+  return doneOn >= addDays(today, -UNDO_DAYS)
+}
+
 /** Cuántos días se ven cada vez: las últimas 4 semanas, y «Ver más» carga 4 más. */
 export const HISTORY_PAGE_DAYS = 28
 
@@ -438,7 +447,7 @@ function groupByDay(
       outcome.status === 'completed' &&
       known.task.lastCompletedOn === day &&
       known.task.cancelledOn === null &&
-      day >= addDays(today, -UNDO_DAYS) &&
+      withinUndoDays(day, today) &&
       !(startsOn === null && known.task.frequency.kind === 'oneOff' && nameTaken(known.task, tasks))
     const detail = details.of(item)
     const entry: HistoryEntry = last

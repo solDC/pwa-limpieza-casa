@@ -11,6 +11,7 @@ import {
   type HistoryPart,
   type HistoryTask,
   type PartPeriod,
+  withinUndoDays,
 } from '../../../src/domain/history'
 
 // US-31 · Histórico de cada vuelta (#40).
@@ -295,6 +296,16 @@ describe('US-63 · qué se puede deshacer', () => {
     const sameName: HistoryTask = { ...weekly, id: 'same-name', name: 'Cristales' }
     const round = { taskId: 'interval', startsOn: '2026-11-17', dueBy: null, dueOn: '2026-11-17', completedOn: '2026-11-20' }
     expect(undoOf(days([done, sameName], [round]), '2026-11-20')).toEqual([{ startsOn: '2026-11-17' }])
+  })
+
+  it('el plazo de 7 días, también entre meses y en un año bisiesto', () => {
+    expect(withinUndoDays('2026-11-26', '2026-12-03')).toBe(true)
+    expect(withinUndoDays('2026-11-25', '2026-12-03')).toBe(false)
+    // 2028 es bisiesto: del 23 de febrero al 1 de marzo, 7 días.
+    expect(withinUndoDays('2028-02-23', '2028-03-01')).toBe(true)
+    expect(withinUndoDays('2028-02-22', '2028-03-01')).toBe(false)
+    expect(withinUndoDays('2026-12-31', '2027-01-07')).toBe(true)
+    expect(withinUndoDays('2026-12-30', '2027-01-07')).toBe(false)
   })
 
   it('la cancelación de una tarea se puede deshacer siempre, sin plazo', () => {

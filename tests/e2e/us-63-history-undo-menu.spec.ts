@@ -70,9 +70,9 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
     await page.keyboard.press('Escape')
 
     // Lo que no se puede deshacer (una vuelta no completada) no tiene menú.
-    const lastFriday = page.getByRole('listitem').filter({ hasText: 'No completada' }).first()
-    await expect(lastFriday).toBeVisible()
-    await expect(lastFriday.getByRole('button', { name: /^Acciones de/ })).toHaveCount(0)
+    const notCompleted = page.getByRole('listitem').filter({ hasText: 'No completada' }).first()
+    await expect(notCompleted).toBeVisible()
+    await expect(notCompleted.getByRole('button', { name: /^Acciones de/ })).toHaveCount(0)
 
     // Al pulsar, se deshace sin confirmación.
     await undoFromHistory(page, 'Baño', 'No la hice')
@@ -152,17 +152,37 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
     await expect(historyEntry(page, todayInMadrid(), 'Baño')).toHaveCount(0)
   })
 
+  test('si pasa el plazo con el histórico abierto, «No la hice» desaparece', async ({ page }) => {
+    // El reloj del navegador, controlado desde el principio, para pasar al día siguiente con la
+    // pantalla abierta (la base de datos sigue con el día de verdad).
+    await page.clock.install()
+    const email = await signInWithOldTasks(page)
+    const sevenDaysAgo = addDays(todayInMadrid(), -7)
+    await addPastRound(email, 'Baño', { startsOn: sevenDaysAgo, dueBy: null, completedOn: sevenDaysAgo })
+    await openHistory(page)
+    await expect(historyMenu(page, 'Baño')).toBeVisible()
+
+    await page.clock.fastForward('24:00:00')
+    await expect(historyMenu(page, 'Baño')).toHaveCount(0)
+  })
+
   test.describe('en inglés', () => {
     test.use({ locale: 'en-US' })
 
     test('«Not done» y «Reactivate»', async ({ page }) => {
-      await signInInEnglish(page, uniqueEmail())
+      const email = uniqueEmail()
+      await signInInEnglish(page, email)
       await taskInEnglish(page, 'Bathroom').getByRole('button', { name: 'Mark as done' }).click()
       await expect(taskInEnglish(page, 'Bathroom')).toContainText('Due:')
+      await cancelTask(email, 'Cristales y espejos')
+      await page.reload()
       await page.getByRole('button', { name: 'History' }).click()
       await historyMenu(page, 'Bathroom').click()
       await expect(page.getByRole('button', { name: 'Not done: Bathroom' })).toHaveText('Not done')
       await expect(page.getByRole('button', { name: 'Reactivate: Bathroom' })).toHaveCount(0)
+      await page.keyboard.press('Escape')
+      await historyMenu(page, 'Windows and mirrors').click()
+      await expect(page.getByRole('button', { name: 'Reactivate: Windows and mirrors' })).toHaveText('Reactivate')
     })
   })
 })

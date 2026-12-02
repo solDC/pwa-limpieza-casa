@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ActionMenu } from '../../components/ActionMenu'
 import { LineIcon } from '../../components/LineIcon'
 import { ErrorMessage } from '../../components/ErrorMessage'
-import { describeHistoryDay, describeOutcome, describeWeekendDays } from '../../domain/history'
+import { describeHistoryDay, describeOutcome, describeWeekendDays, withinUndoDays } from '../../domain/history'
 import { errorCode, type ErrorCode } from '../../domain/errors'
 import { taskDisplayName } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
@@ -86,8 +86,11 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                 {describeHistoryDay(day, openedOn, language)}
               </h3>
               <ul role="list" className="history-list">
-                {entries.map(({ task, outcome, detail, undo, restore }) => {
+                {entries.map(({ task, outcome, detail, undo: undoable, restore }) => {
                   const name = taskDisplayName(task, language)
+                  // US-63 · Con el día de hoy al día: si pasa el plazo con el histórico abierto,
+                  // «No la hice» desaparece.
+                  const undo = undoable && withinUndoDays(day, today) ? undoable : undefined
                   return (
                     <li key={`${task.id}-${outcome.status}`} className="card history-entry">
                       <div className="history-entry-head">
@@ -125,7 +128,11 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                       {(outcome.status === 'partial' || outcome.status === 'notCompleted') && (
                         <span className="muted">{describeWeekendDays(outcome.weekend, language)}</span>
                       )}
-                      {undoing === task.id && <span className="muted history-undoing">{t.history.undoing}</span>}
+                      {undoing === task.id && (
+                        <span className="muted history-undoing" role="status">
+                          {t.history.undoing}
+                        </span>
+                      )}
                       {detail && <RoundDetailPanel detail={detail} taskName={name} />}
                     </li>
                   )
