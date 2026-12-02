@@ -727,6 +727,15 @@ body:has(.update-dialog[open]) {
   margin: -0.6rem -0.6rem -0.6rem 0;
 }
 
+.history-entry-error {
+  flex: 1 1 100%;
+}
+
+.history-entry-error .error {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+}
+
 .history-undoing {
   font-size: 0.875rem;
 }

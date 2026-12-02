@@ -62,6 +62,8 @@ const es = {
     notDoneLabel: (name: string) => `No la hice: ${name}`,
     reactivate: 'Reactivar',
     reactivateLabel: (name: string) => `Reactivar: ${name}`,
+    reactivateNameTaken: (name: string) =>
+      `Ya hay otra tarea llamada «${name}» en Qué toca. Cámbiale el nombre para reactivar esta.`,
     undoing: 'Deshaciendo…',
     // US-58 · El detalle de cada vuelta.
     detailLabel: (name: string) => `Detalle de ${name}`,
@@ -250,6 +252,8 @@ const en: Messages = {
     notDoneLabel: (name: string) => `Not done: ${name}`,
     reactivate: 'Reactivate',
     reactivateLabel: (name: string) => `Reactivate: ${name}`,
+    reactivateNameTaken: (name: string) =>
+      `There is already a task called “${name}” in What’s due. Rename it to reactivate this one.`,
     undoing: 'Undoing…',
     detailLabel: (name: string) => `Details of ${name}`,
     dueFor: 'Due',

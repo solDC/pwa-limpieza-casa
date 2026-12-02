@@ -95,11 +95,13 @@ test.describe('US-32 · Cancelar una tarea', () => {
 
     await page.getByRole('button', { name: 'Histórico' }).click()
     await undoFromHistory(page, 'Baño', 'Reactivar')
-    // El aviso, bajo el título del histórico, donde queda el foco.
-    await expect(page.getByRole('alert')).toHaveText('Ya tienes una tarea con ese nombre.')
-    await expect(page.getByRole('heading', { name: 'Histórico' })).toBeFocused()
-    // La cancelación sigue ahí.
-    await expect(historyMenu(page, 'Baño')).toBeVisible()
+    // US-63 · El aviso, en la tarjeta de la cancelación, que sigue ahí; el foco, en sus tres puntos.
+    const cancelled = page.getByRole('listitem').filter({ hasText: 'Cancelada' })
+    await expect(cancelled.getByRole('alert')).toHaveText(
+      'Ya hay otra tarea llamada «Baño» en Qué toca. Cámbiale el nombre para reactivar esta.',
+    )
+    await expect(page.getByRole('alert')).toHaveCount(1)
+    await expect(historyMenu(page, 'Baño')).toBeFocused()
   })
 
   test('si falla el guardado, la app lo dice y la tarea sigue', async ({ page }) => {

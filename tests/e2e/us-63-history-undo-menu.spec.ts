@@ -147,6 +147,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
 
     await deleteRounds(email, 'Baño')
     await undoFromHistory(page, 'Baño', 'No la hice')
+    // La entrada ya no está: el aviso, bajo el título, donde queda el foco.
     await expect(page.getByRole('alert')).toContainText('ha cambiado')
     await expect(page.getByRole('heading', { name: 'Histórico' })).toBeFocused()
     await expect(historyEntry(page, todayInMadrid(), 'Baño')).toHaveCount(0)

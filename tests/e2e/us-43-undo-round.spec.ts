@@ -152,10 +152,12 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
 
     await openHistory(page)
     await undoFromHistory(page, 'Baño', 'No la hice')
-    // El aviso, bajo el título del histórico, donde queda el foco.
-    await expect(page.getByRole('alert')).toHaveText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
-    await expect(page.getByRole('heading', { name: 'Histórico' })).toBeFocused()
-    await expect(historyEntry(page, 'Hoy', 'Baño')).toContainText('Completada')
+    // US-63 · El aviso, en la tarjeta, que sigue completada; el foco, en sus tres puntos.
+    const entry = historyEntry(page, 'Hoy', 'Baño')
+    await expect(entry).toContainText('Completada')
+    await expect(entry.getByRole('alert')).toHaveText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
+    await expect(page.getByRole('alert')).toHaveCount(1)
+    await expect(historyMenu(page, 'Baño')).toBeFocused()
   })
 
   test.describe('en inglés', () => {
