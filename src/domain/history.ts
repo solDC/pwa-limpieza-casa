@@ -129,7 +129,10 @@ export type FrequencyPeriod = {
 export type HistoryEntry = {
   task: HistoryTask
   outcome: RoundOutcome
-  /** US-58 · El detalle de la vuelta (no en la cancelación de la tarea). */
+  /**
+   * US-58 · El detalle de la vuelta. En la cancelación de una tarea (US-40), el de la vuelta
+   * que se cerró al cancelarla, si la hay.
+   */
   detail?: RoundDetail
   undo?: { startsOn: LocalDate | null }
   restore?: true
@@ -187,10 +190,13 @@ const STATUS_ORDER: Record<RoundOutcome['status'], number> = {
  * - **Parciales:** cada vuelta de fin de semana con alguna parte hecha que no se terminó, el
  *   día en que acabó su plazo (el viernes), con la suma de los pesos de sus partes hechas al
  *   acabar la vuelta, como se veía en la lista: sin las que se quitaron en esa misma vuelta.
+ *   Salvo la que se cerró al cancelar la tarea (US-40), que va en su «Cancelada».
  * - **No completadas:** cada vuelta de fin de semana sin nada hecho, el día en que acabó su
  *   plazo, según el calendario de la tarea: el que tiene ahora y, si se le ha cambiado la
  *   frecuencia (US-53), el de cada una de antes (`periods`), en los días en que valió. Una
  *   vuelta que se hizo dentro de ese finde, aunque fuera con otra frecuencia, no sale.
+ * - **Canceladas** (US-32): el día en que se canceló la tarea, con su vuelta en curso ese día
+ *   (US-40, `closedRounds()`), si había empezado o tenía partes hechas.
  * Las vueltas de fin de semana salen cuando su plazo ya ha pasado (antes de `today`), como en
  * la lista: hasta entonces, siguen ahí. `rounds` y `parts` tienen que incluir las de las vueltas
  * cuyo plazo acaba entre `from` y `to` (las de la semana anterior a `from`, en adelante).
@@ -401,7 +407,7 @@ function closedRounds(tasks: HistoryTask[]): Map<string, ClosedRound> {
 
 /**
  * US-58 · El detalle de cada vuelta. La vuelta acaba (el día E) el día en que se terminó o, si
- * no se terminó, el último día de su plazo; sus partes son las que tenía la tarea ese día (las
+ * no se terminó, el último día de su plazo (en la cancelación, US-40, el día en que se canceló); sus partes son las que tenía la tarea ese día (las
  * añadidas hasta E y no quitadas hasta E, como el % de las parciales), con el nombre y el peso
  * de ese día. Las hechas, con el peso guardado al hacerlas (que la base de datos pone al día si
  * se cambian los pesos en esa vuelta, US-31), también si se añadieron después de E (una vuelta
