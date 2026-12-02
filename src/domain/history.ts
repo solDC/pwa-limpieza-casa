@@ -391,9 +391,11 @@ function closedRounds(tasks: HistoryTask[]): Map<string, ClosedRound> {
         .filter((completion) => completion.startsOn === round.startsOn)
         .map((completion) => completion.partId),
     )
-    const started = round.startsOn === null || round.startsOn <= task.cancelledOn
-    if (!started && done.size === 0) continue
+    // Si ya tocaba ese día: según el día en que tocaba (el elegido en las de cada N días, US-41
+    // y US-50, o la fecha de una puntual, US-38); una puntual sin fecha está siempre por hacer.
     const dueOn = dueDate(task.frequency, round)
+    const started = dueOn === null || dueOn <= task.cancelledOn
+    if (!started && done.size === 0) continue
     const due: RoundDue =
       isWeekend(task.frequency) && round.startsOn !== null
         ? { kind: 'weekend', saturday: round.startsOn }
@@ -407,7 +409,8 @@ function closedRounds(tasks: HistoryTask[]): Map<string, ClosedRound> {
 
 /**
  * US-58 · El detalle de cada vuelta. La vuelta acaba (el día E) el día en que se terminó o, si
- * no se terminó, el último día de su plazo (en la cancelación, US-40, el día en que se canceló); sus partes son las que tenía la tarea ese día (las
+ * no se terminó, el último día de su plazo (en la cancelación, US-40, el día en que se
+ * canceló); sus partes son las que tenía la tarea ese día (las
  * añadidas hasta E y no quitadas hasta E, como el % de las parciales), con el nombre y el peso
  * de ese día. Las hechas, con el peso guardado al hacerlas (que la base de datos pone al día si
  * se cambian los pesos en esa vuelta, US-31), también si se añadieron después de E (una vuelta

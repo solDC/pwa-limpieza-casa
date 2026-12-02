@@ -469,24 +469,37 @@ describe('US-40 · la vuelta en curso de una tarea cancelada', () => {
     ])
   })
 
-  it('de cada N días con el día elegido para la próxima vez (US-41): para cuándo era, ese día', () => {
-    const cancelled: HistoryTask = {
+  it('de cada N días con el día elegido para la próxima vez (US-41): empieza a contar desde ese día', () => {
+    // Tocaba el jueves 19, adelantada al miércoles 18: cancelada el 18, ya tocaba.
+    const advanced: HistoryTask = {
       ...interval,
-      frequency: { kind: 'interval', days: 3, nextDueOn: '2026-11-21' },
+      frequency: { kind: 'interval', days: 3, nextDueOn: '2026-11-18' },
       lastCompletedOn: '2026-11-16',
-      cancelledOn: '2026-11-20',
+      cancelledOn: '2026-11-18',
       partCompletions: [],
     }
-    expect(cancelledDetail([cancelled])[0]?.detail?.due).toEqual({ kind: 'date', day: '2026-11-21' })
+    expect(cancelledDetail([advanced])[0]?.detail?.due).toEqual({ kind: 'date', day: '2026-11-18' })
+    // Aplazada al sábado 21: cancelada el viernes 20, sin nada hecho, aún no tocaba.
+    const postponed: HistoryTask = {
+      ...advanced,
+      frequency: { kind: 'interval', days: 3, nextDueOn: '2026-11-21' },
+      cancelledOn: '2026-11-20',
+    }
+    expect(cancelledDetail([postponed])).toEqual([{ day: '2026-11-20', detail: undefined }])
   })
 
-  it('una puntual sin partes: con su fecha, o «sin fecha», y sin partes', () => {
-    const dated: HistoryTask = { ...oneOff, frequency: { kind: 'oneOff', dueOn: '2026-11-25' }, cancelledOn: '2026-11-22', partCompletions: [] }
+  it('una puntual sin partes: con su fecha, o «sin fecha» (siempre por hacer), y sin partes', () => {
+    const dated: HistoryTask = { ...oneOff, frequency: { kind: 'oneOff', dueOn: '2026-11-20' }, cancelledOn: '2026-11-22', partCompletions: [] }
     expect(cancelledDetail([dated])).toEqual([
-      { day: '2026-11-22', detail: { due: { kind: 'date', day: '2026-11-25' }, doneOn: null, percent: 0, parts: [] } },
+      { day: '2026-11-22', detail: { due: { kind: 'date', day: '2026-11-20' }, doneOn: null, percent: 0, parts: [] } },
     ])
     const undated: HistoryTask = { ...oneOff, cancelledOn: '2026-11-22', partCompletions: [] }
     expect(cancelledDetail([undated])[0]?.detail?.due).toEqual({ kind: 'none' })
+  })
+
+  it('una puntual con fecha futura y nada hecho: aún no tocaba, «Cancelada» sin detalle', () => {
+    const future: HistoryTask = { ...oneOff, frequency: { kind: 'oneOff', dueOn: '2026-11-25' }, cancelledOn: '2026-11-22', partCompletions: [] }
+    expect(cancelledDetail([future])).toEqual([{ day: '2026-11-22', detail: undefined }])
   })
 
   it('si la vuelta en curso aún no había empezado y no tenía nada hecho, «Cancelada» va sin detalle', () => {
