@@ -53,8 +53,9 @@ export function useHistory(today: LocalDate) {
   // que llega de una carga o de un «Ver más» anteriores se descarta, aunque llegue tarde.
   const generation = useRef(0)
 
-  // Carga las últimas 4 semanas. Se cumple cuando ha llegado (o ha fallado).
-  async function load(): Promise<void> {
+  // Carga las últimas 4 semanas. Se cumple cuando ha llegado (o ha fallado). Con `keepOnError`
+  // (al volver a la app, US-55), si falla se queda lo que había, sin aviso.
+  async function load({ keepOnError = false }: { keepOnError?: boolean } = {}): Promise<void> {
     const current = ++generation.current
     const isCurrent = () => mounted.current && current === generation.current
     const { from, to } = historyPage(openedOn, 0)
@@ -79,7 +80,9 @@ export function useHistory(today: LocalDate) {
         moreError: null,
       })
     } catch (error) {
-      if (isCurrent()) setState({ status: 'error', error: errorCode(error, 'historyLoad') })
+      if (isCurrent() && !(keepOnError && state.status === 'loaded')) {
+        setState({ status: 'error', error: errorCode(error, 'historyLoad') })
+      }
     }
   }
 
@@ -91,6 +94,16 @@ export function useHistory(today: LocalDate) {
     }
     // Solo al abrirlo (load usa openedOn, que no cambia).
   }, [openedOn])
+
+  // US-55 · Al volver a la app, se pone al día en silencio (desde las últimas 4 semanas), por si
+  // algo ha cambiado en otro dispositivo.
+  useEffect(() => {
+    function onReturn() {
+      if (document.visibilityState === 'visible') load({ keepOnError: true })
+    }
+    document.addEventListener('visibilitychange', onReturn)
+    return () => document.removeEventListener('visibilitychange', onReturn)
+  })
 
   function loadMore() {
     if (state.status !== 'loaded' || state.loadingMore) return
@@ -127,5 +140,5 @@ export function useHistory(today: LocalDate) {
   }
 
   // `reload`: al deshacer algo (US-32 y US-43), se vuelve a cargar desde las últimas 4 semanas.
-  return { state, openedOn, loadMore, reload: load }
+  return { state, openedOn, loadMore, reload: () => load() }
 }

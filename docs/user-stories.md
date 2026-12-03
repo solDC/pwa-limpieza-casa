@@ -80,7 +80,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | ID | Historia | Prioridad | Estado | Issue |
 |---|---|---|---|---|
 | US-56 | Volver con el botón atrás | Backlog | Pendiente | [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106) |
-| US-55 | La lista se pone al día al volver a la app | Backlog | Pendiente | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
+| US-55 | La lista se pone al día al volver a la app | Backlog | Hecha | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
 | US-46 | Marcar como hecha en un día anterior | Backlog | Hecha | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
 | US-58 | Detalle de cada vuelta en el histórico | Backlog | Hecha | [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115) |
 | US-59 | Marcar una parte en un día anterior | Backlog | Pendiente | [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117) |
@@ -492,7 +492,7 @@ para no ver como pendiente algo que ya está hecho ni tener que recargar a mano.
 - Si no se puede poner al día (por ejemplo, sin conexión), sigue mostrando la lista que tenía, sin aviso de error.
 - Si al volver hay un formulario abierto (añadir tarea, fecha), no se pierde lo escrito.
 
-*Depende de la US-29. Que se vea al momento, sin salir de la app, es parte de «Compartir la casa» (ver «Visión»).*
+*Depende de la US-29. Que se vea al momento, sin salir de la app, es parte de «Compartir la casa» (ver «Visión»). Se decidió al implementarla, con Sol: también el histórico, si está abierto al volver, se pone al día (desde las últimas 4 semanas). «Volver a la app» es cuando la app vuelve a verse (el evento `visibilitychange` del navegador), como para poner al día «hoy». Si la primera carga había fallado, al volver se reintenta. Un formulario abierto solo se cierra si su tarea ha desaparecido entretanto (por ejemplo, cancelada en otro dispositivo).*
 
 ### US-46 · Marcar como hecha en un día anterior · [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65)
 Como usuario,

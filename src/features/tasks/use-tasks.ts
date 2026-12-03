@@ -27,6 +27,7 @@ export type TasksState =
  * - `changeParts`: se han cambiado las partes de una tarea (ya guardado).
  * - `changeFrequency`: se ha cambiado la frecuencia de una tarea (ya guardado, US-53).
  * - `refresh`: la lista no está al día (se marcó en otro dispositivo).
+ * Y al volver a la app, se pone al día sola (US-55).
  * - `reloadAfterAdding`: se ha añadido una tarea; si la lista no se puede poner al día,
  *   llama a `onFailed`.
  */
@@ -69,6 +70,18 @@ export function useTasks() {
       mounted.current = false
     }
     // Solo al abrir la lista. `load` solo usa refs y setState, que no cambian.
+  }, [])
+
+  // US-55 · Al volver a la app (desde la pantalla de inicio o a su pestaña), la lista se pone
+  // al día en silencio, por si algo ha cambiado en otro dispositivo. Si falla (sin conexión),
+  // se queda la que había, sin aviso; si la primera carga había fallado, se reintenta.
+  useEffect(() => {
+    function onReturn() {
+      if (document.visibilityState === 'visible') load({ keepOnError: true })
+    }
+    document.addEventListener('visibilitychange', onReturn)
+    return () => document.removeEventListener('visibilitychange', onReturn)
+    // Igual que arriba: `load` no cambia.
   }, [])
 
   function changeTask(taskId: string, change: (task: Task) => Task) {
