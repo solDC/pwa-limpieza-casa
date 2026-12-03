@@ -23,11 +23,11 @@ import { useHistory } from './use-history'
  */
 type UndoError = { taskId: string; kind: 'undo' | 'restore'; code: ErrorCode; focus: boolean }
 
-/** El icono de cada estado. US-49 · La saltada, una flecha hacia delante. */
-const STATUS_ICONS: Record<RoundOutcome['status'], 'check' | 'partial' | 'cross' | 'arrow'> = {
+/** El icono de cada estado. US-49 · La saltada, una flecha curvada hacia delante. */
+const STATUS_ICONS: Record<RoundOutcome['status'], 'check' | 'partial' | 'cross' | 'skip'> = {
   completed: 'check',
   partial: 'partial',
-  skipped: 'arrow',
+  skipped: 'skip',
   notCompleted: 'cross',
   cancelled: 'cross',
 }

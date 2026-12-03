@@ -63,7 +63,7 @@ export function TaskMenu({
       )}
       {canSkip && (
         <button type="button" aria-label={t.tasks.skipLabel(name)} onClick={() => onOpen('skip')}>
-          <LineIcon name="arrow" />
+          <LineIcon name="skip" />
           {t.tasks.skip}
         </button>
       )}
