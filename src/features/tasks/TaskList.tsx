@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { LineIcon } from '../../components/LineIcon'
+import { RetryButton } from '../../components/RetryButton'
 import { ErrorMessage } from '../../components/ErrorMessage'
 import { agenda } from '../../domain/agenda'
 import type { Round } from '../../domain/frequency'
@@ -19,6 +20,7 @@ export function TaskList({
   active,
   version,
   showRetry = true,
+  retryVersion = 0,
 }: {
   householdId?: string
   active: boolean
@@ -29,6 +31,8 @@ export function TaskList({
    * tampoco se ha podido cargar el hogar: el del hogar vuelve a cargar los dos.
    */
   showRetry?: boolean
+  /** US-62 · Cambia al pulsar el «Volver a intentar» del hogar: si la lista falló, se reintenta. */
+  retryVersion?: number
 }) {
   const { t } = useLanguage()
   const {
@@ -55,6 +59,25 @@ export function TaskList({
     if (version > 0) refresh()
     // Solo cuando cambia `version` (refresh es una función nueva en cada render).
   }, [version])
+  // US-62 · «Volver a intentar» de la lista: mientras reintenta, el botón sigue (con «Cargando…»)
+  // y conserva el foco; si carga bien, el foco pasa a «Añadir tarea» (o a la primera tarea).
+  const [retrying, setRetrying] = useState(false)
+  useEffect(() => {
+    if (!retrying || state.status === 'loading') return
+    setRetrying(false)
+    if (state.status === 'loaded') {
+      ;(addButtonRef.current ?? listRef.current?.querySelector<HTMLElement>('h3'))?.focus()
+    }
+  }, [retrying, state.status])
+  function handleRetry() {
+    setRetrying(true)
+    retry()
+  }
+  // El del hogar vuelve a cargar también la lista, si había fallado.
+  useEffect(() => {
+    if (retryVersion > 0 && state.status === 'error') retry()
+    // Solo cuando cambia `retryVersion`.
+  }, [retryVersion])
   const [adding, setAdding] = useState(false)
   // Si una tarea nueva se ha guardado pero la lista no se ha podido poner al día. El aviso se
   // quita cuando la lista llega bien (por ejemplo, al volver a la app, US-55).
@@ -150,16 +173,20 @@ export function TaskList({
       </p>
 
       {reloadFailed && <ErrorMessage>{t.tasks.savedButNotReloaded}</ErrorMessage>}
-      {state.status === 'loading' && <p className="muted">{t.tasks.loading}</p>}
+      {/* Siempre en la página, para que el lector anuncie que se está cargando (US-62). */}
+      <p role="status" className="muted">
+        {state.status === 'loading' && t.tasks.loading}
+      </p>
       {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}
-      {state.status === 'error' && showRetry && (
-        <button type="button" className="button-secondary retry" onClick={retry}>
-          {t.tasks.retry}
-        </button>
+      {showRetry && (state.status === 'error' || (retrying && state.status === 'loading')) && (
+        <RetryButton busy={state.status === 'loading'} onRetry={handleRetry} />
       )}
-      {/* US-62 · Sin ninguna tarea en la lista (por ejemplo, canceladas todas). */}
-      {state.status === 'loaded' && shown.length === 0 && <p className="muted tasks-empty">{t.tasks.empty}</p>}
-      {state.status === 'loaded' && (
+      {/* US-62 · Sin ninguna tarea en la lista (por ejemplo, canceladas todas): solo si se puede
+          añadir una (hay hogar) y no se está añadiendo ya. */}
+      {state.status === 'loaded' && shown.length === 0 && householdId && !adding && !reloadFailed && (
+        <p className="muted">{t.tasks.empty}</p>
+      )}
+      {state.status === 'loaded' && shown.length > 0 && (
         <ul ref={listRef} role="list" className="task-list" aria-label={t.tasks.title}>
           {shown.map(({ task, round }) => (
             <TaskItem

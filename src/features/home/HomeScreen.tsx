@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { ErrorMessage } from '../../components/ErrorMessage'
 import { LanguageSwitch } from '../../components/LanguageSwitch'
 import { LineIcon } from '../../components/LineIcon'
+import { RetryButton } from '../../components/RetryButton'
 import { Screen } from '../../components/Screen'
 import { errorCode, type ErrorCode } from '../../domain/errors'
 import { useDismissable } from '../../hooks/use-dismissable'
@@ -93,11 +94,24 @@ export function HomeScreen({ session }: { session: Session }) {
     }
   }, [loadHousehold])
 
-  // US-62 · «Volver a intentar» del hogar: vuelve a cargar el hogar y la lista.
+  // US-62 · «Volver a intentar» del hogar: vuelve a cargar el hogar y, si había fallado, la
+  // lista. Mientras, el botón sigue (con «Cargando…») y conserva el foco; si carga bien, el foco
+  // pasa a «Añadir tarea» (o a la pestaña «Qué toca»).
+  const [tasksRetry, setTasksRetry] = useState(0)
+  const [householdRetrying, setHouseholdRetrying] = useState(false)
   function retryHousehold() {
+    setHouseholdRetrying(true)
     loadHousehold()
-    setTasksVersion((current) => current + 1)
+    setTasksRetry((current) => current + 1)
   }
+  useEffect(() => {
+    if (!householdRetrying || state.status === 'loading') return
+    setHouseholdRetrying(false)
+    if (state.status === 'loaded') {
+      // «Añadir tarea» sale en cuanto hay hogar: después de pintarse.
+      requestAnimationFrame(() => (document.querySelector<HTMLButtonElement>('.add-task') ?? dueTab.current)?.focus())
+    }
+  }, [householdRetrying, state.status])
 
   // US-62 · Si no se pudo cargar el hogar, al volver a la app se reintenta solo, como la lista
   // (US-55).
@@ -151,18 +165,22 @@ export function HomeScreen({ session }: { session: Session }) {
       <div hidden={showHistory} onFocusCapture={(event) => {
         if (event.target instanceof HTMLElement) previousFocus.current = event.target
       }}>
-        {state.status === 'loading' && <p className="muted">{t.home.loadingHousehold}</p>}
+        {/* Siempre en la página, para que el lector anuncie que se está cargando (US-62). */}
+        <p role="status" className="muted household-status">
+          {state.status === 'loading' && t.home.loadingHousehold}
+        </p>
         {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}
-        {state.status === 'error' && (
-          <button type="button" className="button-secondary retry" onClick={retryHousehold}>
-            {t.tasks.retry}
-          </button>
+        {(state.status === 'error' || (householdRetrying && state.status === 'loading')) && (
+          <RetryButton busy={state.status === 'loading'} onRetry={retryHousehold} />
         )}
         <TaskList
           householdId={state.status === 'loaded' ? state.household?.id : undefined}
           active={!showHistory}
           version={tasksVersion}
-          showRetry={state.status !== 'error'}
+          // Si el hogar no está, su «Volver a intentar» vuelve a cargar los dos: la lista no
+          // tiene el suyo.
+          showRetry={state.status === 'loaded'}
+          retryVersion={tasksRetry}
         />
       </div>
     </Screen>
