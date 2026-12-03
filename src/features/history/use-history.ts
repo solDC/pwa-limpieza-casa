@@ -37,11 +37,17 @@ export type HistoryState =
 /**
  * US-31 · El histórico de las tareas del hogar: primero las últimas 4 semanas hasta `today`, y
  * `loadMore` carga las 4 anteriores. `today` es el de cuando se abre: las páginas siguientes
- * siguen a la primera aunque cambie el día con la pantalla abierta.
+ * siguen a la primera. Si cambia el día con la pantalla abierta (US-55), se vuelve a cargar
+ * desde el día nuevo.
  */
 export function useHistory(today: LocalDate) {
   const [state, setState] = useState<HistoryState>({ status: 'loading' })
-  const [openedOn] = useState(today)
+  // US-55 · Si cambia el día con el histórico abierto (al volver a la app otro día), pasa a ser
+  // el de hoy y se vuelve a cargar desde ahí.
+  const [openedOn, setOpenedOn] = useState(today)
+  useEffect(() => {
+    if (today !== openedOn) setOpenedOn(today)
+  }, [today, openedOn])
   const tasks = useRef<HistoryTask[]>([])
   // US-53 · Las frecuencias de antes de las tareas, para sus vueltas no completadas.
   const periods = useRef<FrequencyPeriod[]>([])
@@ -53,11 +59,15 @@ export function useHistory(today: LocalDate) {
   // que llega de una carga o de un «Ver más» anteriores se descarta, aunque llegue tarde.
   const generation = useRef(0)
 
-  // Carga las últimas 4 semanas. Se cumple cuando ha llegado (o ha fallado).
-  async function load(): Promise<void> {
+  // Carga las últimas 4 semanas o, con `keepPages`, las mismas semanas que ya se ven (con «Ver
+  // más»). Se cumple cuando ha llegado (o ha fallado). Con `keepOnError` (al volver a la app,
+  // US-55), si falla se queda lo que había, sin aviso.
+  async function load({ keepOnError = false, keepPages = false }: { keepOnError?: boolean; keepPages?: boolean } = {}): Promise<void> {
     const current = ++generation.current
     const isCurrent = () => mounted.current && current === generation.current
-    const { from, to } = historyPage(openedOn, 0)
+    const pageCount = keepPages ? Math.max(pages.current, 1) : 1
+    const { to } = historyPage(openedOn, 0)
+    const { from } = historyPage(openedOn, pageCount - 1)
     try {
       const [loadedTasks, { rounds, parts }, loadedPeriods, loadedParts] = await Promise.all([
         listTasks({ includeCancelled: true }),
@@ -69,17 +79,22 @@ export function useHistory(today: LocalDate) {
       tasks.current = loadedTasks
       periods.current = loadedPeriods
       partHistory.current = loadedParts
-      pages.current = 1
+      pages.current = pageCount
       setState({
         status: 'loaded',
         days: historyDays(loadedTasks, rounds, parts, from, to, openedOn, loadedPeriods, loadedParts),
-        weeks: HISTORY_PAGE_DAYS / 7,
+        weeks: (pageCount * HISTORY_PAGE_DAYS) / 7,
         hasMore: hasOlderHistory(loadedTasks, from),
         loadingMore: false,
         moreError: null,
       })
     } catch (error) {
-      if (isCurrent()) setState({ status: 'error', error: errorCode(error, 'historyLoad') })
+      if (!isCurrent()) return
+      const failed: HistoryState = { status: 'error', error: errorCode(error, 'historyLoad') }
+      // Se queda lo que había, pero sin un «Ver más» a medias: esta carga lo ha dejado sin efecto.
+      setState((previous) =>
+        keepOnError && previous.status === 'loaded' ? { ...previous, loadingMore: false } : failed,
+      )
     }
   }
 
@@ -91,6 +106,17 @@ export function useHistory(today: LocalDate) {
     }
     // Solo al abrirlo (load usa openedOn, que no cambia).
   }, [openedOn])
+
+  // US-55 · Al volver a la app, se pone al día en silencio (con las mismas semanas), por si
+  // algo ha cambiado en otro dispositivo. Si falla, se queda lo que había, sin aviso; si la
+  // primera carga había fallado, se reintenta.
+  useEffect(() => {
+    function onReturn() {
+      if (document.visibilityState === 'visible') load({ keepOnError: true, keepPages: true })
+    }
+    document.addEventListener('visibilitychange', onReturn)
+    return () => document.removeEventListener('visibilitychange', onReturn)
+  })
 
   function loadMore() {
     if (state.status !== 'loaded' || state.loadingMore) return
@@ -127,5 +153,6 @@ export function useHistory(today: LocalDate) {
   }
 
   // `reload`: al deshacer algo (US-32 y US-43), se vuelve a cargar desde las últimas 4 semanas.
-  return { state, openedOn, loadMore, reload: load }
+  // Al deshacer algo, también con las mismas semanas que se ven.
+  return { state, openedOn, loadMore, reload: () => load({ keepPages: true }) }
 }

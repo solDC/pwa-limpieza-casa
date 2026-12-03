@@ -49,8 +49,12 @@ export function TaskList({
     // Solo cuando cambia `version` (refresh es una función nueva en cada render).
   }, [version])
   const [adding, setAdding] = useState(false)
-  // Si una tarea nueva se ha guardado pero la lista no se ha podido poner al día.
+  // Si una tarea nueva se ha guardado pero la lista no se ha podido poner al día. El aviso se
+  // quita cuando la lista llega bien (por ejemplo, al volver a la app, US-55).
   const [reloadFailed, setReloadFailed] = useState(false)
+  useEffect(() => {
+    if (state.status === 'loaded') setReloadFailed(false)
+  }, [state])
   // El nombre de la tarea recién añadida: lo anuncian los lectores de pantalla (región `status`).
   const [addedName, setAddedName] = useState<string | null>(null)
 
