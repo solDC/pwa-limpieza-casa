@@ -96,7 +96,8 @@ export function useHistory(today: LocalDate) {
   }, [openedOn])
 
   // US-55 · Al volver a la app, se pone al día en silencio (desde las últimas 4 semanas), por si
-  // algo ha cambiado en otro dispositivo.
+  // algo ha cambiado en otro dispositivo. Si falla, se queda lo que había, sin aviso; si la
+  // primera carga había fallado, se reintenta.
   useEffect(() => {
     function onReturn() {
       if (document.visibilityState === 'visible') load({ keepOnError: true })

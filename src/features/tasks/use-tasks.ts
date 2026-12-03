@@ -27,9 +27,9 @@ export type TasksState =
  * - `changeParts`: se han cambiado las partes de una tarea (ya guardado).
  * - `changeFrequency`: se ha cambiado la frecuencia de una tarea (ya guardado, US-53).
  * - `refresh`: la lista no está al día (se marcó en otro dispositivo).
- * Y al volver a la app, se pone al día sola (US-55).
  * - `reloadAfterAdding`: se ha añadido una tarea; si la lista no se puede poner al día,
  *   llama a `onFailed`.
+ * Y al volver a la app, se pone al día sola (US-55).
  */
 export function useTasks() {
   const [state, setState] = useState<TasksState>({ status: 'loading' })
