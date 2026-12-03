@@ -88,7 +88,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-61 | La app se entiende con lector de pantalla | Backlog | Pendiente | [#121](https://github.com/solDC/pwa-limpieza-casa/issues/121) |
 | US-62 | Lista vacía y volver a intentar | Backlog | Pendiente | [#122](https://github.com/solDC/pwa-limpieza-casa/issues/122) |
 | US-63 | «No la hice» y «Reactivar» en el menú del histórico, con plazo | Backlog | Hecha | [#126](https://github.com/solDC/pwa-limpieza-casa/issues/126) |
-| US-40 | Ver en el histórico las tareas canceladas | Backlog | Pendiente | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
+| US-40 | Ver en el histórico las tareas canceladas | Backlog | Hecha | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
 | US-49 | Saltarse una vuelta | Backlog | Pendiente | [#72](https://github.com/solDC/pwa-limpieza-casa/issues/72) |
@@ -103,7 +103,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
   | **Completada** | Se han hecho la tarea entera o todas sus partes |
   | **Parcial (X %)** | Se acaba el plazo con algunas partes hechas; X es la suma de sus pesos (en el histórico, en la barra de su detalle, US-58) |
   | **No completada** | Se acaba el plazo sin hacer nada |
-  | **Cancelada** | Se cancela la tarea con la vuelta en curso (US-40; hoy, la US-32 muestra «Cancelada» el día en que se cancela la tarea, no como estado de la vuelta) |
+  | **Cancelada** | Se cancela la tarea con la vuelta en curso: sale el día en que se canceló, con su % y sus partes (US-40) |
   | **Saltada** | Me la salto a propósito, por ejemplo un finde que no estoy en casa (US-49) |
 
 - **Frecuencias:**
@@ -216,7 +216,7 @@ para que deje de aparecer sin perder su histórico.
 - Una tarea cancelada deja de aparecer en «Qué toca».
 - En el histórico, la tarea sale como «Cancelada» el día en que se canceló, con «Deshacer»: al deshacerlo, vuelve a «Qué toca» como estaba.
 
-*Se decidió al implementarla: «Cancelar tarea» va al final del menú de tres puntos, y la confirmación se abre en la tarjeta, con el foco en «No». Las vueltas pasadas de una tarea cancelada siguen en el histórico, como hasta el día en que se canceló (sin sus vueltas no completadas posteriores; si la vuelta en curso tenía partes hechas, sale como Parcial al acabar su plazo, hasta que la US-40 le dé el estado Cancelada); su nombre queda libre para otra tarea. El tercer criterio se añadió al probarla, a petición de Sol: «Deshacer» no se puede si ya hay otra tarea en la lista con su nombre (lo dice), y las vueltas que no se hicieron mientras estuvo cancelada cuentan como no hechas. «Deshacer» no tiene límite de tiempo: una cancelación antigua se busca con «Ver más», y la tarea vuelve como estaba. Desde la US-63, «Deshacer» es «Reactivar», en el menú de tres puntos de la entrada «Cancelada», y sigue sin plazo. Lo que queda de la US-40 (backlog) es el estado **Cancelada** de la vuelta en curso; de la US-45, una lista de las canceladas y recuperarlas como recién creadas (sin las vueltas no hechas mientras estuvieron canceladas): hay que decidir si sigue teniendo sentido junto a «Reactivar».*
+*Se decidió al implementarla: «Cancelar tarea» va al final del menú de tres puntos, y la confirmación se abre en la tarjeta, con el foco en «No». Las vueltas pasadas de una tarea cancelada siguen en el histórico, como hasta el día en que se canceló (sin sus vueltas no completadas posteriores; desde la US-40, la vuelta en curso se cierra con el estado Cancelada, el día en que se canceló); su nombre queda libre para otra tarea. El tercer criterio se añadió al probarla, a petición de Sol: «Deshacer» no se puede si ya hay otra tarea en la lista con su nombre (lo dice), y las vueltas que no se hicieron mientras estuvo cancelada cuentan como no hechas. «Deshacer» no tiene límite de tiempo: una cancelación antigua se busca con «Ver más», y la tarea vuelve como estaba. Desde la US-63, «Deshacer» es «Reactivar», en el menú de tres puntos de la entrada «Cancelada», y sigue sin plazo. De la US-45 queda una lista de las canceladas y recuperarlas como recién creadas (sin las vueltas no hechas mientras estuvieron canceladas): hay que decidir si sigue teniendo sentido junto a «Reactivar».*
 
 ### US-33 · Añadir una tarea (Must have)
 Como usuario,
@@ -347,7 +347,7 @@ para saber cómo voy con la limpieza.
 - Las completadas salen el día en que se hicieron; las parciales y las no completadas, el viernes en que acaba su plazo, con su fin de semana («Finde del 14-15 nov»).
 - Sale lo de las últimas 4 semanas, agrupado por día, de lo más reciente a lo más antiguo; «Ver más» carga 4 semanas más.
 
-*Depende de la US-30 y la US-39. Las de «cada N días» y las puntuales no tienen plazo: siguen en la lista como retrasadas hasta que se hacen, así que solo llegan al histórico como completadas. La primera vuelta de una tarea es la primera que empieza el día en que se crea o después (US-48), así que no hay vueltas anteriores a la tarea. Se decidió al escribirla: las vueltas no completadas se calculan con el calendario de la tarea, sin guardarlas (si se le cambia la frecuencia, con el de cada una en los días en que valió, US-53); como de una tarea movida a otro finde (US-42) solo se guarda el último cambio, sus no completadas salen solo desde el finde al que se movió, y la vuelta que se movió no sale como no completada (se movió a propósito). Las vueltas en las que se hizo algo salen siempre, porque se guardan con sus fechas. Se decidió al implementarla: el % de una parcial es el que se veía en la lista al acabar la vuelta (Cocina hecha al 50 %, cambiada a 10 %, y Salón al 80 %: 90 %, no 130 %).*
+*Depende de la US-30 y la US-39. Las de «cada N días» y las puntuales no tienen plazo: siguen en la lista como retrasadas hasta que se hacen, así que solo llegan al histórico como completadas (o, al cancelarlas, en la entrada «Cancelada», US-40). La primera vuelta de una tarea es la primera que empieza el día en que se crea o después (US-48), así que no hay vueltas anteriores a la tarea. Se decidió al escribirla: las vueltas no completadas se calculan con el calendario de la tarea, sin guardarlas (si se le cambia la frecuencia, con el de cada una en los días en que valió, US-53); como de una tarea movida a otro finde (US-42) solo se guarda el último cambio, sus no completadas salen solo desde el finde al que se movió, y la vuelta que se movió no sale como no completada (se movió a propósito). Las vueltas en las que se hizo algo salen siempre, porque se guardan con sus fechas. Se decidió al implementarla: el % de una parcial es el que se veía en la lista al acabar la vuelta (Cocina hecha al 50 %, cambiada a 10 %, y Salón al 80 %: 90 %, no 130 %).*
 
 ## Historias anteriores
 
@@ -412,7 +412,7 @@ para no perder lo que hice.
 - Las vueltas anteriores de esa tarea siguen en el histórico, con su estado (ya lo hace la US-32).
 - En el histórico se ve que esa tarea está cancelada (ya lo hace la US-32: «Cancelada» el día en que se canceló).
 
-*Depende de la US-31 y de la US-32.*
+*Depende de la US-31 y de la US-32. Se decidió al implementarla, con Sol: la entrada «Cancelada» del día en que se cancela la tarea es el cierre de su vuelta en curso, con la barra de su % y su detalle (US-58: para cuándo era y sus partes, hechas o no, como eran ese día); esa vuelta ya no sale después como «Parcial» al acabar su plazo. La vuelta en curso es la que tocaba ese día, o iba retrasada, según el día en que tocaba (el elegido en las de cada N días, o la fecha de una puntual; una puntual sin fecha está siempre por hacer); también una de cada N días que aún no tocaba pero ya tenía partes hechas. Si no había empezado y no tenía nada hecho (por ejemplo, la del finde siguiente de una hecha este finde), «Cancelada» sale sin barra ni detalle. Antes, las partes hechas de una vuelta de cada N días o puntual de una tarea cancelada no salían nunca. Al revisarla, Sol decidió dejar como está la vuelta que ya se había dejado a medias antes de cancelar, al moverla a otro finde (US-42) o al cambiar la frecuencia sin que sus partes pasaran a la nueva (US-53): sale como «Parcial» al acabar su plazo, aunque sea después de «Cancelada», para no perder lo que se hizo. No hace falta base de datos: se calcula, como el resto del histórico.*
 
 ### US-43 · Deshacer una tarea marcada como hecha (Must have) · [#62](https://github.com/solDC/pwa-limpieza-casa/issues/62)
 Como usuario,

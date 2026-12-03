@@ -7,6 +7,10 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 ## [Unreleased]
 
 ### Added
+- **US-40 · Ver en el histórico las tareas canceladas** (#58). Al cancelar una tarea, su vuelta en curso se cierra con el estado «Cancelada», en la entrada del día en que se canceló: con la barra de lo que se llevaba hecho (si tiene partes) y su detalle (para cuándo era y cada parte, hecha o no). Así no se pierde lo que se hizo en esa vuelta.
+  - Antes, una vuelta de fin de semana a medias salía días después como «Parcial», como si no se hubiera cancelado, y las partes hechas de una de cada N días o una puntual no salían nunca.
+  - Si la vuelta en curso no había empezado y no tenía nada hecho (la del finde siguiente de una hecha este finde), «Cancelada» sale sin barra ni detalle, como antes.
+  - Las vueltas anteriores siguen con su estado, y «Reactivar» no cambia. No cambia la base de datos: se calcula, como el resto del histórico.
 - **US-63 · «No la hice» y «Reactivar» en el menú del histórico, con plazo** (#126). El botón «Deshacer» de las tarjetas del histórico pasa a un menú de tres puntos, como el de «Qué toca», con una opción con icono: «No la hice» en la última vuelta completada de una tarea y «Reactivar» en una cancelación. Lo que no se puede deshacer no tiene menú. Así el histórico queda más limpio y dice qué deshace cada opción.
   - Una vuelta completada solo se puede deshacer hasta 7 días después de hacerla (hecha el sábado 5, hasta el sábado 12), con cualquier frecuencia: un error al marcar se nota pronto, y antes salían «Deshacer» de vueltas muy antiguas.
   - Una puntual no tiene «No la hice» si ya hay otra tarea en la lista con su nombre: al repetir una puntual con el mismo nombre salían varios «Deshacer» que siempre fallaban.
