@@ -21,6 +21,8 @@ export type CompletedRound = {
    */
   dueOn: LocalDate | null
   completedOn: LocalDate
+  /** US-49 · Si se saltó a propósito en lugar de hacerla (`completedOn`, el día en que se saltó). */
+  skipped?: boolean
 }
 
 /**
@@ -93,6 +95,9 @@ export type RoundOutcome =
   | { status: 'notCompleted'; weekend: LocalDate }
   // US-32 · El día en que se canceló la tarea.
   | { status: 'cancelled' }
+  // US-49 · Saltada a propósito, el día en que se saltó; con su finde (el sábado), si es de fin
+  // de semana.
+  | { status: 'skipped'; weekend: LocalDate | null }
 
 /**
  * Una tarea del histórico, también las canceladas (US-32): sus vueltas, hasta que se cancelaron.
@@ -177,8 +182,9 @@ export function hasOlderHistory(tasks: Pick<Task, 'createdOn'>[], from: LocalDat
 const STATUS_ORDER: Record<RoundOutcome['status'], number> = {
   completed: 0,
   partial: 1,
-  notCompleted: 2,
-  cancelled: 3,
+  skipped: 2,
+  notCompleted: 3,
+  cancelled: 4,
 }
 
 /**
@@ -260,14 +266,19 @@ function inRange(day: LocalDate, { from, to }: HistoryRange): boolean {
   return day >= from && day <= to
 }
 
-/** Las completadas: cada vuelta terminada, el día en que se terminó. */
+/**
+ * Las completadas: cada vuelta terminada, el día en que se terminó. US-49 · Las saltadas, el día
+ * en que se saltaron.
+ */
 function completedRounds(rounds: CompletedRound[], range: HistoryRange): FoundRound[] {
   return rounds
     .filter((round) => inRange(round.completedOn, range))
     .map((round) => ({
       taskId: round.taskId,
       day: round.completedOn,
-      outcome: { status: 'completed' },
+      outcome: round.skipped
+        ? { status: 'skipped', weekend: round.dueBy !== null ? round.startsOn : null }
+        : { status: 'completed' },
       startsOn: round.startsOn,
       round,
     }))
@@ -467,6 +478,19 @@ class RoundDetails {
           parts: done?.size ? parts.filter((part) => part.done) : parts.map((part) => ({ ...part, done: true })),
         }
       }
+      case 'skipped': {
+        // US-49 · Como una parcial: sus partes, hechas o no, y lo que se llevaba al saltarla.
+        const startsOn = round?.startsOn ?? null
+        const due: RoundDue =
+          outcome.weekend !== null
+            ? { kind: 'weekend', saturday: outcome.weekend }
+            : round?.dueOn != null
+              ? { kind: 'date', day: round.dueOn }
+              : { kind: 'none' }
+        const parts = this.partsOn(taskId, day, this.doneByRound.get(roundKey(taskId, startsOn)))
+        const percent = parts.filter((part) => part.done).reduce((sum, part) => sum + part.weight, 0)
+        return { due, doneOn: null, percent, parts }
+      }
       case 'partial':
       case 'notCompleted':
         return {
@@ -520,9 +544,10 @@ function groupByDay(
     if (!known) return []
     // US-43 · La última vuelta completada de la tarea se puede deshacer (si no está cancelada).
     // US-63 · Solo hasta 7 días después de hacerla, y una puntual no si otra tarea de la lista
-    // tiene su nombre (no podría volver a la lista). US-32 · Su cancelación, siempre.
+    // tiene su nombre (no podría volver a la lista). US-32 · Su cancelación, siempre. US-49 · Y
+    // la última vuelta saltada, con las mismas reglas.
     const last =
-      outcome.status === 'completed' &&
+      (outcome.status === 'completed' || outcome.status === 'skipped') &&
       known.task.lastCompletedOn === day &&
       known.task.cancelledOn === null &&
       withinUndoDays(day, today) &&
@@ -582,6 +607,8 @@ export function describeOutcome(outcome: RoundOutcome, language: Language): stri
       return text.notCompleted
     case 'cancelled':
       return text.cancelled
+    case 'skipped':
+      return text.skipped
   }
 }
 
@@ -613,6 +640,7 @@ const HISTORY_TEXTS = {
     yesterday: 'Ayer',
     completed: 'Completada',
     cancelled: 'Cancelada',
+    skipped: 'Saltada',
     partial: 'Parcial',
     noDate: 'Sin fecha',
     notCompleted: 'No completada',
@@ -623,6 +651,7 @@ const HISTORY_TEXTS = {
     yesterday: 'Yesterday',
     completed: 'Completed',
     cancelled: 'Cancelled',
+    skipped: 'Skipped',
     partial: 'Partial',
     noDate: 'No date',
     notCompleted: 'Not completed',

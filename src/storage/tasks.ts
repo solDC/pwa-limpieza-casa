@@ -149,6 +149,24 @@ export async function completeParts(task: Task, round: Round, partIds: string[])
 }
 
 /**
+ * US-49 · Salta la vuelta de una tarea (la de `round`, que ya toca o va con retraso): se apunta
+ * hoy como vuelta saltada, y la tarea pasa a la siguiente, como si se hubiera hecho. Devuelve
+ * ese día (hoy en Madrid), que pone la base de datos.
+ */
+export async function skipRound(task: Task, round: Round): Promise<LocalDate> {
+  const { data, error } = await getSupabase().rpc('skip_round', {
+    target_task_id: task.id,
+    round_starts_on: round.startsOn,
+    round_due_by: round.dueBy,
+  })
+  // 22023: la tarea se ha cancelado, o la vuelta ya no es la que toca (ha cambiado en otro
+  // dispositivo): hay que volver a cargar la lista. 23505: ya está hecha o saltada, o ya hay
+  // otra vuelta de hoy. 23514: la fecha del dispositivo va mal.
+  throwOnError(error, { '22023': staleTask, '23505': alreadyDone, '23514': deviceDate }, 'saveFailed')
+  return data as LocalDate
+}
+
+/**
  * US-43 · Deshace la última vuelta completada de una tarea (la que empieza `startsOn`; `null`
  * en una puntual), con las partes marcadas el día en que se terminó. 22023: ya no es la última,
  * o la tarea se ha cancelado (en otro dispositivo): hay que volver a cargar. 23505: es una

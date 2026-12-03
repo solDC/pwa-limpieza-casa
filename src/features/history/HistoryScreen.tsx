@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { ActionMenu } from '../../components/ActionMenu'
 import { LineIcon } from '../../components/LineIcon'
 import { ErrorMessage } from '../../components/ErrorMessage'
-import { describeHistoryDay, describeOutcome, describeWeekendDays, withinUndoDays } from '../../domain/history'
+import {
+  describeHistoryDay,
+  describeOutcome,
+  describeWeekendDays,
+  withinUndoDays,
+  type RoundOutcome,
+} from '../../domain/history'
 import { errorCode, type ErrorCode } from '../../domain/errors'
 import { taskDisplayName } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
@@ -16,6 +22,15 @@ import { useHistory } from './use-history'
  * (`restore`), por qué y si aún hay que llevar el foco.
  */
 type UndoError = { taskId: string; kind: 'undo' | 'restore'; code: ErrorCode; focus: boolean }
+
+/** El icono de cada estado. US-49 · La saltada, una flecha curvada hacia delante. */
+const STATUS_ICONS: Record<RoundOutcome['status'], 'check' | 'partial' | 'cross' | 'skip'> = {
+  completed: 'check',
+  partial: 'partial',
+  skipped: 'skip',
+  notCompleted: 'cross',
+  cancelled: 'cross',
+}
 
 // US-31 · «Histórico»: cómo acabó cada vuelta de las tareas, agrupado por día, de lo más
 // reciente a lo más antiguo, de 4 en 4 semanas («Ver más»). US-43 · La última vuelta
@@ -143,11 +158,14 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                             {undo && (
                               <button
                                 type="button"
-                                aria-label={t.history.notDoneLabel(name)}
+                                // US-49 · En una vuelta saltada, «No la salté».
+                                aria-label={
+                                  outcome.status === 'skipped' ? t.history.notSkippedLabel(name) : t.history.notDoneLabel(name)
+                                }
                                 onClick={() => handleUndo(task.id, 'undo', () => undoRound(task.id, undo.startsOn))}
                               >
                                 <LineIcon name="undo" />
-                                {t.history.notDone}
+                                {outcome.status === 'skipped' ? t.history.notSkipped : t.history.notDone}
                               </button>
                             )}
                             {restore && (
@@ -164,12 +182,13 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                         )}
                       </div>
                       <span className={`history-status history-${outcome.status}`}>
-                        <LineIcon name={outcome.status === 'completed' ? 'check' : outcome.status === 'partial' ? 'partial' : 'cross'} />
+                        <LineIcon name={STATUS_ICONS[outcome.status]} />
                         {describeOutcome(outcome, language)}
                       </span>
-                      {(outcome.status === 'partial' || outcome.status === 'notCompleted') && (
-                        <span className="muted history-weekend">{describeWeekendDays(outcome.weekend, language)}</span>
-                      )}
+                      {(outcome.status === 'partial' || outcome.status === 'notCompleted' || outcome.status === 'skipped') &&
+                        outcome.weekend !== null && (
+                          <span className="muted history-weekend">{describeWeekendDays(outcome.weekend, language)}</span>
+                        )}
                       {undoing === task.id && (
                         <span className="muted history-undoing" role="status">
                           {t.history.undoing}

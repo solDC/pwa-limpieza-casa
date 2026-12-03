@@ -15,6 +15,8 @@ const paths = {
   plus: 'M12 5v14M5 12h14',
   // US-63 · Deshacer («No la hice» y «Reactivar», en el histórico).
   undo: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
+  // US-49 · Saltar una vuelta: una flecha que salta por encima, con la punta hacia abajo.
+  skip: 'M10 15l5 5 5-5M15 20V9.5a5.5 5.5 0 0 0-11 0V13',
   repeat: 'm17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3',
 }
 

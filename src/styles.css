@@ -630,9 +630,14 @@ body:has(.update-dialog[open]) {
   text-align: start;
 }
 
+.action-menu .action-menu-group,
 .action-menu .action-menu-danger {
   border-top: 1px solid var(--color-border);
   border-radius: 0;
+}
+
+/* US-49 · Lo que cambia la tarea, aparte de lo que se hace con la vuelta de ahora. */
+.action-menu .action-menu-danger {
   color: var(--color-error);
 }
 
@@ -804,7 +809,8 @@ body:has(.update-dialog[open]) {
   color: var(--color-text-muted);
 }
 
-.history-cancelled {
+.history-cancelled,
+.history-skipped {
   color: var(--color-text-muted);
 }
 

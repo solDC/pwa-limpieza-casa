@@ -6,11 +6,12 @@ import type { Task } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
 
 /** Los formularios que se abren desde el menú de una tarea. */
-export type TaskForm = 'doneOn' | 'dueOn' | 'frequency' | 'name' | 'parts' | 'cancel'
+export type TaskForm = 'doneOn' | 'skip' | 'dueOn' | 'frequency' | 'name' | 'parts' | 'cancel'
 
 /**
- * El menú de tres puntos de una tarea: «Marcar en otro día» (US-46, si hay algún día anterior
- * que valga), «Poner fecha» o «Cambiar fecha» (US-38 y US-41), o
+ * El menú de tres puntos de una tarea. Primero, lo que se hace con la vuelta de ahora, si sale:
+ * «Marcar en otro día» (US-46, si hay algún día anterior que valga) y «Saltar esta vez» (US-49,
+ * si la vuelta ya toca); aparte, lo que cambia la tarea: «Poner fecha» o «Cambiar fecha» (US-38 y US-41), o
  * «Mover a otro finde» (US-42); «Cambiar frecuencia» (US-53), «Cambiar nombre» (US-54) y
  * «Añadir partes» o «Cambiar partes» (US-51), y al final, aparte, «Cancelar tarea» (US-32). Es
  * un `ActionMenu`: se cierra al elegir, con Escape, al tocar fuera, al salir con Tab y al pasar
@@ -22,6 +23,7 @@ export function TaskMenu({
   active,
   disabled,
   canMarkEarlier,
+  canSkip,
   buttonRef,
   onOpen,
 }: {
@@ -34,6 +36,8 @@ export function TaskMenu({
   disabled: boolean
   /** Si sale «Marcar en otro día» (US-46): ver `canMarkEarlier()`. */
   canMarkEarlier: boolean
+  /** Si sale «Saltar esta vez» (US-49): ver `canSkip()`. */
+  canSkip: boolean
   /** El botón de los tres puntos: al cerrar un formulario, el foco vuelve a él. */
   buttonRef: RefObject<HTMLButtonElement | null>
   onOpen: (form: TaskForm) => void
@@ -50,6 +54,10 @@ export function TaskMenu({
       ? { label: t.tasks.setDueOnLabel(name), text: t.tasks.setDueOn }
       : { label: t.tasks.changeDueOnLabel(name), text: t.tasks.changeDueOn }
 
+  // US-49 · Primero lo que se hace con la vuelta de ahora (si sale), y aparte, lo que cambia la
+  // tarea.
+  const roundActions = canMarkEarlier || canSkip
+
   return (
     <ActionMenu label={t.tasks.actions(name)} active={active} disabled={disabled} buttonRef={buttonRef}>
       {canMarkEarlier && (
@@ -58,7 +66,18 @@ export function TaskMenu({
           {t.tasks.markEarlier}
         </button>
       )}
-      <button type="button" aria-label={dueAction.label} onClick={() => onOpen('dueOn')}>
+      {canSkip && (
+        <button type="button" aria-label={t.tasks.skipLabel(name)} onClick={() => onOpen('skip')}>
+          <LineIcon name="skip" />
+          {t.tasks.skip}
+        </button>
+      )}
+      <button
+        type="button"
+        className={roundActions ? 'action-menu-group' : undefined}
+        aria-label={dueAction.label}
+        onClick={() => onOpen('dueOn')}
+      >
         <LineIcon name="calendar" />
         {dueAction.text}
       </button>

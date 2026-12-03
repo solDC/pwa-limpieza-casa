@@ -817,3 +817,70 @@ describe('el detalle de cada vuelta', () => {
     expect(describeRoundDue({ kind: 'none' }, 'en')).toBe('No date')
   })
 })
+
+// US-49 · Saltarse una vuelta (#72): la vuelta saltada sale como «Saltada». Hoy, el lunes 23.
+describe('US-49 · las vueltas saltadas', () => {
+  const surfaceParts: HistoryPart[] = [
+    { id: 'kitchen', taskId: 'weekly', name: 'Cocina', defaultKey: null, weight: 50, position: 1, createdOn: '2026-11-01', removedOn: null },
+    { id: 'living', taskId: 'weekly', name: 'Salón', defaultKey: null, weight: 50, position: 2, createdOn: '2026-11-01', removedOn: null },
+  ]
+  const withDetail = (tasks: HistoryTask[], rounds: Parameters<typeof historyDays>[1], parts: Parameters<typeof historyDays>[2] = []) =>
+    historyDays(tasks, rounds, parts, '2026-10-27', today, today, [], { parts: surfaceParts, periods: [] })
+
+  it('una de fin de semana saltada sale «Saltada» el día en que se saltó, con su finde, y se puede deshacer', () => {
+    const skipped: HistoryTask = { ...weekly, lastCompletedOn: '2026-11-22' }
+    const result = withDetail(
+      [skipped],
+      [{ taskId: 'weekly', startsOn: '2026-11-21', dueBy: '2026-11-27', dueOn: null, completedOn: '2026-11-22', skipped: true }],
+    )
+    expect(result[0]).toMatchObject({
+      day: '2026-11-22',
+      entries: [{ outcome: { status: 'skipped', weekend: '2026-11-21' }, undo: { startsOn: '2026-11-21' } }],
+    })
+    expect(result.some(({ entries }) => entries.some((entry) => entry.outcome.status === 'completed'))).toBe(false)
+  })
+
+  it('pasado su plazo, una saltada no sale como «No completada», ni como «Parcial» aunque tuviera partes hechas', () => {
+    // El finde del 14-15, saltado el domingo 15; su plazo acabó el viernes 20.
+    const round = { taskId: 'weekly', startsOn: '2026-11-14', dueBy: '2026-11-20', dueOn: null, completedOn: '2026-11-15', skipped: true }
+    const kitchen = { taskId: 'weekly', partId: 'kitchen', startsOn: '2026-11-14', dueBy: '2026-11-20', weight: 50, removedOn: null }
+    for (const parts of [[], [kitchen]]) {
+      const result = withDetail([{ ...weekly, lastCompletedOn: '2026-11-15' }], [round], parts)
+      const friday = result.find(({ day }) => day === '2026-11-20')
+      expect(friday).toBeUndefined()
+      expect(result.find(({ day }) => day === '2026-11-15')?.entries.map((entry) => entry.outcome.status)).toEqual(['skipped'])
+    }
+  })
+
+  it('una de cada N días saltada, sin finde', () => {
+    const skipped: HistoryTask = { ...interval, lastCompletedOn: '2026-11-20' }
+    const result = withDetail(
+      [skipped],
+      [{ taskId: 'interval', startsOn: '2026-11-19', dueBy: null, dueOn: '2026-11-19', completedOn: '2026-11-20', skipped: true }],
+    )
+    expect(result[0]?.entries[0]?.outcome).toEqual({ status: 'skipped', weekend: null })
+  })
+
+  it('con partes hechas antes de saltarla: su detalle, con lo que se llevaba y sin «Hecha el»', () => {
+    const skipped: HistoryTask = { ...weekly, lastCompletedOn: '2026-11-22' }
+    const result = withDetail(
+      [skipped],
+      [{ taskId: 'weekly', startsOn: '2026-11-21', dueBy: '2026-11-27', dueOn: null, completedOn: '2026-11-22', skipped: true }],
+      [{ taskId: 'weekly', partId: 'kitchen', startsOn: '2026-11-21', dueBy: '2026-11-27', weight: 50, removedOn: null }],
+    )
+    expect(result[0]?.entries[0]?.detail).toEqual({
+      due: { kind: 'weekend', saturday: '2026-11-21' },
+      doneOn: null,
+      percent: 50,
+      parts: [
+        { id: 'kitchen', name: 'Cocina', defaultKey: null, weight: 50, done: true },
+        { id: 'living', name: 'Salón', defaultKey: null, weight: 50, done: false },
+      ],
+    })
+  })
+
+  it('«Saltada», en los dos idiomas', () => {
+    expect(describeOutcome({ status: 'skipped', weekend: null }, 'es')).toBe('Saltada')
+    expect(describeOutcome({ status: 'skipped', weekend: null }, 'en')).toBe('Skipped')
+  })
+})
