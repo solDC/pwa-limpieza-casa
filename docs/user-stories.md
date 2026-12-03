@@ -80,7 +80,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | ID | Historia | Prioridad | Estado | Issue |
 |---|---|---|---|---|
 | US-56 | Volver con el botón atrás | Backlog | Pendiente | [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106) |
-| US-55 | La lista se pone al día al volver a la app | Backlog | Pendiente | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
+| US-55 | La lista se pone al día al volver a la app | Backlog | Hecha | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
 | US-46 | Marcar como hecha en un día anterior | Backlog | Hecha | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
 | US-58 | Detalle de cada vuelta en el histórico | Backlog | Hecha | [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115) |
 | US-59 | Marcar una parte en un día anterior | Backlog | Pendiente | [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117) |
@@ -362,7 +362,7 @@ Las historias US-04 a US-25 eran del MVP original, más amplio. Así quedan con 
 
 ## Backlog
 
-Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasaron al MMP como Must have y están hechas. La US-46, la US-55 y la US-56 eran del MMP y pasaron aquí al cerrarlo, sin hacer; la US-46 ya está hecha.
+Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasaron al MMP como Must have y están hechas. La US-46, la US-55 y la US-56 eran del MMP y pasaron aquí al cerrarlo, sin hacer; la US-46 y la US-55 ya están hechas.
 
 ### US-35 · Épica: Rediseño de la interfaz · [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44)
 Como usuario,
@@ -492,7 +492,7 @@ para no ver como pendiente algo que ya está hecho ni tener que recargar a mano.
 - Si no se puede poner al día (por ejemplo, sin conexión), sigue mostrando la lista que tenía, sin aviso de error.
 - Si al volver hay un formulario abierto (añadir tarea, fecha), no se pierde lo escrito.
 
-*Depende de la US-29. Que se vea al momento, sin salir de la app, es parte de «Compartir la casa» (ver «Visión»).*
+*Depende de la US-29. Que se vea al momento, sin salir de la app, es parte de «Compartir la casa» (ver «Visión»). Se decidió al implementarla, con Sol: también el histórico, si está abierto al volver, se pone al día, con las mismas semanas que se veían (también las cargadas con «Ver más»); si se vuelve otro día, desde el día de hoy. «Volver a la app» es cuando la app vuelve a verse (el evento `visibilitychange` del navegador), como para poner al día «hoy». Si la primera carga había fallado, al volver se reintenta. Un formulario abierto solo se cierra si su tarea ha desaparecido entretanto (por ejemplo, cancelada en otro dispositivo); «Cambiar nombre» y «Cambiar partes» vuelven a empezar si el nombre o las partes han cambiado en el otro dispositivo, para no guardar encima de lo nuevo. Al revisarla se arregló que, si la primera carga aún no había llegado y la de al volver fallaba, la lista se quedaba en «Cargando…»: ahora dice que no se ha podido cargar.*
 
 ### US-46 · Marcar como hecha en un día anterior · [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65)
 Como usuario,

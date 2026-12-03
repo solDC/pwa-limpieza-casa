@@ -29,6 +29,7 @@ export type TasksState =
  * - `refresh`: la lista no está al día (se marcó en otro dispositivo).
  * - `reloadAfterAdding`: se ha añadido una tarea; si la lista no se puede poner al día,
  *   llama a `onFailed`.
+ * Y al volver a la app, se pone al día sola (US-55).
  */
 export function useTasks() {
   const [state, setState] = useState<TasksState>({ status: 'loading' })
@@ -57,8 +58,14 @@ export function useTasks() {
       })
       .catch((error: unknown) => {
         if (!isCurrent()) return
-        if (!keepOnError) setState({ status: 'error', error: errorCode(error, 'tasksLoad') })
-        else onKeptError?.()
+        const failed: TasksState = { status: 'error', error: errorCode(error, 'tasksLoad') }
+        if (!keepOnError) setState(failed)
+        else {
+          // Se queda con la lista que había; si aún no había ninguna (la primera carga no ha
+          // llegado y ya no cuenta), dice que no se ha podido cargar, para no quedarse cargando.
+          setState((current) => (current.status === 'loaded' ? current : failed))
+          onKeptError?.()
+        }
       })
   }
 
@@ -69,6 +76,18 @@ export function useTasks() {
       mounted.current = false
     }
     // Solo al abrir la lista. `load` solo usa refs y setState, que no cambian.
+  }, [])
+
+  // US-55 · Al volver a la app (desde la pantalla de inicio o a su pestaña), la lista se pone
+  // al día en silencio, por si algo ha cambiado en otro dispositivo. Si falla (sin conexión),
+  // se queda la que había, sin aviso; si la primera carga había fallado, se reintenta.
+  useEffect(() => {
+    function onReturn() {
+      if (document.visibilityState === 'visible') load({ keepOnError: true })
+    }
+    document.addEventListener('visibilitychange', onReturn)
+    return () => document.removeEventListener('visibilitychange', onReturn)
+    // Igual que arriba: `load` no cambia.
   }, [])
 
   function changeTask(taskId: string, change: (task: Task) => Task) {
