@@ -357,7 +357,7 @@ Las historias US-04 a US-25 eran del MVP original, más amplio. Así quedan con 
 |---|---|
 | **Absorbidas** por las nuevas | US-05 Partes, US-09 a US-11 Frecuencias → US-28 · US-12 y US-13 Marcar → US-30 · US-16 a US-18 Qué toca → US-29 · US-25 Aviso si falla el guardado → US-30 |
 | **Sustituidas** | US-04 Crear → US-33 · US-07 Borrar → US-32 (cancelar, para conservar el histórico) · US-20 Historial → US-31 · US-22 y US-23 Datos de ejemplo → US-27 (mis tareas por defecto) |
-| **Descartadas** al revisarlas con INVEST | US-06 Editar una tarea (repartida entre la US-33, las de fechas US-38, US-41 y US-42, la US-51 para las partes, la US-53 para la frecuencia y la US-54 para los nombres) · US-08 Ver todas mis tareas (cumplida con «Qué toca», US-27 y US-28) · US-14 Elegir cuándo lo hice · US-15 Deshacer · US-19 Pantalla vacía (con las tareas por defecto no hay hogar vacío) · US-21 Historial de una tarea |
+| **Descartadas** al revisarlas con INVEST | US-06 Editar una tarea (repartida entre la US-33, las de fechas US-38, US-41 y US-42, la US-51 para las partes, la US-53 para la frecuencia y la US-54 para los nombres) · US-08 Ver todas mis tareas (cumplida con «Qué toca», US-27 y US-28) · US-14 Elegir cuándo lo hice · US-15 Deshacer · US-19 Pantalla vacía (con las tareas por defecto no hay hogar vacío; la lista vacía al cancelarlas todas es la US-62) · US-21 Historial de una tarea |
 | **Ya cumplida** | US-24 Instalar la app: la PWA ya se puede instalar |
 
 ## Backlog
