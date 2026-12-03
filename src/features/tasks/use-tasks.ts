@@ -58,8 +58,14 @@ export function useTasks() {
       })
       .catch((error: unknown) => {
         if (!isCurrent()) return
-        if (!keepOnError) setState({ status: 'error', error: errorCode(error, 'tasksLoad') })
-        else onKeptError?.()
+        const failed: TasksState = { status: 'error', error: errorCode(error, 'tasksLoad') }
+        if (!keepOnError) setState(failed)
+        else {
+          // Se queda con la lista que había; si aún no había ninguna (la primera carga no ha
+          // llegado y ya no cuenta), dice que no se ha podido cargar, para no quedarse cargando.
+          setState((current) => (current.status === 'loaded' ? current : failed))
+          onKeptError?.()
+        }
       })
   }
 

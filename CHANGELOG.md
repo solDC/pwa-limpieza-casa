@@ -8,7 +8,9 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 
 ### Added
 - **US-55 · La lista se pone al día al volver a la app** (#98). Al volver a la app (desde la pantalla de inicio del móvil o a su pestaña en el ordenador), «Qué toca» y, si está abierto, el histórico se vuelven a pedir en silencio. Así se ve lo hecho en otro dispositivo sin recargar a mano, y no se intenta marcar algo que ya estaba hecho.
-  - Si no se pueden poner al día (sin conexión), se quedan como estaban, sin aviso; si la primera carga había fallado, al volver se reintenta.
+  - Si no se pueden poner al día (sin conexión), se quedan como estaban, sin aviso; si la primera carga había fallado (o aún no había llegado), al volver se reintenta, y si vuelve a fallar, lo dice en lugar de quedarse en «Cargando…».
+  - El histórico conserva las semanas que se veían (también las de «Ver más»), y si se vuelve otro día, se pone al día desde hoy. Al deshacer algo en el histórico, también se conservan las semanas cargadas.
+  - El aviso de «la tarea se ha guardado, pero no se ha podido poner al día la lista» se quita cuando la lista llega bien.
   - Los formularios abiertos (añadir tarea, cambiar fecha…) no pierden lo escrito.
 - **US-49 · Saltarse una vuelta** (#72). En el menú de tres puntos de una tarea que toca o va con retraso, «Saltar esta vez» la salta a propósito, por ejemplo un finde que no estás en casa. Pide confirmación en la tarjeta y dice cuándo vuelve a tocar. Así no sale como retrasada ni, en el histórico, como «No completada».
   - El menú de tres puntos se ordena en dos grupos: primero, lo que se hace con la vuelta de ahora («Marcar en otro día» y «Saltar esta vez», si salen); aparte, lo que cambia la tarea (fecha, frecuencia, nombre y partes); y al final, «Cancelar tarea». Así se ve de un vistazo qué hace cada opción, y lo que más se usa queda arriba. «Saltar esta vez» y «Saltada» llevan una flecha que salta por encima.
