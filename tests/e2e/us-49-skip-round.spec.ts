@@ -89,6 +89,21 @@ test.describe('US-49 · Saltarse una vuelta', () => {
     await expect(taskActions(surfaces)).toBeFocused()
   })
 
+  test('en el menú, primero lo que se hace con la vuelta de ahora y, aparte, lo que cambia la tarea', async ({ page }) => {
+    await signInWithOldTasks(page)
+    // Baño va con retraso: se puede marcar en otro día y saltar.
+    await openTaskActions(task(page, 'Baño'))
+    await expect(task(page, 'Baño').locator('.action-menu').getByRole('button')).toHaveText([
+      'Marcar en otro día',
+      'Saltar esta vez',
+      'Cambiar fecha',
+      'Cambiar frecuencia',
+      'Cambiar nombre',
+      'Añadir partes',
+      'Cancelar tarea',
+    ])
+  })
+
   test('al saltarla, muestra cuándo vuelve a tocar, como si se hubiera hecho; una puntual no se puede saltar', async ({
     page,
   }) => {

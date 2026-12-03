@@ -8,6 +8,7 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 
 ### Added
 - **US-49 · Saltarse una vuelta** (#72). En el menú de tres puntos de una tarea que toca o va con retraso, «Saltar esta vez» la salta a propósito, por ejemplo un finde que no estás en casa. Pide confirmación en la tarjeta y dice cuándo vuelve a tocar. Así no sale como retrasada ni, en el histórico, como «No completada».
+  - El menú de tres puntos se ordena en dos grupos: primero, lo que se hace con la vuelta de ahora («Marcar en otro día» y «Saltar esta vez», si salen); aparte, lo que cambia la tarea (fecha, frecuencia, nombre y partes); y al final, «Cancelar tarea». Así se ve de un vistazo qué hace cada opción, y lo que más se usa queda arriba. «Saltar esta vez» y «Saltada» llevan una flecha que salta por encima.
   - Al saltarla, la tarea pasa a la vuelta siguiente, como si se hubiera hecho: en las de cada N días, la siguiente se cuenta desde el día en que se salta. Las puntuales no se pueden saltar (se cancelan).
   - Una de fin de semana se salta desde su sábado, no antes: así se salta el finde que no se hace, no uno que aún no ha llegado.
   - En el histórico sale como «Saltada», con su finde y, si ya tenía partes hechas, su barra y su detalle. Se deshace desde su menú con «No la salté», como «No la hice»: la última vuelta de la tarea y hasta 7 días después.
