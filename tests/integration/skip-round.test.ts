@@ -119,6 +119,35 @@ describe('US-49 · saltar una vuelta', () => {
     ).rejects.toMatchObject({ code: '22023' })
   })
 
+  it('una de cada N días con el día elegido antes de que empiece su vuelta (US-41): ya se puede saltar', async () => {
+    const [yesterday, today] = [await day(-1), await day()]
+    const rounds = await asUser(db, ana, async (query) => {
+      const id = await taskId(query, 'Baño')
+      // Hecha ayer: su vuelta empieza dentro de 2 días, pero se ha adelantado a hoy.
+      await asAdmin(query, 'update public.tasks set created_on = $2 where id = $1', [id, await day(-10)])
+      await asAdmin(
+        query,
+        'insert into public.task_rounds (household_id, task_id, starts_on, completed_on) values ($1, $2, $3, $3)',
+        [anaHousehold, id, yesterday],
+      )
+      await query('select public.set_task_next_due_on($1, $2)', [id, today])
+      await skip(query, id, await day(2), null)
+      return roundsOf(query, id)
+    })
+    expect(rounds.map((round) => round.skipped)).toEqual([false, true])
+  })
+
+  it('una vuelta de fin de semana que no incluye hoy: 23514, como al marcarla', async () => {
+    const lastSaturday = await day(-7 - (await dayOfWeekOffset()))
+    await expect(
+      asUser(db, ana, async (query) => {
+        const id = await taskId(query, 'Superficies')
+        await asAdmin(query, 'update public.tasks set created_on = $2 where id = $1', [id, await day(-30)])
+        await skip(query, id, lastSaturday, await day(-1 - (await dayOfWeekOffset())))
+      }),
+    ).rejects.toMatchObject({ code: '23514' })
+  })
+
   it('una puntual no se puede saltar (se cancela), ni una tarea cancelada', async () => {
     await expect(
       asUser(db, ana, async (query) => skip(query, await taskId(query, 'Cepillar suelo'), null, null)),
@@ -190,6 +219,17 @@ describe('US-49 · deshacer un salto', () => {
       return { rounds, done: done[0].count }
     })
     expect(left).toEqual({ rounds: [], done: 1 })
+  })
+
+  it('en una de cada N días, vuelve a estar por hacer', async () => {
+    const today = await day()
+    const left = await asUser(db, ana, async (query) => {
+      const id = await taskId(query, 'Baño')
+      await skip(query, id, today, null)
+      await query('select public.undo_round($1, $2)', [id, today])
+      return roundsOf(query, id)
+    })
+    expect(left).toEqual([])
   })
 })
 

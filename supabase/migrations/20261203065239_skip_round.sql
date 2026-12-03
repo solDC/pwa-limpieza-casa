@@ -41,7 +41,9 @@ comment on column public.task_rounds.skipped is
 -- Errores:
 -- - 42501: la tarea no existe o es de otro hogar.
 -- - 22023: la tarea está cancelada, es puntual o esa vuelta aún no toca (ha cambiado en otro
---   dispositivo, o la vuelta no es de su frecuencia).
+--   dispositivo), o la vuelta no tiene la forma de su frecuencia (con plazo las de fin de
+--   semana, sin él las de cada N días; el sábado no se compara con su calendario, como al
+--   marcarla).
 -- - 23514: la vuelta de fin de semana no incluye hoy (la fecha del dispositivo va mal).
 -- - 23505: esa vuelta ya está hecha o saltada, o ya hay otra vuelta de hoy.
 create function public.skip_round(target_task_id uuid, round_starts_on date, round_due_by date)
@@ -72,11 +74,11 @@ begin
     raise exception using errcode = '22023', message = 'Una tarea puntual no se puede saltar: se cancela.';
   end if;
 
-  -- La vuelta tiene que ser de su frecuencia: con plazo las de fin de semana, sin él las de
+  -- La vuelta tiene la forma de su frecuencia: con plazo las de fin de semana, sin él las de
   -- cada N días.
   if round_starts_on is null
     or (target.frequency in ('weekend_weekly', 'weekend_biweekly')) <> (round_due_by is not null) then
-    raise exception using errcode = '22023', message = 'Esa vuelta no es de esta tarea.';
+    raise exception using errcode = '22023', message = 'Esa vuelta no es de esta frecuencia.';
   end if;
 
   -- Ya toca o va con retraso: la de fin de semana desde su sábado; la de cada N días desde el

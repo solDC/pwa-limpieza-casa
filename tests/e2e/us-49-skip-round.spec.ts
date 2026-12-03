@@ -54,6 +54,13 @@ async function skip(page: Page, taskName: string) {
   await expect(skipForm(page, taskName)).toHaveCount(0)
 }
 
+/** El «Toca: …» o «Retrasada…» de una tarea, para comprobar que no cambia. */
+async function dueText(page: Page, taskName: string): Promise<string> {
+  const due = task(page, taskName).locator('.due')
+  await expect(due).not.toBeEmpty()
+  return (await due.textContent()) ?? ''
+}
+
 async function openHistory(page: Page) {
   await page.getByRole('button', { name: 'Histórico' }).click()
   await expect(page.getByRole('heading', { level: 2, name: 'Histórico' })).toBeVisible()
@@ -63,7 +70,9 @@ test.describe('US-49 · Saltarse una vuelta', () => {
   test('una tarea que toca o va con retraso tiene «Saltar esta vez» en su menú, que pide confirmación', async ({ page }) => {
     await signInWithOldTasks(page)
     const surfaces = task(page, 'Superficies')
-    await expect(surfaces).toContainText('Retrasada')
+    // Toca este finde o va con retraso, según el día de la semana.
+    await expect(surfaces).toContainText(/Toca: este finde|Retrasada/)
+    const due = await dueText(page, 'Superficies')
     await openTaskActions(surfaces)
     await expect(skipButton(page, 'Superficies')).toHaveText('Saltar esta vez')
     await skipButton(page, 'Superficies').click()
@@ -76,7 +85,7 @@ test.describe('US-49 · Saltarse una vuelta', () => {
     // Con «No», se queda como estaba.
     await form.getByRole('button', { name: 'No' }).click()
     await expect(form).toHaveCount(0)
-    await expect(surfaces).toContainText('Retrasada')
+    expect(await dueText(page, 'Superficies')).toBe(due)
     await expect(taskActions(surfaces)).toBeFocused()
   })
 
@@ -125,6 +134,7 @@ test.describe('US-49 · Saltarse una vuelta', () => {
     page,
   }) => {
     await signInWithOldTasks(page)
+    const due = await dueText(page, 'Superficies')
     await skip(page, 'Superficies')
     await openHistory(page)
 
@@ -139,8 +149,9 @@ test.describe('US-49 · Saltarse una vuelta', () => {
 
     await undoFromHistory(page, 'Superficies', 'No la salté')
     await expect(entry).toHaveCount(0)
+    // Vuelve a estar como antes de saltarla.
     await page.getByRole('button', { name: 'Qué toca' }).click()
-    await expect(task(page, 'Superficies')).toContainText('Retrasada')
+    await expect(task(page, 'Superficies').locator('.due')).toHaveText(due)
   })
 
   test.describe('en inglés', () => {
