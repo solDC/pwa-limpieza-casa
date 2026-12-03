@@ -804,7 +804,8 @@ body:has(.update-dialog[open]) {
   color: var(--color-text-muted);
 }
 
-.history-cancelled {
+.history-cancelled,
+.history-skipped {
   color: var(--color-text-muted);
 }
 
