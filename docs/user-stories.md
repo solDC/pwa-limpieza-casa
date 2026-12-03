@@ -86,7 +86,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-59 | Marcar una parte en un día anterior | Backlog | Pendiente | [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117) |
 | US-60 | Recorrido de bienvenida (onboarding) | Backlog | Pendiente | [#119](https://github.com/solDC/pwa-limpieza-casa/issues/119) |
 | US-61 | La app se entiende con lector de pantalla | Backlog | Pendiente | [#121](https://github.com/solDC/pwa-limpieza-casa/issues/121) |
-| US-62 | Lista vacía y volver a intentar | Backlog | Pendiente | [#122](https://github.com/solDC/pwa-limpieza-casa/issues/122) |
+| US-62 | Lista vacía y volver a intentar | Backlog | Hecha | [#122](https://github.com/solDC/pwa-limpieza-casa/issues/122) |
 | US-63 | «No la hice» y «Reactivar» en el menú del histórico, con plazo | Backlog | Hecha | [#126](https://github.com/solDC/pwa-limpieza-casa/issues/126) |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Hecha | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
@@ -553,7 +553,7 @@ para no quedarme ante una pantalla vacía.
 - Si no se puede cargar el hogar o la lista, la app lo dice y tiene un botón «Volver a intentar» que vuelve a cargarlos.
 - Si no se puede cargar el hogar, no sale «Añadir tarea» (no se podría guardar).
 
-*Sale de la revisión del código. Recupera, con otro motivo, la US-19 descartada: la lista puede quedarse vacía al cancelar todas las tareas.*
+*Sale de la revisión del código. Recupera, con otro motivo, la US-19 descartada: la lista puede quedarse vacía al cancelar todas las tareas. Se decidió al implementarla, con Sol: la lista vacía dice «No tienes tareas en «Qué toca». Añade una para empezar.», con «Añadir tarea» encima; si fallan el hogar y la lista a la vez, sale un solo «Volver a intentar», el del hogar, que vuelve a cargar los dos; mientras reintenta, sale «Cargando…»; y, como la lista (US-55), el hogar que no se pudo cargar se reintenta solo al volver a la app.*
 
 ### US-63 · «No la hice» y «Reactivar» en el menú del histórico, con plazo · [#126](https://github.com/solDC/pwa-limpieza-casa/issues/126)
 Como usuario,

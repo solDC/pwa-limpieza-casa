@@ -73,15 +73,41 @@ export function HomeScreen({ session }: { session: Session }) {
     }
   }
 
-  useEffect(() => {
-    let active = true
+  // Carga el hogar. Si llega tarde (la pantalla ya no está, o se ha vuelto a pedir), no cuenta.
+  const householdRequest = useRef(0)
+  const mounted = useRef(true)
+  const loadHousehold = useCallback(() => {
+    const request = ++householdRequest.current
+    const isCurrent = () => mounted.current && request === householdRequest.current
+    setState({ status: 'loading' })
     getMyHousehold()
-      .then((household) => active && setState({ status: 'loaded', household }))
-      .catch((error: unknown) => active && setState({ status: 'error', error: errorCode(error, 'householdLoad') }))
-    return () => {
-      active = false
-    }
+      .then((household) => isCurrent() && setState({ status: 'loaded', household }))
+      .catch((error: unknown) => isCurrent() && setState({ status: 'error', error: errorCode(error, 'householdLoad') }))
   }, [])
+
+  useEffect(() => {
+    mounted.current = true
+    loadHousehold()
+    return () => {
+      mounted.current = false
+    }
+  }, [loadHousehold])
+
+  // US-62 · «Volver a intentar» del hogar: vuelve a cargar el hogar y la lista.
+  function retryHousehold() {
+    loadHousehold()
+    setTasksVersion((current) => current + 1)
+  }
+
+  // US-62 · Si no se pudo cargar el hogar, al volver a la app se reintenta solo, como la lista
+  // (US-55).
+  useEffect(() => {
+    function onReturn() {
+      if (document.visibilityState === 'visible' && state.status === 'error') loadHousehold()
+    }
+    document.addEventListener('visibilitychange', onReturn)
+    return () => document.removeEventListener('visibilitychange', onReturn)
+  }, [state.status, loadHousehold])
 
   return (
     <Screen variant="home">
@@ -127,10 +153,16 @@ export function HomeScreen({ session }: { session: Session }) {
       }}>
         {state.status === 'loading' && <p className="muted">{t.home.loadingHousehold}</p>}
         {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}
+        {state.status === 'error' && (
+          <button type="button" className="button-secondary retry" onClick={retryHousehold}>
+            {t.tasks.retry}
+          </button>
+        )}
         <TaskList
           householdId={state.status === 'loaded' ? state.household?.id : undefined}
           active={!showHistory}
           version={tasksVersion}
+          showRetry={state.status !== 'error'}
         />
       </div>
     </Screen>

@@ -79,6 +79,9 @@ const es = {
     title: 'Tus tareas',
     actions: (name: string) => `Acciones de ${name}`,
     loading: 'Cargando tus tareas…',
+    // US-62 · Sin ninguna tarea en «Qué toca», y volver a intentar si no se ha podido cargar.
+    empty: 'No tienes tareas en «Qué toca». Añade una para empezar.',
+    retry: 'Volver a intentar',
     add: 'Añadir tarea',
     added: (name: string) => `Tarea añadida: ${name}.`,
     savedButNotReloaded:
@@ -277,6 +280,8 @@ const en: Messages = {
     title: 'Your tasks',
     actions: (name: string) => `Actions for ${name}`,
     loading: 'Loading your tasks…',
+    empty: 'You have no tasks in What’s due. Add one to get started.',
+    retry: 'Try again',
     add: 'Add task',
     added: (name: string) => `Task added: ${name}.`,
     savedButNotReloaded:

@@ -18,11 +18,17 @@ export function TaskList({
   householdId,
   active,
   version,
+  showRetry = true,
 }: {
   householdId?: string
   active: boolean
   /** Cambia cuando algo de fuera ha cambiado las tareas (deshacer en el histórico, US-32 y US-43). */
   version: number
+  /**
+   * US-62 · Si sale «Volver a intentar» cuando no se ha podido cargar la lista. No sale si
+   * tampoco se ha podido cargar el hogar: el del hogar vuelve a cargar los dos.
+   */
+  showRetry?: boolean
 }) {
   const { t } = useLanguage()
   const {
@@ -37,6 +43,7 @@ export function TaskList({
     changeParts,
     changeFrequency,
     refresh,
+    retry,
     reloadAfterAdding,
   } = useTasks()
   // Las tareas del hogar, para no repetir un nombre (US-54). Hasta que se cargan, ninguna:
@@ -145,6 +152,13 @@ export function TaskList({
       {reloadFailed && <ErrorMessage>{t.tasks.savedButNotReloaded}</ErrorMessage>}
       {state.status === 'loading' && <p className="muted">{t.tasks.loading}</p>}
       {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}
+      {state.status === 'error' && showRetry && (
+        <button type="button" className="button-secondary retry" onClick={retry}>
+          {t.tasks.retry}
+        </button>
+      )}
+      {/* US-62 · Sin ninguna tarea en la lista (por ejemplo, canceladas todas). */}
+      {state.status === 'loaded' && shown.length === 0 && <p className="muted tasks-empty">{t.tasks.empty}</p>}
       {state.status === 'loaded' && (
         <ul ref={listRef} role="list" className="task-list" aria-label={t.tasks.title}>
           {shown.map(({ task, round }) => (
