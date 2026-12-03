@@ -27,7 +27,7 @@ export async function listHistory(
   const [rounds, parts] = await Promise.all([
     supabase
       .from('task_rounds')
-      .select('task_id, starts_on, due_by, due_on, completed_on')
+      .select('task_id, starts_on, due_by, due_on, completed_on, skipped')
       .gte('completed_on', roundsFrom)
       .lte('completed_on', to),
     supabase
@@ -46,6 +46,7 @@ export async function listHistory(
         due_by: string | null
         due_on: string | null
         completed_on: string
+        skipped: boolean
       }[]
     ).map((row) => ({
       taskId: row.task_id,
@@ -53,6 +54,7 @@ export async function listHistory(
       dueBy: row.due_by,
       dueOn: row.due_on,
       completedOn: row.completed_on,
+      skipped: row.skipped,
     })),
     parts: (
       parts.data as {

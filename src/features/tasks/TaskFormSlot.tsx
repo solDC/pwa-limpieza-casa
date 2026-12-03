@@ -13,13 +13,14 @@ import { FrequencyForm } from './FrequencyForm'
 import { MoveWeekendForm } from './MoveWeekendForm'
 import { PartsForm } from './PartsForm'
 import { RenameForm } from './RenameForm'
+import { SkipRoundForm } from './SkipRoundForm'
 import type { TaskForm } from './TaskMenu'
 
 /**
  * El formulario abierto en la tarjeta de una tarea, el que se ha elegido en su menú: la fecha
  * de una puntual o de una de cada N días (US-38 y US-41), el finde de una de fin de semana
- * (US-42), la frecuencia (US-53), el nombre (US-54), las partes (US-51), cancelarla (US-32) o
- * marcarla como hecha en un día anterior (US-46).
+ * (US-42), la frecuencia (US-53), el nombre (US-54), las partes (US-51), cancelarla (US-32),
+ * marcarla como hecha en un día anterior (US-46) o saltar su vuelta (US-49).
  */
 export function TaskFormSlot({
   form,
@@ -35,6 +36,7 @@ export function TaskFormSlot({
   onPartsChanged,
   onCancelled,
   onMarkedEarlier,
+  onSkipped,
   onClose,
   onStale,
 }: {
@@ -54,6 +56,8 @@ export function TaskFormSlot({
   onCancelled: () => void
   /** Se ha marcado como hecha ese día (US-46): con partes, también las que faltaban. */
   onMarkedEarlier: (doneOn: LocalDate) => void
+  /** Se ha saltado la vuelta (US-49), ese día: pasa a la siguiente, como si se hubiera hecho. */
+  onSkipped: (skippedOn: LocalDate) => void
   onClose: () => void
   onStale: () => void
 }) {
@@ -69,6 +73,18 @@ export function TaskFormSlot({
           round={round}
           today={today}
           onSaved={onMarkedEarlier}
+          onClose={onClose}
+          onStale={onStale}
+        />
+      )
+    case 'skip':
+      return (
+        <SkipRoundForm
+          task={task}
+          taskName={name}
+          round={round}
+          today={today}
+          onSkipped={onSkipped}
           onClose={onClose}
           onStale={onStale}
         />

@@ -91,7 +91,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Hecha | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
-| US-49 | Saltarse una vuelta | Backlog | Pendiente | [#72](https://github.com/solDC/pwa-limpieza-casa/issues/72) |
+| US-49 | Saltarse una vuelta | Backlog | Hecha | [#72](https://github.com/solDC/pwa-limpieza-casa/issues/72) |
 
 ## Conceptos
 
@@ -472,7 +472,7 @@ para que no salga como retrasada.
 - Si falla el guardado, la app lo dice y la tarea sigue como estaba.
 - En el histórico (US-31), esa vuelta sale como **Saltada**, no como «No completada».
 
-*Depende de la US-30 y la US-31.*
+*Depende de la US-30 y la US-31. Se decidió al implementarla, con Sol: «Saltar esta vez» va en el menú de tres puntos de la tarjeta, y la confirmación se abre en ella, como al cancelar («¿Saltar «Superficies» esta vez? Volverá a tocar: finde del 5-6 dic.», con «Saltar» y «No», y el foco en «No»). Una vuelta de fin de semana solo se salta desde su sábado (no un finde que aún no ha llegado); una de cada N días, desde el día en que toca (el elegido, si lo hay, US-41). Se guarda como una vuelta terminada más, marcada como saltada: así la siguiente se cuenta como si se hubiera hecho. En el histórico, «Saltada» lleva su finde y, si tenía partes hechas, su barra y su detalle (US-58). Un salto se deshace desde el menú de su entrada en el histórico, con «No la salté», con las mismas reglas que «No la hice» (US-63): solo la última vuelta de la tarea y hasta 7 días después; las partes hechas antes de saltarla siguen hechas.*
 
 ### US-56 · Volver con el botón atrás · [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106)
 Como usuario,

@@ -6,6 +6,7 @@ import { errorCode, type ErrorCode } from '../../domain/errors'
 import { canMarkEarlier } from '../../domain/done-on'
 import { canMarkDone, describeDue, type Round } from '../../domain/frequency'
 import { roundProgress } from '../../domain/progress'
+import { canSkip } from '../../domain/skip'
 import type { TaskRename } from '../../domain/rename-task'
 import { describeFrequency, taskDisplayName, type Frequency, type LocalDate, type Task } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
@@ -159,6 +160,12 @@ export function TaskItem({
     }
   }
 
+  // US-49 · Saltada: pasa a la vuelta siguiente, como si se hubiera hecho ese día.
+  function handleSkipped(skippedOn: LocalDate) {
+    closeForm()
+    onCompleted(task.id, skippedOn)
+  }
+
   const canMark = canMarkDone(task, round, today)
   const hasParts = task.parts.length > 0
   const name = taskDisplayName(task, language)
@@ -174,6 +181,7 @@ export function TaskItem({
           active={active}
           disabled={saving || editing !== null}
           canMarkEarlier={canMarkEarlier(task, round, today)}
+          canSkip={canSkip(task, round, today)}
           buttonRef={menuButton}
           onOpen={setEditing}
         />
@@ -223,6 +231,7 @@ export function TaskItem({
           onPartsChanged={(change, newPartIds, completedOn) => onPartsChanged(task.id, change, newPartIds, completedOn)}
           onCancelled={() => onCancelled(task.id)}
           onMarkedEarlier={handleMarkedEarlier}
+          onSkipped={handleSkipped}
           onClose={closeForm}
           onStale={onStale}
         />

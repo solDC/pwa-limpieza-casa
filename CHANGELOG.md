@@ -7,6 +7,11 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 ## [Unreleased]
 
 ### Added
+- **US-49 · Saltarse una vuelta** (#72). En el menú de tres puntos de una tarea que toca o va con retraso, «Saltar esta vez» la salta a propósito, por ejemplo un finde que no estás en casa. Pide confirmación en la tarjeta y dice cuándo vuelve a tocar. Así no sale como retrasada ni, en el histórico, como «No completada».
+  - Al saltarla, la tarea pasa a la vuelta siguiente, como si se hubiera hecho: en las de cada N días, la siguiente se cuenta desde el día en que se salta. Las puntuales no se pueden saltar (se cancelan).
+  - Una de fin de semana se salta desde su sábado, no antes: así se salta el finde que no se hace, no uno que aún no ha llegado.
+  - En el histórico sale como «Saltada», con su finde y, si ya tenía partes hechas, su barra y su detalle. Se deshace desde su menú con «No la salté», como «No la hice»: la última vuelta de la tarea y hasta 7 días después.
+  - **En la base de datos** (migración nueva, `…_skip_round.sql`): la columna `task_rounds.skipped` y la función `skip_round`, que comprueba el hogar, que la tarea no es puntual ni está cancelada y que la vuelta ya toca; la app no puede escribir `skipped` directamente. `undo_round` cambia para que, al deshacer un salto, las partes hechas antes de saltarla sigan hechas; mismos argumentos y permisos.
 - **US-40 · Ver en el histórico las tareas canceladas** (#58). Al cancelar una tarea, su vuelta en curso se cierra con el estado «Cancelada», en la entrada del día en que se canceló: con la barra de lo que se llevaba hecho (si tiene partes) y su detalle (para cuándo era y cada parte, hecha o no). Así no se pierde lo que se hizo en esa vuelta.
   - Antes, una vuelta de fin de semana a medias salía días después como «Parcial», como si no se hubiera cancelado, y las partes hechas de una de cada N días o una puntual no salían nunca.
   - Si la vuelta en curso no había empezado y no tenía nada hecho (la del finde siguiente de una hecha este finde), «Cancelada» sale sin barra ni detalle, como antes.

@@ -106,12 +106,13 @@ export function languageButton(page: Page, name: 'Español' | 'English') {
 
 /**
  * US-63 · Deshace algo desde el histórico: abre el menú de tres puntos de esa tarea y pulsa
- * «No la hice» o «Reactivar» (en inglés, «Not done» o «Reactivate»).
+ * «No la hice», «Reactivar» o, en una vuelta saltada (US-49), «No la salté» (en inglés, «Not
+ * done», «Reactivate» o «Not skipped»).
  */
 export async function undoFromHistory(
   page: Page,
   taskName: string,
-  option: 'No la hice' | 'Reactivar' | 'Not done' | 'Reactivate',
+  option: 'No la hice' | 'Reactivar' | 'No la salté' | 'Not done' | 'Reactivate' | 'Not skipped',
 ) {
   const history = page.getByRole('region', { name: /^(Histórico|History)$/ })
   await history.getByRole('button', { name: new RegExp(`^(Acciones de|Actions for) ${taskName}$`) }).click()
