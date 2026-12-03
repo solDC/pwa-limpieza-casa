@@ -107,7 +107,7 @@ Reglas para «Cómo probarlo a mano»:
 - Pasos numerados, desde abrir el enlace, con los **textos exactos** de botones y mensajes, como los ve la persona.
 - Cubre todos los criterios de aceptación, también los casos de error y la lista vacía.
 - Avisa de lo que pueda confundir (emails que tardan o van a spam, límites de Supabase, datos que hay que crear antes).
-- La dirección del despliegue de prueba **no se construye a mano**: Vercel la forma con el nombre del proyecto y el de la rama, pero si es larga la acorta y le añade un código (`pwa-limpieza-casa-git-feature-us-40-cancelled-rou-9ebf50-sol-dc.vercel.app`). Al abrir el PR, escribe que está en el comentario de Vercel (paso 6).
+- La dirección del despliegue de prueba **no se construye a mano**: Vercel la forma con el nombre del proyecto (`my-house-cleaning`; antes, `pwa-limpieza-casa`) y el de la rama, pero si es larga la acorta y le añade un código (por ejemplo, `pwa-limpieza-casa-git-feature-us-40-cancelled-rou-9ebf50-sol-dc.vercel.app`). Al abrir el PR, escribe que está en el comentario de Vercel (paso 6).
 
 Termina el cuerpo con las líneas de atribución que indique la sesión, si las hay.
 
@@ -149,7 +149,7 @@ gh api repos/solDC/pwa-limpieza-casa/pulls -X POST -f title='<título>' -f head=
   gh api repos/solDC/pwa-limpieza-casa/issues/<n>/comments --jq '.[] | select(.user.login | test("vercel")) | .body' | grep -o 'https://[a-zA-Z0-9.-]*vercel.app' | sort -u
   ```
 
-  Es la de los despliegues de prueba del proyecto de Vercel (`pwa-limpieza-casa-…`), no la de producción (`my-house-cleaning.vercel.app`).
+  Es la de los despliegues de prueba (`my-house-cleaning-git-…`), no la de producción (`my-house-cleaning.vercel.app`).
 - Da a Sol el enlace del PR, el del despliegue de prueba y un resumen de dos o tres líneas: qué incluye, si hay migración que aplicar y si queda algo pendiente.
 - Ofrece vigilar la CI y los comentarios del PR. El estado de la CI está en `gh api repos/solDC/pwa-limpieza-casa/commits/<sha>/check-runs`. Si la CI falla, primero reprodúcelo en local; nunca se salta ni se desactiva una prueba para ponerla en verde.
 - Si Sol pide cambios en el pull request, propónselos y espera su ok antes de subirlos.
