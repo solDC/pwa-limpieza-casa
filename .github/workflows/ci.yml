@@ -8,6 +8,13 @@ on:
   push:
     branches: [main]
 
+# Si llega un commit nuevo a un pull request, se cancela la ejecución anterior de ese mismo
+# pull request: ya no sirve y gasta minutos de GitHub Actions. En main no se cancela nada,
+# para que cada cambio fusionado quede comprobado.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     name: Pruebas y compilación
