@@ -86,7 +86,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-59 | Marcar una parte en un día anterior | Backlog | Pendiente | [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117) |
 | US-60 | Recorrido de bienvenida (onboarding) | Backlog | Pendiente | [#119](https://github.com/solDC/pwa-limpieza-casa/issues/119) |
 | US-61 | La app se entiende con lector de pantalla | Backlog | Pendiente | [#121](https://github.com/solDC/pwa-limpieza-casa/issues/121) |
-| US-62 | Lista vacía y volver a intentar | Backlog | Pendiente | [#122](https://github.com/solDC/pwa-limpieza-casa/issues/122) |
+| US-62 | Lista vacía y volver a intentar | Backlog | Hecha | [#122](https://github.com/solDC/pwa-limpieza-casa/issues/122) |
 | US-63 | «No la hice» y «Reactivar» en el menú del histórico, con plazo | Backlog | Hecha | [#126](https://github.com/solDC/pwa-limpieza-casa/issues/126) |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Hecha | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
@@ -357,7 +357,7 @@ Las historias US-04 a US-25 eran del MVP original, más amplio. Así quedan con 
 |---|---|
 | **Absorbidas** por las nuevas | US-05 Partes, US-09 a US-11 Frecuencias → US-28 · US-12 y US-13 Marcar → US-30 · US-16 a US-18 Qué toca → US-29 · US-25 Aviso si falla el guardado → US-30 |
 | **Sustituidas** | US-04 Crear → US-33 · US-07 Borrar → US-32 (cancelar, para conservar el histórico) · US-20 Historial → US-31 · US-22 y US-23 Datos de ejemplo → US-27 (mis tareas por defecto) |
-| **Descartadas** al revisarlas con INVEST | US-06 Editar una tarea (repartida entre la US-33, las de fechas US-38, US-41 y US-42, la US-51 para las partes, la US-53 para la frecuencia y la US-54 para los nombres) · US-08 Ver todas mis tareas (cumplida con «Qué toca», US-27 y US-28) · US-14 Elegir cuándo lo hice · US-15 Deshacer · US-19 Pantalla vacía (con las tareas por defecto no hay hogar vacío) · US-21 Historial de una tarea |
+| **Descartadas** al revisarlas con INVEST | US-06 Editar una tarea (repartida entre la US-33, las de fechas US-38, US-41 y US-42, la US-51 para las partes, la US-53 para la frecuencia y la US-54 para los nombres) · US-08 Ver todas mis tareas (cumplida con «Qué toca», US-27 y US-28) · US-14 Elegir cuándo lo hice · US-15 Deshacer · US-19 Pantalla vacía (con las tareas por defecto no hay hogar vacío; la lista vacía al cancelarlas todas es la US-62) · US-21 Historial de una tarea |
 | **Ya cumplida** | US-24 Instalar la app: la PWA ya se puede instalar |
 
 ## Backlog
@@ -553,7 +553,7 @@ para no quedarme ante una pantalla vacía.
 - Si no se puede cargar el hogar o la lista, la app lo dice y tiene un botón «Volver a intentar» que vuelve a cargarlos.
 - Si no se puede cargar el hogar, no sale «Añadir tarea» (no se podría guardar).
 
-*Sale de la revisión del código. Recupera, con otro motivo, la US-19 descartada: la lista puede quedarse vacía al cancelar todas las tareas.*
+*Sale de la revisión del código. Recupera, con otro motivo, la US-19 descartada: la lista puede quedarse vacía al cancelar todas las tareas. Se decidió al implementarla, con Sol: la lista vacía dice «No tienes tareas en «Qué toca». Añade una para empezar.», con «Añadir tarea» encima; si fallan el hogar y la lista a la vez, sale un solo «Volver a intentar», el del hogar, que vuelve a cargar los dos; mientras reintenta, sale «Cargando…»; y, como la lista (US-55), el hogar que no se pudo cargar se reintenta solo al volver a la app.*
 
 ### US-63 · «No la hice» y «Reactivar» en el menú del histórico, con plazo · [#126](https://github.com/solDC/pwa-limpieza-casa/issues/126)
 Como usuario,

@@ -7,6 +7,9 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 ## [Unreleased]
 
 ### Added
+- **US-62 · Lista vacía y volver a intentar** (#122). Si no queda ninguna tarea en «Qué toca» (por ejemplo, porque se han cancelado todas), la lista dice «No tienes tareas en «Qué toca». Añade una para empezar.» en lugar de quedarse en blanco. Si no se puede cargar el hogar o la lista, el aviso lleva un botón «Volver a intentar», para no tener que recargar la página.
+  - Si fallan los dos, sale un solo botón, el del hogar, que vuelve a cargar los dos. Mientras reintenta, sale «Cargando…»; si vuelve a fallar, el aviso sigue.
+  - Si no se puede cargar el hogar, «Añadir tarea» no sale (no se podría guardar). Como la lista desde la US-55, el hogar que no se pudo cargar se reintenta solo al volver a la app.
 - **US-55 · La lista se pone al día al volver a la app** (#98). Al volver a la app (desde la pantalla de inicio del móvil o a su pestaña en el ordenador), «Qué toca» y, si está abierto, el histórico se vuelven a pedir en silencio. Así se ve lo hecho en otro dispositivo sin recargar a mano, y no se intenta marcar algo que ya estaba hecho.
   - Si no se pueden poner al día (sin conexión), se quedan como estaban, sin aviso; si la primera carga había fallado (o aún no había llegado), al volver se reintenta, y si vuelve a fallar, lo dice en lugar de quedarse en «Cargando…».
   - El histórico conserva las semanas que se veían (también las de «Ver más»), y si se vuelve otro día, se pone al día desde hoy. Al deshacer algo en el histórico, también se conservan las semanas cargadas.

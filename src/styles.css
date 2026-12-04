@@ -566,6 +566,13 @@ body:has(.update-dialog[open]) {
   position: absolute;
 }
 
+/* El aviso de carga del hogar está siempre en la página (US-62): vacío, no ocupa sitio. */
+.household-status:empty {
+  position: absolute;
+  margin: 0;
+  height: 0;
+}
+
 .add-task {
   display: flex;
   justify-content: center;
