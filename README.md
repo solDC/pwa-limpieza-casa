@@ -262,7 +262,7 @@ En **cada uno de los dos proyectos** de Supabase (el de pruebas se crea en el pa
      - **Redirect URLs:** las direcciones de producción con `/**` al final: `https://my-house-cleaning.vercel.app/**` y la anterior, `https://pwa-limpieza-casa.vercel.app/**`, que sigue funcionando. **Sin** las de los despliegues de prueba: así un despliegue de prueba no puede entrar nunca en producción.
    - **Pruebas:**
      - **Site URL:** la dirección de un despliegue de prueba cualquiera (solo se usa si una dirección no está en la lista de abajo).
-     - **Redirect URLs:** la de los despliegues de prueba de Vercel: `https://pwa-limpieza-casa-*-sol-dc.vercel.app/**`.
+     - **Redirect URLs:** la de los despliegues de prueba de Vercel: `https://my-house-cleaning-*-sol-dc.vercel.app/**`. El proyecto de Vercel se llamaba antes `pwa-limpieza-casa`, y los despliegues de prueba de entonces empiezan por ese nombre: mientras quede alguno abierto, deja también `https://pwa-limpieza-casa-*-sol-dc.vercel.app/**`.
 2. **Servidor de correo propio (SMTP).** Supabase no deja editar las plantillas del email con su servidor gratuito, que además solo envía unos 2 emails por hora y solo a los miembros del proyecto. En **Authentication → Emails → SMTP Settings**, activa **Enable custom SMTP**. Para la demo basta con Gmail:
    - Crea una **contraseña de aplicación** en tu cuenta de Google (myaccount.google.com → Seguridad → Contraseñas de aplicaciones; hace falta la verificación en dos pasos). Sirve la misma para los dos proyectos.
    - **Host:** `smtp.gmail.com` · **Port:** `587` · **Username** y **Sender email:** tu dirección de Gmail · **Password:** la contraseña de aplicación · **Sender name:** `My House Cleaning`.
