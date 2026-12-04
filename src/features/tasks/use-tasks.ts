@@ -27,6 +27,7 @@ export type TasksState =
  * - `changeParts`: se han cambiado las partes de una tarea (ya guardado).
  * - `changeFrequency`: se ha cambiado la frecuencia de una tarea (ya guardado, US-53).
  * - `refresh`: la lista no está al día (se marcó en otro dispositivo).
+ * - `retry`: no se ha podido cargar y se pulsa «Volver a intentar» (US-62).
  * - `reloadAfterAdding`: se ha añadido una tarea; si la lista no se puede poner al día,
  *   llama a `onFailed`.
  * Y al volver a la app, se pone al día sola (US-55).
@@ -168,6 +169,11 @@ export function useTasks() {
     undoPart,
     changeDueOn,
     refresh: () => load({ keepOnError: true }),
+    // US-62 · «Volver a intentar»: vuelve a cargar la lista desde cero (mientras, «Cargando…»).
+    retry() {
+      setState({ status: 'loading' })
+      load({ keepOnError: false })
+    },
     reloadAfterAdding(onFailed: () => void) {
       localChanges.current++
       load({ keepOnError: true, onKeptError: onFailed })
