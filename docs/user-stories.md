@@ -574,3 +574,20 @@ Ideas para más adelante, todavía sin historia.
 
 - **Deuda técnica: comprobar en la base de datos cada vuelta que manda la app.** Al marcar una tarea o una parte, la app manda cuándo empieza la vuelta y su plazo, y la base de datos solo comprueba que el día de hoy cae dentro. No comprueba que esa vuelta encaje con la frecuencia de la tarea (por ejemplo, una de fin de semana sin plazo). Solo afectaría a los datos del propio hogar, con llamadas hechas a mano, así que no es un fallo de seguridad; se blindaría con un trigger que calcule la vuelta según `tasks.frequency`. Salió de la revisión del código.
 - **Compartir la casa con otras personas:** invitar a alguien por email; las dos personas ven las mismas tareas, pueden marcarlas y el histórico dice quién hizo cada cosa; quien creó la casa puede quitar a otras personas. La base de datos ya está preparada: todo cuelga del hogar y un hogar puede tener varios miembros.
+
+### Ideas para seguir evolucionando la app (sin aterrizar)
+
+| Funcionalidad | Prioridad | Impacto esperado |
+|---|---|---|
+| Formulario rápido | Muy alta | Alto |
+| Frecuencias predefinidas | Muy alta | Alto |
+| Rutina inicial en un clic | Muy alta | Muy alto |
+| Reparto automático de pesos | Muy alta | Alto |
+| Añadir varias tareas mediante texto | Alta | Muy alto |
+| Interpretar frecuencias escritas | Alta | Alto |
+| Sugerir frecuencias automáticamente | Alta | Alto |
+| Paquetes de tareas adicionales | Alta | Alto |
+| Compartir e importar rutinas | Media | Muy alto |
+| Etiquetas automáticas | Media | Alto |
+| Filtros por etiquetas | Media | Alto |
+| Comandos por voz | Por decidir | Por decidir |
