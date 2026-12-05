@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays } from '../../src/domain/dates'
-import { openTaskParts, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
+import { openTaskParts, saveErrorNotice, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
 import { setAllTasksCreatedOn } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
@@ -62,7 +62,8 @@ test.describe('US-44 · Deshacer una parte marcada como hecha', () => {
     await undoPart(page, 'Cocina').click()
 
     const surfaces = task(page, 'Superficies')
-    await expect(surfaces.getByRole('alert')).toHaveText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
+    await expect(saveErrorNotice(page, 'Superficies · Cocina')).toContainText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
+    await saveErrorNotice(page, 'Superficies · Cocina').getByRole('button', { name: 'Cerrar' }).click()
     await expect(surfaces).toContainText('Llevas 50 %')
     await expect(undoPart(page, 'Cocina')).toBeVisible()
   })
@@ -78,9 +79,8 @@ test.describe('US-44 · Deshacer una parte marcada como hecha', () => {
 
     await undoPart(page, 'Cocina').click()
     const surfaces = task(page, 'Superficies')
-    await expect(surfaces.getByRole('alert')).toHaveText(
-      'Las partes de esta tarea han cambiado en otro dispositivo. Revísalas y vuelve a intentarlo.',
-    )
+    await expect(saveErrorNotice(page, 'Superficies · Cocina')).toContainText('Las partes de esta tarea han cambiado en otro dispositivo. Revísalas y vuelve a intentarlo.')
+    await saveErrorNotice(page, 'Superficies · Cocina').getByRole('button', { name: 'Cerrar' }).click()
     await expect(surfaces).toContainText('Llevas 0 %')
     await openTaskParts(surfaces)
     await expect(markPart(page, 'Cocina')).toBeVisible()

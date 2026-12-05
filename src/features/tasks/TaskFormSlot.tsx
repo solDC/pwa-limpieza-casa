@@ -37,6 +37,7 @@ export function TaskFormSlot({
   onCancelled,
   onMarkedEarlier,
   onSkipped,
+  onMarkEarlierFailed,
   onClose,
   onStale,
 }: {
@@ -58,6 +59,11 @@ export function TaskFormSlot({
   onMarkedEarlier: (doneOn: LocalDate) => void
   /** Se ha saltado la vuelta (US-49), ese día: pasa a la siguiente, como si se hubiera hecho. */
   onSkipped: (skippedOn: LocalDate) => void
+  /**
+   * US-47 · No se ha podido marcar en otro día: lo dice el aviso de la lista, y el foco vuelve
+   * después a `origin` (el botón pulsado). El formulario sigue abierto, con el día elegido.
+   */
+  onMarkEarlierFailed: (error: unknown, origin: Element | null) => void
   onClose: () => void
   onStale: () => void
 }) {
@@ -73,8 +79,8 @@ export function TaskFormSlot({
           round={round}
           today={today}
           onSaved={onMarkedEarlier}
+          onFailed={onMarkEarlierFailed}
           onClose={onClose}
-          onStale={onStale}
         />
       )
     case 'skip':

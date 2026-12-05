@@ -125,3 +125,11 @@ export function historyMenu(page: Page, taskName: string) {
     .getByRole('region', { name: /^(Histórico|History)$/ })
     .getByRole('button', { name: new RegExp(`^(Acciones de|Actions for) ${taskName}$`) })
 }
+
+/**
+ * US-47 · El aviso de un fallo al marcar una tarea o sus partes, por su título: el nombre de la
+ * tarea y, si era solo una parte, el de la parte («Superficies · Cocina»).
+ */
+export function saveErrorNotice(page: Page, title: string) {
+  return page.getByRole('dialog', { name: title, exact: true })
+}
