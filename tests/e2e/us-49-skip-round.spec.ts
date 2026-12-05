@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addDays, dayOfWeek, formatShortDate } from '../../src/domain/dates'
+import { addDays, dayOfWeek, formatDayMonth, formatShortDate } from '../../src/domain/dates'
 import { describeHistoryDay, describeWeekendDays } from '../../src/domain/history'
 import {
   historyMenu,
@@ -70,8 +70,10 @@ test.describe('US-49 · Saltarse una vuelta', () => {
   test('una tarea que toca o va con retraso tiene «Saltar esta vez» en su menú, que pide confirmación', async ({ page }) => {
     await signInWithOldTasks(page)
     const surfaces = task(page, 'Superficies')
-    // Toca este finde o va con retraso, según el día de la semana.
-    await expect(surfaces).toContainText(/Toca: este finde|Retrasada/)
+    // El sábado y el domingo toca este finde; de lunes a viernes va con retraso (el finde pasado).
+    await expect(surfaces).toContainText(
+      [0, 6].includes(dayOfWeek(todayInMadrid())) ? `Toca: finde del ${formatDayMonth(thisSaturday(), 'es')}` : 'Retrasada',
+    )
     const due = await dueText(page, 'Superficies')
     await openTaskActions(surfaces)
     await expect(skipButton(page, 'Superficies')).toHaveText('Saltar esta vez')

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { dayOfWeek } from '../../src/domain/dates'
+import { addDays, dayOfWeek, daysBetween } from '../../src/domain/dates'
 import { languageButton, openSettings, openTaskParts, signIn, signInInEnglish, task, taskParts, todayInMadrid } from './helpers/app'
 import {
   accountLanguage,
@@ -17,7 +17,22 @@ import { uniqueEmail, waitBeforeNextEmail, waitForSignInEmail } from './helpers/
 // Los textos de las fechas y de cada tarea se prueban también en
 // tests/unit/domain/language.test.ts.
 
-
+/**
+ * El orden de las tareas por defecto de un hogar nuevo en «What’s due», según el día. La de cada
+ * 15 días empieza el sábado 5 de diciembre de 2026 (migración …_default_task_keys.sql), así que
+ * toca en los findes pares desde entonces.
+ */
+function expectedEnglishOrder(today: string): string[] {
+  const weekday = dayOfWeek(today)
+  if (![0, 6].includes(weekday)) {
+    return ['Bathroom', 'Windows and mirrors', 'Scrub the floor', 'Clean the grout', 'Surfaces', 'Vacuum Cati’s things']
+  }
+  const saturday = addDays(today, weekday === 0 ? -1 : 0)
+  const vacuumToday = daysBetween('2026-12-05', saturday) % 14 === 0
+  return vacuumToday
+    ? ['Surfaces', 'Bathroom', 'Vacuum Cati’s things', 'Windows and mirrors', 'Scrub the floor', 'Clean the grout']
+    : ['Surfaces', 'Bathroom', 'Windows and mirrors', 'Scrub the floor', 'Clean the grout', 'Vacuum Cati’s things']
+}
 
 test.describe('US-52 · La primera vez, la app sale en el idioma del dispositivo', () => {
   test.describe('con el dispositivo en castellano', () => {
@@ -177,11 +192,10 @@ test.describe('US-52 · En inglés, todos los textos salen en inglés', () => {
         .getByRole('listitem')
         .getByRole('heading', { level: 3 }),
     ).toHaveText(
-      // Con el reloj de verdad: el sábado y el domingo, «Surfaces» toca hoy y va la primera;
-      // de lunes a viernes, toca el finde siguiente y va detrás de las puntuales (US-29).
-      [0, 6].includes(dayOfWeek(todayInMadrid()))
-        ? ['Surfaces', 'Bathroom', 'Windows and mirrors', 'Scrub the floor', 'Clean the grout', 'Vacuum Cati’s things']
-        : ['Bathroom', 'Windows and mirrors', 'Scrub the floor', 'Clean the grout', 'Surfaces', 'Vacuum Cati’s things'],
+      // Con el reloj de verdad (US-29): de lunes a viernes, las de fin de semana tocan el finde
+      // siguiente y van detrás de las puntuales. El sábado y el domingo, «Surfaces» toca hoy y va
+      // la primera, y «Vacuum Cati’s things», cada 15 días, también toca hoy si es su finde.
+      expectedEnglishOrder(todayInMadrid()),
       { ignoreCase: false, useInnerText: true },
     )
     await expect(englishTask(page, 'Surfaces')).toContainText('Weekly, at the weekend')
