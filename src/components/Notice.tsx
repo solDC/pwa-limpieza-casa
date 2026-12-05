@@ -17,6 +17,7 @@ export function Notice({
   labelledBy,
   describedBy,
   onCancel,
+  onClosedByBrowser,
   returnFocus,
   reopenKey,
   children,
@@ -27,6 +28,11 @@ export function Notice({
   describedBy?: string
   /** Escape. Si no se quiere cerrar (por ejemplo, mientras se actualiza), `preventDefault()`. */
   onCancel: (event: React.SyntheticEvent<HTMLDialogElement>) => void
+  /**
+   * El navegador la ha cerrado por su cuenta, sin `onCancel` (un segundo Escape seguido o el
+   * gesto atrás de Android): para que la app la dé por cerrada.
+   */
+  onClosedByBrowser?: () => void
   /** Adónde va el foco al cerrarse, si no puede volver a donde estaba. */
   returnFocus?: () => HTMLElement | null | undefined
   /**
@@ -41,6 +47,8 @@ export function Notice({
   // `returnFocus` se lee al cerrarse, no al abrirse: lo que haya entonces en la página.
   const returnFocusRef = useRef(returnFocus)
   returnFocusRef.current = returnFocus
+  const openRef = useRef(open)
+  openRef.current = open
 
   // Si se ha abierto (para devolver el foco al cerrarse, también con Escape, que la cierra sola).
   const shown = useRef(false)
@@ -72,6 +80,9 @@ export function Notice({
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
       onCancel={onCancel}
+      onClose={() => {
+        if (openRef.current) onClosedByBrowser?.()
+      }}
     >
       {children}
     </dialog>

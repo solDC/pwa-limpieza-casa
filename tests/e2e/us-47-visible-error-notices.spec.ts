@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test'
-import { addDays } from '../../src/domain/dates'
+import { addDays, localDateIn } from '../../src/domain/dates'
 import {
   openTaskActions,
   openTaskParts,
@@ -35,9 +35,27 @@ function databaseError(code: string, status = 400) {
     })
 }
 
-/** Las 0:00:10 de ese día en Madrid (en diciembre, UTC+1). */
-function justAfterMidnight(day: string) {
-  return new Date(`${day}T00:00:10+01:00`)
+/**
+ * Ese día a esa hora en Madrid, con su desfase de ese día: +01:00 en invierno y +02:00 en
+ * verano (las pruebas usan el día de hoy, así que pueden caer en cualquiera de los dos).
+ */
+function inMadrid(day: string, time: string) {
+  const candidates = ['+01:00', '+02:00'].map((offset) => new Date(`${day}T${time}${offset}`))
+  const madrid = (instant: Date) =>
+    `${localDateIn('Europe/Madrid', instant)} ${instant.toLocaleTimeString('en-GB', { timeZone: 'Europe/Madrid' })}`
+  const found = candidates.find((instant) => madrid(instant) === `${day} ${time}`)
+  if (!found) throw new Error(`No existe ${day} ${time} en Madrid`)
+  return found
+}
+
+/**
+ * Entra con el dispositivo ayer a las 23:58: la lista es la de ayer. Baño se ha creado hoy (la
+ * base de datos usa la hora de verdad), así que con la lista de ayer toca mañana.
+ */
+async function signInYesterdayNight(page: Page) {
+  await page.clock.install({ time: inMadrid(addDays(todayInMadrid(), -1), '23:58:00') })
+  await signIn(page, uniqueEmail())
+  await expect(task(page, 'Baño')).toContainText('Toca: mañana')
 }
 
 test.describe('US-47 · Avisos de error visibles', () => {
@@ -134,17 +152,12 @@ test.describe('US-47 · Avisos de error visibles', () => {
     page,
   }) => {
     test.slow()
-    const today = todayInMadrid()
-    // El dispositivo, ayer a las 23:58: la lista es la de ayer.
-    await page.clock.install({ time: new Date(`${addDays(today, -1)}T23:58:00+01:00`) })
-    await signIn(page, uniqueEmail())
-    // Baño se ha creado hoy: con la lista de ayer, toca mañana.
-    await expect(task(page, 'Baño')).toContainText('Toca: mañana')
+    await signInYesterdayNight(page)
 
     // Pasa la medianoche justo antes de marcar (sin que la app lo haya visto aún), y la base
     // de datos rechaza la vuelta de ayer.
     await page.route('**/rest/v1/task_rounds*', databaseError('23514'))
-    await page.clock.setSystemTime(justAfterMidnight(today))
+    await page.clock.setSystemTime(inMadrid(todayInMadrid(), '00:00:10'))
     await markDone(page, 'Cepillar suelo').click()
 
     const notice = saveErrorNotice(page, 'Cepillar suelo')
@@ -152,6 +165,26 @@ test.describe('US-47 · Avisos de error visibles', () => {
     await expect(notice).not.toContainText('la fecha de este dispositivo')
     await notice.getByRole('button', { name: 'Cerrar' }).click()
     await expect(task(page, 'Baño')).toContainText('Toca: hoy')
+  })
+
+  test('también al marcar una parte: el aviso lleva la parte y dice que ha cambiado el día', async ({ page }) => {
+    test.slow()
+    const email = uniqueEmail()
+    // El dispositivo, ayer a las 23:58, con las tareas creadas hace un mes: así Superficies ya
+    // se puede marcar con la lista de ayer.
+    await page.clock.install({ time: inMadrid(addDays(todayInMadrid(), -1), '23:58:00') })
+    await signIn(page, email)
+    await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -30))
+    await page.reload()
+    const surfaces = task(page, 'Superficies')
+    await openTaskParts(surfaces)
+    await expect(surfaces.getByRole('button', { name: 'Marcar Cocina como hecha' })).toBeVisible()
+
+    await page.route('**/rest/v1/task_part_completions*', databaseError('23514'))
+    await page.clock.setSystemTime(inMadrid(todayInMadrid(), '00:00:10'))
+    await surfaces.getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
+
+    await expect(saveErrorNotice(page, 'Superficies · Cocina')).toContainText('No se ha guardado: acaba de cambiar el día.')
   })
 
   test('si no ha cambiado el día y la base de datos lo rechaza, el aviso dice que revises la fecha del dispositivo', async ({

@@ -54,6 +54,7 @@ export function SaveErrorNotice({
       labelledBy={`${id}-title`}
       describedBy={`${id}-text`}
       onCancel={onClose}
+      onClosedByBrowser={onClose}
       returnFocus={() => lastError.current?.returnFocus?.() ?? fallbackFocus()}
     >
       {error && (
