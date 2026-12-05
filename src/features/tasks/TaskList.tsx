@@ -7,6 +7,7 @@ import type { Round } from '../../domain/frequency'
 import type { LocalDate } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
 import { NewTaskForm } from './NewTaskForm'
+import { SaveErrorNotice, type SaveError } from './SaveErrorNotice'
 import { TaskItem } from './TaskItem'
 import { useTasks } from './use-tasks'
 import { useToday } from '../../hooks/use-today'
@@ -104,6 +105,8 @@ export function TaskList({
   }
 
   const listRef = useRef<HTMLUListElement>(null)
+  // US-47 · El último fallo al marcar una tarea o sus partes, en su aviso hasta «Cerrar».
+  const [saveError, setSaveError] = useState<SaveError | null>(null)
   // Si una tarea sale de la lista (al cancelarla, o al hacer una puntual, que ya no vuelve), su
   // tarjeta desaparece y el foco se perdería: pasa a la tarea siguiente (o a la anterior), o a
   // «Añadir tarea» si no queda ninguna. Si la tarjeta sigue, el foco lo pone ella.
@@ -206,10 +209,16 @@ export function TaskList({
               onFrequencyChanged={changeFrequency}
               onCancelled={handleCancelled}
               onStale={refresh}
+              onSaveError={setSaveError}
             />
           ))}
         </ul>
       )}
+      <SaveErrorNotice
+        error={saveError}
+        onClose={() => setSaveError(null)}
+        fallbackFocus={() => addButtonRef.current ?? listRef.current?.querySelector<HTMLElement>('h3')}
+      />
     </section>
   )
 }

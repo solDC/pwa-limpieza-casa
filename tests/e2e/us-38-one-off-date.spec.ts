@@ -205,7 +205,8 @@ test.describe('US-38 · Poner fecha a una tarea puntual', () => {
     await expect(card).toContainText('Llevas 50 %')
   })
 
-  // El aviso se va con la tarjeta: que se vea igual es de la US-47 (avisos de error visibles).
+  // El aviso se va con la tarjeta: los formularios del menú dicen el fallo dentro del
+  // formulario (se decidió en la US-47), así que, si la puntual desaparece, el aviso también.
   test('si la tarea ya se había hecho en otro dispositivo, la lista se pone al día y la quita', async ({
     page,
   }) => {

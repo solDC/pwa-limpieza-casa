@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, dayOfWeek, formatDayMonth, formatShortDate } from '../../src/domain/dates'
-import { openTaskParts, signIn, task, todayInMadrid } from './helpers/app'
+import { openTaskParts, saveErrorNotice, signIn, task, todayInMadrid } from './helpers/app'
 import { setAllTasksCreatedOn } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
@@ -94,9 +94,8 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
     await page.route('**/rest/v1/task_rounds*', (route) => route.abort('internetdisconnected'))
     await markDone(page, 'Baño').click()
 
-    await expect(task(page, 'Baño').getByRole('alert')).toHaveText(
-      'No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.',
-    )
+    await expect(saveErrorNotice(page, 'Baño')).toContainText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
+    await saveErrorNotice(page, 'Baño').getByRole('button', { name: 'Cerrar' }).click()
     await expect(task(page, 'Baño')).toContainText('Toca: hoy')
     await expect(markDone(page, 'Baño')).toBeEnabled()
 
@@ -120,9 +119,8 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
     )
     await markDone(page, 'Baño').click()
 
-    await expect(task(page, 'Baño').getByRole('alert')).toHaveText(
-      'No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.',
-    )
+    await expect(saveErrorNotice(page, 'Baño')).toContainText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
+    await saveErrorNotice(page, 'Baño').getByRole('button', { name: 'Cerrar' }).click()
     await expect(task(page, 'Baño')).toContainText('Toca: hoy')
     await expect(markDone(page, 'Baño')).toBeEnabled()
   })
@@ -143,9 +141,8 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
     await expect(task(page, 'Baño')).toContainText(next)
 
     await markDone(other, 'Baño').click()
-    await expect(task(other, 'Baño').getByRole('alert')).toHaveText(
-      'Ya estaba marcada como hecha.',
-    )
+    await expect(saveErrorNotice(other, 'Baño')).toContainText('Ya estaba marcada como hecha.')
+    await saveErrorNotice(other, 'Baño').getByRole('button', { name: 'Cerrar' }).click()
     await expect(task(other, 'Baño')).toContainText(next)
     await expect(markDone(other, 'Baño')).toHaveCount(0)
   })
@@ -177,9 +174,8 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
     // nada que esperar: se le da medio segundo, que le sobra, antes de comprobarlo.
     await other.waitForTimeout(500)
 
-    await expect(task(other, 'Baño').getByRole('alert')).toHaveText(
-      'Ya estaba marcada como hecha.',
-    )
+    await expect(saveErrorNotice(other, 'Baño')).toContainText('Ya estaba marcada como hecha.')
+    await saveErrorNotice(other, 'Baño').getByRole('button', { name: 'Cerrar' }).click()
     await expect(other.getByText('No se han podido cargar tus tareas.')).toHaveCount(0)
     await expect(task(other, 'Cristales y espejos')).toBeVisible()
   })
@@ -210,7 +206,8 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
       await route.fulfill({ response })
     })
     await markDone(other, 'Baño').click()
-    await expect(task(other, 'Baño').getByRole('alert')).toHaveText('Ya estaba marcada como hecha.')
+    await expect(saveErrorNotice(other, 'Baño')).toContainText('Ya estaba marcada como hecha.')
+    await saveErrorNotice(other, 'Baño').getByRole('button', { name: 'Cerrar' }).click()
     // La lista retenida tiene que ser de antes de marcar Cristales.
     await listRead
 
@@ -241,9 +238,8 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
     await openTaskParts(task(page, 'Superficies'))
     await markDone(page, 'Superficies').click()
 
-    await expect(task(page, 'Superficies').getByRole('alert')).toHaveText(
-      'No se ha podido guardar: la fecha de este dispositivo no es la de hoy. Revisa la fecha y la hora.',
-    )
+    await expect(saveErrorNotice(page, 'Superficies')).toContainText('No se ha podido guardar: la fecha de este dispositivo no es la de hoy. Revisa la fecha y la hora.')
+    await saveErrorNotice(page, 'Superficies').getByRole('button', { name: 'Cerrar' }).click()
     await expect(task(page, 'Superficies')).toContainText('Toca: finde del 31 oct')
   })
 })

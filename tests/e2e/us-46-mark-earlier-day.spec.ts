@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, formatShortDate } from '../../src/domain/dates'
-import { openTaskActions, signIn, signInInEnglish, task, taskActions, taskInEnglish, todayInMadrid } from './helpers/app'
+import { openTaskActions, saveErrorNotice, signIn, signInInEnglish, task, taskActions, taskInEnglish, todayInMadrid } from './helpers/app'
 import { addPastRound, makeIntervalWithPartDoneDaysAgo, setAllTasksCreatedOn } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
@@ -125,7 +125,8 @@ test.describe('US-46 · Marcar como hecha en un día anterior', () => {
     const form = await openMarkEarlier(page, 'Baño')
     await form.getByRole('button', { name: 'Guardar' }).click()
 
-    await expect(form.getByRole('alert')).toHaveText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
+    await expect(saveErrorNotice(page, 'Baño')).toContainText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
+    await saveErrorNotice(page, 'Baño').getByRole('button', { name: 'Cerrar' }).click()
     await expect(form.getByRole('button', { name: 'Guardar' })).toBeEnabled()
     await form.getByRole('button', { name: 'Cancelar' }).click()
     await expect(taskActions(task(page, 'Baño'))).toBeFocused()

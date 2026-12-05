@@ -7,6 +7,12 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 ## [Unreleased]
 
 ### Added
+- **US-47 · Avisos de error visibles** (#67). Si no se puede marcar una tarea o sus partes («Marcar», «Marcar todo como hecho», «Deshacer» una parte o «Marcar en otro día»), sale un aviso en una ventana en el centro de la pantalla, con el nombre de la tarea (y el de la parte, si era solo una) y el motivo. Antes salía dentro de la tarjeta, y en el móvil podía quedar fuera de la pantalla o desaparecer con la tarea. Se queda hasta pulsar «Cerrar», y el foco vuelve al botón pulsado.
+  - Si la tarea ya estaba hecha en otro dispositivo y desaparece de la lista (una puntual), el aviso se ve igual: vive en la lista, no en la tarjeta.
+  - Si la base de datos rechaza el día porque acaba de cambiar (el viernes justo a medianoche, con la lista aún del viernes), el aviso dice que ha cambiado el día, no que la fecha del dispositivo esté mal, y la lista se pone al día con el día nuevo.
+  - Si la sesión ha caducado, el aviso dice que vuelvas a entrar, no que revises la conexión, con un botón «Volver a entrar». En los demás sitios donde se guarda (los formularios del menú, «Nueva tarea» y «No la hice» o «Reactivar» del histórico), el fallo también dice que la sesión ha caducado, sin el botón.
+  - Con «Marcar en otro día», el formulario sigue abierto debajo, con el día elegido, para volver a intentarlo. Los demás formularios del menú siguen diciendo el fallo dentro del formulario.
+  - El aviso de versión nueva de la app (#76) y estos comparten la misma ventana (`src/components/Notice.tsx`).
 - **US-62 · Lista vacía y volver a intentar** (#122). Si no queda ninguna tarea en «Qué toca» (por ejemplo, porque se han cancelado todas), la lista dice «No tienes tareas en «Qué toca». Añade una para empezar.» en lugar de quedarse en blanco. Si no se puede cargar el hogar o la lista, el aviso lleva un botón «Volver a intentar», para no tener que recargar la página.
   - Si fallan los dos, sale un solo botón, el del hogar, que vuelve a cargar los dos. Mientras reintenta, sale «Cargando…»; si vuelve a fallar, el aviso sigue.
   - Si no se puede cargar el hogar, «Añadir tarea» no sale (no se podría guardar). Como la lista desde la US-55, el hogar que no se pudo cargar se reintenta solo al volver a la app.

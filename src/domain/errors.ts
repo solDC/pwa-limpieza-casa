@@ -20,6 +20,10 @@ export type ErrorCode =
   | 'tasksLoad'
   | 'alreadyDone'
   | 'deviceDate'
+  // US-47: la base de datos rechaza el día porque acaba de cambiar (la lista era de ayer).
+  | 'dayChanged'
+  // US-47: la sesión ha caducado; hay que volver a entrar.
+  | 'sessionExpired'
   | 'saveFailed'
   | 'taskSaveFailed'
   // US-33 y US-54: el hogar ya tiene otra tarea con ese nombre (guardada en otro dispositivo).
@@ -49,4 +53,13 @@ export class AppError extends Error {
  */
 export function errorCode(error: unknown, fallback: ErrorCode): ErrorCode {
   return error instanceof AppError ? error.code : fallback
+}
+
+/**
+ * US-47 · Si la base de datos rechaza el día al guardar: si el día de la lista (`shownToday`)
+ * ya no es el de ahora en Madrid (`nowToday`), es que acaba de cambiar el día (por ejemplo,
+ * el viernes justo a medianoche); si es el mismo, la fecha del dispositivo va mal.
+ */
+export function dateErrorCode(shownToday: string, nowToday: string): 'dayChanged' | 'deviceDate' {
+  return shownToday === nowToday ? 'deviceDate' : 'dayChanged'
 }

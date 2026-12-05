@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ErrorMessage } from '../../components/ErrorMessage'
 import { defaultDoneOn, doneOnError, earliestDoneOn } from '../../domain/done-on'
-import { errorCode, type ErrorCode } from '../../domain/errors'
 import type { Round } from '../../domain/frequency'
 import type { LocalDate, Task } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
-import { AlreadyDoneError, completeTaskOn, StaleTaskError } from '../../storage/tasks'
+import { completeTaskOn } from '../../storage/tasks'
 import { FieldError } from './FieldError'
 
 // US-46 · «Marcar en otro día», dentro de la tarjeta: el día en que se hizo la vuelta, de
@@ -17,8 +15,8 @@ export function DoneOnForm({
   round,
   today,
   onSaved,
+  onFailed,
   onClose,
-  onStale,
 }: {
   task: Task
   /** El nombre de la tarea, en el idioma elegido: para que se sepa de cuál es el formulario. */
@@ -27,16 +25,18 @@ export function DoneOnForm({
   today: LocalDate
   /** Se ha guardado: la vuelta está hecha ese día. */
   onSaved: (doneOn: LocalDate) => void
+  /**
+   * US-47 · No se ha podido guardar: lo dice el aviso de la lista (que, si hace falta, la vuelve
+   * a cargar), y el foco vuelve después a `origin`. El formulario sigue abierto, con el día.
+   */
+  onFailed: (error: unknown, origin: Element | null) => void
   onClose: () => void
-  /** La lista no está al día (ha cambiado en otro dispositivo): hay que volver a cargarla. */
-  onStale: () => void
 }) {
   const { language, t } = useLanguage()
   const earliest = earliestDoneOn(task, round)
   const [value, setValue] = useState(defaultDoneOn(today))
   const [showError, setShowError] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState<ErrorCode | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const fieldId = `done-on-${task.id}`
   // El aviso sale al intentar guardar, y después se pone al día solo al corregir el día.
@@ -52,14 +52,13 @@ export function DoneOnForm({
       input.current?.focus()
       return
     }
+    const origin = document.activeElement
     setSaving(true)
-    setSaveError(null)
     try {
       onSaved(await completeTaskOn(task, round, value))
     } catch (saveFailure) {
-      setSaveError(errorCode(saveFailure, 'saveFailed'))
       setSaving(false)
-      if (saveFailure instanceof AlreadyDoneError || saveFailure instanceof StaleTaskError) onStale()
+      onFailed(saveFailure, origin)
     }
   }
 
@@ -79,7 +78,6 @@ export function DoneOnForm({
         disabled={saving}
       />
       <FieldError id={`${fieldId}-error`} message={error} />
-      {saveError && <ErrorMessage>{t.errors[saveError]}</ErrorMessage>}
       <div className="form-actions">
         <button type="button" className="button-secondary" onClick={onClose} disabled={saving}>
           {t.tasks.cancel}
