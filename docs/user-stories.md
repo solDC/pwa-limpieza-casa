@@ -90,7 +90,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-63 | «No la hice» y «Reactivar» en el menú del histórico, con plazo | Backlog | Hecha | [#126](https://github.com/solDC/pwa-limpieza-casa/issues/126) |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Hecha | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
-| US-47 | Avisos de error visibles | Backlog | Pendiente | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
+| US-47 | Avisos de error visibles | Backlog | Hecha | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
 | US-49 | Saltarse una vuelta | Backlog | Hecha | [#72](https://github.com/solDC/pwa-limpieza-casa/issues/72) |
 
 ## Conceptos
@@ -458,7 +458,9 @@ para darme cuenta de que algo no se ha guardado.
 
 *Depende de la US-30 y de la US-39. Solo para errores: cuando se guarda bien, ya cambia la tarea en la lista.*
 
-*Para revisar con esta historia: en el histórico, mientras se deshace algo con «No la hice» o «Reactivar» (US-63), la tarjeta dice «Deshaciendo…», y a Sol no le convence; habría que pensar cómo se cuenta mientras se guarda, junto con los avisos.*
+*Para revisar con esta historia: en el histórico, mientras se deshace algo con «No la hice» o «Reactivar» (US-63), la tarjeta dice «Deshaciendo…», y a Sol no le convence; habría que pensar cómo se cuenta mientras se guarda, junto con los avisos. Se dejó fuera al implementarla, con Sol: no es un error, y se verá aparte.*
+
+*Se decidió al implementarla, con Sol: el aviso es una ventana en el centro de la pantalla, con el fondo oscurecido, como el de versión nueva, con el nombre de la tarea (y «· parte», si era solo una) y el motivo; el foco vuelve después al botón pulsado. También sale al deshacer una parte (US-44), con los mismos botones de la tarjeta. Con «Marcar en otro día», el formulario sigue abierto debajo, con el día elegido, para volver a intentarlo. Si la sesión ha caducado, el aviso tiene también «Volver a entrar», que lleva a la pantalla de entrar. Los formularios del menú de tres puntos (cambiar fecha, frecuencia, nombre o partes, saltar o cancelar) siguen diciendo el fallo dentro del formulario abierto, que es donde se está mirando.*
 
 *El aviso de versión nueva de la app (#76) ya es una ventana en el centro de la pantalla, con el fondo oscurecido. En esta historia se convierte en un componente común (`src/components/`), que reutilizan los avisos de error con lo que piden los criterios de arriba.*
 
