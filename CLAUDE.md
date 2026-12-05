@@ -45,7 +45,7 @@ tests/
 - `domain/` **no importa** React, Supabase, `storage/`, `features/` ni APIs del navegador. Recibe datos y devuelve datos. Así se prueba de forma aislada.
 - `features/` usa `domain/` para la lógica, `storage/` para leer y guardar y `components/` y `hooks/` para las piezas comunes. No llama a Supabase directamente.
 - Un componente va en `components/` cuando lo usan **dos o más pantallas**, y un hook, en `hooks/`; si solo lo usa una, se queda en su carpeta de `features/`.
-- `storage/` traduce entre las filas de la base de datos (`snake_case`) y los tipos de `domain/` (`camelCase`). Los fallos los lanza como `AppError` con un código (`src/domain/errors.ts`), no con una frase: el texto lo pone la pantalla en el idioma elegido. Para un fallo inesperado, cada pantalla dice cuál es el suyo (`errorCode(error, 'tasksLoad')`). Los de una sesión caducada (PGRST301 y PGRST303 de PostgREST, o 42501, sin sesión) son siempre `sessionExpired`, en `throwOnError()` de `src/storage/tasks.ts` (US-47).
+- `storage/` traduce entre las filas de la base de datos (`snake_case`) y los tipos de `domain/` (`camelCase`). Los fallos los lanza como `AppError` con un código (`src/domain/errors.ts`), no con una frase: el texto lo pone la pantalla en el idioma elegido. Para un fallo inesperado, cada pantalla dice cuál es el suyo (`errorCode(error, 'tasksLoad')`). Al guardar, los de una sesión caducada (PGRST301 y PGRST303 de PostgREST, o 42501, sin sesión) son siempre `sessionExpired`, en `throwOnError()` de `src/storage/tasks.ts` (US-47).
 
 ### Idiomas (US-52)
 
