@@ -121,6 +121,7 @@ test.describe('US-56 · Volver con el botón atrás', () => {
     await settingsButton(page).click()
     await settingsButton(page).click()
     await settingsButton(page).click()
+    await expect(settingsButton(page)).toHaveAttribute('aria-expanded', 'true')
     await page.keyboard.press('Escape')
     await expect(settingsButton(page)).toHaveAttribute('aria-expanded', 'false')
 
@@ -170,5 +171,32 @@ test.describe('US-56 · Volver con el botón atrás', () => {
     await back(page)
     await expect(dueTab(page)).toHaveAttribute('aria-current', 'page')
     expect(await stillOnPage(page)).toBe(true)
+  })
+
+  test('al abrir un menú con otro abierto, el nuevo se queda abierto', async ({ page }) => {
+    await signInAndOpen(page)
+    for (let i = 0; i < 5; i++) {
+      await openTaskActions(task(page, 'Baño'))
+      await taskActions(task(page, 'Superficies')).click()
+      await expect(taskActions(task(page, 'Superficies'))).toHaveAttribute('aria-expanded', 'true')
+      await page.waitForTimeout(100)
+      await expect(taskActions(task(page, 'Superficies'))).toHaveAttribute('aria-expanded', 'true')
+      await expect(taskActions(task(page, 'Baño'))).toHaveAttribute('aria-expanded', 'false')
+      await page.keyboard.press('Escape')
+    }
+  })
+
+  test('tras recargar con el histórico abierto, se ve «Qué toca» y atrás sale de la página', async ({ page }) => {
+    await signInAndOpen(page)
+    await openHistory(page)
+    await settingsButton(page).click()
+    await page.reload()
+    await expect(dueTab(page)).toHaveAttribute('aria-current', 'page')
+    await expect(task(page, 'Baño')).toBeVisible()
+    await markPage(page)
+
+    await back(page)
+
+    await expect.poll(() => stillOnPage(page).catch(() => false)).toBe(false)
   })
 })

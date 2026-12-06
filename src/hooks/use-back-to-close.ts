@@ -13,14 +13,16 @@ import { useEffect, useRef } from 'react'
  * siempre sale de la app.
  *
  * Los pasos se apuntan en `history.state` (`backLayers`, cuántas capas había abiertas). Al
- * cargar la página empieza en 0, también al recargarla con algo abierto: lo abierto se cierra
- * al recargar.
+ * recargar la página con algo abierto, lo abierto se cierra y la app vuelve atrás los pasos que
+ * tenía, para que en «Qué toca» atrás siga saliendo de la app.
  */
 export function useBackToClose(open: boolean, close: () => void) {
   const closeRef = useRef(close)
   useEffect(() => {
     closeRef.current = close
   })
+
+  useEffect(start, [])
 
   useEffect(() => {
     if (!open) return
@@ -56,15 +58,21 @@ function start() {
   // Al volver, el sitio de la página lo pone la app (lo que se veía antes de abrir la capa), no
   // el navegador.
   window.history.scrollRestoration = 'manual'
-  // Tras recargar, nada está abierto: el paso de ahora cuenta como «Qué toca».
-  if (depthOf(window.history.state) !== 0) window.history.replaceState(withDepth(0), '')
   window.addEventListener('popstate', (event) => {
-    pendingDepth = null
     const depth = depthOf(event.state)
+    // El atrás que ha pedido la app: no cierra nada, ni las capas abiertas mientras llegaba.
+    if (pendingDepth !== null && depth === pendingDepth) {
+      pendingDepth = null
+      sync()
+      return
+    }
+    pendingDepth = null
     // Atrás: se cierran las capas que ya no tienen paso, empezando por la de arriba.
     while (layers.length > depth) layers.pop()?.close()
     sync()
   })
+  // Tras recargar con algo abierto, nada está abierto: se vuelve al paso de «Qué toca».
+  sync()
 }
 
 /**
