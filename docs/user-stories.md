@@ -92,6 +92,10 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Hecha | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
 | US-49 | Saltarse una vuelta | Backlog | Hecha | [#72](https://github.com/solDC/pwa-limpieza-casa/issues/72) |
+| US-64 | La situación de cada tarea, de un vistazo | Backlog | Pendiente | [#141](https://github.com/solDC/pwa-limpieza-casa/issues/141) |
+| US-65 | Marcar y deshacer con un círculo | Backlog | Pendiente | [#142](https://github.com/solDC/pwa-limpieza-casa/issues/142) |
+| US-66 | Una animación en los botones mientras se guarda | Backlog | Pendiente | [#143](https://github.com/solDC/pwa-limpieza-casa/issues/143) |
+| US-67 | Categorías de tareas | Backlog | Pendiente | [#144](https://github.com/solDC/pwa-limpieza-casa/issues/144) |
 
 ## Conceptos
 
@@ -572,6 +576,47 @@ para que el histórico quede limpio y no me ofrezca deshacer cosas antiguas que 
 - Sale en el idioma elegido: «Not done» y «Reactivate» en inglés.
 
 *Depende de la US-43 y la US-32. Cambia el primer criterio de la US-43: antes, la última vuelta completada de cada tarea tenía «Deshacer» sin plazo. Se decidió al escribirla: el plazo es de 7 días desde el día en que se hizo, igual para todas las frecuencias, porque un error al marcar se nota pronto (en las puntuales con el mismo nombre salían varios «Deshacer» que fallaban); las cancelaciones siguen sin plazo (US-32), porque cancelar no es un error al marcar. Texto e icono en cada opción: las dos llevan la misma flecha de deshacer, y el texto dice qué deshace cada una. «Reactivar» es lo que la US-45 llamaba recuperar una tarea cancelada como estaba; lo que le quedaría a la US-45 es la lista de canceladas y recuperarlas como recién creadas. Desde la US-49 (Saltarse una vuelta), el mismo menú tiene «No la salté» en una vuelta saltada, con las mismas reglas. Se decidió al implementarla: el plazo se cuenta con el día de hoy, también si pasa la medianoche con el histórico abierto (entonces «No la hice» desaparece), y la base de datos (`undo_round`) también rechaza una vuelta de más de 7 días, con el mismo aviso que si hubiera cambiado en otro dispositivo; el menú es el mismo componente que el de «Qué toca»; «Reactivar» sigue saliendo aunque otra tarea tenga su nombre: al pulsarlo, la app lo dice en la tarjeta («Ya hay otra tarea llamada «Cepillar suelo» en Qué toca. Cámbiale el nombre para reactivar esta.»). Al probarla, Sol pidió que los avisos de deshacer salgan en la tarjeta que falla, con el foco en sus tres puntos; bajo el título, solo si la entrada desaparece.*
+
+### US-64 · La situación de cada tarea, de un vistazo · [#141](https://github.com/solDC/pwa-limpieza-casa/issues/141)
+Como usuario,
+quiero ver en una etiqueta de color si cada tarea va con retraso, toca hoy o más adelante,
+para saber de un vistazo qué es urgente.
+- Una tarea retrasada lleva una etiqueta rosa claro con los días de retraso («42 días de retraso») y, al lado, fuera de la etiqueta, cuándo tocaba («Tocaba el dom 25 oct»).
+- Una tarea que toca hoy lleva una etiqueta verde: «Toca hoy» o, en las de fin de semana durante su finde, «Toca este finde».
+- Una tarea que toca más adelante lleva una etiqueta gris con el día y cuánto falta: «Mié 9 dic · En 3 días», «Jue 7 dic · Mañana» o «Finde del 12 dic · En 6 días». Una puntual sin fecha dice «Sin fecha».
+- Sale en el idioma elegido.
+
+*Depende de la US-29. Sustituye el texto «Toca: …» y «Retrasada N días (tocaba el …)» de cada tarjeta. Sale de unas capturas de Sol con el aspecto que quiere; las etiquetas de categoría de esas capturas son la US-67.*
+
+### US-65 · Marcar y deshacer con un círculo · [#142](https://github.com/solDC/pwa-limpieza-casa/issues/142)
+Como usuario,
+quiero marcar las tareas y sus partes con un círculo, y deshacer una parte con el mismo círculo,
+para hacerlo con un solo toque y sin botones de texto.
+- Una tarea sin partes que se puede marcar tiene un círculo vacío en lugar de «Marcar»; al pulsarlo, se marca como hecha hoy.
+- Cada parte por hacer tiene un círculo vacío en lugar de «Marcar». Cada parte hecha de la vuelta en curso tiene un círculo verde con ✓, el nombre atenuado y debajo el día en que se hizo («Mié 2 dic»).
+- Al pulsar el círculo de una parte hecha, se deshace (como «Deshacer», US-44).
+- Mientras se guarda, el círculo muestra una animación de carga, y el lector de pantalla dice «Marcando…» o «Deshaciendo…».
+- Para el lector de pantalla, cada círculo dice qué hace: «Marcar Inodoro como hecha», «Deshacer Inodoro».
+
+*Depende de la US-39 y la US-44. Sale de unas capturas de Sol. Decidido al escribirla, con Sol: el círculo deshace las partes de la vuelta en curso; una tarea entera se sigue deshaciendo desde el histórico («No la hice», US-63), porque al marcarla la tarjeta pasa a la vuelta siguiente. El histórico se queda como está, con «Deshaciendo…». Hoy, al marcar o deshacer una parte, el botón dice «Guardando…» en los dos casos: con esta historia dice lo que hace.*
+
+### US-66 · Una animación en los botones mientras se guarda · [#143](https://github.com/solDC/pwa-limpieza-casa/issues/143)
+Como usuario,
+quiero ver una animación en el botón que he pulsado mientras la app guarda,
+para saber que está trabajando.
+- Mientras se guarda un formulario (por ejemplo, «Guardar» → «Guardando…») o «Marcar todo como hecho», el botón muestra una animación de carga junto al texto.
+- El lector de pantalla sigue leyendo el texto («Guardando…»).
+
+*Nice to have. La animación es la misma que la del círculo (US-65). El «Deshaciendo…» del histórico se queda como está, por decisión de Sol.*
+
+### US-67 · Categorías de tareas · [#144](https://github.com/solDC/pwa-limpieza-casa/issues/144)
+Como usuario,
+quiero poner a cada tarea una categoría (por ejemplo, Baño, Cocina o General) que se vea junto a su nombre,
+para distinguir de un vistazo a qué parte de la casa pertenece.
+- Al crear una tarea, o después desde su menú, puedo elegir su categoría.
+- La categoría se ve como una etiqueta junto al nombre, en «Qué toca».
+
+*Para más adelante. Sale de unas capturas de Sol. Falta decidir si las categorías son fijas o se crean, qué categoría llevan las tareas por defecto y si se puede filtrar por categoría.*
 
 ## Visión
 
