@@ -71,7 +71,7 @@ test.describe('US-40 · Ver en el histórico las tareas canceladas', () => {
     await entry.getByRole('button', { name: 'Detalle de Superficies · 50 %' }).click()
     await expect(entry.getByRole('definition')).toHaveText([describeWeekendDays(saturday, 'es')])
     await expect(detailParts(entry)).toHaveText([
-      /^Cocina 50 %\s*Hecha$/,
+      /^Cocina 50 %\s*Hecha el .+$/,
       /^Salón 25 %\s*Sin hacer$/,
       /^Dormitorio 25 %\s*Sin hacer$/,
     ])

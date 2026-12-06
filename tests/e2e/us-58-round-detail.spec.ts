@@ -84,6 +84,7 @@ test.describe('US-58 · Detalle de cada vuelta en el histórico', () => {
       formatShortDate(sunday, 'es'),
     ])
     await expect(detailParts(entry)).toHaveText([
+      // Marcada entera sin guardar sus partes: no se sabe el día de cada una.
       /^Cocina 50 %\s*Hecha$/,
       /^Salón 25 %\s*Hecha$/,
       /^Dormitorio 25 %\s*Hecha$/,
@@ -140,7 +141,7 @@ test.describe('US-58 · Detalle de cada vuelta en el histórico', () => {
     await openDetail(entry, 'Detalle de Superficies · 50 %')
     await expect(entry.getByRole('definition')).toHaveText([describeWeekendDays(previousWeekend().saturday, 'es')])
     await expect(detailParts(entry)).toHaveText([
-      /^Cocina 50 %\s*Hecha$/,
+      /^Cocina 50 %\s*Hecha el .+$/,
       /^Salón 25 %\s*Sin hacer$/,
       /^Dormitorio 25 %\s*Sin hacer$/,
     ])
@@ -159,7 +160,7 @@ test.describe('US-58 · Detalle de cada vuelta en el histórico', () => {
     const entry = historyEntry(page, previousWeekend().friday, 'Superficies')
     await openDetail(entry, 'Detalle de Superficies · 50 %')
     await expect(detailParts(entry)).toHaveText([
-      /^Cocina 50 %\s*Hecha$/,
+      /^Cocina 50 %\s*Hecha el .+$/,
       /^Salón 25 %\s*Sin hacer$/,
       /^Dormitorio 25 %\s*Sin hacer$/,
     ])

@@ -440,3 +440,25 @@ export async function deleteRounds(email: string, taskName: string) {
     await db.end()
   }
 }
+
+/**
+ * US-59 · Pasa una tarea del hogar de ese usuario a cada 7 días (como administrador), sin
+ * cambiar el día desde el que cuenta: su vuelta en curso empieza el día en que se creó. Así la
+ * prueba no depende del día de la semana.
+ */
+export async function makeWeeklyInterval(email: string, taskName: string) {
+  const db = new pg.Client({ connectionString })
+  await db.connect()
+  try {
+    const { rowCount } = await db.query(
+      `update public.tasks t set frequency = 'interval', interval_days = 7, biweekly_start_on = null, weekly_start_on = null
+       from public.household_members m
+       join auth.users u on u.id = m.user_id
+       where m.household_id = t.household_id and u.email = $1 and t.name = $2`,
+      [email, taskName],
+    )
+    if (rowCount !== 1) throw new Error(`No se ha encontrado la tarea «${taskName}» de ${email}`)
+  } finally {
+    await db.end()
+  }
+}

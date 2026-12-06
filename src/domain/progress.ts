@@ -6,8 +6,11 @@ import type { LocalDate, Task, TaskPart } from './task'
 export type RoundProgress = {
   /** La suma de los pesos de las partes hechas en la vuelta, en %. */
   percent: number
-  /** Las partes de la tarea, en su orden, y si están hechas en la vuelta. */
-  parts: { part: TaskPart; done: boolean }[]
+  /**
+   * Las partes de la tarea, en su orden, y si están hechas en la vuelta: el día en que se hizo
+   * cada una (US-59), o `null` si no está hecha.
+   */
+  parts: { part: TaskPart; done: boolean; doneOn: LocalDate | null }[]
   /** Las que faltan. */
   remaining: TaskPart[]
 }
@@ -20,12 +23,12 @@ export function roundProgress(
   task: Pick<Task, 'parts' | 'partCompletions'>,
   round: Round,
 ): RoundProgress {
-  const done = new Set(
+  const done = new Map(
     task.partCompletions
       .filter((completion) => completion.startsOn === round.startsOn)
-      .map((completion) => completion.partId),
+      .map((completion) => [completion.partId, completion.completedOn]),
   )
-  const parts = task.parts.map((part) => ({ part, done: done.has(part.id) }))
+  const parts = task.parts.map((part) => ({ part, done: done.has(part.id), doneOn: done.get(part.id) ?? null }))
   return {
     percent: parts.reduce((sum, item) => sum + (item.done ? item.part.weight : 0), 0),
     parts,
@@ -35,7 +38,8 @@ export function roundProgress(
 
 /**
  * La tarea después de marcar esas partes en la vuelta, el día `completedOn`. Si ya están
- * todas, la vuelta queda terminada ese día (lo mismo que hace la base de datos).
+ * todas, la vuelta queda terminada el día de la última parte hecha (lo mismo que hace la base
+ * de datos): ese día, si no hay otra hecha después (US-59).
  */
 export function withPartsDone(
   task: Task,
@@ -49,7 +53,14 @@ export function withPartsDone(
   ]
   const allDone = roundProgress({ parts: task.parts, partCompletions }, round).remaining.length === 0
   const withParts = { ...task, partCompletions }
-  return allDone ? withRoundDone(withParts, completedOn) : withParts
+  if (!allDone) return withParts
+  // US-59 · Las partes pueden marcarse en un día anterior: la vuelta se termina el día de la
+  // última parte hecha (de las que tiene la tarea), no el de la que se acaba de marcar.
+  const taskPartIds = new Set(task.parts.map((part) => part.id))
+  const lastDay = partCompletions
+    .filter((completion) => completion.startsOn === round.startsOn && taskPartIds.has(completion.partId))
+    .reduce((last, completion) => (completion.completedOn > last ? completion.completedOn : last), completedOn)
+  return withRoundDone(withParts, lastDay)
 }
 
 /**

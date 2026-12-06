@@ -35,6 +35,19 @@ describe('roundProgress: cuánto llevo de la vuelta', () => {
     expect(names(progress.remaining)).toEqual(['Cocina', 'Salón', 'Dormitorio'])
   })
 
+  it('US-59 · cada parte hecha, con el día en que se hizo; las que faltan, sin día', () => {
+    const progress = roundProgress(
+      surfaces([
+        { partId: 'kitchen', startsOn: '2026-11-14', completedOn: '2026-11-14' },
+        { partId: 'bedroom', startsOn: '2026-11-14', completedOn: '2026-11-16' },
+        // De la vuelta anterior: no cuenta.
+        { partId: 'living', startsOn: '2026-11-07', completedOn: '2026-11-08' },
+      ]),
+      weekend,
+    )
+    expect(progress.parts.map((item) => item.doneOn)).toEqual(['2026-11-14', null, '2026-11-16'])
+  })
+
   it('suma los pesos de las partes hechas en esta vuelta', () => {
     const progress = roundProgress(
       surfaces([
@@ -88,6 +101,20 @@ describe('withPartsDone: la tarea después de marcar partes', () => {
   it('al marcar la última, la vuelta queda terminada ese día', () => {
     let task = withPartsDone(surfaces(), weekend, ['kitchen'], '2026-11-14')
     task = withPartsDone(task, weekend, ['living', 'bedroom'], '2026-11-15')
+    expect(task.lastCompletedOn).toBe('2026-11-15')
+  })
+
+  it('al marcar la última en un día anterior, la vuelta queda terminada el día de la última hecha (US-59)', () => {
+    let task = withPartsDone(surfaces(), weekend, ['kitchen'], '2026-11-17')
+    task = withPartsDone(task, weekend, ['living', 'bedroom'], '2026-11-15')
+    expect(task.lastCompletedOn).toBe('2026-11-17')
+    expect(task.lastRoundOn).toBe('2026-11-17')
+  })
+
+  it('la última hecha es de las partes que tiene la tarea: no cuenta una quitada (US-59)', () => {
+    // «old», quitada, se hizo después que las demás: no cambia el día de la vuelta.
+    let task = surfaces([{ partId: 'old', startsOn: weekend.startsOn, completedOn: '2026-11-19' }])
+    task = withPartsDone(task, weekend, ['kitchen', 'living', 'bedroom'], '2026-11-15')
     expect(task.lastCompletedOn).toBe('2026-11-15')
   })
 

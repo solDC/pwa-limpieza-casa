@@ -17,9 +17,14 @@ function markPart(page: Page, taskName: string, part: string) {
   return task(page, taskName).getByRole('button', { name: `Marcar ${part} como hecha` })
 }
 
-/** «✓ Hecha» de una parte ya hecha (junto a su «Deshacer», US-44). */
+/**
+ * «✓» y el día de una parte hecha hoy (US-59), junto a su «Deshacer» (US-44); el lector de
+ * pantalla lo lee «Hecha el …».
+ */
 function doneMark(page: Page, taskName: string, part: string) {
-  return taskParts(task(page, taskName)).filter({ hasText: part }).getByText('Hecha', { exact: true })
+  return taskParts(task(page, taskName))
+    .filter({ hasText: part })
+    .getByText(`Hecha el ${formatShortDate(todayInMadrid(), 'es')}`, { exact: true })
 }
 
 function markAll(page: Page, taskName: string) {
@@ -75,7 +80,7 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
     await expect(surfaces).toContainText('Llevas 50 %')
     await expect(taskParts(surfaces)).toContainText(['Cocina 50 %', 'Salón 25 %', 'Dormitorio 25 %'])
-    // La parte hecha lo dice, «✓ Hecha» (con «Deshacer», US-44), y ya no se puede marcar; las
+    // La parte hecha lo dice, «✓» y el día (con «Deshacer», US-44), y ya no se puede marcar; las
     // otras, sí, con «Marcar».
     await expect(doneMark(page, 'Superficies', 'Cocina')).toBeVisible()
     await expect(markPart(page, 'Superficies', 'Cocina')).toHaveCount(0)
@@ -348,7 +353,7 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
       await expect(surfaces).toContainText('50 % done')
       await expect(taskParts(surfaces)).toContainText(['Kitchen 50 %', 'Living room 25 %', 'Bedroom 25 %'])
-      await expect(taskParts(surfaces).first().getByText('Done', { exact: true })).toBeVisible()
+      await expect(taskParts(surfaces).first().getByText(`Done on ${formatShortDate(todayInMadrid(), 'en')}`, { exact: true })).toBeVisible()
       await expect(surfaces.getByRole('button', { name: 'Undo Kitchen' })).toHaveText('Undo')
       await expect(surfaces.getByRole('button', { name: 'Mark Living room as done' })).toHaveText('Mark')
       await expect(surfaces.getByRole('button', { name: 'Mark all as done' })).toBeVisible()

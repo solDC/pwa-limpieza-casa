@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import { LineIcon } from '../../components/LineIcon'
+import { PartDone } from '../../components/PartDone'
 import { formatShortDate } from '../../domain/dates'
 import { describeRoundDue, type RoundDetail } from '../../domain/history'
 import { partDisplayName } from '../../domain/task'
@@ -9,7 +10,7 @@ import { useLanguage } from '../../i18n/language-context'
  * US-58 · El detalle de una vuelta del histórico, plegado, con el mismo botón que las partes de
  * «Qué toca» (US-39): si la tarea tenía partes, la barra con lo que se llevó y su %; si no,
  * solo la flecha. Al pulsarlo: para cuándo era, el día en que se hizo (si se hizo) y cada parte
- * con su peso y si se hizo, como era al acabar la vuelta.
+ * con su peso y si se hizo, como era al acabar la vuelta: hecha, con el día en que se hizo (US-59).
  */
 export function RoundDetailPanel({ detail, taskName }: { detail: RoundDetail; taskName: string }) {
   const { language, t } = useLanguage()
@@ -68,10 +69,14 @@ export function RoundDetailPanel({ detail, taskName }: { detail: RoundDetail; ta
                 <span>
                   {partDisplayName(part, language)} {part.weight} %
                 </span>
-                <span className={part.done ? 'part-status' : 'part-status part-status-pending'}>
-                  <LineIcon name={part.done ? 'check' : 'cross'} />
-                  {part.done ? t.tasks.partDone : t.history.partNotDone}
-                </span>
+                {part.done ? (
+                  <PartDone doneOn={part.doneOn} />
+                ) : (
+                  <span className="part-status part-status-pending">
+                    <LineIcon name="cross" />
+                    {t.history.partNotDone}
+                  </span>
+                )}
               </li>
             ))}
           </ul>

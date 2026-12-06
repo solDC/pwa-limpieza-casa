@@ -55,8 +55,8 @@ export function TaskFormSlot({
   onPartsChanged: (change: PartsChange, newPartIds: string[], completedOn: LocalDate | null) => void
   /** Se ha cancelado la tarea (US-32): sale de la lista. */
   onCancelled: () => void
-  /** Se ha marcado como hecha ese día (US-46): con partes, también las que faltaban. */
-  onMarkedEarlier: (doneOn: LocalDate) => void
+  /** Se ha marcado como hecha ese día (US-46): con partes, las elegidas (US-59). */
+  onMarkedEarlier: (doneOn: LocalDate, partIds: string[]) => void
   /** Se ha saltado la vuelta (US-49), ese día: pasa a la siguiente, como si se hubiera hecho. */
   onSkipped: (skippedOn: LocalDate) => void
   /**

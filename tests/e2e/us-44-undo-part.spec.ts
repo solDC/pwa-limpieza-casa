@@ -33,7 +33,7 @@ test.describe('US-44 · Deshacer una parte marcada como hecha', () => {
   test('una parte hecha de la vuelta en curso tiene un botón «Deshacer»', async ({ page }) => {
     await signInWithDoneParts(page, ['Cocina'])
     await expect(undoPart(page, 'Cocina')).toHaveText('Deshacer')
-    await expect(taskParts(task(page, 'Superficies')).first()).toHaveText(/^Cocina 50 %\s*Hecha\s*Deshacer$/)
+    await expect(taskParts(task(page, 'Superficies')).first()).toHaveText(/^Cocina 50 %\s*Hecha el .+Deshacer$/)
     // Las que no están hechas, no: se marcan.
     await expect(undoPart(page, 'Salón')).toHaveCount(0)
   })

@@ -104,7 +104,8 @@ export async function completeTask(task: Task, round: Round): Promise<LocalDate>
 /**
  * US-46 · Marca como hecha la vuelta de una tarea un día anterior (o hoy), `doneOn`; en una
  * tarea con partes, también las que faltan. La base de datos comprueba que el día vale (ver
- * `earliestDoneOn()`). Devuelve ese día.
+ * `earliestDoneOn()`). Devuelve ese día. La app la usa solo en las tareas sin partes; con
+ * partes, `completePartsOn()` (US-59).
  */
 export async function completeTaskOn(task: Task, round: Round, doneOn: LocalDate): Promise<LocalDate> {
   const { data, error } = await getSupabase().rpc('complete_task_on', {
@@ -117,6 +118,28 @@ export async function completeTaskOn(task: Task, round: Round, doneOn: LocalDate
   // 23514: un día futuro, porque la fecha del dispositivo va mal, o fuera de su vuelta.
   // 22023: la tarea se ha cancelado, o el día ya no vale porque ha cambiado en otro
   // dispositivo (se ha hecho una parte, por ejemplo): hay que volver a cargar la lista.
+  throwOnError(error, { '23505': alreadyDone, '23514': deviceDate, '22023': staleTask }, 'saveFailed')
+  return data as LocalDate
+}
+
+/**
+ * US-59 · Marca como hechas esas partes en la vuelta de una tarea un día anterior (o hoy),
+ * `doneOn`. Si con ellas se terminan todas, la base de datos apunta la vuelta como terminada
+ * el día de la última parte hecha. Comprueba que el día vale (ver `earliestPartDoneOn()`).
+ * Devuelve ese día.
+ */
+export async function completePartsOn(task: Task, round: Round, partIds: string[], doneOn: LocalDate): Promise<LocalDate> {
+  const { data, error } = await getSupabase().rpc('complete_parts_on', {
+    target_task_id: task.id,
+    round_starts_on: round.startsOn,
+    round_due_by: round.dueBy,
+    part_ids: partIds,
+    done_on: doneOn,
+  })
+  // Los mismos códigos que en `completeTaskOn`: 23505, alguna parte o la vuelta ya está hecha
+  // (en otro dispositivo); 23514, un día futuro (la fecha del dispositivo va mal) o fuera de
+  // su vuelta; 22023, la tarea se ha cancelado, el día ya no vale o alguna parte se ha quitado
+  // en otro dispositivo: hay que volver a cargar la lista.
   throwOnError(error, { '23505': alreadyDone, '23514': deviceDate, '22023': staleTask }, 'saveFailed')
   return data as LocalDate
 }

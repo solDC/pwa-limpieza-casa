@@ -223,6 +223,39 @@ describe('US-58 · las partes hechas con su vuelta (history_part_completions)', 
     ])
   })
 
+  it('US-59 · da también el día en que se hizo cada parte', async () => {
+    const [today, twoDaysAgo] = [await madridDay(0), await madridDay(-2)]
+    const rows = await asUser(db, ana, async (query) => {
+      const { rows: created } = await query(
+        `select public.create_task($1, 'Nevera', 'one_off', null, null, '{Estantes,Puerta}', '{50,50}') as id`,
+        [anaHousehold],
+      )
+      const id = created[0].id
+      const { rows: parts } = await query('select id from public.task_parts where task_id = $1 order by position', [id])
+      // Creada hace una semana (como administrador, en la misma transacción), para poder marcar
+      // una parte hace 2 días.
+      await query('reset role')
+      await query(`update public.tasks set created_on = (now() at time zone 'Europe/Madrid')::date - 7 where id = $1`, [id])
+      await query('set local role authenticated')
+      await query('select public.complete_parts_on($1, null, null, $2::uuid[], $3)', [id, [parts[0].id], twoDaysAgo])
+      await query('insert into public.task_part_completions (household_id, task_id, part_id) values ($1, $2, $3)', [
+        anaHousehold,
+        id,
+        parts[1].id,
+      ])
+      const { rows } = await query(
+        `select to_char(completed_on, 'YYYY-MM-DD') as completed_on, to_char(round_completed_on, 'YYYY-MM-DD') as round_completed_on
+         from public.history_part_completions where task_id = $1 order by completed_on`,
+        [id],
+      )
+      return rows
+    })
+    expect(rows).toEqual([
+      { completed_on: twoDaysAgo, round_completed_on: today },
+      { completed_on: today, round_completed_on: today },
+    ])
+  })
+
   it('una parte hecha de una vuelta sin terminar, sin día de la vuelta', async () => {
     const rows = await asUser(db, ana, async (query) => {
       const task = await surfaces(query)

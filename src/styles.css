@@ -736,7 +736,7 @@ body:has(.notice-dialog[open]) {
   font-weight: 600;
 }
 
-/* US-44 · «Deshacer», junto a «✓ Hecha»: más discreto que «Marcar». */
+/* US-44 · «Deshacer», junto a «✓» y el día en que se hizo (US-59): más discreto que «Marcar». */
 .part-undo {
   flex: none;
   font-size: 0.875rem;

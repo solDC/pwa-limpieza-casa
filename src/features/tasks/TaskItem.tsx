@@ -176,12 +176,12 @@ export function TaskItem({
     setEditing(null)
   }
 
-  // US-46 · Marcada en otro día: como al marcarla hoy, con las partes que faltaban, si las hay.
-  function handleMarkedEarlier(doneOn: LocalDate) {
+  // US-46 · Marcada en otro día: como al marcarla hoy. En una tarea con partes, las elegidas
+  // (US-59).
+  function handleMarkedEarlier(doneOn: LocalDate, partIds: string[]) {
     closeForm()
     if (task.parts.length > 0) {
-      const remaining = roundProgress(task, round).remaining.map((part) => part.id)
-      onPartsDone(task.id, round, remaining, doneOn)
+      onPartsDone(task.id, round, partIds, doneOn)
     } else {
       onCompleted(task.id, doneOn)
     }
