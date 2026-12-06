@@ -206,7 +206,7 @@ para avanzar poco a poco y que la app sepa cuánto llevo.
 - Al marcar todas las partes, la vuelta queda completada.
 - Si falla el guardado, la app lo dice y no muestra la parte como hecha.
 
-*Depende de la US-30. Las partes salen plegadas bajo la barra de progreso, y se abren al pulsarla. Cada parte tiene su botón «Marcar»; hecha, dice «✓ Hecha» y tiene «Deshacer» (US-44). Las tareas con partes se marcan enteras con «Marcar todo como hecho», que marca las partes que faltan. Una vuelta que se queda a medias no se arrastra: la siguiente empieza con todo por hacer.*
+*Depende de la US-30. Las partes salen plegadas bajo la barra de progreso, y se abren al pulsarla. Cada parte tiene su botón «Marcar»; hecha, dice «✓ Hecha» y tiene «Deshacer» (US-44). Las tareas con partes se marcan enteras con «Marcar todo como hecho», que marca las partes que faltan. Una vuelta que se queda a medias no se arrastra: la siguiente empieza con todo por hacer. Desde la US-59, una parte hecha dice «✓» y el día en que se hizo.*
 
 ### US-32 · Cancelar una tarea (Must have)
 Como usuario,
@@ -433,7 +433,7 @@ para que el progreso de la vuelta sea el real.
 - Al deshacer, la parte vuelve a estar sin hacer y el progreso de la vuelta baja su peso.
 - Si falla el guardado, la app lo dice y la parte sigue como hecha.
 
-*Depende de la US-39. Se decidió al implementarla: solo se deshacen partes de una vuelta abierta (sin terminar y con plazo). Una vuelta completada ya no se ve en «Qué toca» (la tarjeta pasa a la siguiente): se deshace entera desde el histórico (US-43). Antes, este criterio decía «si la vuelta estaba completada por tener todas las partes hechas, al deshacer una deja de estarlo».*
+*Depende de la US-39. Se decidió al implementarla: solo se deshacen partes de una vuelta abierta (sin terminar y con plazo). Una vuelta completada ya no se ve en «Qué toca» (la tarjeta pasa a la siguiente): se deshace entera desde el histórico (US-43). Antes, este criterio decía «si la vuelta estaba completada por tener todas las partes hechas, al deshacer una deja de estarlo». Desde la US-59, en lugar de «✓ Hecha» dice «✓» y el día en que se hizo.*
 
 ### US-45 · Recuperar una tarea cancelada · [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64)
 Como usuario,
