@@ -79,7 +79,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 
 | ID | Historia | Prioridad | Estado | Issue |
 |---|---|---|---|---|
-| US-56 | Volver con el botón atrás | Backlog | Pendiente | [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106) |
+| US-56 | Volver con el botón atrás | Backlog | Hecha | [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106) |
 | US-55 | La lista se pone al día al volver a la app | Backlog | Hecha | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
 | US-46 | Marcar como hecha en un día anterior | Backlog | Hecha | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
 | US-58 | Detalle de cada vuelta en el histórico | Backlog | Hecha | [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115) |
@@ -362,7 +362,7 @@ Las historias US-04 a US-25 eran del MVP original, más amplio. Así quedan con 
 
 ## Backlog
 
-Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasaron al MMP como Must have y están hechas. La US-46, la US-55 y la US-56 eran del MMP y pasaron aquí al cerrarlo, sin hacer; la US-46 y la US-55 ya están hechas.
+Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasaron al MMP como Must have y están hechas. La US-46, la US-55 y la US-56 eran del MMP y pasaron aquí al cerrarlo, sin hacer; las tres ya están hechas.
 
 ### US-35 · Épica: Rediseño de la interfaz · [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44)
 Como usuario,
@@ -478,13 +478,15 @@ para que no salga como retrasada.
 
 ### US-56 · Volver con el botón atrás · [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106)
 Como usuario,
-quiero volver del histórico a «Qué toca» con el botón atrás del móvil o del navegador,
+quiero volver del histórico a «Qué toca» y cerrar lo que está abierto con el botón atrás del móvil o del navegador,
 para moverme por la app como en cualquier otra.
 - Desde el histórico, el botón atrás de Android y el del navegador vuelven a «Qué toca», como su pestaña.
 - Al volver así, «Qué toca» sigue como estaba: lo que se estaba escribiendo y el sitio de la página.
 - En «Qué toca», atrás hace lo de siempre: sale de la app o de la página.
+- Con Ajustes abierto, atrás lo cierra, sin cambiar de pestaña ni salir de la app.
+- Con el menú de tres puntos de una tarea abierto, en «Qué toca» o en el histórico, atrás lo cierra, sin cambiar de pestaña.
 
-*Depende de la US-31. En el iPhone, la app instalada no tiene botón atrás: allí se vuelve con la pestaña «Qué toca».*
+*Depende de la US-31. En el iPhone, la app instalada no tiene botón atrás: allí se vuelve con la pestaña «Qué toca». Los dos últimos criterios los añadió Sol antes de implementarla. Se decidió al implementarla, con Sol: los formularios no se cierran con atrás, para no perder lo escrito por descuido. Lo que se cierra de otra forma (la pestaña, Escape, tocar fuera, elegir una opción) no deja un atrás de más. La dirección de la página no cambia, y al recargarla lo que estaba abierto se cierra (`useBackToClose()` de `src/hooks/use-back-to-close.ts`). Al revisarla se arregló que, recién entrado con el enlace del email, el primer atrás no salía de la app: supabase-js quitaba la sesión de la dirección con un paso más en el historial; ahora la quita la app sin añadirlo. El enunciado se amplió con los dos últimos criterios.*
 
 ### US-55 · La lista se pone al día al volver a la app · [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98)
 Como usuario que usa la app en el móvil y en el ordenador,

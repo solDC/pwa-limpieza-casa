@@ -20,6 +20,7 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 - **Añadir** tareas nuevas, con sus partes y el peso de cada una, eligiendo desde qué día tocan las de cada N días.
 - **Cambiar** el nombre y las partes (con su peso) de cualquier tarea, también las de por defecto, o **cancelarla** (sus vueltas pasadas siguen en el histórico, y la cancelación se deshace desde allí, con «Reactivar»).
 - **Histórico:** cómo acabó cada vuelta (completada, parcial, no completada o saltada), también las que no se hicieron, por días. Cada vuelta se despliega para ver para cuándo era, el día en que se hizo y sus partes, con el nombre y el peso que tenían entonces y si se hicieron, con el día en que se hizo cada una. Al cancelar una tarea, su vuelta en curso sale como «Cancelada», con lo que se llevaba hecho.
+- **Moverse con el botón atrás** de Android o del navegador: vuelve del histórico a «Qué toca» y cierra Ajustes y el menú de tres puntos de una tarea.
 - **En castellano y en inglés:** la app, las fechas, las tareas por defecto y el email para entrar; el idioma se cambia en Ajustes.
 - **Instalable** como una PWA. Necesita conexión a internet.
 
@@ -28,7 +29,7 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 Las historias se agrupan por *milestone* (MVP, MMP, MLP y Multicasa, más las de próximas versiones), en [`docs/user-stories.md`](docs/user-stories.md) y en los issues de GitHub.
 
 - **MMP (v1.0, terminado):** cambiar cada cuánto toca una tarea, cancelar una tarea (sus vueltas pasadas siguen en el histórico y la cancelación se deshace desde allí) y deshacer lo marcado (una parte o, desde el histórico, una tarea entera).
-- **Próximas versiones:** marcar como hecha en un día anterior, el detalle de cada vuelta en el histórico, deshacer desde su menú de tres puntos, con plazo, que la vuelta en curso de una tarea cancelada salga como «Cancelada», saltarse una vuelta, que la lista se ponga al día al volver a la app, qué hacer con la lista vacía o si no carga, avisos de error más visibles y marcar una parte en un día anterior (ya hechos), volver del histórico con el botón atrás, un recorrido de bienvenida (onboarding), que se entienda bien con lector de pantalla y ver la lista de canceladas y recuperarlas como nuevas.
+- **Próximas versiones:** marcar como hecha en un día anterior, el detalle de cada vuelta en el histórico, deshacer desde su menú de tres puntos, con plazo, que la vuelta en curso de una tarea cancelada salga como «Cancelada», saltarse una vuelta, que la lista se ponga al día al volver a la app, qué hacer con la lista vacía o si no carga, avisos de error más visibles, marcar una parte en un día anterior y volver con el botón atrás (ya hechos), un recorrido de bienvenida (onboarding), que se entienda bien con lector de pantalla y ver la lista de canceladas y recuperarlas como nuevas.
 - **MLP:** el rediseño de la interfaz y el icono de la app con la casa del logo (los dos ya hechos).
 - **Multicasa (v2.0):** tener varias casas y cambiar entre ellas.
 - **Compartir el hogar** con otras personas. La base de datos ya está pensada para ello: todo cuelga del hogar, no del usuario. Está descrito en la sección «Visión» de [`docs/user-stories.md`](docs/user-stories.md).
@@ -87,7 +88,7 @@ La lógica de tareas, frecuencias y progreso va en `src/domain/`. Esa carpeta no
 │   │   ├── history/        «Histórico»: cómo acabó cada vuelta, por días, y su detalle
 │   │   └── app-update/     El aviso de que hay una versión nueva de la app
 │   ├── components/         Componentes visuales comunes a varias pantallas
-│   ├── hooks/              Hooks comunes a varias pantallas (el día de hoy, cerrar los menús)
+│   ├── hooks/              Hooks comunes a varias pantallas (el día de hoy, cerrar los menús, el botón atrás)
 │   ├── assets/             El logo
 │   ├── i18n/               Los textos en castellano y en inglés, y el idioma elegido
 │   ├── App.tsx

@@ -5,6 +5,7 @@ import { LineIcon } from '../../components/LineIcon'
 import { RetryButton } from '../../components/RetryButton'
 import { Screen } from '../../components/Screen'
 import { errorCode, type ErrorCode } from '../../domain/errors'
+import { useBackToClose } from '../../hooks/use-back-to-close'
 import { useDismissable } from '../../hooks/use-dismissable'
 import { useLanguage } from '../../i18n/language-context'
 import { signOut, type Session } from '../../storage/auth'
@@ -36,6 +37,8 @@ export function HomeScreen({ session }: { session: Session }) {
   // Ajustes se cierra con Escape, al tocar fuera o al salir con Tab, como el menú de una tarea.
   const closeSettings = useCallback(() => setShowSettings(false), [])
   useDismissable(showSettings, closeSettings, settingsArea, settingsButton)
+  // US-56 · Atrás cierra Ajustes.
+  useBackToClose(showSettings, closeSettings)
   const dueTab = useRef<HTMLButtonElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
   const scrollBeforeHistory = useRef<number | null>(null)
@@ -61,6 +64,8 @@ export function HomeScreen({ session }: { session: Session }) {
     if (history) scrollBeforeHistory.current = window.scrollY
     setShowHistory(history)
   }
+  // US-56 · Desde el histórico, atrás vuelve a «Qué toca», como su pestaña.
+  useBackToClose(showHistory, () => changeView(false))
 
   async function handleSignOut() {
     setSigningOut(true)
