@@ -89,7 +89,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-62 | Lista vacía y volver a intentar | Backlog | Hecha | [#122](https://github.com/solDC/pwa-limpieza-casa/issues/122) |
 | US-63 | «No la hice» y «Reactivar» en el menú del histórico, con plazo | Backlog | Hecha | [#126](https://github.com/solDC/pwa-limpieza-casa/issues/126) |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Hecha | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
-| US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
+| US-45 | Recuperar una tarea cancelada | Backlog | Descartada | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Hecha | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
 | US-49 | Saltarse una vuelta | Backlog | Hecha | [#72](https://github.com/solDC/pwa-limpieza-casa/issues/72) |
 
@@ -216,7 +216,7 @@ para que deje de aparecer sin perder su histórico.
 - Una tarea cancelada deja de aparecer en «Qué toca».
 - En el histórico, la tarea sale como «Cancelada» el día en que se canceló, con «Deshacer»: al deshacerlo, vuelve a «Qué toca» como estaba.
 
-*Se decidió al implementarla: «Cancelar tarea» va al final del menú de tres puntos, y la confirmación se abre en la tarjeta, con el foco en «No». Las vueltas pasadas de una tarea cancelada siguen en el histórico, como hasta el día en que se canceló (sin sus vueltas no completadas posteriores; desde la US-40, la vuelta en curso se cierra con el estado Cancelada, el día en que se canceló); su nombre queda libre para otra tarea. El tercer criterio se añadió al probarla, a petición de Sol: «Deshacer» no se puede si ya hay otra tarea en la lista con su nombre (lo dice), y las vueltas que no se hicieron mientras estuvo cancelada cuentan como no hechas. «Deshacer» no tiene límite de tiempo: una cancelación antigua se busca con «Ver más», y la tarea vuelve como estaba. Desde la US-63, «Deshacer» es «Reactivar», en el menú de tres puntos de la entrada «Cancelada», y sigue sin plazo. De la US-45 queda una lista de las canceladas y recuperarlas como recién creadas (sin las vueltas no hechas mientras estuvieron canceladas): hay que decidir si sigue teniendo sentido junto a «Reactivar».*
+*Se decidió al implementarla: «Cancelar tarea» va al final del menú de tres puntos, y la confirmación se abre en la tarjeta, con el foco en «No». Las vueltas pasadas de una tarea cancelada siguen en el histórico, como hasta el día en que se canceló (sin sus vueltas no completadas posteriores; desde la US-40, la vuelta en curso se cierra con el estado Cancelada, el día en que se canceló); su nombre queda libre para otra tarea. El tercer criterio se añadió al probarla, a petición de Sol: «Deshacer» no se puede si ya hay otra tarea en la lista con su nombre (lo dice), y las vueltas que no se hicieron mientras estuvo cancelada cuentan como no hechas. «Deshacer» no tiene límite de tiempo: una cancelación antigua se busca con «Ver más», y la tarea vuelve como estaba. Desde la US-63, «Deshacer» es «Reactivar», en el menú de tres puntos de la entrada «Cancelada», y sigue sin plazo. De la US-45 quedaba una lista de las canceladas y recuperarlas como recién creadas (sin las vueltas no hechas mientras estuvieron canceladas); se descartó, porque «Reactivar» basta.*
 
 ### US-33 · Añadir una tarea (Must have)
 Como usuario,
@@ -362,7 +362,7 @@ Las historias US-04 a US-25 eran del MVP original, más amplio. Así quedan con 
 
 ## Backlog
 
-Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasaron al MMP como Must have y están hechas. La US-46, la US-55 y la US-56 eran del MMP y pasaron aquí al cerrarlo, sin hacer; las tres ya están hechas.
+Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasaron al MMP como Must have y están hechas. La US-46, la US-55 y la US-56 eran del MMP y pasaron aquí al cerrarlo, sin hacer; las tres ya están hechas. La US-45 se descartó: la cubre «Reactivar».
 
 ### US-35 · Épica: Rediseño de la interfaz · [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44)
 Como usuario,
@@ -445,6 +445,8 @@ para volver a hacerla sin crearla de nuevo.
 - Si falla el guardado, la app lo dice y la tarea sigue cancelada.
 
 *Depende de la US-32, que ya deja deshacer la cancelación desde su entrada «Cancelada» del histórico, sin límite de tiempo, y la tarea vuelve como estaba (con la US-63, con «Reactivar» en el menú de tres puntos de esa entrada). Lo que añadiría esta: la lista de canceladas y recuperarlas como recién creadas. Revisar si sigue haciendo falta.*
+
+*Descartada por Sol al revisarla: «Reactivar» (US-32 y US-63) ya recupera una tarea cancelada, y para una sola persona no compensa ni la lista de canceladas (o un filtro «Canceladas» en el histórico) ni recuperarlas como recién creadas. Si una tarea cancelada hace tiempo vuelve con retraso, se quita con lo que ya hay: «Cambiar la próxima vez» en las de cada N días (US-41), «Saltar esta vez» (US-49) o «Mover a otro finde» (US-42) en las de fin de semana y «Cambiar fecha» en las puntuales (US-38); o se crea de nuevo en lugar de reactivarla. Si algún día la app la usan más personas (ver «Visión»), se puede recuperar como historia nueva.*
 
 ### US-47 · Avisos de error visibles · [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67)
 Como usuario de la app en el móvil,
