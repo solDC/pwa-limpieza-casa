@@ -58,6 +58,8 @@ async function signInWithOldTasks(page: Page) {
 test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
   test('si la tarea se ha cancelado en otro dispositivo, la lista se pone al día y la quita', async ({ page }) => {
     const email = await signInWithOldTasks(page)
+    // Con la lista ya cargada: si se cancela antes, la tarea no llega a salir.
+    await expect(task(page, 'Superficies')).toBeVisible()
     await cancelTask(email, 'Superficies')
 
     await moveTo(page, 'Superficies', addDays(currentSaturday, 7))
