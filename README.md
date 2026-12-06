@@ -19,7 +19,7 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 - **Cambiar cuándo toca:** poner fecha a una puntual, cambiar la próxima vez de una de cada N días, mover una de fin de semana a otro finde o cambiar cada cuánto toca.
 - **Añadir** tareas nuevas, con sus partes y el peso de cada una, eligiendo desde qué día tocan las de cada N días.
 - **Cambiar** el nombre y las partes (con su peso) de cualquier tarea, también las de por defecto, o **cancelarla** (sus vueltas pasadas siguen en el histórico, y la cancelación se deshace desde allí, con «Reactivar»).
-- **Histórico:** cómo acabó cada vuelta (completada, parcial, no completada o saltada), también las que no se hicieron, por días. Cada vuelta se despliega para ver para cuándo era, el día en que se hizo y sus partes, con el nombre y el peso que tenían entonces y si se hicieron. Al cancelar una tarea, su vuelta en curso sale como «Cancelada», con lo que se llevaba hecho.
+- **Histórico:** cómo acabó cada vuelta (completada, parcial, no completada o saltada), también las que no se hicieron, por días. Cada vuelta se despliega para ver para cuándo era, el día en que se hizo y sus partes, con el nombre y el peso que tenían entonces y si se hicieron, con el día en que se hizo cada una. Al cancelar una tarea, su vuelta en curso sale como «Cancelada», con lo que se llevaba hecho.
 - **En castellano y en inglés:** la app, las fechas, las tareas por defecto y el email para entrar; el idioma se cambia en Ajustes.
 - **Instalable** como una PWA. Necesita conexión a internet.
 

@@ -164,6 +164,8 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
       /^Dormitorio 25 %\s*Marcar$/,
     ])
     await expect(parts.first().getByText(formatShortDate(daysAgo(2), 'es'))).toBeVisible()
+    // «Hecha el» no se ve: es solo para el lector de pantalla.
+    await expect(parts.first().getByText('Hecha el', { exact: true })).toHaveClass('visually-hidden')
   })
 
   test('en el histórico, cada parte hecha dice el día en que se hizo', async ({ page }) => {
@@ -182,6 +184,9 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
       new RegExp(`^Salón 25 %\\s*Hecha el ${formatShortDate(daysAgo(4), 'es')}$`),
       new RegExp(`^Dormitorio 25 %\\s*Hecha el ${formatShortDate(daysAgo(4), 'es')}$`),
     ])
+    await expect(
+      entry.getByRole('list', { name: 'Partes' }).getByRole('listitem').first().getByText('Hecha el', { exact: true }),
+    ).toHaveClass('visually-hidden')
   })
 
   test('sin partes, «Marcar en otro día» sigue siendo solo el día', async ({ page }) => {

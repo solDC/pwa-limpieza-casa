@@ -80,7 +80,7 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
     await expect(surfaces).toContainText('Llevas 50 %')
     await expect(taskParts(surfaces)).toContainText(['Cocina 50 %', 'Salón 25 %', 'Dormitorio 25 %'])
-    // La parte hecha lo dice, «✓ Hecha» (con «Deshacer», US-44), y ya no se puede marcar; las
+    // La parte hecha lo dice, «✓» y el día (con «Deshacer», US-44), y ya no se puede marcar; las
     // otras, sí, con «Marcar».
     await expect(doneMark(page, 'Superficies', 'Cocina')).toBeVisible()
     await expect(markPart(page, 'Superficies', 'Cocina')).toHaveCount(0)
