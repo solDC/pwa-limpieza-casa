@@ -72,7 +72,7 @@ where t.household_id = m.household_id and m.user_id = u.id
 
 ## Que una tarea se creara hace unos días
 
-Para tener una tarea de cada N días retrasada sin esperar: una que nunca se ha hecho toca desde el día en que se creó. Con `- 5`, Baño (cada 3 días) tocaba hace 5 días y sale «Retrasada 5 días».
+Para tener una tarea de cada N días retrasada sin esperar: una que nunca se ha hecho toca desde el día en que se creó. Con `- 5`, Baño (cada 3 días) tocaba hace 5 días y sale «5 días de retraso».
 
 **Solo funciona si la tarea nunca se ha marcado como hecha** en esa cuenta, ni se le ha elegido o cambiado el día desde la app (US-41 y US-50), ni se le ha cambiado la frecuencia (US-53, que cuenta desde el día del cambio, `frequency_changed_on`): cuando ya se ha hecho, la próxima vez se cuenta desde el día en que se hizo, y con un día elegido, toca ese día; en los dos casos, el día de creación no cuenta. Si es así, ejecuta antes «Dejar todas las tareas sin hacer».
 
@@ -109,7 +109,7 @@ where p.household_id = m.household_id and m.user_id = u.id
 
 ## Que una tarea de cada N días se hiciera hace unos días
 
-Apunta que se hizo por última vez hace 10 días. Con Baño (cada 3 días), tocaba hace 7 y sale «Retrasada 7 días». Solo para las de **cada N días**; si la tarea ya se ha marcado después, primero deja las tareas sin hacer (arriba). En el histórico (US-31) sale como «Completada» hace 10 días; como es de hace más de 7 días, no tiene «No la hice» (US-63). La app también puede marcarla en un día anterior con «Marcar en otro día» (US-46), pero solo desde el día en que se creó la tarea.
+Apunta que se hizo por última vez hace 10 días. Con Baño (cada 3 días), tocaba hace 7 y sale «7 días de retraso». Solo para las de **cada N días**; si la tarea ya se ha marcado después, primero deja las tareas sin hacer (arriba). En el histórico (US-31) sale como «Completada» hace 10 días; como es de hace más de 7 días, no tiene «No la hice» (US-63). La app también puede marcarla en un día anterior con «Marcar en otro día» (US-46), pero solo desde el día en que se creó la tarea.
 
 ```sql
 insert into public.task_rounds (household_id, task_id, starts_on, completed_on)
@@ -125,7 +125,7 @@ where u.email = 'mariasol.dc+prueba1@gmail.com' and u.email like '%+prueba%'
 
 ## Que una puntual tuviera fecha hace unos días
 
-Para tener una puntual retrasada sin esperar (US-38): la app solo deja elegir hoy o un día futuro. Con `- 2`, Limpiar juntas sale «Retrasada 2 días (tocaba el …)». Desde la app se le puede poner después otra fecha, hoy o futura.
+Para tener una puntual retrasada sin esperar (US-38): la app solo deja elegir hoy o un día futuro. Con `- 2`, Limpiar juntas sale «2 días de retraso», con «Tocaba el …» al lado. Desde la app se le puede poner después otra fecha, hoy o futura.
 
 ```sql
 update public.tasks t

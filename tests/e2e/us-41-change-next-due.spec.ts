@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addDays, formatShortDate } from '../../src/domain/dates'
+import { addDays } from '../../src/domain/dates'
 import { newTaskForm, openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskNames, todayInMadrid } from './helpers/app'
 import { setTaskCreatedOn } from './helpers/database'
+import { dueOn } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-41 · Cambiar cuándo toca la próxima vez (#59)
@@ -17,8 +18,8 @@ import { uniqueEmail } from './helpers/mailbox'
 
 /** Un día respecto a hoy en Madrid. */
 const day = (days: number) => addDays(todayInMadrid(), days)
-/** «Toca: mié 25 nov», para un día que no es hoy ni mañana. */
-const dueText = (days: number) => `Toca: ${formatShortDate(day(days), 'es')}`
+/** «Mié 25 nov · En 5 días» (US-64). */
+const dueText = (days: number) => dueOn(day(days))
 
 function changeButton(page: Page, taskName: string) {
   return task(page, taskName).getByRole('button', { name: `Cambiar fecha de ${taskName}` })
@@ -39,7 +40,7 @@ async function changeNextDue(page: Page, taskName: string, newDay: string) {
 async function signInAs(page: Page) {
   const email = uniqueEmail()
   await signIn(page, email)
-  await expect(task(page, 'Baño')).toContainText('Toca: hoy')
+  await expect(task(page, 'Baño')).toContainText('Toca hoy')
   return email
 }
 
@@ -72,7 +73,7 @@ test.describe('US-41 · Cambiar cuándo toca la próxima vez', () => {
     await expect(dateForm(page, 'Baño').getByLabel('Fecha')).toHaveValue(day(5))
     await dateForm(page, 'Baño').getByLabel('Fecha').fill(todayInMadrid())
     await dateForm(page, 'Baño').getByRole('button', { name: 'Guardar' }).click()
-    await expect(card).toContainText('Toca: hoy')
+    await expect(card).toContainText('Toca hoy')
   })
 
   test('una tarea retrasada, pasada a hoy o a otro día, deja de estar retrasada', async ({ page }) => {
@@ -80,12 +81,12 @@ test.describe('US-41 · Cambiar cuándo toca la próxima vez', () => {
     // Creada hace 5 días y nunca hecha: tocaba ese día.
     await setTaskCreatedOn(email, 'Baño', day(-5))
     await page.reload()
-    await expect(task(page, 'Baño')).toContainText('Retrasada 5 días')
+    await expect(task(page, 'Baño')).toContainText('5 días de retraso')
     await expect(taskNames(page).first()).toHaveText('Baño')
 
     await changeNextDue(page, 'Baño', todayInMadrid())
-    await expect(task(page, 'Baño')).toContainText('Toca: hoy')
-    await expect(task(page, 'Baño')).not.toContainText('Retrasada')
+    await expect(task(page, 'Baño')).toContainText('Toca hoy')
+    await expect(task(page, 'Baño')).not.toContainText('de retraso')
 
     await changeNextDue(page, 'Baño', day(2))
     await expect(task(page, 'Baño')).toContainText(dueText(2))
@@ -111,7 +112,7 @@ test.describe('US-41 · Cambiar cuándo toca la próxima vez', () => {
     await expect(form).toContainText('Elige hoy o un día futuro.')
 
     await page.reload()
-    await expect(task(page, 'Baño')).toContainText('Toca: hoy')
+    await expect(task(page, 'Baño')).toContainText('Toca hoy')
   })
 
   test('si ya la he hecho hoy, solo puedo elegir desde mañana', async ({ page }) => {
@@ -131,7 +132,7 @@ test.describe('US-41 · Cambiar cuándo toca la próxima vez', () => {
 
     await form.getByLabel('Fecha').fill(day(1))
     await form.getByRole('button', { name: 'Guardar' }).click()
-    await expect(task(page, 'Baño')).toContainText('Toca: mañana')
+    await expect(task(page, 'Baño')).toContainText('· Mañana')
   })
 
   test('después, las siguientes se cuentan desde el día en que se termine, como siempre', async ({ page }) => {
@@ -154,7 +155,7 @@ test.describe('US-41 · Cambiar cuándo toca la próxima vez', () => {
     await dateForm(page, 'Baño').getByRole('button', { name: 'Cancelar' }).click()
 
     await expect(dateForm(page, 'Baño')).toHaveCount(0)
-    await expect(task(page, 'Baño')).toContainText('Toca: hoy')
+    await expect(task(page, 'Baño')).toContainText('Toca hoy')
     await expect(taskActions(task(page, 'Baño'))).toBeFocused()
   })
 
@@ -199,7 +200,7 @@ test.describe('US-41 · Cambiar cuándo toca la próxima vez', () => {
     await expect(form.getByRole('alert')).toHaveText(
       'No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.',
     )
-    await expect(task(page, 'Baño')).toContainText('Toca: hoy')
+    await expect(task(page, 'Baño')).toContainText('Toca hoy')
     await expect(form.getByRole('button', { name: 'Guardar' })).toBeEnabled()
   })
 
@@ -210,7 +211,7 @@ test.describe('US-41 · Cambiar cuándo toca la próxima vez', () => {
       const email = uniqueEmail()
       await signInInEnglish(page, email)
       const card = taskInEnglish(page, 'Bathroom')
-      await expect(card).toContainText('Due: today')
+      await expect(card).toContainText('Due today')
 
       await openTaskActions(card)
       await card.getByRole('button', { name: 'Change date of Bathroom' }).click()
@@ -221,7 +222,7 @@ test.describe('US-41 · Cambiar cuándo toca la próxima vez', () => {
 
       await form.getByLabel('Date').fill(day(5))
       await form.getByRole('button', { name: 'Save' }).click()
-      await expect(card).toContainText(`Due: ${formatShortDate(day(5), 'en')}`)
+      await expect(card).toContainText(dueOn(day(5), todayInMadrid(), 'en'))
     })
   })
 })

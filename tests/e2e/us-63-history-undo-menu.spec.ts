@@ -51,7 +51,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
   }) => {
     const email = await signInWithOldTasks(page)
     await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
-    await expect(task(page, 'Baño')).toContainText('Toca:')
+    await expect(task(page, 'Baño')).toContainText('· En 3 días')
     await cancelTask(email, 'Cristales y espejos')
     await openHistory(page)
 
@@ -80,7 +80,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
     await undoFromHistory(page, 'Cristales y espejos', 'Reactivar')
     await expect(historyEntry(page, today, 'Cristales y espejos')).toHaveCount(0)
     await page.getByRole('button', { name: 'Qué toca' }).click()
-    await expect(task(page, 'Baño')).toContainText('Retrasada')
+    await expect(task(page, 'Baño')).toContainText('de retraso')
     await expect(task(page, 'Cristales y espejos')).toBeVisible()
   })
 
@@ -141,7 +141,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
   }) => {
     const email = await signInWithOldTasks(page)
     await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
-    await expect(task(page, 'Baño')).toContainText('Toca:')
+    await expect(task(page, 'Baño')).toContainText('· En 3 días')
     await openHistory(page)
     await expect(historyMenu(page, 'Baño')).toBeVisible()
 
@@ -174,7 +174,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
       const email = uniqueEmail()
       await signInInEnglish(page, email)
       await taskInEnglish(page, 'Bathroom').getByRole('button', { name: 'Mark as done' }).click()
-      await expect(taskInEnglish(page, 'Bathroom')).toContainText('Due:')
+      await expect(taskInEnglish(page, 'Bathroom')).toContainText('· In 3 days')
       await cancelTask(email, 'Cristales y espejos')
       await page.reload()
       await page.getByRole('button', { name: 'History' }).click()

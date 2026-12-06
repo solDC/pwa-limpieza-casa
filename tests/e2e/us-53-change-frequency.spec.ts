@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addDays, dayOfWeek, formatDayMonth, formatShortDate } from '../../src/domain/dates'
+import { addDays, dayOfWeek, formatDayMonth } from '../../src/domain/dates'
 import { describeHistoryDay } from '../../src/domain/history'
 import { openTaskActions, openTaskParts, signIn, task, taskActions, todayInMadrid } from './helpers/app'
 import { addOneOffPartCompletion, addPastRound, completeOneOffTask, setAllTasksCreatedOn } from './helpers/database'
+import { dueOn, dueWeekend } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-53 · Cambiar cada cuánto toca una tarea (#93)
@@ -67,7 +68,7 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
   }) => {
     // Baño, creado hace 5 días y nunca hecho: va con retraso.
     await signInWithTasksFrom(page, 5)
-    await expect(task(page, 'Baño')).toContainText('Retrasada')
+    await expect(task(page, 'Baño')).toContainText('de retraso')
 
     const form = await openFrequencyForm(page, 'Baño')
     await form.getByLabel('Semanal, en fin de semana').check()
@@ -75,8 +76,8 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
 
     const bathroom = task(page, 'Baño')
     await expect(bathroom).toContainText('Semanal, en fin de semana')
-    await expect(bathroom).toContainText(`Toca: finde del ${formatDayMonth(firstWeekendFromToday(), 'es')}`)
-    await expect(bathroom).not.toContainText('Retrasada')
+    await expect(bathroom).toContainText(dueWeekend(firstWeekendFromToday()))
+    await expect(bathroom).not.toContainText('de retraso')
 
     // También al volver a entrar.
     await page.reload()
@@ -90,7 +91,7 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
     await form.getByRole('button', { name: 'Guardar' }).click()
 
     await expect(task(page, 'Baño')).toContainText('Cada 7 días desde la última vez')
-    await expect(task(page, 'Baño')).toContainText('Toca: hoy')
+    await expect(task(page, 'Baño')).toContainText('Toca hoy')
   })
 
   test('a cada N días, la próxima se cuenta desde la última vez que se hizo; si ya ha pasado, toca hoy', async ({
@@ -110,12 +111,12 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
     await form.getByLabel('Cada N días desde la última vez').check()
     await form.getByLabel('Cada cuántos días').fill('30')
     await form.getByRole('button', { name: 'Guardar' }).click()
-    await expect(task(page, 'Superficies')).toContainText(`Toca: ${formatShortDate(addDays(tenDaysAgo, 30), 'es')}`)
+    await expect(task(page, 'Superficies')).toContainText(dueOn(addDays(tenDaysAgo, 30)))
 
     form = await openFrequencyForm(page, 'Superficies')
     await form.getByLabel('Cada cuántos días').fill('7')
     await form.getByRole('button', { name: 'Guardar' }).click()
-    await expect(task(page, 'Superficies')).toContainText('Toca: hoy')
+    await expect(task(page, 'Superficies')).toContainText('Toca hoy')
   })
 
   test('si la vuelta en curso estaba a medias, sigue con sus partes hechas: semanal al 75 % pasada a cada N días', async ({
@@ -135,14 +136,14 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
     await form.getByRole('button', { name: 'Guardar' }).click()
 
     await expect(surfaces).toContainText('Cada 7 días desde la última vez')
-    await expect(surfaces).toContainText('Toca: hoy')
+    await expect(surfaces).toContainText('Toca hoy')
     await expect(surfaces).toContainText('Llevas 75 %')
     await page.reload()
     await expect(task(page, 'Superficies')).toContainText('Llevas 75 %')
     // Al hacer la que falta, la vuelta se termina.
     await openTaskParts(task(page, 'Superficies'))
     await task(page, 'Superficies').getByRole('button', { name: 'Marcar Dormitorio como hecha' }).click()
-    await expect(task(page, 'Superficies')).toContainText(`Toca: ${formatShortDate(addDays(todayInMadrid(), 7), 'es')}`)
+    await expect(task(page, 'Superficies')).toContainText(dueOn(addDays(todayInMadrid(), 7)))
   })
 
   test('a cada 15 días con la vuelta a medias: se puede empezar este finde, y sigue con sus partes hechas', async ({
@@ -176,7 +177,7 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
   test('una tarea hecha hoy y pasada a puntual sigue en la lista', async ({ page }) => {
     await signInWithTasksFrom(page, 0)
     await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
-    await expect(task(page, 'Baño')).toContainText('Toca:')
+    await expect(task(page, 'Baño')).toContainText('· En 3 días')
 
     const form = await openFrequencyForm(page, 'Baño')
     await form.getByLabel('Puntual').check()
@@ -196,14 +197,14 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
     await form.getByLabel(`Finde del ${formatDayMonth(addDays(first, 7), 'es')}`).check()
     await form.getByRole('button', { name: 'Guardar' }).click()
     await expect(task(page, 'Baño')).toContainText('Fin de semana cada 15 días')
-    await expect(task(page, 'Baño')).toContainText(`Toca: finde del ${formatDayMonth(addDays(first, 7), 'es')}`)
+    await expect(task(page, 'Baño')).toContainText(dueWeekend(addDays(first, 7)))
 
     const nextWeek = addDays(todayInMadrid(), 7)
     form = await openFrequencyForm(page, 'Baño')
     await form.getByLabel('Puntual').check()
     await form.getByLabel('Fecha (opcional)').fill(nextWeek)
     await form.getByRole('button', { name: 'Guardar' }).click()
-    await expect(task(page, 'Baño')).toContainText(`Toca: ${formatShortDate(nextWeek, 'es')}`)
+    await expect(task(page, 'Baño')).toContainText(dueOn(nextWeek))
   })
 
   test('las vueltas ya terminadas se conservan, y el histórico sigue mostrando las de antes con su frecuencia', async ({
@@ -212,7 +213,7 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
     // Superficies (semanal), creada hace 30 días: sus findes pasados, sin hacer.
     await signInWithTasksFrom(page, 30)
     await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
-    await expect(task(page, 'Baño')).toContainText('Toca:')
+    await expect(task(page, 'Baño')).toContainText('· En 3 días')
 
     for (const name of ['Baño', 'Superficies']) {
       const form = await openFrequencyForm(page, name)

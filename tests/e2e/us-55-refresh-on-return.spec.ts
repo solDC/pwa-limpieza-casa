@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addDays, formatShortDate } from '../../src/domain/dates'
+import { addDays } from '../../src/domain/dates'
 import { describeHistoryDay } from '../../src/domain/history'
 import { newTaskForm, openTaskActions, openTaskParts, signIn, task, todayInMadrid } from './helpers/app'
 import { addPastRound, completeOneOffTask, setAllTasksCreatedOn, setTaskDueOn } from './helpers/database'
+import { dueOn } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-55 · La lista se pone al día al volver a la app (#98)
@@ -58,8 +59,8 @@ test.describe('US-55 · La lista se pone al día al volver a la app', () => {
     await returnToApp(page)
     const today = todayInMadrid()
     await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
-    await expect(task(page, 'Baño')).toContainText(`Toca: ${formatShortDate(addDays(today, 3), 'es')}`)
-    await expect(task(page, 'Limpiar juntas')).toContainText(formatShortDate(addDays(today, 5), 'es'))
+    await expect(task(page, 'Baño')).toContainText(dueOn(addDays(today, 3), today))
+    await expect(task(page, 'Limpiar juntas')).toContainText(dueOn(addDays(today, 5), today))
   })
 
   test('si no se puede poner al día (sin conexión), sigue mostrando la lista que tenía, sin aviso', async ({ page }) => {
@@ -99,7 +100,7 @@ test.describe('US-55 · La lista se pone al día al volver a la app', () => {
     await addPastRound(email, 'Baño', { startsOn: today, dueBy: null, completedOn: today })
 
     await returnToApp(page)
-    await expect(task(page, 'Baño')).toContainText(`Toca: ${formatShortDate(addDays(today, 3), 'es')}`)
+    await expect(task(page, 'Baño')).toContainText(dueOn(addDays(today, 3), today))
     await expect(newTaskForm(page).getByLabel('Nombre', { exact: true })).toHaveValue('Limpiar el horno')
     await expect(dueOnForm.getByLabel('Fecha', { exact: true })).toHaveValue(date)
   })

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addDays, dayOfWeek, formatDayMonth, formatShortDate } from '../../src/domain/dates'
+import { addDays, dayOfWeek } from '../../src/domain/dates'
 import { describeHistoryDay, describeWeekendDays } from '../../src/domain/history'
 import {
   historyMenu,
@@ -13,6 +13,7 @@ import {
   undoFromHistory,
 } from './helpers/app'
 import { setAllTasksCreatedOn } from './helpers/database'
+import { dueOn } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-49 · Saltarse una vuelta (#72)
@@ -54,7 +55,7 @@ async function skip(page: Page, taskName: string) {
   await expect(skipForm(page, taskName)).toHaveCount(0)
 }
 
-/** El «Toca: …» o «Retrasada…» de una tarea, para comprobar que no cambia. */
+/** La etiqueta de cuándo toca de una tarea (y cuándo tocaba), para comprobar que no cambia. */
 async function dueText(page: Page, taskName: string): Promise<string> {
   const due = task(page, taskName).locator('.due')
   await expect(due).not.toBeEmpty()
@@ -72,7 +73,7 @@ test.describe('US-49 · Saltarse una vuelta', () => {
     const surfaces = task(page, 'Superficies')
     // El sábado y el domingo toca este finde; de lunes a viernes va con retraso (el finde pasado).
     await expect(surfaces).toContainText(
-      [0, 6].includes(dayOfWeek(todayInMadrid())) ? `Toca: finde del ${formatDayMonth(thisSaturday(), 'es')}` : 'Retrasada',
+      [0, 6].includes(dayOfWeek(todayInMadrid())) ? 'Toca este finde' : 'de retraso',
     )
     const due = await dueText(page, 'Superficies')
     await openTaskActions(surfaces)
@@ -112,15 +113,15 @@ test.describe('US-49 · Saltarse una vuelta', () => {
     await signInWithOldTasks(page)
     await skip(page, 'Superficies')
     const surfaces = task(page, 'Superficies')
-    await expect(surfaces).not.toContainText('Retrasada')
-    await expect(surfaces).toContainText('Toca: finde del')
+    await expect(surfaces).not.toContainText('de retraso')
+    await expect(surfaces).toContainText('Finde del')
     // Ya no se puede saltar otra vez: la vuelta siguiente aún no toca.
     await openTaskActions(surfaces)
     await expect(skipButton(page, 'Superficies')).toHaveCount(0)
     await page.keyboard.press('Escape')
     // También al volver a cargar.
     await page.reload()
-    await expect(task(page, 'Superficies')).toContainText('Toca: finde del')
+    await expect(task(page, 'Superficies')).toContainText('Finde del')
 
     // Una puntual, ni con retraso.
     await openTaskActions(task(page, 'Cepillar suelo'))
@@ -131,9 +132,9 @@ test.describe('US-49 · Saltarse una vuelta', () => {
   test('en las de cada N días, la siguiente se cuenta desde el día en que se salta', async ({ page }) => {
     await signInWithOldTasks(page)
     // Baño, cada 3 días, va con retraso: saltada hoy, toca dentro de 3 días.
-    await expect(task(page, 'Baño')).toContainText('Retrasada')
+    await expect(task(page, 'Baño')).toContainText('de retraso')
     await skip(page, 'Baño')
-    await expect(task(page, 'Baño')).toContainText(`Toca: ${formatShortDate(addDays(todayInMadrid(), 3), 'es')}`)
+    await expect(task(page, 'Baño')).toContainText(dueOn(addDays(todayInMadrid(), 3)))
   })
 
   test('si falla el guardado, la app lo dice y la tarea sigue como estaba', async ({ page }) => {
@@ -144,7 +145,7 @@ test.describe('US-49 · Saltarse una vuelta', () => {
     const form = skipForm(page, 'Baño')
     await form.getByRole('button', { name: 'Saltar', exact: true }).click()
     await expect(form.getByRole('alert')).toHaveText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
-    await expect(task(page, 'Baño')).toContainText('Retrasada')
+    await expect(task(page, 'Baño')).toContainText('de retraso')
   })
 
   test('en el histórico, la vuelta sale como «Saltada», no como «No completada»; y se puede deshacer con «No la salté»', async ({
@@ -185,7 +186,7 @@ test.describe('US-49 · Saltarse una vuelta', () => {
       const form = page.getByRole('form', { name: 'Skip Bathroom' })
       await expect(form).toContainText('Skip “Bathroom” this time? It will be due again:')
       await form.getByRole('button', { name: 'Skip', exact: true }).click()
-      await expect(bathroom).toContainText('Due:')
+      await expect(bathroom).toContainText('· In 3 days')
 
       await page.getByRole('button', { name: 'History' }).click()
       await expect(page.getByRole('listitem').filter({ hasText: 'Bathroom' })).toContainText('Skipped')

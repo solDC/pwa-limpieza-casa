@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addDays, dayOfWeek, formatDayMonth, formatShortDate } from '../../src/domain/dates'
+import { addDays, dayOfWeek, formatDayMonth } from '../../src/domain/dates'
 import { openTaskParts, saveErrorNotice, signIn, task, todayInMadrid } from './helpers/app'
 import { setAllTasksCreatedOn } from './helpers/database'
+import { dueOn, dueWeekend } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-30 · Marcar una tarea como hecha (#39)
@@ -31,14 +32,18 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
     await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -30))
     await page.reload()
     const saturday = addDays(todayInMadrid(), -((dayOfWeek(todayInMadrid()) + 1) % 7))
-    // Usa el reloj de verdad: el sábado y el domingo dice «Toca: finde del…» y de lunes a
-    // viernes, «Retrasada… (tocaba el finde del…)» (US-29).
-    await expect(task(page, 'Superficies')).toContainText(`finde del ${formatDayMonth(saturday, 'es')}`)
+    // Usa el reloj de verdad: el sábado y el domingo dice «Toca este finde» y de lunes a
+    // viernes, «N días de retraso» y «Tocaba el finde del…» (US-29 y US-64).
+    await expect(task(page, 'Superficies')).toContainText(
+      [0, 6].includes(dayOfWeek(todayInMadrid()))
+        ? 'Toca este finde'
+        : `Tocaba el finde del ${formatDayMonth(saturday, 'es')}`,
+    )
 
     await openTaskParts(task(page, 'Superficies'))
     await markDone(page, 'Superficies').click()
 
-    const next = `Toca: finde del ${formatDayMonth(addDays(saturday, 7), 'es')}`
+    const next = dueWeekend(addDays(saturday, 7))
     await expect(task(page, 'Superficies')).toContainText(next)
     // La vuelta de este finde ya está hecha: hasta el sábado no hay otra que marcar.
     await expect(markDone(page, 'Superficies')).toHaveCount(0)
@@ -51,11 +56,11 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
     page,
   }) => {
     await signIn(page, uniqueEmail())
-    await expect(task(page, 'Cristales y espejos')).toContainText('Toca: hoy')
+    await expect(task(page, 'Cristales y espejos')).toContainText('Toca hoy')
 
     await markDone(page, 'Cristales y espejos').click()
 
-    const next = `Toca: ${formatShortDate(addDays(todayInMadrid(), 30), 'es')}`
+    const next = dueOn(addDays(todayInMadrid(), 30))
     await expect(task(page, 'Cristales y espejos')).toContainText(next)
     // Ya está hecha hoy: no se puede marcar otra vez el mismo día.
     await expect(markDone(page, 'Cristales y espejos')).toHaveCount(0)
@@ -88,7 +93,7 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
 
   test('si falla el guardado, la app lo dice y la tarea no se muestra como hecha', async ({ page }) => {
     await signIn(page, uniqueEmail())
-    await expect(task(page, 'Baño')).toContainText('Toca: hoy')
+    await expect(task(page, 'Baño')).toContainText('Toca hoy')
 
     // Sin conexión con Supabase al guardar.
     await page.route('**/rest/v1/task_rounds*', (route) => route.abort('internetdisconnected'))
@@ -96,19 +101,19 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
 
     await expect(saveErrorNotice(page, 'Baño')).toContainText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
     await saveErrorNotice(page, 'Baño').getByRole('button', { name: 'Cerrar' }).click()
-    await expect(task(page, 'Baño')).toContainText('Toca: hoy')
+    await expect(task(page, 'Baño')).toContainText('Toca hoy')
     await expect(markDone(page, 'Baño')).toBeEnabled()
 
     await page.unroute('**/rest/v1/task_rounds*')
     await page.reload()
-    await expect(task(page, 'Baño')).toContainText('Toca: hoy')
+    await expect(task(page, 'Baño')).toContainText('Toca hoy')
   })
 
   test('si Supabase da un error al guardar, la app lo dice y la tarea no se muestra como hecha', async ({
     page,
   }) => {
     await signIn(page, uniqueEmail())
-    await expect(task(page, 'Baño')).toContainText('Toca: hoy')
+    await expect(task(page, 'Baño')).toContainText('Toca hoy')
 
     await page.route('**/rest/v1/task_rounds*', (route) =>
       route.fulfill({
@@ -121,7 +126,7 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
 
     await expect(saveErrorNotice(page, 'Baño')).toContainText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
     await saveErrorNotice(page, 'Baño').getByRole('button', { name: 'Cerrar' }).click()
-    await expect(task(page, 'Baño')).toContainText('Toca: hoy')
+    await expect(task(page, 'Baño')).toContainText('Toca hoy')
     await expect(markDone(page, 'Baño')).toBeEnabled()
   })
 
@@ -134,10 +139,10 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
     await signIn(page, uniqueEmail())
     const other = await context.newPage()
     await other.goto('/')
-    await expect(task(other, 'Baño')).toContainText('Toca: hoy')
+    await expect(task(other, 'Baño')).toContainText('Toca hoy')
 
     await markDone(page, 'Baño').click()
-    const next = `Toca: ${formatShortDate(addDays(todayInMadrid(), 3), 'es')}`
+    const next = dueOn(addDays(todayInMadrid(), 3))
     await expect(task(page, 'Baño')).toContainText(next)
 
     await markDone(other, 'Baño').click()
@@ -156,7 +161,7 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
     await signIn(page, uniqueEmail())
     const other = await context.newPage()
     await other.goto('/')
-    await expect(task(other, 'Baño')).toContainText('Toca: hoy')
+    await expect(task(other, 'Baño')).toContainText('Toca hoy')
 
     await markDone(page, 'Baño').click()
     await expect(markDone(page, 'Baño')).toHaveCount(0)
@@ -189,7 +194,7 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
     await signIn(page, uniqueEmail())
     const other = await context.newPage()
     await other.goto('/')
-    await expect(task(other, 'Baño')).toContainText('Toca: hoy')
+    await expect(task(other, 'Baño')).toContainText('Toca hoy')
 
     await markDone(page, 'Baño').click()
     await expect(markDone(page, 'Baño')).toHaveCount(0)
@@ -213,7 +218,7 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
 
     // Mientras tanto, marca otra tarea.
     await markDone(other, 'Cristales y espejos').click()
-    const cristales = `Toca: ${formatShortDate(addDays(todayInMadrid(), 30), 'es')}`
+    const cristales = dueOn(addDays(todayInMadrid(), 30))
     await expect(task(other, 'Cristales y espejos')).toContainText(cristales)
 
     // Primero tiene que verse Baño al día: así se sabe que la recarga ya ha llegado.
@@ -221,7 +226,7 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
     release()
     await reloaded
 
-    await expect(task(other, 'Baño')).toContainText(`Toca: ${formatShortDate(addDays(todayInMadrid(), 3), 'es')}`)
+    await expect(task(other, 'Baño')).toContainText(dueOn(addDays(todayInMadrid(), 3)))
     await expect(task(other, 'Cristales y espejos')).toContainText(cristales)
     await expect(markDone(other, 'Cristales y espejos')).toHaveCount(0)
   })
@@ -233,13 +238,13 @@ test.describe('US-30 · Marcar una tarea como hecha', () => {
     await signIn(page, email)
     await setAllTasksCreatedOn(email, '2026-10-01')
     await page.reload()
-    await expect(task(page, 'Superficies')).toContainText('Toca: finde del 31 oct')
+    await expect(task(page, 'Superficies')).toContainText('Toca este finde')
 
     await openTaskParts(task(page, 'Superficies'))
     await markDone(page, 'Superficies').click()
 
     await expect(saveErrorNotice(page, 'Superficies')).toContainText('No se ha podido guardar: la fecha de este dispositivo no es la de hoy. Revisa la fecha y la hora.')
     await saveErrorNotice(page, 'Superficies').getByRole('button', { name: 'Cerrar' }).click()
-    await expect(task(page, 'Superficies')).toContainText('Toca: finde del 31 oct')
+    await expect(task(page, 'Superficies')).toContainText('Toca este finde')
   })
 })

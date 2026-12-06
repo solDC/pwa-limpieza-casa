@@ -51,7 +51,7 @@ test.describe('US-32 · Cancelar una tarea', () => {
   test('lo que ya se hizo sigue en el histórico', async ({ page }) => {
     await signIn(page, uniqueEmail())
     await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
-    await expect(task(page, 'Baño')).toContainText('Toca:')
+    await expect(task(page, 'Baño')).toContainText('· En 3 días')
     const form = await openCancelForm(page, 'Baño')
     await form.getByRole('button', { name: 'Cancelar tarea' }).click()
     await expect(task(page, 'Baño')).toHaveCount(0)

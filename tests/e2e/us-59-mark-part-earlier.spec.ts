@@ -3,6 +3,7 @@ import { addDays, formatShortDate } from '../../src/domain/dates'
 import { describeHistoryDay } from '../../src/domain/history'
 import { openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
 import { addPastRound, makeWeeklyInterval, setAllTasksCreatedOn } from './helpers/database'
+import { dueOn } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-59 · Marcar una parte en un día anterior (#117)
@@ -144,7 +145,7 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
     await markPartsOn(page, ['Salón', 'Dormitorio'], daysAgo(4))
 
     // Cada 7 días: desde hace 2 días, toca dentro de 5.
-    const next = `Toca: ${formatShortDate(addDays(today(), 5), 'es')}`
+    const next = dueOn(addDays(today(), 5))
     await expect(task(page, 'Superficies')).toContainText(next)
     await page.reload()
     await expect(task(page, 'Superficies')).toContainText(next)

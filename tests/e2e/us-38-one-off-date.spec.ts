@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { addDays, formatShortDate } from '../../src/domain/dates'
 import { newTaskForm, openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskNames, todayInMadrid } from './helpers/app'
 import { cancelTask, completeOneOffTask, setTaskDueOn } from './helpers/database'
+import { dueOn } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-38 · Poner fecha a una tarea puntual (#54)
@@ -15,8 +16,8 @@ import { uniqueEmail } from './helpers/mailbox'
 
 /** Un día respecto a hoy en Madrid. */
 const day = (days: number) => addDays(todayInMadrid(), days)
-/** «Toca: mié 25 nov», para un día que no es hoy ni mañana. */
-const dueText = (days: number) => `Toca: ${formatShortDate(day(days), 'es')}`
+/** «Mié 25 nov · En 5 días» (US-64). */
+const dueText = (days: number) => dueOn(day(days))
 
 function dueOnButton(page: Page, taskName: string) {
   return task(page, taskName).getByRole('button', {
@@ -97,7 +98,7 @@ test.describe('US-38 · Poner fecha a una tarea puntual', () => {
     await expect(dueOnForm(page, 'Cepillar suelo').getByLabel('Fecha')).toHaveValue(day(5))
     await dueOnForm(page, 'Cepillar suelo').getByLabel('Fecha').fill(todayInMadrid())
     await dueOnForm(page, 'Cepillar suelo').getByRole('button', { name: 'Guardar' }).click()
-    await expect(card).toContainText('Toca: hoy')
+    await expect(card).toContainText('Toca hoy')
 
     await openTaskActions(task(page, 'Cepillar suelo'))
     await dueOnButton(page, 'Cepillar suelo').click()
@@ -129,7 +130,7 @@ test.describe('US-38 · Poner fecha a una tarea puntual', () => {
     await page.reload()
 
     await expect(task(page, 'Cepillar suelo')).toContainText(
-      `Retrasada 3 días (tocaba el ${formatShortDate(day(-3), 'es')})`,
+      `3 días de retraso Tocaba el ${formatShortDate(day(-3), 'es')}`,
     )
     // Las retrasadas salen primero (US-29).
     await expect(taskNames(page).first()).toHaveText('Cepillar suelo')
@@ -137,7 +138,7 @@ test.describe('US-38 · Poner fecha a una tarea puntual', () => {
     // Ese mismo día aún no va con retraso: toca hoy.
     await setTaskDueOn(email, 'Cepillar suelo', todayInMadrid())
     await page.reload()
-    await expect(task(page, 'Cepillar suelo')).toContainText('Toca: hoy')
+    await expect(task(page, 'Cepillar suelo')).toContainText('Toca hoy')
   })
 
   test('una puntual retrasada se puede pasar a otro día', async ({ page }) => {
@@ -270,7 +271,7 @@ test.describe('US-38 · Poner fecha a una tarea puntual', () => {
 
       await form.getByLabel('Date').fill(day(5))
       await form.getByRole('button', { name: 'Save' }).click()
-      await expect(card).toContainText(`Due: ${formatShortDate(day(5), 'en')}`)
+      await expect(card).toContainText(dueOn(day(5), todayInMadrid(), 'en'))
       await openTaskActions(card)
       await expect(card.getByRole('button', { name: 'Change date of Scrub the floor' })).toHaveText(
         'Change date',

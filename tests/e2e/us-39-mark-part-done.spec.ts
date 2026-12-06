@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addDays, dayOfWeek, formatDayMonth, formatShortDate } from '../../src/domain/dates'
+import { addDays, dayOfWeek, formatShortDate } from '../../src/domain/dates'
 import { newTaskForm, openTaskParts, saveErrorNotice, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
 import { addPastPartCompletions, setAllTasksCreatedOn } from './helpers/database'
+import { dueOn, dueWeekend } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-39 · Marcar una parte como hecha (#57)
@@ -64,7 +65,7 @@ async function addTaskWithParts(page: Page, name: string, frequency: 'Puntual' |
 
 function nextWeekend() {
   const saturday = addDays(todayInMadrid(), -((dayOfWeek(todayInMadrid()) + 1) % 7))
-  return `Toca: finde del ${formatDayMonth(addDays(saturday, 7), 'es')}`
+  return dueWeekend(addDays(saturday, 7))
 }
 
 test.describe('US-39 · Marcar una parte como hecha', () => {
@@ -115,7 +116,7 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
     // No dice que esté hecha: la tarjeta ya es la del finde siguiente, con sus partes sin hacer.
     // Los lectores de pantalla dicen cuándo vuelve a tocar.
     await expect(surfaces).not.toContainText('Tarea hecha')
-    await expect(surfaces.getByText(nextWeekend())).toHaveAttribute('aria-live', 'polite')
+    await expect(surfaces.locator('.due')).toHaveAttribute('aria-live', 'polite')
     await expect(taskParts(surfaces)).toHaveText(['Cocina 50 %', 'Salón 25 %', 'Dormitorio 25 %'])
 
     await page.reload()
@@ -181,10 +182,10 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
     await openTaskParts(task(page, 'Cocina a fondo'))
     await markPart(page, 'Cocina a fondo', 'Horno').click()
     await expect(kitchen).toContainText('Llevas 60 %')
-    await expect(kitchen).toContainText('Toca: hoy')
+    await expect(kitchen).toContainText('Toca hoy')
     await markPart(page, 'Cocina a fondo', 'Nevera').click()
 
-    const next = `Toca: ${formatShortDate(addDays(todayInMadrid(), 7), 'es')}`
+    const next = dueOn(addDays(todayInMadrid(), 7))
     await expect(kitchen).toContainText(next)
     // Ya está hecha hoy: las partes de la vuelta siguiente no se marcan el mismo día.
     // (Sí sale «Cambiar fecha», de la US-41.)
@@ -298,7 +299,7 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
     await setAllTasksCreatedOn(email, '2026-10-01')
     await page.reload()
     const surfaces = task(page, 'Superficies')
-    await expect(surfaces).toContainText('Toca: finde del 31 oct')
+    await expect(surfaces).toContainText('Toca este finde')
 
     await openTaskParts(task(page, 'Superficies'))
     await markPart(page, 'Superficies', 'Cocina').click()
