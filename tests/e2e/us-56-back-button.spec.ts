@@ -21,15 +21,9 @@ async function back(page: Page) {
   await page.goBack({ waitUntil: 'commit' })
 }
 
-/**
- * Entra y vuelve a abrir la app, como al abrirla desde la pantalla de inicio. Al entrar con el
- * enlace del email, supabase-js borra los datos de la sesión de la dirección con un paso más en
- * el historial («/#»), y el primer atrás vuelve a la dirección con el enlace, sin salir.
- */
+/** Entra con el enlace del email, como en las demás pruebas. */
 async function signInAndOpen(page: Page) {
   await signIn(page, uniqueEmail())
-  await page.goto('/')
-  await expect(dueTab(page)).toBeVisible()
 }
 
 /** Marca la página de ahora: si atrás sale de ella, la marca desaparece. */
@@ -115,6 +109,21 @@ test.describe('US-56 · Volver con el botón atrás', () => {
     await expect.poll(() => stillOnPage(page).catch(() => false)).toBe(false)
   })
 
+  test('con Ajustes abierto en «Qué toca», atrás lo cierra sin salir, y el siguiente sale', async ({ page }) => {
+    await signInAndOpen(page)
+    await markPage(page)
+    await settingsButton(page).click()
+    await expect(settingsButton(page)).toHaveAttribute('aria-expanded', 'true')
+
+    await back(page)
+
+    await expect(settingsButton(page)).toHaveAttribute('aria-expanded', 'false')
+    await expect(dueTab(page)).toHaveAttribute('aria-current', 'page')
+    expect(await stillOnPage(page)).toBe(true)
+    await back(page)
+    await expect.poll(() => stillOnPage(page).catch(() => false)).toBe(false)
+  })
+
   test('Ajustes cerrado de otra forma no deja un atrás de más', async ({ page }) => {
     await signInAndOpen(page)
     await markPage(page)
@@ -193,6 +202,16 @@ test.describe('US-56 · Volver con el botón atrás', () => {
     await page.reload()
     await expect(dueTab(page)).toHaveAttribute('aria-current', 'page')
     await expect(task(page, 'Baño')).toBeVisible()
+    await markPage(page)
+
+    await back(page)
+
+    await expect.poll(() => stillOnPage(page).catch(() => false)).toBe(false)
+  })
+
+  test('recién entrado con el enlace del email, atrás en «Qué toca» sale de la página, y la dirección no guarda la sesión', async ({ page }) => {
+    await signInAndOpen(page)
+    await expect(page).not.toHaveURL(/access_token/)
     await markPage(page)
 
     await back(page)

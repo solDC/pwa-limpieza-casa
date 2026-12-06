@@ -14,8 +14,8 @@ export type TaskForm = 'doneOn' | 'skip' | 'dueOn' | 'frequency' | 'name' | 'par
  * si la vuelta ya toca); aparte, lo que cambia la tarea: «Poner fecha» o «Cambiar fecha» (US-38 y US-41), o
  * «Mover a otro finde» (US-42); «Cambiar frecuencia» (US-53), «Cambiar nombre» (US-54) y
  * «Añadir partes» o «Cambiar partes» (US-51), y al final, aparte, «Cancelar tarea» (US-32). Es
- * un `ActionMenu`: se cierra al elegir, con Escape, al tocar fuera, al salir con Tab y al pasar
- * al histórico (`active`).
+ * un `ActionMenu`: se cierra al elegir, con Escape, al tocar fuera, al salir con Tab, con el
+ * botón atrás (US-56) y al pasar al histórico (`active`).
  */
 export function TaskMenu({
   task,

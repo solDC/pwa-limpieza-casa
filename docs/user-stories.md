@@ -478,7 +478,7 @@ para que no salga como retrasada.
 
 ### US-56 · Volver con el botón atrás · [#106](https://github.com/solDC/pwa-limpieza-casa/issues/106)
 Como usuario,
-quiero volver del histórico a «Qué toca» con el botón atrás del móvil o del navegador,
+quiero volver del histórico a «Qué toca» y cerrar lo que está abierto con el botón atrás del móvil o del navegador,
 para moverme por la app como en cualquier otra.
 - Desde el histórico, el botón atrás de Android y el del navegador vuelven a «Qué toca», como su pestaña.
 - Al volver así, «Qué toca» sigue como estaba: lo que se estaba escribiendo y el sitio de la página.
@@ -486,7 +486,7 @@ para moverme por la app como en cualquier otra.
 - Con Ajustes abierto, atrás lo cierra, sin cambiar de pestaña ni salir de la app.
 - Con el menú de tres puntos de una tarea abierto, en «Qué toca» o en el histórico, atrás lo cierra, sin cambiar de pestaña.
 
-*Depende de la US-31. En el iPhone, la app instalada no tiene botón atrás: allí se vuelve con la pestaña «Qué toca». Los dos últimos criterios los añadió Sol antes de implementarla. Se decidió al implementarla, con Sol: los formularios no se cierran con atrás, para no perder lo escrito por descuido. Lo que se cierra de otra forma (la pestaña, Escape, tocar fuera, elegir una opción) no deja un atrás de más. La dirección de la página no cambia, y al recargarla lo que estaba abierto se cierra (`useBackToClose()` de `src/hooks/use-back-to-close.ts`).*
+*Depende de la US-31. En el iPhone, la app instalada no tiene botón atrás: allí se vuelve con la pestaña «Qué toca». Los dos últimos criterios los añadió Sol antes de implementarla. Se decidió al implementarla, con Sol: los formularios no se cierran con atrás, para no perder lo escrito por descuido. Lo que se cierra de otra forma (la pestaña, Escape, tocar fuera, elegir una opción) no deja un atrás de más. La dirección de la página no cambia, y al recargarla lo que estaba abierto se cierra (`useBackToClose()` de `src/hooks/use-back-to-close.ts`). Al revisarla se arregló que, recién entrado con el enlace del email, el primer atrás no salía de la app: supabase-js quitaba la sesión de la dirección con un paso más en el historial; ahora la quita la app sin añadirlo. El enunciado se amplió con los dos últimos criterios.*
 
 ### US-55 · La lista se pone al día al volver a la app · [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98)
 Como usuario que usa la app en el móvil y en el ordenador,

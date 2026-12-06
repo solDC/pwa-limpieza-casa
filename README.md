@@ -88,7 +88,7 @@ La lógica de tareas, frecuencias y progreso va en `src/domain/`. Esa carpeta no
 │   │   ├── history/        «Histórico»: cómo acabó cada vuelta, por días, y su detalle
 │   │   └── app-update/     El aviso de que hay una versión nueva de la app
 │   ├── components/         Componentes visuales comunes a varias pantallas
-│   ├── hooks/              Hooks comunes a varias pantallas (el día de hoy, cerrar los menús)
+│   ├── hooks/              Hooks comunes a varias pantallas (el día de hoy, cerrar los menús, el botón atrás)
 │   ├── assets/             El logo
 │   ├── i18n/               Los textos en castellano y en inglés, y el idioma elegido
 │   ├── App.tsx

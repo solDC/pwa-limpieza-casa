@@ -37,7 +37,7 @@ export function HomeScreen({ session }: { session: Session }) {
   // Ajustes se cierra con Escape, al tocar fuera o al salir con Tab, como el menú de una tarea.
   const closeSettings = useCallback(() => setShowSettings(false), [])
   useDismissable(showSettings, closeSettings, settingsArea, settingsButton)
-  // US-56 · Atrás cierra Ajustes y, desde el histórico, vuelve a «Qué toca», como su pestaña.
+  // US-56 · Atrás cierra Ajustes.
   useBackToClose(showSettings, closeSettings)
   const dueTab = useRef<HTMLButtonElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
@@ -64,6 +64,7 @@ export function HomeScreen({ session }: { session: Session }) {
     if (history) scrollBeforeHistory.current = window.scrollY
     setShowHistory(history)
   }
+  // US-56 · Desde el histórico, atrás vuelve a «Qué toca», como su pestaña.
   useBackToClose(showHistory, () => changeView(false))
 
   async function handleSignOut() {

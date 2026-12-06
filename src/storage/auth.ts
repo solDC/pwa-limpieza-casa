@@ -1,7 +1,7 @@
 import { AuthApiError, AuthError, type Session as SupabaseSession } from '@supabase/supabase-js'
 import { AppError, type ErrorCode } from '../domain/errors'
 import type { Language } from '../domain/language'
-import { getSupabase } from './supabase-client'
+import { getSupabase, sessionFromUrlReady } from './supabase-client'
 
 // Inicio de sesión con enlace mágico (US-01).
 
@@ -76,10 +76,24 @@ export async function saveAccountLanguage(language: Language): Promise<void> {
 
 /** Avisa cada vez que cambia la sesión, empezando por la actual. Devuelve cómo dejar de escuchar. */
 export function onSessionChange(listener: (session: Session | null) => void): () => void {
+  // Al abrir el enlace del email, primero llega la sesión de antes (o ninguna): no se avisa
+  // hasta tener la del enlace, para no mostrar un momento la pantalla de entrar.
+  let ready = false
+  let active = true
   const { data } = getSupabase().auth.onAuthStateChange((_event, session) => {
-    listener(toSession(session))
+    if (ready) listener(toSession(session))
   })
-  return () => data.subscription.unsubscribe()
+  void sessionFromUrlReady()
+    .then(() => getSupabase().auth.getSession())
+    .then(({ data: current }) => {
+      if (!active) return
+      ready = true
+      listener(toSession(current.session))
+    })
+  return () => {
+    active = false
+    data.subscription.unsubscribe()
+  }
 }
 
 /**
