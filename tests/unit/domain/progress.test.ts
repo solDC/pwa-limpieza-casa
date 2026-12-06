@@ -35,6 +35,19 @@ describe('roundProgress: cuánto llevo de la vuelta', () => {
     expect(names(progress.remaining)).toEqual(['Cocina', 'Salón', 'Dormitorio'])
   })
 
+  it('US-59 · cada parte hecha, con el día en que se hizo; las que faltan, sin día', () => {
+    const progress = roundProgress(
+      surfaces([
+        { partId: 'kitchen', startsOn: '2026-11-14', completedOn: '2026-11-14' },
+        { partId: 'bedroom', startsOn: '2026-11-14', completedOn: '2026-11-16' },
+        // De la vuelta anterior: no cuenta.
+        { partId: 'living', startsOn: '2026-11-07', completedOn: '2026-11-08' },
+      ]),
+      weekend,
+    )
+    expect(progress.parts.map((item) => item.doneOn)).toEqual(['2026-11-14', null, '2026-11-16'])
+  })
+
   it('suma los pesos de las partes hechas en esta vuelta', () => {
     const progress = roundProgress(
       surfaces([

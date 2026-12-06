@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, formatShortDate } from '../../src/domain/dates'
-import { openTaskActions, signIn, signInInEnglish, task, taskInEnglish, todayInMadrid } from './helpers/app'
+import { describeHistoryDay } from '../../src/domain/history'
+import { openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
 import { addPastRound, makeWeeklyInterval, setAllTasksCreatedOn } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
@@ -147,6 +148,40 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
     await expect(task(page, 'Superficies')).toContainText(next)
     await page.reload()
     await expect(task(page, 'Superficies')).toContainText(next)
+  })
+
+  test('en «Qué toca», cada parte hecha dice el día en que se hizo', async ({ page }) => {
+    await signInWithSurfaces(page)
+    await markPartsOn(page, ['Cocina'], daysAgo(2))
+    await openTaskParts(task(page, 'Superficies'))
+    await task(page, 'Superficies').getByRole('button', { name: 'Marcar Salón como hecha' }).click()
+
+    // Se ve «✓ sáb 5 dic», y el lector de pantalla lee «Hecha el sáb 5 dic».
+    const parts = taskParts(task(page, 'Superficies'))
+    await expect(parts).toHaveText([
+      new RegExp(`^Cocina 50 %\\s*Hecha el ${formatShortDate(daysAgo(2), 'es')}\\s*Deshacer$`),
+      new RegExp(`^Salón 25 %\\s*Hecha el ${formatShortDate(today(), 'es')}\\s*Deshacer$`),
+      /^Dormitorio 25 %\s*Marcar$/,
+    ])
+    await expect(parts.first().getByText(formatShortDate(daysAgo(2), 'es'))).toBeVisible()
+  })
+
+  test('en el histórico, cada parte hecha dice el día en que se hizo', async ({ page }) => {
+    await signInWithSurfaces(page)
+    await markPartsOn(page, ['Cocina'], daysAgo(2))
+    await markPartsOn(page, ['Salón', 'Dormitorio'], daysAgo(4))
+
+    await page.getByRole('button', { name: 'Histórico' }).click()
+    const entry = page
+      .getByRole('region', { name: describeHistoryDay(daysAgo(2), today(), 'es'), exact: true })
+      .getByRole('listitem')
+      .filter({ has: page.getByText('Superficies', { exact: true }) })
+    await entry.getByRole('button', { name: 'Detalle de Superficies · 100 %' }).click()
+    await expect(entry.getByRole('list', { name: 'Partes' }).getByRole('listitem')).toHaveText([
+      new RegExp(`^Cocina 50 %\\s*Hecha el ${formatShortDate(daysAgo(2), 'es')}$`),
+      new RegExp(`^Salón 25 %\\s*Hecha el ${formatShortDate(daysAgo(4), 'es')}$`),
+      new RegExp(`^Dormitorio 25 %\\s*Hecha el ${formatShortDate(daysAgo(4), 'es')}$`),
+    ])
   })
 
   test('sin partes, «Marcar en otro día» sigue siendo solo el día', async ({ page }) => {

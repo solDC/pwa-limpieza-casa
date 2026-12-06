@@ -1,13 +1,14 @@
 import { useId, useState } from 'react'
 import { LineIcon } from '../../components/LineIcon'
+import { PartDone } from '../../components/PartDone'
 import type { RoundProgress } from '../../domain/progress'
 import { partDisplayName } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
 
 /**
  * US-39 · Las partes de una tarea en su tarjeta: la barra con lo que se lleva de la vuelta y,
- * al pulsarla, cada parte con su peso y su botón: «Marcar» o, si ya está hecha, «✓ Hecha» y
- * «Deshacer» (US-44); y «Marcar todo como hecho». Salen plegadas.
+ * al pulsarla, cada parte con su peso y su botón: «Marcar» o, si ya está hecha, «✓» con el día
+ * en que se hizo (US-59) y «Deshacer» (US-44); y «Marcar todo como hecho». Salen plegadas.
  */
 export function TaskPartsPanel({
   progress,
@@ -57,7 +58,7 @@ export function TaskPartsPanel({
       <div id={panelId} className="task-parts-panel" hidden={!open}>
         {/* `role="list"`: sin viñetas, VoiceOver deja de tratarla como una lista. */}
         <ul role="list" className="parts" aria-label={t.tasks.parts}>
-          {progress.parts.map(({ part, done }) => {
+          {progress.parts.map(({ part, done, doneOn }) => {
             const partName = partDisplayName(part, language)
             return (
               <li key={part.id} className={done ? 'part-done' : undefined} data-part={part.id}>
@@ -66,9 +67,7 @@ export function TaskPartsPanel({
                 </span>
                 {done && (
                   <>
-                    <span className="part-status">
-                      <LineIcon name="check" /> {t.tasks.partDone}
-                    </span>
+                    <PartDone doneOn={doneOn} />
                     <button
                       type="button"
                       className="button-secondary part-undo"

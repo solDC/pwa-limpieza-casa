@@ -32,7 +32,7 @@ export async function listHistory(
       .lte('completed_on', to),
     supabase
       .from('history_part_completions')
-      .select('task_id, part_id, starts_on, due_by, weight, archived_on')
+      .select('task_id, part_id, starts_on, due_by, weight, archived_on, completed_on')
       .or(
         `and(due_by.gte.${from},due_by.lte.${to}),and(round_completed_on.gte.${roundsFrom},round_completed_on.lte.${to})`,
       ),
@@ -64,6 +64,7 @@ export async function listHistory(
         due_by: string | null
         weight: number
         archived_on: string | null
+        completed_on: string
       }[]
     ).map((row) => ({
       taskId: row.task_id,
@@ -72,6 +73,7 @@ export async function listHistory(
       dueBy: row.due_by,
       weight: row.weight,
       removedOn: row.archived_on,
+      completedOn: row.completed_on,
     })),
   }
 }

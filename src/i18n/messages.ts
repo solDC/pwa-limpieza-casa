@@ -97,6 +97,8 @@ const es = {
     parts: 'Partes',
     progress: (percent: number) => `Llevas ${percent} %`,
     partDone: 'Hecha',
+    // US-59 · Lo que dice el lector de pantalla antes del día en que se hizo una parte.
+    partDoneOn: 'Hecha el',
     cancelTask: 'Cancelar tarea',
     cancelTaskLabel: (name: string) => `Cancelar tarea: ${name}`,
     cancelTaskForm: (name: string) => `Cancelar ${name}`,
@@ -305,6 +307,7 @@ const en: Messages = {
     parts: 'Parts',
     progress: (percent: number) => `${percent} % done`,
     partDone: 'Done',
+    partDoneOn: 'Done on',
     cancelTask: 'Cancel task',
     cancelTaskLabel: (name: string) => `Cancel task: ${name}`,
     cancelTaskForm: (name: string) => `Cancel ${name}`,

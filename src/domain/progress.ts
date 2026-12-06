@@ -6,8 +6,11 @@ import type { LocalDate, Task, TaskPart } from './task'
 export type RoundProgress = {
   /** La suma de los pesos de las partes hechas en la vuelta, en %. */
   percent: number
-  /** Las partes de la tarea, en su orden, y si están hechas en la vuelta. */
-  parts: { part: TaskPart; done: boolean }[]
+  /**
+   * Las partes de la tarea, en su orden, y si están hechas en la vuelta: el día en que se hizo
+   * cada una (US-59), o `null` si no está hecha.
+   */
+  parts: { part: TaskPart; done: boolean; doneOn: LocalDate | null }[]
   /** Las que faltan. */
   remaining: TaskPart[]
 }
@@ -20,12 +23,12 @@ export function roundProgress(
   task: Pick<Task, 'parts' | 'partCompletions'>,
   round: Round,
 ): RoundProgress {
-  const done = new Set(
+  const done = new Map(
     task.partCompletions
       .filter((completion) => completion.startsOn === round.startsOn)
-      .map((completion) => completion.partId),
+      .map((completion) => [completion.partId, completion.completedOn]),
   )
-  const parts = task.parts.map((part) => ({ part, done: done.has(part.id) }))
+  const parts = task.parts.map((part) => ({ part, done: done.has(part.id), doneOn: done.get(part.id) ?? null }))
   return {
     percent: parts.reduce((sum, item) => sum + (item.done ? item.part.weight : 0), 0),
     parts,
