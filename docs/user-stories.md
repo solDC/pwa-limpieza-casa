@@ -189,7 +189,7 @@ para saber qué hacer sin buscar.
 - En las de cada N días, el retraso se cuenta desde el día siguiente al que tocaban. Las puntuales sin fecha nunca van con retraso; las que tienen fecha, como las de cada N días (US-38).
 - En «Qué toca», primero salen las retrasadas (las de más retraso arriba), luego las que tocan hoy, luego las puntuales sin fecha y al final las que tocan más adelante (también las puntuales con fecha), por fecha.
 
-*El progreso de las tareas con partes (la barra con su %) es de la US-39, que es la que deja marcarlas.*
+*El progreso de las tareas con partes (la barra con su %) es de la US-39, que es la que deja marcarlas. Desde la US-64, el retraso y cuándo toca salen en una etiqueta de color («42 días de retraso», con «Tocaba el …» al lado; «Toca hoy»; «Mié 9 dic · En 3 días»), en lugar de «Retrasada N días» y «Toca: …».*
 
 ### US-30 · Marcar una tarea como hecha (Must have)
 Como usuario,
@@ -249,7 +249,7 @@ para planificarla si quiero.
 - Si llega esa fecha sin hacerse, aparece como retrasada.
 - Solo se puede elegir hoy o una fecha futura, al crearla y al cambiarla.
 
-*Depende de la US-30 y, para el primer criterio, de la US-33.*
+*Depende de la US-30 y, para el primer criterio, de la US-33. Desde la US-64, la fecha sale en una etiqueta de color («Mié 9 dic · En 3 días»; con retraso, «3 días de retraso» y «Tocaba el …» al lado).*
 
 ### US-41 · Cambiar cuándo toca la próxima vez (Must have)
 Como usuario,
@@ -278,6 +278,8 @@ para que la lista solo me avise de lo que de verdad he dejado sin hacer.
 - Creada en sábado o domingo, toca ese mismo fin de semana.
 - En las de cada 15 días, la primera vuelta es la primera de su calendario cuyo sábado o domingo es el día en que se crea o después (como en las semanales: creada en el domingo de un finde que toca, toca ese finde).
 - Si alguien se da de alta entre semana, sus tareas por defecto de fin de semana no salen retrasadas.
+
+*Desde la US-64, «Toca: finde del…» es la etiqueta gris «Finde del 14 nov · En 3 días».*
 
 ### US-50 · Elegir desde qué día toca una tarea de cada N días (Must have)
 Como usuario,
@@ -550,7 +552,7 @@ para saber para cuándo era, cuándo la hice y qué partes hice.
 Como usuario de un lector de pantalla (VoiceOver o TalkBack),
 quiero que la app me diga solo lo que cambia y que cada botón diga de qué tarea es,
 para usarla sin perderme.
-- Al cambiar de idioma o de día con la app abierta, el lector no lee el «Toca: …» ni el % de cada tarjeta a la vez: solo se anuncia lo que cambia al marcar una tarea o una parte.
+- Al cambiar de idioma o de día con la app abierta, el lector no lee la etiqueta de cuándo toca (US-64) ni el % de cada tarjeta a la vez: solo se anuncia lo que cambia al marcar una tarea o una parte.
 - Los botones «Marcar» y «Partes» de cada tarea dicen de qué tarea son (por ejemplo, «Marcar Baño como hecha»), empezando por el texto que se ve.
 - En la lista de botones del lector, no hay dos con el mismo nombre en «Qué toca».
 
@@ -585,7 +587,7 @@ quiero ver en una etiqueta de color si cada tarea va con retraso, toca hoy o má
 para saber de un vistazo qué es urgente.
 - Una tarea retrasada lleva una etiqueta rosa claro con los días de retraso («42 días de retraso») y, al lado, fuera de la etiqueta, cuándo tocaba («Tocaba el dom 25 oct»).
 - Una tarea que toca hoy lleva una etiqueta verde: «Toca hoy» o, en las de fin de semana durante su finde, «Toca este finde».
-- Una tarea que toca más adelante lleva una etiqueta gris con el día y cuánto falta: «Mié 9 dic · En 3 días», «Jue 7 dic · Mañana» o «Finde del 12 dic · En 6 días». Una puntual sin fecha dice «Sin fecha».
+- Una tarea que toca más adelante lleva una etiqueta gris con el día y cuánto falta: «Mié 9 dic · En 3 días», «Lun 7 dic · Mañana» o «Finde del 12 dic · En 6 días». Una puntual sin fecha dice «Sin fecha».
 - Sale en el idioma elegido.
 
 *Depende de la US-29. Sustituye el texto «Toca: …» y «Retrasada N días (tocaba el …)» de cada tarjeta. Sale de unas capturas de Sol con el aspecto que quiere; las etiquetas de categoría de esas capturas son la US-67.*
