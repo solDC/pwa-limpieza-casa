@@ -175,6 +175,33 @@ describe('US-59 · marcar una parte en un día anterior', () => {
     expect(result).toEqual([{ starts_on: startsOn, completed_on: await day(0) }])
   })
 
+  it('«No la hice» deshace las partes hechas el último día de las que siguen, no las de una parte quitada', async () => {
+    const ana = await newUser()
+    const { household, task, parts, startsOn } = await surfaces(ana)
+    // Dormitorio hecha hoy y quitada después (como administrador; Salón se queda su peso).
+    await db.query(
+      `insert into public.task_part_completions (household_id, task_id, part_id, starts_on, completed_on)
+       values ($1, $2, $3, $4, (now() at time zone 'Europe/Madrid')::date)`,
+      [household, task, parts['Dormitorio'], startsOn],
+    )
+    await db.query('begin')
+    await db.query(`update public.task_parts set archived_on = (now() at time zone 'Europe/Madrid')::date where id = $1`, [
+      parts['Dormitorio'],
+    ])
+    await db.query('update public.task_parts set weight = 50 where id = $1', [parts['Salón']])
+    await db.query('commit')
+    const [today, twoDaysAgo] = [await day(0), await day(-2)]
+    const result = await asUser(db, ana, async (query) => {
+      await completePartsOn(query, task, startsOn, null, [parts['Cocina'], parts['Salón']], twoDaysAgo)
+      const closed = await rounds(query, task)
+      await query('select public.undo_round($1, $2)', [task, startsOn])
+      return { closed, rounds: await rounds(query, task), parts: await partDays(query, task) }
+    })
+    expect(result.closed).toEqual([{ starts_on: startsOn, completed_on: twoDaysAgo }])
+    expect(result.rounds).toEqual([])
+    expect(result.parts).toEqual({ Dormitorio: today })
+  })
+
   it('no un día futuro (23514)', async () => {
     const ana = await newUser()
     const { task, parts, startsOn } = await surfaces(ana)

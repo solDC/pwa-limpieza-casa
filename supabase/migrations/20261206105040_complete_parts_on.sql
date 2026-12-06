@@ -24,7 +24,10 @@
 -- La app sigue sin poder escribir completed_on directamente: solo con esta función, que
 -- comprueba el hogar, la tarea y el día.
 --
--- Compatible con la versión anterior de la app: añade una función y la vuelta que apunta el
+-- También cambia undo_round («No la hice», US-43), para que deshaga la vuelta con el mismo
+-- criterio de «la última parte hecha» que el trigger (ver abajo).
+--
+-- Compatible con la versión anterior de la app: añade una función, y la vuelta que apunta el
 -- trigger sigue siendo de hoy mientras nadie marque partes en un día anterior.
 
 -- ---------------------------------------------------------------------------
@@ -167,3 +170,89 @@ $$;
 -- Solo la app con sesión (comprueba ella misma que la tarea es del hogar del usuario).
 revoke execute on function public.complete_parts_on(uuid, date, date, uuid[], date) from public, anon;
 grant execute on function public.complete_parts_on(uuid, date, date, uuid[], date) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Deshacer la última vuelta («No la hice»): sin tocar las partes quitadas
+-- ---------------------------------------------------------------------------
+
+-- La misma función que en …_skip_round.sql, con un cambio: borra las partes hechas el último
+-- día de las que siguen en la tarea. Hasta ahora borraba las del último día de todas, también
+-- de las quitadas; daba igual porque la vuelta se cerraba siempre con la última parte, hoy.
+-- Con partes marcadas en un día anterior, una parte quitada puede ser la última hecha sin ser
+-- la que cerró la vuelta: «No la hice» la borraba a ella sola y dejaba la vuelta abierta, al
+-- 100 % y sin nada por marcar. Mismos argumentos y permisos.
+create or replace function public.undo_round(target_task_id uuid, round_starts_on date)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  target public.tasks;
+  round public.task_rounds;
+begin
+  -- El mismo cerrojo que al marcar o cancelar: mientras se deshace, nadie la cambia.
+  perform pg_advisory_xact_lock(hashtextextended(target_task_id::text, 0));
+
+  select * into target
+  from public.tasks
+  where id = target_task_id and public.is_household_member(household_id)
+  for update;
+
+  if not found then
+    raise exception using errcode = '42501', message = 'No existe esa tarea en tu hogar.';
+  end if;
+
+  if target.cancelled_on is not null then
+    raise exception using errcode = '22023', message = 'Esa tarea está cancelada.';
+  end if;
+
+  select * into round
+  from public.task_rounds r
+  where r.task_id = target_task_id and r.starts_on is not distinct from round_starts_on;
+
+  if not found or exists (
+    select 1 from public.task_rounds later
+    where later.task_id = target_task_id and later.completed_on > round.completed_on
+  ) then
+    raise exception using errcode = '22023', message = 'Esa vuelta no es la última completada.';
+  end if;
+
+  -- US-63 · Solo hasta 7 días después del día en que se hizo (hoy en Madrid).
+  if round.completed_on < (now() at time zone 'Europe/Madrid')::date - 7 then
+    raise exception using errcode = '22023', message = 'Esa vuelta se hizo hace más de 7 días.';
+  end if;
+
+  -- Una puntual hecha deja libre su nombre: al volver a la lista, tiene que seguir libre.
+  if target.frequency = 'one_off' and round.starts_on is null then
+    perform public.check_task_name_free(target.household_id, target.name, target.id);
+  end if;
+
+  -- US-49 · Una vuelta saltada no marcó ninguna parte: las que se hicieron antes de saltarla
+  -- siguen hechas en la vuelta, que vuelve a estar en curso.
+  -- US-59 · Solo las de las partes que siguen en la tarea, el último día en que se hizo una de
+  -- ellas, como calcula complete_round_when_all_parts_done: las de una parte quitada se
+  -- conservan, aunque se hicieran después.
+  if not round.skipped then
+    delete from public.task_part_completions c
+    using public.task_parts p
+    where p.id = c.part_id
+      and p.archived_on is null
+      and c.task_id = target_task_id
+      and c.starts_on is not distinct from round_starts_on
+      and c.completed_on = (
+        select max(done.completed_on)
+        from public.task_part_completions done
+        join public.task_parts kept on kept.id = done.part_id
+        where done.task_id = target_task_id
+          and done.starts_on is not distinct from round_starts_on
+          and kept.archived_on is null
+      );
+  end if;
+
+  delete from public.task_rounds where id = round.id;
+end;
+$$;
+
+revoke execute on function public.undo_round(uuid, date) from public, anon;
+grant execute on function public.undo_round(uuid, date) to authenticated;

@@ -110,6 +110,14 @@ describe('earliestPartDoneOn: el primer día que se puede elegir para unas parte
     expect(earliestPartDoneOn(oneOffBefore, { startsOn: null, dueBy: null })).toBe('2026-11-29')
   })
 
+  it('al pasar de mes y de año, y en un año bisiesto, el día siguiente a la última vez', () => {
+    const at = (lastCompletedOn: string, startsOn: string) =>
+      earliestPartDoneOn(task(bathroom, { parts: surfacesParts, lastCompletedOn }), { startsOn, dueBy: null })
+    expect(at('2026-11-30', '2026-12-03')).toBe('2026-12-01')
+    expect(at('2026-12-31', '2027-01-03')).toBe('2027-01-01')
+    expect(at('2028-02-28', '2028-03-02')).toBe('2028-02-29')
+  })
+
   it('aunque ya haya partes hechas en la vuelta: se hacen en cualquier orden', () => {
     const halfDone = task(weekly, {
       parts: surfacesParts,

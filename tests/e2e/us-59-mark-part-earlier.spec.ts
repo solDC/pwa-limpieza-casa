@@ -123,7 +123,9 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
     await expect(day).toBeFocused()
 
     await day.fill(addDays(today(), 1))
+    await form.getByRole('button', { name: 'Guardar' }).click()
     await expect(form).toContainText(warning)
+    await expect(progress(page, 0)).toBeVisible()
 
     await day.fill(daysAgo(2))
     await expect(form).not.toContainText(warning)

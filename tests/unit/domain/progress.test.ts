@@ -98,6 +98,13 @@ describe('withPartsDone: la tarea después de marcar partes', () => {
     expect(task.lastRoundOn).toBe('2026-11-17')
   })
 
+  it('la última hecha es de las partes que tiene la tarea: no cuenta una quitada (US-59)', () => {
+    // «old», quitada, se hizo después que las demás: no cambia el día de la vuelta.
+    let task = surfaces([{ partId: 'old', startsOn: weekend.startsOn, completedOn: '2026-11-19' }])
+    task = withPartsDone(task, weekend, ['kitchen', 'living', 'bedroom'], '2026-11-15')
+    expect(task.lastCompletedOn).toBe('2026-11-15')
+  })
+
   it('no cambia la tarea que recibe', () => {
     const task = surfaces()
     withPartsDone(task, weekend, ['kitchen', 'living', 'bedroom'], '2026-11-14')
