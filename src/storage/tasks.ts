@@ -104,7 +104,8 @@ export async function completeTask(task: Task, round: Round): Promise<LocalDate>
 /**
  * US-46 · Marca como hecha la vuelta de una tarea un día anterior (o hoy), `doneOn`; en una
  * tarea con partes, también las que faltan. La base de datos comprueba que el día vale (ver
- * `earliestDoneOn()`). Devuelve ese día.
+ * `earliestDoneOn()`). Devuelve ese día. La app la usa solo en las tareas sin partes; con
+ * partes, `completePartsOn()` (US-59).
  */
 export async function completeTaskOn(task: Task, round: Round, doneOn: LocalDate): Promise<LocalDate> {
   const { data, error } = await getSupabase().rpc('complete_task_on', {

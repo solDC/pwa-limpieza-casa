@@ -68,8 +68,8 @@ export function defaultDoneOn(today: LocalDate): LocalDate {
 }
 
 /**
- * El aviso del día elegido, o `undefined` si vale: entre `earliestDoneOn()` y hoy, los dos
- * incluidos. '' es sin día.
+ * El aviso del día elegido, o `undefined` si vale: entre `earliest` (`earliestDoneOn()` o, con
+ * partes, `earliestPartDoneOn()`) y hoy, los dos incluidos. '' es sin día.
  */
 export function doneOnError(
   doneOn: string,
