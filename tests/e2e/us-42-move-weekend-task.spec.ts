@@ -125,6 +125,7 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
       nodes.map((node) => (node as HTMLOptionElement).value),
     )
     const target = values.find((value) => !shows(shown, value))!
+    expect(target).toBeDefined()
     await field.selectOption(target)
     await moveForm(page, 'Aspirar cosas de Cati').getByRole('button', { name: 'Guardar' }).click()
 
@@ -163,6 +164,7 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
       .getByRole('option')
       .evaluateAll((nodes) => nodes.map((node) => (node as HTMLOptionElement).value))
     const moved = values.find((value) => shows(shown, addDays(value, -7)))!
+    expect(moved).toBeDefined()
     await moveForm(page, 'Aspirar cosas de Cati').getByLabel('Mover al finde del').selectOption(moved)
     await moveForm(page, 'Aspirar cosas de Cati').getByRole('button', { name: 'Guardar' }).click()
     await expect(task(page, 'Aspirar cosas de Cati')).toContainText(dueWeekend(moved))

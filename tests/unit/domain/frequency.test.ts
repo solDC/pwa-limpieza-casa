@@ -399,6 +399,13 @@ describe('dueBadge: la etiqueta de cuándo toca', () => {
     )
   })
 
+  it('cuenta bien los días con el cambio de hora (28 mar 2027)', () => {
+    expect(dueBadge(bathroom, on('2027-03-29'), '2027-03-27', 'es')).toEqual(upcoming('Lun 29 mar · En 2 días'))
+    expect(dueBadge(bathroom, on('2027-03-26'), '2027-03-30', 'es')).toEqual(
+      overdue('4 días de retraso', 'Tocaba el vie 26 mar'),
+    )
+  })
+
   it('sin fecha', () => {
     expect(dueBadge({ kind: 'oneOff', dueOn: null }, { startsOn: null, dueBy: null }, '2026-11-08', 'es')).toEqual({
       tone: 'none',
