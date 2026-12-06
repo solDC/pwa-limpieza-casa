@@ -4,7 +4,7 @@ Consultas SQL para preparar los datos de una prueba en el **proyecto de pruebas*
 
 > ⚠️ **Solo en el proyecto de pruebas.** Antes de pegar nada, comprueba arriba a la izquierda del panel de Supabase que estás en el proyecto de pruebas, no en el de producción.
 
-> En las consultas, las tareas por defecto van siempre con su nombre en castellano (`'Baño'`), aunque la app esté en inglés: así se guardan en la base de datos. Si has renombrado la tarea o sus partes desde la app (con «Cambiar nombre», US-54, o «Cambiar partes», US-51), pon el nombre nuevo, tal como lo escribiste. Los textos de ejemplo («Retrasada 5 días») son los de la app en castellano; en inglés se ve «Bathroom» y «Overdue 5 days».
+> En las consultas, las tareas por defecto van siempre con su nombre en castellano (`'Baño'`), aunque la app esté en inglés: así se guardan en la base de datos. Si has renombrado la tarea o sus partes desde la app (con «Cambiar nombre», US-54, o «Cambiar partes», US-51), pon el nombre nuevo, tal como lo escribiste. Los textos de ejemplo («5 días de retraso») son los de la app en castellano; en inglés se ve «Bathroom» y «5 days overdue».
 
 ## Cómo usarlas
 
@@ -87,7 +87,7 @@ where t.household_id = m.household_id and m.user_id = u.id
 
 ## Que la cuenta se creara hace unas semanas
 
-Para tener tareas de **fin de semana** retrasadas. Una tarea nueva no empieza con retraso: si se crea entre semana, su primera vuelta es el finde siguiente (US-48). Así que, con una cuenta recién creada, de lunes a viernes Superficies dice «Toca: finde del…» y no se puede marcar. Con esta consulta, todas sus tareas se crearon hace 4 semanas, y de lunes a viernes Superficies sale «Retrasada». En el histórico (US-31) salen sus findes pasados como «No completada». Sirve también para probar «Marcar en otro día» (US-46): en una cuenta recién creada no sale, porque ninguna tarea tiene días anteriores que elegir.
+Para tener tareas de **fin de semana** retrasadas. Una tarea nueva no empieza con retraso: si se crea entre semana, su primera vuelta es el finde siguiente (US-48). Así que, con una cuenta recién creada, de lunes a viernes Superficies dice «Finde del … · En N días» y no se puede marcar. Con esta consulta, todas sus tareas se crearon hace 4 semanas, y de lunes a viernes Superficies sale con «N días de retraso». En el histórico (US-31) salen sus findes pasados como «No completada». Sirve también para probar «Marcar en otro día» (US-46): en una cuenta recién creada no sale, porque ninguna tarea tiene días anteriores que elegir.
 
 Como la de arriba, solo cambia algo en las tareas que nunca se han marcado como hechas, ni, si son semanales, se han movido a otro finde desde la app (US-42), ni se les ha cambiado la frecuencia (US-53). Para eso, entra con otra cuenta.
 
