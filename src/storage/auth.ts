@@ -85,10 +85,15 @@ export function onSessionChange(listener: (session: Session | null) => void): ()
   })
   void sessionFromUrlReady()
     .then(() => getSupabase().auth.getSession())
-    .then(({ data: current }) => {
+    .then(
+      ({ data: current }) => current.session,
+      // Si no se puede leer, como sin sesión: mejor la pantalla de entrar que «Cargando…».
+      () => null,
+    )
+    .then((session) => {
       if (!active) return
       ready = true
-      listener(toSession(current.session))
+      listener(toSession(session))
     })
   return () => {
     active = false

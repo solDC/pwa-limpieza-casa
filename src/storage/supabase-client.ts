@@ -40,7 +40,9 @@ export function getSupabase(): SupabaseClient {
 
 /**
  * Hasta que se guarda la sesión del enlace del email, si se ha abierto uno: mientras, la
- * sesión de antes (o ninguna) aún no es la buena. Si falla (un enlace caducado), no hay sesión.
+ * sesión de antes (o ninguna) aún no es la buena. Si no se puede guardar (sin conexión), sigue
+ * la de antes, o ninguna. Un enlace caducado o ya usado no trae sesión, sino un error, que lee
+ * takeSignInErrorFromUrl().
  */
 export function sessionFromUrlReady(): Promise<void> {
   getSupabase()
