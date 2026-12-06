@@ -83,7 +83,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-55 | La lista se pone al día al volver a la app | Backlog | Hecha | [#98](https://github.com/solDC/pwa-limpieza-casa/issues/98) |
 | US-46 | Marcar como hecha en un día anterior | Backlog | Hecha | [#65](https://github.com/solDC/pwa-limpieza-casa/issues/65) |
 | US-58 | Detalle de cada vuelta en el histórico | Backlog | Hecha | [#115](https://github.com/solDC/pwa-limpieza-casa/issues/115) |
-| US-59 | Marcar una parte en un día anterior | Backlog | Pendiente | [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117) |
+| US-59 | Marcar una parte en un día anterior | Backlog | Hecha | [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117) |
 | US-60 | Recorrido de bienvenida (onboarding) | Backlog | Pendiente | [#119](https://github.com/solDC/pwa-limpieza-casa/issues/119) |
 | US-61 | La app se entiende con lector de pantalla | Backlog | Pendiente | [#121](https://github.com/solDC/pwa-limpieza-casa/issues/121) |
 | US-62 | Lista vacía y volver a intentar | Backlog | Hecha | [#122](https://github.com/solDC/pwa-limpieza-casa/issues/122) |
@@ -504,7 +504,7 @@ para que la app cuente bien aunque me acuerde de marcarla tarde.
 - No puedo elegir un día futuro, ni anterior al inicio de la vuelta en curso (en las de fin de semana, su sábado; en todas, después de la última vez que se hizo).
 - La próxima vez que toca se cuenta desde el día elegido.
 
-*Depende de la US-30. Se decidió al implementarla: «Marcar» sigue marcando hoy (se probó «Hecha hoy», pero ocupaba demasiado en el móvil; que otro día se marca desde el menú se contará en un paseo de bienvenida); otro día se elige con «Marcar en otro día», en el menú de tres puntos, con ayer ya elegido. Solo sale si hay algún día anterior que valga. Con cualquier frecuencia, el primer día que vale es el siguiente a la última vez (las vueltas se apuntan en orden, y una de fin de semana solo puede ser la de ahora); en todas, no antes del día en que se creó la tarea o se cambió su frecuencia (US-53), ni, si ya hay partes hechas en la vuelta, antes del último día en que se hizo una. En una tarea con partes, las que faltan quedan hechas ese día; elegir el día de cada parte es la US-59. Sin límite de días hacia atrás: las reglas de arriba ya impiden tocar otras vueltas.*
+*Depende de la US-30. Se decidió al implementarla: «Marcar» sigue marcando hoy (se probó «Hecha hoy», pero ocupaba demasiado en el móvil; que otro día se marca desde el menú se contará en un paseo de bienvenida); otro día se elige con «Marcar en otro día», en el menú de tres puntos, con ayer ya elegido. Solo sale si hay algún día anterior que valga. Con cualquier frecuencia, el primer día que vale es el siguiente a la última vez (las vueltas se apuntan en orden, y una de fin de semana solo puede ser la de ahora); en todas, no antes del día en que se creó la tarea o se cambió su frecuencia (US-53), ni, si ya hay partes hechas en la vuelta, antes del último día en que se hizo una. En una tarea con partes, las que faltan quedan hechas ese día; elegir el día de cada parte es la US-59 (que, en las tareas con partes, quita esta última regla). Sin límite de días hacia atrás: las reglas de arriba ya impiden tocar otras vueltas.*
 
 ### US-59 · Marcar una parte en un día anterior · [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117)
 Como usuario,
@@ -514,7 +514,7 @@ para que la vuelta cuente bien aunque la marque tarde.
 - No puedo elegir un día futuro, ni anterior al inicio de la vuelta en curso (los mismos límites que en la US-46).
 - Si con esa parte se terminan todas, la vuelta queda terminada el día de la última parte hecha, y la próxima vez se cuenta desde ese día.
 
-*Depende de la US-39 y de la US-46.*
+*Depende de la US-39 y de la US-46. Se decidió al implementarla, con Sol: el día de una parte se elige en «Marcar en otro día» (US-46), no con un botón más en cada parte, para no llenar la tarjeta en el móvil. En una tarea con partes, debajo del día salen las que faltan, todas elegidas: las elegidas quedan hechas ese día (hay que elegir al menos una), y las demás siguen por hacer; si se dejan todas, es como antes. Los límites del día son los de la US-46 salvo uno: puede ser anterior al de otra parte ya hecha, porque las partes se hacen en cualquier orden; por eso, con una parte hecha hoy, «Marcar en otro día» sigue saliendo para las demás. Al terminarse todas, la vuelta queda terminada el día de la última parte hecha, también al marcar la última hoy con «Marcar». Una parte ya hecha no cambia de día: se deshace (US-44) y se vuelve a marcar.*
 
 ### US-60 · Recorrido de bienvenida (onboarding) · [#119](https://github.com/solDC/pwa-limpieza-casa/issues/119)
 Como usuario que entra por primera vez,

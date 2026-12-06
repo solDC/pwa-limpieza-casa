@@ -91,6 +91,8 @@ const es = {
     markEarlier: 'Marcar en otro día',
     markEarlierLabel: (name: string) => `Marcar en otro día: ${name}`,
     doneOn: 'Día en que la hiciste',
+    // US-59 · En una tarea con partes, cuáles se hicieron ese día.
+    doneOnParts: 'Partes hechas ese día',
     saving: 'Guardando…',
     parts: 'Partes',
     progress: (percent: number) => `Llevas ${percent} %`,
@@ -298,6 +300,7 @@ const en: Messages = {
     markEarlier: 'Mark on another day',
     markEarlierLabel: (name: string) => `Mark on another day: ${name}`,
     doneOn: 'Day you did it',
+    doneOnParts: 'Parts done that day',
     saving: 'Saving…',
     parts: 'Parts',
     progress: (percent: number) => `${percent} % done`,

@@ -91,6 +91,13 @@ describe('withPartsDone: la tarea después de marcar partes', () => {
     expect(task.lastCompletedOn).toBe('2026-11-15')
   })
 
+  it('al marcar la última en un día anterior, la vuelta queda terminada el día de la última hecha (US-59)', () => {
+    let task = withPartsDone(surfaces(), weekend, ['kitchen'], '2026-11-17')
+    task = withPartsDone(task, weekend, ['living', 'bedroom'], '2026-11-15')
+    expect(task.lastCompletedOn).toBe('2026-11-17')
+    expect(task.lastRoundOn).toBe('2026-11-17')
+  })
+
   it('no cambia la tarea que recibe', () => {
     const task = surfaces()
     withPartsDone(task, weekend, ['kitchen', 'living', 'bedroom'], '2026-11-14')

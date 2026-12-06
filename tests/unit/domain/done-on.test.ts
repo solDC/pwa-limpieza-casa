@@ -1,9 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { canMarkEarlier, defaultDoneOn, doneOnError, earliestDoneOn } from '../../../src/domain/done-on'
+import {
+  canMarkEarlier,
+  defaultDoneOn,
+  doneOnError,
+  donePartsError,
+  earliestDoneOn,
+  earliestPartDoneOn,
+} from '../../../src/domain/done-on'
 import type { Round } from '../../../src/domain/frequency'
 import type { Frequency, Task } from '../../../src/domain/task'
 
-// US-46 · Marcar como hecha en un día anterior (#65): qué días se pueden elegir.
+// US-46 · Marcar como hecha en un día anterior (#65) y US-59 · Marcar una parte en un día
+// anterior (#117): qué días se pueden elegir.
 
 const task = (frequency: Frequency, changes: Partial<Task> = {}): Task => ({
   id: 'task',
@@ -86,6 +94,42 @@ describe('earliestDoneOn: el primer día que se puede elegir', () => {
   })
 })
 
+const surfacesParts: Task['parts'] = [
+  { id: 'kitchen', name: 'Cocina', defaultKey: null, weight: 50 },
+  { id: 'living', name: 'Salón', defaultKey: null, weight: 50 },
+]
+
+describe('earliestPartDoneOn: el primer día que se puede elegir para unas partes (US-59)', () => {
+  it('los mismos límites que la tarea entera: el sábado de su vuelta y después de la última vez', () => {
+    expect(earliestPartDoneOn(task(weekly, { parts: surfacesParts }), weekend)).toBe('2026-11-28')
+    const round: Round = { startsOn: '2026-11-28', dueBy: null }
+    expect(earliestPartDoneOn(task(bathroom, { parts: surfacesParts, lastCompletedOn: '2026-11-25' }), round)).toBe('2026-11-26')
+    const changed = task(bathroom, { parts: surfacesParts, lastCompletedOn: '2026-11-10', frequencySince: '2026-11-24' })
+    expect(earliestPartDoneOn(changed, round)).toBe('2026-11-24')
+    const oneOffBefore = task(oneOff, { parts: surfacesParts, frequencySince: '2026-11-28', lastRoundOn: '2026-11-28' })
+    expect(earliestPartDoneOn(oneOffBefore, { startsOn: null, dueBy: null })).toBe('2026-11-29')
+  })
+
+  it('aunque ya haya partes hechas en la vuelta: se hacen en cualquier orden', () => {
+    const halfDone = task(weekly, {
+      parts: surfacesParts,
+      partCompletions: [{ partId: 'kitchen', startsOn: '2026-11-28', completedOn: '2026-11-30' }],
+    })
+    expect(earliestPartDoneOn(halfDone, weekend)).toBe('2026-11-28')
+  })
+})
+
+describe('donePartsError: hay que elegir al menos una parte (US-59)', () => {
+  it('con alguna parte elegida, vale', () => {
+    expect(donePartsError(['kitchen'], 'es')).toBeUndefined()
+  })
+
+  it('sin ninguna, lo dice', () => {
+    expect(donePartsError([], 'es')).toBe('Elige al menos una parte.')
+    expect(donePartsError([], 'en')).toBe('Choose at least one part.')
+  })
+})
+
 describe('canMarkEarlier: si sale «Marcar en otro día»', () => {
   it('sí, si hay algún día anterior a hoy que valga', () => {
     expect(canMarkEarlier(task(weekly), weekend, '2026-11-30')).toBe(true)
@@ -108,9 +152,12 @@ describe('canMarkEarlier: si sale «Marcar en otro día»', () => {
     expect(canMarkEarlier(task(oneOff, { frequencySince: '2026-11-30' }), { startsOn: null, dueBy: null }, '2026-11-30')).toBe(false)
   })
 
-  it('no si ya se ha hecho una parte hoy', () => {
-    const partToday = task(weekly, { partCompletions: [{ partId: 'kitchen', startsOn: '2026-11-28', completedOn: '2026-11-30' }] })
-    expect(canMarkEarlier(partToday, weekend, '2026-11-30')).toBe(false)
+  it('con partes, sí aunque ya se haya hecho una hoy: las que faltan pueden ser de otro día (US-59)', () => {
+    const partToday = task(weekly, {
+      parts: surfacesParts,
+      partCompletions: [{ partId: 'kitchen', startsOn: '2026-11-28', completedOn: '2026-11-30' }],
+    })
+    expect(canMarkEarlier(partToday, weekend, '2026-11-30')).toBe(true)
   })
 
   it('no en la vuelta de un finde que aún no ha empezado', () => {
