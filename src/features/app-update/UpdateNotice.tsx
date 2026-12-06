@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Notice } from '../../components/Notice'
 import { useLanguage } from '../../i18n/language-context'
 import { useAppUpdate } from './use-app-update'
 
@@ -20,18 +21,7 @@ export function UpdateNotice() {
   // Cuenta las veces que se vuelve a la app: así la ventana se comprueba cada vez, aunque
   // el navegador la haya cerrado por su cuenta (el segundo Escape de Chrome, más abajo).
   const [returns, setReturns] = useState(0)
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const open = updateAvailable && !dismissed
-
-  // `showModal()` oscurece el fondo, no deja usar lo de detrás y hace que los lectores de
-  // pantalla (VoiceOver) anuncien la ventana. Los navegadores sin <dialog> (iOS anterior a
-  // 15.4) no lo tienen: allí no sale el aviso, y la versión nueva llega al cerrar la app.
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog || typeof dialog.showModal !== 'function') return
-    if (open && !dialog.open) dialog.showModal()
-    if (!open && dialog.open) dialog.close()
-  }, [open, returns])
 
   // Tras «Más tarde», vuelve a salir al volver a la app.
   useEffect(() => {
@@ -57,10 +47,10 @@ export function UpdateNotice() {
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="update-dialog"
-      aria-labelledby="update-dialog-text"
+    <Notice
+      open={open}
+      labelledBy="update-dialog-text"
+      reopenKey={returns}
       // La tecla Escape cuenta como «Más tarde». Mientras se actualiza, no la cierra. (Chrome
       // de escritorio la cierra igual si se pulsa dos veces seguidas; no pasa nada, porque la
       // actualización sigue su curso.)
@@ -69,8 +59,10 @@ export function UpdateNotice() {
         else setDismissed(true)
       }}
     >
-      <p id="update-dialog-text">{t.update.available}</p>
-      <div className="update-dialog-actions">
+      <p id="update-dialog-text" className="notice-title">
+        {t.update.available}
+      </p>
+      <div className="notice-actions">
         <button
           type="button"
           className="button-secondary"
@@ -83,6 +75,6 @@ export function UpdateNotice() {
           {updating ? t.update.updating : t.update.update}
         </button>
       </div>
-    </dialog>
+    </Notice>
   )
 }

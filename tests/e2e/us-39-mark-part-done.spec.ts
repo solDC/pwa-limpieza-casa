@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, dayOfWeek, formatDayMonth, formatShortDate } from '../../src/domain/dates'
-import { newTaskForm, openTaskParts, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
+import { newTaskForm, openTaskParts, saveErrorNotice, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
 import { addPastPartCompletions, setAllTasksCreatedOn } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
@@ -228,9 +228,8 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
     await openTaskParts(task(page, 'Superficies'))
     await markPart(page, 'Superficies', 'Cocina').click()
 
-    await expect(surfaces.getByRole('alert')).toHaveText(
-      'No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.',
-    )
+    await expect(saveErrorNotice(page, 'Superficies · Cocina')).toContainText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
+    await saveErrorNotice(page, 'Superficies · Cocina').getByRole('button', { name: 'Cerrar' }).click()
     await expect(surfaces).toContainText('Llevas 0 %')
     await expect(doneMark(page, 'Superficies', 'Cocina')).toHaveCount(0)
     await expect(markPart(page, 'Superficies', 'Cocina')).toBeEnabled()
@@ -258,9 +257,8 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
     await openTaskParts(task(page, 'Superficies'))
     await markAll(page, 'Superficies').click()
 
-    await expect(surfaces.getByRole('alert')).toHaveText(
-      'No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.',
-    )
+    await expect(saveErrorNotice(page, 'Superficies')).toContainText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
+    await saveErrorNotice(page, 'Superficies').getByRole('button', { name: 'Cerrar' }).click()
     await expect(surfaces).toContainText('Llevas 0 %')
     await expect(markAll(page, 'Superficies')).toBeEnabled()
   })
@@ -281,7 +279,8 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
     await expect(task(page, 'Superficies')).toContainText('Llevas 50 %')
 
     await markPart(other, 'Superficies', 'Cocina').click()
-    await expect(task(other, 'Superficies').getByRole('alert')).toHaveText('Ya estaba marcada como hecha.')
+    await expect(saveErrorNotice(other, 'Superficies · Cocina')).toContainText('Ya estaba marcada como hecha.')
+    await saveErrorNotice(other, 'Superficies · Cocina').getByRole('button', { name: 'Cerrar' }).click()
     await expect(task(other, 'Superficies')).toContainText('Llevas 50 %')
     await expect(markPart(other, 'Superficies', 'Cocina')).toHaveCount(0)
   })
@@ -299,9 +298,8 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
     await openTaskParts(task(page, 'Superficies'))
     await markPart(page, 'Superficies', 'Cocina').click()
 
-    await expect(surfaces.getByRole('alert')).toHaveText(
-      'No se ha podido guardar: la fecha de este dispositivo no es la de hoy. Revisa la fecha y la hora.',
-    )
+    await expect(saveErrorNotice(page, 'Superficies · Cocina')).toContainText('No se ha podido guardar: la fecha de este dispositivo no es la de hoy. Revisa la fecha y la hora.')
+    await saveErrorNotice(page, 'Superficies · Cocina').getByRole('button', { name: 'Cerrar' }).click()
     await expect(surfaces).toContainText('Llevas 0 %')
   })
 

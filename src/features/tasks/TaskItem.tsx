@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { ErrorMessage } from '../../components/ErrorMessage'
 import type { FrequencyChangeSaved } from '../../domain/change-frequency'
 import type { PartsChange } from '../../domain/edit-parts'
-import { errorCode, type ErrorCode } from '../../domain/errors'
+import { dateErrorCode, errorCode } from '../../domain/errors'
 import { canMarkEarlier } from '../../domain/done-on'
 import { canMarkDone, describeDue, type Round } from '../../domain/frequency'
 import { roundProgress } from '../../domain/progress'
 import { canSkip } from '../../domain/skip'
 import type { TaskRename } from '../../domain/rename-task'
-import { describeFrequency, taskDisplayName, type Frequency, type LocalDate, type Task } from '../../domain/task'
+import { describeFrequency, partDisplayName, taskDisplayName, type Frequency, type LocalDate, type Task } from '../../domain/task'
+import { checkToday, todayNow } from '../../hooks/use-today'
 import { useLanguage } from '../../i18n/language-context'
 import { AlreadyDoneError, completeParts, completeTask, StalePartsError, StaleTaskError, undoPartCompletion } from '../../storage/tasks'
+import type { SaveError } from './SaveErrorNotice'
 import { TaskFormSlot } from './TaskFormSlot'
 import { TaskMenu, type TaskForm } from './TaskMenu'
 import { TaskPartsPanel } from './TaskPartsPanel'
@@ -36,6 +37,7 @@ export function TaskItem({
   onFrequencyChanged,
   onCancelled,
   onStale,
+  onSaveError,
 }: {
   task: Task
   active: boolean
@@ -72,41 +74,66 @@ export function TaskItem({
   onCancelled: (taskId: string) => void
   /** La lista no está al día (se marcó en otro dispositivo): hay que volver a cargarla. */
   onStale: () => void
+  /** US-47 · No se ha podido marcar (o deshacer): la lista lo dice en su aviso. */
+  onSaveError: (error: SaveError) => void
 }) {
   const { language, t } = useLanguage()
   // Qué se está guardando: la tarea entera, todas las partes que faltan o una parte (su id).
   // El «Guardando…» sale en el botón pulsado; mientras, los demás no se pueden pulsar.
   const [savingTarget, setSavingTarget] = useState<string | null>(null)
   const saving = savingTarget !== null
-  const [error, setError] = useState<ErrorCode | null>(null)
+
+  // US-47 · Un fallo al marcar o deshacer: sale en el aviso de la lista, con la tarea y la
+  // parte, si es solo una. El foco vuelve después a `origin` (el botón pulsado) o, si ya no
+  // está, al nombre de la tarea. Si la lista no está al día, se vuelve a cargar.
+  function failed(saveError: unknown, partIds: string[], origin: Element | null) {
+    let code = errorCode(saveError, 'saveFailed')
+    // La base de datos rechaza el día: ¿acaba de cambiar o va mal la fecha del dispositivo?
+    if (code === 'deviceDate') code = dateErrorCode(today, todayNow())
+    const part = partIds.length === 1 ? task.parts.find((candidate) => candidate.id === partIds[0]) : undefined
+    onSaveError({
+      code,
+      taskName: name,
+      partName: part ? partDisplayName(part, language) : undefined,
+      returnFocus: () => {
+        if (origin instanceof HTMLElement && origin.isConnected && !(origin as HTMLButtonElement).disabled) return origin
+        return card.current?.isConnected ? card.current.querySelector<HTMLElement>('h3') : null
+      },
+    })
+    if (code === 'dayChanged') {
+      checkToday()
+      onStale()
+    } else if (saveError instanceof AlreadyDoneError || saveError instanceof StalePartsError || saveError instanceof StaleTaskError) {
+      onStale()
+    }
+  }
 
   // Solo se muestra como hecho lo que la base de datos ha guardado.
-  async function save(target: string, action: () => Promise<void>) {
+  async function save(target: string, partIds: string[], action: () => Promise<void>) {
+    const origin = document.activeElement
     setSavingTarget(target)
-    setError(null)
     try {
       await action()
     } catch (saveError) {
-      setError(errorCode(saveError, 'saveFailed'))
-      if (saveError instanceof AlreadyDoneError || saveError instanceof StalePartsError || saveError instanceof StaleTaskError) onStale()
+      failed(saveError, partIds, origin)
     } finally {
       setSavingTarget(null)
     }
   }
 
   const handleComplete = () =>
-    save('task', async () => {
+    save('task', [], async () => {
       onCompleted(task.id, await completeTask(task, round))
       focusNext.current = true
     })
   const handlePartsDone = (target: string, partIds: string[]) =>
-    save(target, async () => {
+    save(target, partIds, async () => {
       onPartsDone(task.id, round, partIds, await completeParts(task, round, partIds))
       focusNext.current = true
     })
   // US-44 · Al deshacer una parte, el foco pasa a su «Marcar», que sale en lugar de «Deshacer».
   const handleUndo = (partId: string) =>
-    save(`undo-${partId}`, async () => {
+    save(`undo-${partId}`, [partId], async () => {
       await undoPartCompletion(task.id, round, partId)
       onPartUndone(task.id, round, partId)
       focusAfterUndo.current = partId
@@ -215,7 +242,6 @@ export function TaskItem({
           onUndo={handleUndo}
         />
       )}
-      {error && <ErrorMessage>{t.errors[error]}</ErrorMessage>}
       {editing && (
         <TaskFormSlot
           form={editing}
@@ -232,6 +258,7 @@ export function TaskItem({
           onCancelled={() => onCancelled(task.id)}
           onMarkedEarlier={handleMarkedEarlier}
           onSkipped={handleSkipped}
+          onMarkEarlierFailed={(saveError, origin) => failed(saveError, [], origin)}
           onClose={closeForm}
           onStale={onStale}
         />

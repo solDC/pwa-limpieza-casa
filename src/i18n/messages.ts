@@ -180,6 +180,12 @@ const es = {
     updating: 'Actualizando…',
   },
 
+  // US-47 · El aviso de un fallo al guardar.
+  notice: {
+    close: 'Cerrar',
+    signInAgain: 'Volver a entrar',
+  },
+
   errors: {
     emailRateLimit: 'Has pedido demasiados emails seguidos. Espera un poco y vuelve a intentarlo.',
     emailNetwork: 'No se ha podido enviar el email. Comprueba tu conexión a internet.',
@@ -199,6 +205,8 @@ const es = {
     deviceDate:
       'No se ha podido guardar: la fecha de este dispositivo no es la de hoy. Revisa la fecha y la hora.',
     saveFailed: 'No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.',
+    dayChanged: 'No se ha guardado: acaba de cambiar el día. La lista ya está al día; vuelve a marcarla si hace falta.',
+    sessionExpired: 'No se ha guardado: tu sesión ha caducado. Vuelve a entrar.',
     taskSaveFailed: 'No se ha podido guardar la tarea. Revisa la conexión e inténtalo de nuevo.',
     duplicateTaskName: 'Ya tienes una tarea con ese nombre.',
     staleParts: 'Las partes de esta tarea han cambiado en otro dispositivo. Revísalas y vuelve a intentarlo.',
@@ -375,6 +383,11 @@ const en: Messages = {
     updating: 'Updating…',
   },
 
+  notice: {
+    close: 'Close',
+    signInAgain: 'Sign in again',
+  },
+
   errors: {
     emailRateLimit: 'You have asked for too many emails in a row. Wait a moment and try again.',
     emailNetwork: 'The email could not be sent. Check your internet connection.',
@@ -394,6 +407,8 @@ const en: Messages = {
     deviceDate:
       'It could not be saved: the date on this device is not today’s date. Check the date and time.',
     saveFailed: 'It could not be saved. Check your connection and try again.',
+    dayChanged: 'It wasn’t saved: the day has just changed. The list is up to date now; mark it again if needed.',
+    sessionExpired: 'It wasn’t saved: your session has expired. Sign in again.',
     taskSaveFailed: 'The task could not be saved. Check your connection and try again.',
     duplicateTaskName: 'You already have a task with that name.',
     staleParts: 'The parts of this task have changed on another device. Check them and try again.',

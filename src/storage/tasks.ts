@@ -509,6 +509,14 @@ function required<T>(value: T | null, row: FrequencyColumns): T {
   return value
 }
 
+/**
+ * US-47 · Los fallos de una sesión caducada: el token ya no vale (PGRST301 y PGRST303, de
+ * PostgREST) o la petición llega sin sesión y la base de datos no deja tocar el hogar (42501,
+ * de las reglas RLS y de las funciones). Desde la app no hay otra forma de llegar a un 42501:
+ * solo se ven y se marcan las tareas del propio hogar.
+ */
+const SESSION_EXPIRED_CODES = new Set(['PGRST301', 'PGRST303', '42501'])
+
 /** Los fallos de la base de datos que tienen su propio aviso, por su código de PostgreSQL. */
 type ErrorsByCode = Partial<Record<'22023' | '23505' | '23514', () => AppError>>
 
@@ -518,6 +526,7 @@ type ErrorsByCode = Partial<Record<'22023' | '23505' | '23514', () => AppError>>
  */
 function throwOnError(error: { code?: string } | null, known: ErrorsByCode, fallback: ErrorCode): void {
   if (!error) return
+  if (error.code && SESSION_EXPIRED_CODES.has(error.code)) throw new AppError('sessionExpired')
   const make = known[error.code as keyof ErrorsByCode]
   throw make ? make() : new AppError(fallback)
 }
