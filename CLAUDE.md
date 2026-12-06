@@ -30,7 +30,7 @@ src/
 │                la app (app-update, el aviso de versión nueva). Cada una con sus
 │                componentes propios (SignInScreen.tsx…) y sus hooks (use-session.ts…).
 ├── components/  Componentes visuales comunes a varias pantallas (botones, tarjetas, avisos).
-├── hooks/       Hooks comunes a varias pantallas (useToday, useDismissable).
+├── hooks/       Hooks comunes a varias pantallas (useToday, useDismissable, useBackToClose).
 ├── assets/      Imágenes que importa la app (el logo).
 └── i18n/        Los textos de las pantallas en castellano y en inglés, y el idioma elegido.
 

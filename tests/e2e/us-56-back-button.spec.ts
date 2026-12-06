@@ -1,0 +1,174 @@
+import { expect, test, type Page } from '@playwright/test'
+import { historyMenu, newTaskForm, openTaskActions, signIn, task, taskActions } from './helpers/app'
+import { uniqueEmail } from './helpers/mailbox'
+
+// US-56 · Volver con el botón atrás (#106)
+//
+// Necesitan Supabase en local (npx supabase start): usan su buzón de pruebas.
+// El botón atrás de Android hace lo mismo que el del navegador: page.goBack().
+
+const dueTab = (page: Page) => page.getByRole('button', { name: 'Qué toca' })
+const historyTab = (page: Page) => page.getByRole('button', { name: 'Histórico' })
+const settingsButton = (page: Page) => page.getByRole('button', { name: 'Ajustes' })
+
+async function openHistory(page: Page) {
+  await historyTab(page).click()
+  await expect(page.getByRole('heading', { level: 2, name: 'Histórico' })).toBeVisible()
+}
+
+/** Atrás, y espera a que el navegador lo haya hecho. */
+async function back(page: Page) {
+  await page.goBack({ waitUntil: 'commit' })
+}
+
+/**
+ * Entra y vuelve a abrir la app, como al abrirla desde la pantalla de inicio. Al entrar con el
+ * enlace del email, supabase-js borra los datos de la sesión de la dirección con un paso más en
+ * el historial («/#»), y el primer atrás vuelve a la dirección con el enlace, sin salir.
+ */
+async function signInAndOpen(page: Page) {
+  await signIn(page, uniqueEmail())
+  await page.goto('/')
+  await expect(dueTab(page)).toBeVisible()
+}
+
+/** Marca la página de ahora: si atrás sale de ella, la marca desaparece. */
+async function markPage(page: Page) {
+  await page.evaluate(() => {
+    ;(window as Window & { us56?: boolean }).us56 = true
+  })
+}
+
+async function stillOnPage(page: Page) {
+  return page.evaluate(() => (window as Window & { us56?: boolean }).us56 === true)
+}
+
+test.describe('US-56 · Volver con el botón atrás', () => {
+  test('desde el histórico, atrás vuelve a «Qué toca», como su pestaña', async ({ page }) => {
+    await signInAndOpen(page)
+    await markPage(page)
+    await openHistory(page)
+    await expect(historyTab(page)).toHaveAttribute('aria-current', 'page')
+
+    await back(page)
+
+    await expect(dueTab(page)).toHaveAttribute('aria-current', 'page')
+    await expect(task(page, 'Baño')).toBeVisible()
+    await expect(page.getByRole('heading', { level: 2, name: 'Histórico' })).toHaveCount(0)
+    expect(await stillOnPage(page)).toBe(true)
+  })
+
+  test('al volver con atrás, «Qué toca» conserva lo que se escribía y la posición de la lista', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 645 })
+    await signInAndOpen(page)
+    await page.getByRole('button', { name: 'Añadir tarea' }).click()
+    const form = newTaskForm(page)
+    await form.getByLabel('Puntual').check()
+    const name = form.getByLabel('Nombre', { exact: true })
+    await name.fill('Limpiar el horno')
+    await page.evaluate(() => window.scrollTo(0, 180))
+    const previous = await page.evaluate(() => window.scrollY)
+    expect(previous).toBeGreaterThan(0)
+
+    await openHistory(page)
+    await back(page)
+
+    await expect(dueTab(page)).toHaveAttribute('aria-current', 'page')
+    await expect(name).toHaveValue('Limpiar el horno')
+    await expect(name).toBeFocused()
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(previous)
+  })
+
+  test('en «Qué toca», atrás sale de la página, también después de ir y volver al histórico', async ({ page }) => {
+    await signInAndOpen(page)
+    await markPage(page)
+    // Con la pestaña y con atrás: ninguna de las dos deja pasos de más.
+    await openHistory(page)
+    await dueTab(page).click()
+    await openHistory(page)
+    await dueTab(page).click()
+    await openHistory(page)
+    await back(page)
+    await expect(dueTab(page)).toHaveAttribute('aria-current', 'page')
+
+    await back(page)
+
+    await expect.poll(() => stillOnPage(page).catch(() => false)).toBe(false)
+  })
+
+  test('con Ajustes abierto, atrás lo cierra, sin cambiar de pestaña ni salir', async ({ page }) => {
+    await signInAndOpen(page)
+    await markPage(page)
+    await openHistory(page)
+    await settingsButton(page).click()
+    await expect(settingsButton(page)).toHaveAttribute('aria-expanded', 'true')
+
+    await back(page)
+
+    await expect(settingsButton(page)).toHaveAttribute('aria-expanded', 'false')
+    await expect(historyTab(page)).toHaveAttribute('aria-current', 'page')
+    // El siguiente atrás vuelve a «Qué toca», y el otro sale de la página.
+    await back(page)
+    await expect(dueTab(page)).toHaveAttribute('aria-current', 'page')
+    expect(await stillOnPage(page)).toBe(true)
+    await back(page)
+    await expect.poll(() => stillOnPage(page).catch(() => false)).toBe(false)
+  })
+
+  test('Ajustes cerrado de otra forma no deja un atrás de más', async ({ page }) => {
+    await signInAndOpen(page)
+    await markPage(page)
+    await settingsButton(page).click()
+    await settingsButton(page).click()
+    await settingsButton(page).click()
+    await page.keyboard.press('Escape')
+    await expect(settingsButton(page)).toHaveAttribute('aria-expanded', 'false')
+
+    await back(page)
+
+    await expect.poll(() => stillOnPage(page).catch(() => false)).toBe(false)
+  })
+
+  test('con el menú de tres puntos de una tarea abierto, en «Qué toca», atrás lo cierra', async ({ page }) => {
+    await signInAndOpen(page)
+    await markPage(page)
+    await openTaskActions(task(page, 'Baño'))
+    await expect(taskActions(task(page, 'Baño'))).toHaveAttribute('aria-expanded', 'true')
+
+    await back(page)
+
+    await expect(taskActions(task(page, 'Baño'))).toHaveAttribute('aria-expanded', 'false')
+    await expect(dueTab(page)).toHaveAttribute('aria-current', 'page')
+    expect(await stillOnPage(page)).toBe(true)
+  })
+
+  test('elegir una opción del menú no deja un atrás de más: con su formulario abierto, atrás sale de la página', async ({ page }) => {
+    await signInAndOpen(page)
+    await markPage(page)
+    await openTaskActions(task(page, 'Baño'))
+    await task(page, 'Baño').getByRole('button', { name: 'Cambiar nombre de Baño' }).click()
+    await page.getByRole('form', { name: 'Nombre de Baño' }).getByLabel('Nombre de la tarea').fill('Baño grande')
+
+    await back(page)
+
+    await expect.poll(() => stillOnPage(page).catch(() => false)).toBe(false)
+  })
+
+  test('con el menú de tres puntos abierto en el histórico, atrás lo cierra y el siguiente vuelve a «Qué toca»', async ({ page }) => {
+    await signInAndOpen(page)
+    await markPage(page)
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await expect(task(page, 'Baño')).toContainText('Toca:')
+    await openHistory(page)
+    await historyMenu(page, 'Baño').click()
+    await expect(historyMenu(page, 'Baño')).toHaveAttribute('aria-expanded', 'true')
+
+    await back(page)
+
+    await expect(historyMenu(page, 'Baño')).toHaveAttribute('aria-expanded', 'false')
+    await expect(historyTab(page)).toHaveAttribute('aria-current', 'page')
+    await back(page)
+    await expect(dueTab(page)).toHaveAttribute('aria-current', 'page')
+    expect(await stillOnPage(page)).toBe(true)
+  })
+})
