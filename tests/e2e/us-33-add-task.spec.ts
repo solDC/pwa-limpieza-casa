@@ -182,6 +182,8 @@ test.describe('US-33 · Añadir una tarea', () => {
   // (por ejemplo, se corta la conexión justo después), lo dice.
   test('si se guarda pero no se puede poner al día la lista, lo dice', async ({ page }) => {
     await signIn(page, uniqueEmail())
+    // La lista ya ha cargado: lo que falla es solo ponerla al día después de guardar.
+    await expect(task(page, 'Baño')).toBeVisible()
     await openForm(page)
     await newTaskForm(page).getByLabel('Nombre').fill('Regar las plantas')
     await newTaskForm(page).getByLabel('Puntual').check()
@@ -205,6 +207,9 @@ test.describe('US-33 · Añadir una tarea', () => {
     page,
   }) => {
     await signIn(page, uniqueEmail())
+    // La app comprueba el nombre con las tareas de la lista: se espera a que haya cargado.
+    // Si no, lo rechaza la base de datos al guardar (la prueba siguiente).
+    await expect(task(page, 'Cristales y espejos')).toBeVisible()
     await openForm(page)
     const form = newTaskForm(page)
     await form.getByLabel('Nombre').fill(' cristales Y espejos')
