@@ -96,6 +96,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-65 | Marcar y deshacer con un círculo | Backlog | Hecha | [#142](https://github.com/solDC/pwa-limpieza-casa/issues/142) |
 | US-66 | Una animación en los botones mientras se guarda | Backlog | Pendiente | [#143](https://github.com/solDC/pwa-limpieza-casa/issues/143) |
 | US-67 | Categorías de tareas | Backlog | Pendiente | [#144](https://github.com/solDC/pwa-limpieza-casa/issues/144) |
+| US-68 | Marcar una parte como hecha a medias | Backlog | Pendiente | — |
 
 ## Conceptos
 
@@ -621,6 +622,17 @@ para distinguir de un vistazo a qué parte de la casa pertenece.
 - La categoría se ve como una etiqueta junto al nombre, en «Qué toca».
 
 *Para más adelante. Sale de unas capturas de Sol. Falta decidir si las categorías son fijas o se crean, qué categoría llevan las tareas por defecto y si se puede filtrar por categoría.*
+
+### US-68 · Marcar una parte como hecha a medias
+Como usuario,
+quiero apuntar que he hecho solo un trozo de una parte (por ejemplo, 15 % de los 25 % de Salón), también en varios días,
+para que el progreso de la vuelta refleje lo que de verdad he hecho.
+- En una parte por hacer de la vuelta en curso puedo apuntar el trozo que he hecho, menos que lo que le falta; puedo apuntar varios trozos, en días distintos.
+- El progreso de la vuelta suma esos trozos («Llevas 65 %»), y la parte sigue por hacer, con lo que lleva («Salón 15 de 25 %»).
+- Puedo completar la parte después con su círculo (US-65), o deshacer el último trozo apuntado.
+- En el histórico, una vuelta que acaba a medias cuenta esos trozos en su %, y el detalle de la vuelta (US-58) dice cuánto se hizo de cada parte y cuántas veces.
+
+*Depende de la US-39, la US-44 y la US-65. La pidió Sol. Falta decidir la interfaz para apuntar el trozo. Decidido al escribirla, con Sol: cada trozo se guarda por separado, con su día y cuánto se hizo (como hoy cada parte hecha en `task_part_completions`, pero con varias filas por parte en la misma vuelta), y no como un contador de veces con la última fecha: así se sabe qué se hizo cada día, se puede deshacer solo el último trozo y siguen valiendo las reglas de los días de «Marcar en otro día» (US-46 y US-59). Cuántas veces llevó y la última fecha salen de esos trozos. El trozo se guarda como proporción de la parte (15 de 25 es el 60 % de Salón), para que siga valiendo lo mismo si cambia el peso de la parte a mitad de vuelta (US-31). Necesita migración.*
 
 ## Visión
 
