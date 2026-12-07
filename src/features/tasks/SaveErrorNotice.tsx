@@ -15,8 +15,8 @@ export type SaveError = {
   returnFocus?: () => HTMLElement | null | undefined
 }
 
-// US-47 · El aviso de un fallo al marcar una tarea o sus partes (con «Marcar», «Marcar todo
-// como hecho», «Deshacer» o «Marcar en otro día»): una ventana en el centro, para que se vea
+// US-47 · El aviso de un fallo al marcar una tarea o sus partes (con un círculo, US-65, «Marcar
+// todo como hecho» o «Marcar en otro día»): una ventana en el centro, para que se vea
 // aunque se haya bajado en la lista, con la tarea (y la parte, si es solo una) y el motivo.
 // Se queda hasta «Cerrar». Vive en la lista, no en la tarjeta: así se ve aunque la tarea
 // desaparezca al ponerse al día la lista (una puntual hecha en otro dispositivo).

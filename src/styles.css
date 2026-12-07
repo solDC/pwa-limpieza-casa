@@ -607,7 +607,7 @@ body:has(.notice-dialog[open]) {
   gap: 0.5rem;
 }
 
-/* La frecuencia, con el botón «Marcar» al lado, y debajo la etiqueta de cuándo toca, a todo lo
+/* La frecuencia, con el círculo para marcarla al lado (US-65), y debajo la etiqueta de cuándo toca, a todo lo
    ancho, para que «Tocaba el …» quepa al lado de la etiqueta también en el móvil (US-64). */
 .task-summary {
   display: grid;
