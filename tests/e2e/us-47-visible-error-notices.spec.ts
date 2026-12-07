@@ -79,7 +79,12 @@ test.describe('US-47 · Avisos de error visibles', () => {
   test('al marcar una parte, el aviso lleva también su nombre; con «Marcar todo como hecho», solo el de la tarea', async ({
     page,
   }) => {
-    await signIn(page, uniqueEmail())
+    // Creada hace un mes: si fuera de hoy y hoy es entre semana, la vuelta de Superficies
+    // empezaría el sábado y sus partes aún no se podrían marcar (US-48).
+    const email = uniqueEmail()
+    await signIn(page, email)
+    await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -30))
+    await page.reload()
     await page.route('**/rest/v1/task_part_completions*', (route) => route.abort('internetdisconnected'))
     const surfaces = task(page, 'Superficies')
     await openTaskParts(surfaces)
