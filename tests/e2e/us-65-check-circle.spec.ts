@@ -11,7 +11,10 @@ import { uniqueEmail } from './helpers/mailbox'
 // crean hace un mes, para que la vuelta de fin de semana de Superficies esté en curso (se
 // pueden marcar sus partes) cualquier día de la semana.
 
-const GREEN = 'rgb(73, 104, 79)'
+// El verde del círculo de una parte hecha y el del día en que se hizo (como la barra de progreso
+// y el de la app).
+const GREEN = 'rgb(94, 127, 100)'
+const ACCENT = 'rgb(73, 104, 79)'
 
 function part(page: Page, name: string) {
   return taskParts(task(page, 'Superficies')).filter({ hasText: name })
@@ -104,22 +107,75 @@ test.describe('US-65 · Marcar y deshacer con un círculo', () => {
     await expect(part(page, 'Cocina')).not.toContainText('Deshacer')
 
     // El nombre, atenuado; la parte por hacer, no.
-    const doneName = part(page, 'Cocina').getByText('Cocina 50 %')
-    const pendingName = part(page, 'Salón').getByText('Salón 25 %')
+    const doneName = part(page, 'Cocina').getByText('Cocina', { exact: true })
+    const pendingName = part(page, 'Salón').getByText('Salón', { exact: true })
     expect(await doneName.evaluate((element) => getComputedStyle(element).color)).not.toBe(
       await pendingName.evaluate((element) => getComputedStyle(element).color),
     )
 
-    // Debajo del nombre, el día en que se hizo, con mayúscula («Mié 2 dic»); el lector de
-    // pantalla lee «Hecha el mié 2 dic».
+    // Debajo del nombre, el día en que se hizo, en verde y con mayúscula («Mié 2 dic»); el lector
+    // de pantalla lee «Hecha el mié 2 dic».
     const day = part(page, 'Cocina').getByText(capitalizedShortDate(todayInMadrid()))
     await expect(day).toBeVisible()
-    const nameBox = await doneName.boundingBox()
-    const dayBox = await day.boundingBox()
-    expect(dayBox!.y).toBeGreaterThanOrEqual(nameBox!.y + nameBox!.height - 1)
+    await expect(part(page, 'Cocina').locator('.part-done-on')).toHaveCSS('color', ACCENT)
+    const nameBox = (await doneName.boundingBox())!
+    const dayBox = (await day.boundingBox())!
+    expect(dayBox.y).toBeGreaterThanOrEqual(nameBox.y + nameBox.height - 1)
+    expect(Math.abs(dayBox.x - nameBox.x)).toBeLessThan(2)
     await expect(part(page, 'Cocina')).toHaveText(new RegExp(`^Cocina 50 %\\s*Hecha el ${capitalizedShortDate(todayInMadrid())}$`))
-    // El círculo, a la izquierda del nombre, como el de las partes por hacer.
-    expect((await done.boundingBox())!.x).toBeLessThan(nameBox!.x)
+  })
+
+  test('en cada parte, el peso va a la derecha, separado del nombre, y el círculo después, a la derecha del todo', async ({ page }) => {
+    await signInWithSurfaces(page)
+    await markPart(page, 'Cocina').click()
+    await expect(undoPart(page, 'Cocina')).toBeVisible()
+
+    const parts = taskParts(task(page, 'Superficies'))
+    const listBox = (await parts.first().boundingBox())!
+    for (const [name, weight, circle] of [
+      ['Cocina', '50 %', undoPart(page, 'Cocina')],
+      ['Salón', '25 %', markPart(page, 'Salón')],
+    ] as const) {
+      const nameBox = (await part(page, name).getByText(name, { exact: true }).boundingBox())!
+      const weightBox = (await part(page, name).getByText(weight, { exact: true }).boundingBox())!
+      const circleBox = (await circle.boundingBox())!
+      // El peso, separado del nombre (no justo detrás) y antes del círculo.
+      expect(weightBox.x).toBeGreaterThan(nameBox.x + nameBox.width + 40)
+      expect(weightBox.x + weightBox.width).toBeLessThanOrEqual(circleBox.x + 8)
+      // El círculo, a la derecha del todo de la parte.
+      expect(circleBox.x + circleBox.width).toBeGreaterThan(listBox.x + listBox.width - 12)
+    }
+    // Los pesos, alineados unos con otros.
+    const kitchenWeight = (await part(page, 'Cocina').getByText('50 %', { exact: true }).boundingBox())!
+    const livingWeight = (await part(page, 'Salón').getByText('25 %', { exact: true }).boundingBox())!
+    expect(Math.abs(kitchenWeight.x + kitchenWeight.width - (livingWeight.x + livingWeight.width))).toBeLessThan(1)
+  })
+
+  test('«Marcar todo como hecho» es un texto verde centrado, con un doble ✓, debajo de una línea', async ({ page }) => {
+    await signInWithSurfaces(page)
+    const markAll = task(page, 'Superficies').getByRole('button', { name: 'Marcar todo como hecho' })
+    await expect(markAll).toHaveText('Marcar todo como hecho')
+    await expect(markAll).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(markAll).toHaveCSS('color', ACCENT)
+    await expect(markAll).toHaveCSS('border-top-style', 'solid')
+    await expect(markAll.locator('svg')).toBeVisible()
+    const buttonBox = (await markAll.boundingBox())!
+    const textWidth = await markAll.evaluate((element) => {
+      const range = document.createRange()
+      range.selectNodeContents(element)
+      const box = range.getBoundingClientRect()
+      return { left: box.left, right: box.right }
+    })
+    // Centrado: el mismo espacio a cada lado.
+    expect(Math.abs(textWidth.left - buttonBox.x - (buttonBox.x + buttonBox.width - textWidth.right))).toBeLessThan(2)
+
+    // Sigue marcando todas las partes que faltan, con «Guardando…» mientras.
+    const release = await holdRequests(page, '**/rest/v1/task_part_completions*')
+    await markAll.click()
+    // Mientras, su nombre es «Guardando…».
+    await expect(task(page, 'Superficies').getByRole('button', { name: 'Guardando…' })).toBeVisible()
+    release()
+    await expect(markAll).toHaveCount(0)
   })
 
   test('al pulsar el círculo de una parte hecha, se deshace', async ({ page }) => {

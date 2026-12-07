@@ -8,9 +8,9 @@ import { CheckCircle } from './CheckCircle'
 
 /**
  * US-39 · Las partes de una tarea en su tarjeta: la barra con lo que se lleva de la vuelta y,
- * al pulsarla, cada parte con su peso y su círculo (US-65): vacío, para marcarla, o verde con
- * «✓», para deshacerla (US-44), con el nombre atenuado y debajo el día en que se hizo (US-59);
- * y «Marcar todo como hecho». Salen plegadas.
+ * al pulsarla, cada parte con su peso y, a la derecha, su círculo (US-65): vacío, para marcarla,
+ * o verde con «✓», para deshacerla (US-44), con el nombre atenuado y debajo el día en que se hizo
+ * (US-59); y «Marcar todo como hecho», un texto verde con un doble «✓». Salen plegadas.
  */
 export function TaskPartsPanel({
   progress,
@@ -64,6 +64,15 @@ export function TaskPartsPanel({
             const partName = partDisplayName(part, language)
             return (
               <li key={part.id} className={done ? 'part-done' : undefined} data-part={part.id}>
+                {/* El nombre, el peso a la derecha y, debajo del nombre, el día en que se hizo. */}
+                <span className="part-name">{partName}</span>{' '}
+                <span className="part-weight">{part.weight} %</span>
+                {done && doneOn && (
+                  <span className="part-done-on">
+                    <span className="visually-hidden">{t.tasks.partDoneOn} </span>
+                    {capitalize(formatShortDate(doneOn, language))}
+                  </span>
+                )}
                 {done ? (
                   <CheckCircle
                     done
@@ -83,17 +92,6 @@ export function TaskPartsPanel({
                     />
                   )
                 )}
-                <span className="part-text">
-                  <span className="part-name">
-                    {partName} {part.weight} %
-                  </span>
-                  {done && doneOn && (
-                    <span className="part-done-on">
-                      <span className="visually-hidden">{t.tasks.partDoneOn} </span>
-                      {capitalize(formatShortDate(doneOn, language))}
-                    </span>
-                  )}
-                </span>
               </li>
             )
           })}
@@ -102,9 +100,11 @@ export function TaskPartsPanel({
         {canMark && progress.remaining.length > 1 && (
           <button
             type="button"
+            className="mark-all"
             onClick={() => onMark('all', progress.remaining.map((part) => part.id))}
             disabled={saving}
           >
+            <LineIcon name="checks" />
             {savingTarget === 'all' ? t.tasks.saving : t.tasks.markAll}
           </button>
         )}

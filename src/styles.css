@@ -13,6 +13,8 @@
   --color-overdue: #6e5400;
   --color-overdue-soft: #faf0cd;
   --color-neutral-soft: #eeebe5;
+  /* US-65 · El borde del círculo para marcar: un verde suave, con el contraste justo (3:1). */
+  --color-check-border: #7f9784;
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
@@ -170,7 +172,7 @@ button:disabled {
   font-size: 1.1rem;
 }
 
-/* Las partes de una tarea (US-39): cada una en su línea, con su círculo a la izquierda (US-65). */
+/* Las partes de una tarea (US-39): cada una en su línea, con su círculo a la derecha (US-65). */
 .parts {
   display: flex;
   flex-direction: column;
@@ -783,9 +785,26 @@ body:has(.notice-dialog[open]) {
   border-top: 1px solid var(--color-border);
 }
 
-.task-parts-panel > button {
+/* US-65 · «Marcar todo como hecho»: un texto verde centrado, con un doble «✓», debajo de una
+   línea, más discreto que un botón relleno. */
+.task-parts-panel > .mark-all {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
   width: 100%;
   margin-top: 0.5rem;
+  padding: 0.75rem 1rem 0.25rem;
+  border-top: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.mark-all .line-icon {
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .part-status {
@@ -796,15 +815,57 @@ body:has(.notice-dialog[open]) {
   font-weight: 600;
 }
 
-/* US-65 · El nombre de la parte y, si está hecha, debajo el día en que se hizo (US-59). */
-.part-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+/* US-65 · Cada parte de «Qué toca»: el nombre y, debajo, el día en que se hizo (US-59); a la
+   derecha, el peso y el círculo. */
+.task-parts-panel .parts li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: 0.75rem;
+  align-items: center;
+  align-content: center;
+}
+
+.part-name {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.part-weight {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  white-space: nowrap;
 }
 
 .part-done-on {
-  font-size: 0.8rem;
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  justify-self: start;
+  color: var(--color-accent);
+  font-size: 0.85rem;
+}
+
+.task-parts-panel .check-circle {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* Con el día debajo, el peso y el círculo quedan a media altura de las dos líneas. */
+.task-parts-panel .part-done > .part-weight,
+.task-parts-panel .part-done > .check-circle {
+  grid-row: 1 / span 2;
+}
+
+.task-parts-panel .part-done > .part-name,
+.part-done-on {
+  line-height: 1.3;
+}
+
+.task-parts-panel .part-done > .part-name {
+  align-self: end;
 }
 
 /* US-65 · El círculo para marcar y deshacer: el área que se pulsa mide 44 × 44 px; el círculo
@@ -831,13 +892,14 @@ body:has(.notice-dialog[open]) {
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
-  border: 2px solid var(--color-accent);
+  border: 2px solid var(--color-check-border);
   border-radius: 50%;
   background: var(--color-surface);
 }
 
 .check-circle-done .check-circle-mark {
-  background: var(--color-accent);
+  border-color: var(--color-progress);
+  background: var(--color-progress);
 }
 
 .check-circle .line-icon {
@@ -877,7 +939,7 @@ body:has(.notice-dialog[open]) {
 }
 
 .check-circle-done[aria-busy='true'] .check-circle-mark {
-  border-color: var(--color-accent);
+  border-color: var(--color-progress);
 }
 
 .check-circle-done[aria-busy='true'] .line-icon {
