@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatDayMonth, formatShortDate } from '../../../src/domain/dates'
-import { describeDue } from '../../../src/domain/frequency'
+import { dueBadge } from '../../../src/domain/frequency'
 import { detectLanguage } from '../../../src/domain/language'
 import { emptyDraft, validateNewTask } from '../../../src/domain/new-task'
 
@@ -40,34 +40,38 @@ describe('las fechas, en el idioma elegido', () => {
   })
 })
 
-describe('describeDue en inglés', () => {
+// US-64 · La situación de cada tarea, de un vistazo (#141)
+describe('dueBadge en inglés', () => {
   const weekly = { kind: 'weekendWeekly', startOn: null } as const
   const bathroom = { kind: 'interval', days: 3, nextDueOn: null } as const
   const weekend = { startsOn: '2026-11-14', dueBy: '2026-11-20' }
+  const badge = (tone: string, label: string, note: string | null = null) => ({ tone, label, note })
 
   it('las de fin de semana', () => {
-    expect(describeDue(weekly, weekend, '2026-11-12', 'en')).toBe('Due: weekend of 14 Nov')
-    expect(describeDue(weekly, weekend, '2026-11-16', 'en')).toBe(
-      'Overdue 1 day (was due the weekend of 14 Nov)',
+    expect(dueBadge(weekly, weekend, '2026-11-12', 'en')).toEqual(badge('upcoming', 'Weekend of 14 Nov · In 2 days'))
+    expect(dueBadge(weekly, weekend, '2026-11-13', 'en')).toEqual(badge('upcoming', 'Weekend of 14 Nov · Tomorrow'))
+    expect(dueBadge(weekly, weekend, '2026-11-15', 'en')).toEqual(badge('today', 'Due this weekend'))
+    expect(dueBadge(weekly, weekend, '2026-11-16', 'en')).toEqual(
+      badge('overdue', '1 day overdue', 'Was due the weekend of 14 Nov'),
     )
-    expect(describeDue(weekly, weekend, '2026-11-20', 'en')).toBe(
-      'Overdue 5 days (was due the weekend of 14 Nov)',
+    expect(dueBadge(weekly, weekend, '2026-11-20', 'en')).toEqual(
+      badge('overdue', '5 days overdue', 'Was due the weekend of 14 Nov'),
     )
   })
 
   it('hoy, mañana, otro día y con retraso', () => {
     const on = (startsOn: string) => ({ startsOn, dueBy: null })
-    expect(describeDue(bathroom, on('2026-11-08'), '2026-11-08', 'en')).toBe('Due: today')
-    expect(describeDue(bathroom, on('2026-11-09'), '2026-11-08', 'en')).toBe('Due: tomorrow')
-    expect(describeDue(bathroom, on('2026-11-18'), '2026-11-08', 'en')).toBe('Due: Wed 18 Nov')
-    expect(describeDue(bathroom, on('2026-11-09'), '2026-11-12', 'en')).toBe(
-      'Overdue 3 days (was due Mon 9 Nov)',
+    expect(dueBadge(bathroom, on('2026-11-08'), '2026-11-08', 'en')).toEqual(badge('today', 'Due today'))
+    expect(dueBadge(bathroom, on('2026-11-09'), '2026-11-08', 'en')).toEqual(badge('upcoming', 'Mon 9 Nov · Tomorrow'))
+    expect(dueBadge(bathroom, on('2026-11-18'), '2026-11-08', 'en')).toEqual(badge('upcoming', 'Wed 18 Nov · In 10 days'))
+    expect(dueBadge(bathroom, on('2026-11-09'), '2026-11-12', 'en')).toEqual(
+      badge('overdue', '3 days overdue', 'Was due Mon 9 Nov'),
     )
   })
 
   it('sin fecha', () => {
-    expect(describeDue({ kind: 'oneOff', dueOn: null }, { startsOn: null, dueBy: null }, '2026-11-08', 'en')).toBe(
-      'No date',
+    expect(dueBadge({ kind: 'oneOff', dueOn: null }, { startsOn: null, dueBy: null }, '2026-11-08', 'en')).toEqual(
+      badge('none', 'No date'),
     )
   })
 })

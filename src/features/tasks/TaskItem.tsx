@@ -3,7 +3,7 @@ import type { FrequencyChangeSaved } from '../../domain/change-frequency'
 import type { PartsChange } from '../../domain/edit-parts'
 import { dateErrorCode, errorCode } from '../../domain/errors'
 import { canMarkEarlier } from '../../domain/done-on'
-import { canMarkDone, describeDue, type Round } from '../../domain/frequency'
+import { canMarkDone, dueBadge, type Round } from '../../domain/frequency'
 import { roundProgress } from '../../domain/progress'
 import { canSkip } from '../../domain/skip'
 import type { TaskRename } from '../../domain/rename-task'
@@ -198,6 +198,8 @@ export function TaskItem({
   const name = taskDisplayName(task, language)
   const { frequency } = task
 
+  const badge = dueBadge(frequency, round, today, language)
+
   return (
     <li className="card task-card" ref={card} data-task={task.id}>
       <div className="task-heading">
@@ -216,7 +218,15 @@ export function TaskItem({
       <div className="task-summary">
         <div>
           <p className="muted task-frequency">{describeFrequency(frequency, language)}</p>
-          <p className="due" aria-live="polite">{describeDue(frequency, round, today, language)}</p>
+          <p className="due" aria-live="polite">
+            <span className={`due-badge due-${badge.tone}`}>{badge.label}</span>
+            {badge.note && (
+              <>
+                {' '}
+                <span className="due-note">{badge.note}</span>
+              </>
+            )}
+          </p>
         </div>
         {!hasParts && canMark && (
           <button

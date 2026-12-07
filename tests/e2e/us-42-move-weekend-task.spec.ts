@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { addDays, dayOfWeek, formatDayMonth } from '../../src/domain/dates'
 import { openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
 import { cancelTask, setAllTasksCreatedOn } from './helpers/database'
+import { dueWeekend } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-42 · Mover una tarea de fin de semana a otro finde (#60)
@@ -23,6 +24,11 @@ const currentSaturday = (() => {
 })()
 /** «finde del 28 nov». */
 const weekendOf = (saturday: string) => `finde del ${formatDayMonth(saturday, 'es')}`
+
+/** Si la etiqueta de cuándo toca (`shown`) es la del finde de ese sábado. */
+function shows(shown: string | null, saturday: string) {
+  return shown === dueWeekend(saturday)
+}
 
 function moveButton(page: Page, taskName: string) {
   return task(page, taskName).getByRole('button', { name: `Mover a otro finde: ${taskName}` })
@@ -72,7 +78,7 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
     await signIn(page, uniqueEmail())
     const card = task(page, 'Superficies')
     // Recién creada, toca el finde actual (US-48).
-    await expect(card).toContainText(`Toca: ${weekendOf(currentSaturday)}`)
+    await expect(card).toContainText(dueWeekend(currentSaturday))
     await openTaskActions(task(page, 'Superficies'))
     await expect(moveButton(page, 'Superficies')).toHaveText('Mover a otro finde')
 
@@ -87,28 +93,28 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
     await field.selectOption(addDays(currentSaturday, 14))
     await moveForm(page, 'Superficies').getByRole('button', { name: 'Guardar' }).click()
 
-    await expect(card).toContainText(`Toca: ${weekendOf(addDays(currentSaturday, 14))}`)
+    await expect(card).toContainText(dueWeekend(addDays(currentSaturday, 14)))
     await expect(taskActions(task(page, 'Superficies'))).toBeFocused()
     await page.reload()
-    await expect(card).toContainText(`Toca: ${weekendOf(addDays(currentSaturday, 14))}`)
+    await expect(card).toContainText(dueWeekend(addDays(currentSaturday, 14)))
   })
 
   test('una semanal con retraso, movida, deja de estar retrasada', async ({ page }) => {
     await signInWithOldTasks(page)
     const card = task(page, 'Superficies')
     // Entre semana va con retraso; en sábado o domingo, toca este finde.
-    await expect(card).toContainText(isWeekend ? `Toca: ${weekendOf(currentSaturday)}` : 'Retrasada')
+    await expect(card).toContainText(isWeekend ? dueWeekend(currentSaturday) : 'de retraso')
 
     const target = isWeekend ? addDays(currentSaturday, 7) : currentSaturday
     await moveTo(page, 'Superficies', target)
-    await expect(card).toContainText(`Toca: ${weekendOf(target)}`)
-    await expect(card).not.toContainText('Retrasada')
+    await expect(card).toContainText(dueWeekend(target))
+    await expect(card).not.toContainText('de retraso')
   })
 
   test('en las de cada 15 días se mueve todo el calendario', async ({ page }) => {
     await signIn(page, uniqueEmail())
     const card = task(page, 'Aspirar cosas de Cati')
-    await expect(card).toContainText('Toca: finde del')
+    await expect(card).toContainText(/Finde del|Toca este finde/)
 
     // A un finde que no está en su calendario de antes: una semana después del que muestra.
     await openTaskActions(task(page, 'Aspirar cosas de Cati'))
@@ -118,13 +124,14 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
     const values = await field.getByRole('option').evaluateAll((nodes) =>
       nodes.map((node) => (node as HTMLOptionElement).value),
     )
-    const target = values.find((value) => !shown?.endsWith(weekendOf(value)))!
+    const target = values.find((value) => !shows(shown, value))!
+    expect(target).toBeDefined()
     await field.selectOption(target)
     await moveForm(page, 'Aspirar cosas de Cati').getByRole('button', { name: 'Guardar' }).click()
 
-    await expect(card).toContainText(`Toca: ${weekendOf(target)}`)
+    await expect(card).toContainText(dueWeekend(target))
     await page.reload()
-    await expect(card).toContainText(`Toca: ${weekendOf(target)}`)
+    await expect(card).toContainText(dueWeekend(target))
   })
 
   test('en las semanales solo se mueve esa vuelta: las siguientes siguen siendo cada finde', async ({
@@ -133,15 +140,17 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
     await signIn(page, uniqueEmail())
     const moved = addDays(currentSaturday, 14)
     await moveTo(page, 'Superficies', moved)
-    await expect(task(page, 'Superficies')).toContainText(`Toca: ${weekendOf(moved)}`)
+    await expect(task(page, 'Superficies')).toContainText(dueWeekend(moved))
 
     // Ese finde toca; el siguiente, otra vez (cada finde, no cada 14 días).
+    await goTo(page, addDays(moved, -1))
+    await expect(task(page, 'Superficies')).toContainText(dueWeekend(moved, addDays(moved, -1)))
     await goTo(page, moved)
-    await expect(task(page, 'Superficies')).toContainText(`Toca: ${weekendOf(moved)}`)
+    await expect(task(page, 'Superficies')).toContainText('Toca este finde')
     await goTo(page, addDays(moved, 7))
-    await expect(task(page, 'Superficies')).toContainText(`Toca: ${weekendOf(addDays(moved, 7))}`)
+    await expect(task(page, 'Superficies')).toContainText('Toca este finde')
     await goTo(page, addDays(moved, 14))
-    await expect(task(page, 'Superficies')).toContainText(`Toca: ${weekendOf(addDays(moved, 14))}`)
+    await expect(task(page, 'Superficies')).toContainText('Toca este finde')
   })
 
   test('en las de cada 15 días, las siguientes son cada 15 días desde el finde nuevo', async ({ page }) => {
@@ -154,18 +163,21 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
       .getByLabel('Mover al finde del')
       .getByRole('option')
       .evaluateAll((nodes) => nodes.map((node) => (node as HTMLOptionElement).value))
-    const moved = values.find((value) => shown?.endsWith(weekendOf(addDays(value, -7))))!
+    const moved = values.find((value) => shows(shown, addDays(value, -7)))!
+    expect(moved).toBeDefined()
     await moveForm(page, 'Aspirar cosas de Cati').getByLabel('Mover al finde del').selectOption(moved)
     await moveForm(page, 'Aspirar cosas de Cati').getByRole('button', { name: 'Guardar' }).click()
-    await expect(task(page, 'Aspirar cosas de Cati')).toContainText(`Toca: ${weekendOf(moved)}`)
+    await expect(task(page, 'Aspirar cosas de Cati')).toContainText(dueWeekend(moved))
 
     // Ese finde toca; el siguiente no (se ve ya el de 15 días después), y ese, sí.
     await goTo(page, moved)
-    await expect(task(page, 'Aspirar cosas de Cati')).toContainText(`Toca: ${weekendOf(moved)}`)
+    await expect(task(page, 'Aspirar cosas de Cati')).toContainText('Toca este finde')
     await goTo(page, addDays(moved, 8)) // el domingo siguiente, ya sin hacer la del finde movido
-    await expect(task(page, 'Aspirar cosas de Cati')).toContainText(`Toca: ${weekendOf(addDays(moved, 14))}`)
+    await expect(task(page, 'Aspirar cosas de Cati')).toContainText(
+      dueWeekend(addDays(moved, 14), addDays(moved, 8)),
+    )
     await goTo(page, addDays(moved, 14))
-    await expect(task(page, 'Aspirar cosas de Cati')).toContainText(`Toca: ${weekendOf(addDays(moved, 14))}`)
+    await expect(task(page, 'Aspirar cosas de Cati')).toContainText('Toca este finde')
   })
 
   test('si la vuelta tenía partes hechas, la vuelta movida empieza con todas por hacer', async ({ page }) => {
@@ -176,7 +188,7 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
     await expect(card).toContainText('Llevas')
 
     await moveTo(page, 'Superficies', addDays(currentSaturday, 7))
-    await expect(card).toContainText(`Toca: ${weekendOf(addDays(currentSaturday, 7))}`)
+    await expect(card).toContainText(dueWeekend(addDays(currentSaturday, 7)))
     // La vuelta movida aún no ha empezado: sin progreso y sin partes hechas.
     await expect(card).not.toContainText('Llevas')
     await expect(card.getByRole('button', { name: 'Deshacer Cocina' })).toHaveCount(0)
@@ -194,7 +206,7 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
     await moveForm(page, 'Superficies').getByRole('button', { name: 'Cancelar' }).click()
 
     await expect(moveForm(page, 'Superficies')).toHaveCount(0)
-    await expect(task(page, 'Superficies')).toContainText(`Toca: ${weekendOf(currentSaturday)}`)
+    await expect(task(page, 'Superficies')).toContainText(dueWeekend(currentSaturday))
     await expect(taskActions(task(page, 'Superficies'))).toBeFocused()
   })
 
@@ -216,7 +228,7 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
     await expect(form.getByRole('alert')).toHaveText(
       'No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.',
     )
-    await expect(task(page, 'Superficies')).toContainText(`Toca: ${weekendOf(currentSaturday)}`)
+    await expect(task(page, 'Superficies')).toContainText(dueWeekend(currentSaturday))
     await expect(form.getByRole('button', { name: 'Guardar' })).toBeEnabled()
   })
 
@@ -237,7 +249,7 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
       )
       await form.getByLabel('Move to the weekend of').selectOption(saturday)
       await form.getByRole('button', { name: 'Save' }).click()
-      await expect(card).toContainText(`Due: weekend of ${formatDayMonth(saturday, 'en')}`)
+      await expect(card).toContainText(dueWeekend(saturday, today, 'en'))
     })
   })
 })

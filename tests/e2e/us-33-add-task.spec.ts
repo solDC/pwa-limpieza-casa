@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { formatDayMonth } from '../../src/domain/dates'
 import { nextWeekends } from '../../src/domain/new-task'
 import { openTaskParts, newTaskForm, signIn, task, taskNames, todayInMadrid, taskParts } from './helpers/app'
+import { dueWeekend } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-33 · Añadir una tarea (#42)
@@ -61,7 +62,7 @@ test.describe('US-33 · Añadir una tarea', () => {
     await expect(newTaskForm(page)).toHaveCount(0)
     const added = task(page, 'Regar las plantas')
     await expect(added).toContainText('Cada 7 días desde la última vez')
-    await expect(added).toContainText('Toca: hoy')
+    await expect(added).toContainText('Toca hoy')
     await expect(added).not.toContainText('%')
 
     // Está guardada: sigue al volver a entrar.
@@ -121,9 +122,7 @@ test.describe('US-33 · Añadir una tarea', () => {
     await newTaskForm(page).getByLabel(`Finde del ${formatDayMonth(second, 'es')}`).check()
     await newTaskForm(page).getByRole('button', { name: 'Guardar tarea' }).click()
 
-    await expect(task(page, 'Limpiar el horno')).toContainText(
-      `Toca: finde del ${formatDayMonth(second, 'es')}`,
-    )
+    await expect(task(page, 'Limpiar el horno')).toContainText(dueWeekend(second))
   })
 
   test('«Cancelar» vuelve a la lista sin guardar nada', async ({ page }) => {

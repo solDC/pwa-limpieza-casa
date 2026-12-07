@@ -25,8 +25,8 @@ test.describe('US-48 · Las tareas nuevas no empiezan con retraso', () => {
     await setTaskCreatedOn(email, 'Superficies', '2026-11-11')
     await page.reload()
 
-    await expect(task(page, 'Superficies')).toContainText('Toca: finde del 14 nov')
-    await expect(task(page, 'Superficies')).not.toContainText('Retrasada')
+    await expect(task(page, 'Superficies')).toContainText('Finde del 14 nov · En 3 días')
+    await expect(task(page, 'Superficies')).not.toContainText('de retraso')
   })
 
   test('creada en sábado o domingo, toca ese mismo fin de semana', async ({ page }) => {
@@ -34,8 +34,8 @@ test.describe('US-48 · Las tareas nuevas no empiezan con retraso', () => {
     await setTaskCreatedOn(email, 'Superficies', '2026-11-15')
     await page.reload()
 
-    await expect(task(page, 'Superficies')).toContainText('Toca: finde del 14 nov')
-    await expect(task(page, 'Superficies')).not.toContainText('Retrasada')
+    await expect(task(page, 'Superficies')).toContainText('Toca este finde')
+    await expect(task(page, 'Superficies')).not.toContainText('de retraso')
   })
 
   test('en las de cada 15 días, la primera vuelta es la primera de su calendario desde el día en que se crea', async ({
@@ -46,8 +46,8 @@ test.describe('US-48 · Las tareas nuevas no empiezan con retraso', () => {
     await setTaskCreatedOn(email, 'Aspirar cosas de Cati', '2026-12-09')
     await page.reload()
 
-    await expect(task(page, 'Aspirar cosas de Cati')).toContainText('Toca: finde del 19 dic')
-    await expect(task(page, 'Aspirar cosas de Cati')).not.toContainText('Retrasada')
+    await expect(task(page, 'Aspirar cosas de Cati')).toContainText('Finde del 19 dic · En 10 días')
+    await expect(task(page, 'Aspirar cosas de Cati')).not.toContainText('de retraso')
   })
 
   test('si alguien se da de alta entre semana, sus tareas por defecto de fin de semana no salen retrasadas', async ({
@@ -57,8 +57,8 @@ test.describe('US-48 · Las tareas nuevas no empiezan con retraso', () => {
     await setAllTasksCreatedOn(email, '2026-12-10')
     await page.reload()
 
-    await expect(task(page, 'Superficies')).toContainText('Toca: finde del 12 dic')
-    await expect(task(page, 'Aspirar cosas de Cati')).toContainText('Toca: finde del 19 dic')
-    await expect(page.getByRole('list', { name: 'Tus tareas' })).not.toContainText('Retrasada')
+    await expect(task(page, 'Superficies')).toContainText('Finde del 12 dic · En 2 días')
+    await expect(task(page, 'Aspirar cosas de Cati')).toContainText('Finde del 19 dic · En 9 días')
+    await expect(page.getByRole('list', { name: 'Tus tareas' })).not.toContainText('de retraso')
   })
 })

@@ -9,6 +9,10 @@
   --color-control-border: #898276;
   --color-border: #d9d3c7;
   --color-error: #a63d32;
+  /* US-64 · Las etiquetas de cuándo toca: amarillo claro (con retraso; el rosa resultaba estresante) y gris (más adelante). */
+  --color-overdue: #6e5400;
+  --color-overdue-soft: #faf0cd;
+  --color-neutral-soft: #eeebe5;
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
@@ -597,23 +601,80 @@ body:has(.notice-dialog[open]) {
   padding: 0.65rem 0.85rem 0.8rem;
 }
 
-.task-heading, .task-summary {
+.task-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
 }
 
+/* La frecuencia, con el botón «Marcar» al lado, y debajo la etiqueta de cuándo toca, a todo lo
+   ancho, para que «Tocaba el …» quepa al lado de la etiqueta también en el móvil (US-64). */
+.task-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+
 .task-summary > div {
-  min-width: 0;
+  display: contents;
+}
+
+.task-summary .task-frequency {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.task-summary .due {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.task-summary > button {
+  grid-column: 2;
+  grid-row: 1;
 }
 
 .task-frequency, .due {
   font-size: 0.9rem;
 }
 
+/* US-64 · La etiqueta de cuándo toca y, al lado, cuándo tocaba si va con retraso. */
 .due {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.due-badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
   font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.due-overdue {
+  background: var(--color-overdue-soft);
+  color: var(--color-overdue);
+}
+
+.due-today {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.due-upcoming, .due-none {
+  background: var(--color-neutral-soft);
+  color: var(--color-text-muted);
+}
+
+.due-note {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
 }
 
 .action-menu-area {

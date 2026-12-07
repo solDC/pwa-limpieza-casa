@@ -202,7 +202,7 @@ test.describe('US-52 · En inglés, todos los textos salen en inglés', () => {
     await openTaskParts(englishTask(page, 'Surfaces'))
     await expect(taskParts(englishTask(page, 'Surfaces'))).toContainText(['Kitchen 50 %', 'Living room 25 %', 'Bedroom 25 %'])
     await expect(englishTask(page, 'Bathroom')).toContainText('Every 3 days since the last time')
-    await expect(englishTask(page, 'Bathroom')).toContainText('Due: today')
+    await expect(englishTask(page, 'Bathroom')).toContainText('Due today')
     await expect(englishTask(page, 'Scrub the floor')).toContainText('One-off')
     await expect(englishTask(page, 'Scrub the floor')).toContainText('No date')
     await expect(englishTask(page, 'Vacuum Cati’s things')).toContainText('Every other weekend')
@@ -263,11 +263,11 @@ test.describe('US-52 · En inglés, todos los textos salen en inglés', () => {
     await page.reload()
 
     await expect(englishTask(page, 'Surfaces')).toContainText(
-      'Overdue 3 days (was due the weekend of 24 Oct)',
+      '3 days overdue Was due the weekend of 24 Oct',
     )
-    await expect(englishTask(page, 'Bathroom')).toContainText('Overdue 2 days (was due Mon 26 Oct)')
-    await expect(englishTask(page, 'Windows and mirrors')).toContainText('Due: Fri 30 Oct')
-    await expect(englishTask(page, 'Vacuum Cati’s things')).toContainText('Due: weekend of 5 Dec')
+    await expect(englishTask(page, 'Bathroom')).toContainText('2 days overdue Was due Mon 26 Oct')
+    await expect(englishTask(page, 'Windows and mirrors')).toContainText('Fri 30 Oct · In 2 days')
+    await expect(englishTask(page, 'Vacuum Cati’s things')).toContainText('Weekend of 5 Dec · In 38 days')
 
     await page.getByRole('button', { name: 'Add task' }).click()
     const form = page.getByRole('form', { name: 'New task' })

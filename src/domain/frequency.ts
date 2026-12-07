@@ -240,54 +240,82 @@ export function dueStatus(frequency: Frequency, round: Round, today: LocalDate):
 }
 
 /**
- * Cuándo toca, en texto: «Toca: finde del 14 nov», «Toca: hoy», «Toca: mañana»,
- * «Toca: mié 18 nov», «Retrasada 3 días (tocaba el lun 9 nov)» o «Sin fecha».
+ * US-64 · La etiqueta de cuándo toca, en cada tarjeta de «Qué toca». `tone` es el color: amarillo
+ * (con retraso), verde (toca hoy) y gris (más adelante o sin fecha). `note` va al lado de la
+ * etiqueta, fuera de ella: cuándo tocaba, solo si va con retraso.
  */
-export function describeDue(
+export type DueBadge = {
+  tone: 'overdue' | 'today' | 'upcoming' | 'none'
+  label: string
+  note: string | null
+}
+
+/**
+ * «42 días de retraso» (con «Tocaba el dom 25 oct» o «Tocaba el finde del 14 nov» al lado),
+ * «Toca hoy», «Toca este finde», «Mié 9 dic · En 3 días», «Lun 7 dic · Mañana»,
+ * «Finde del 12 dic · En 6 días» (lo que falta hasta el sábado) o «Sin fecha».
+ */
+export function dueBadge(
   frequency: Frequency,
   round: Round,
   today: LocalDate,
   language: Language,
-): string {
-  const text = DUE_TEXTS[language]
+): DueBadge {
+  const text = BADGE_TEXTS[language]
   const date = dueDate(frequency, round)
-  if (date === null) return text.noDate
+  if (date === null) return { tone: 'none', label: text.noDate, note: null }
   const due = dueStatus(frequency, round, today)
   const weekend = isWeekend(frequency)
   if (due.status === 'overdue') {
     const when = weekend
-      ? text.theWeekendOf(formatDayMonth(date, language))
+      ? DUE_TEXTS[language].theWeekendOf(formatDayMonth(date, language))
       : formatShortDate(date, language)
-    return text.overdue(due.days, when)
+    return { tone: 'overdue', label: text.overdue(due.days), note: text.wasDue(when) }
   }
-  if (weekend) return text.due(text.weekendOf(formatDayMonth(date, language)))
+  if (due.status === 'today') {
+    return { tone: 'today', label: weekend ? text.thisWeekend : text.today, note: null }
+  }
+  const day = weekend
+    ? capitalize(DUE_TEXTS[language].weekendOf(formatDayMonth(date, language)))
+    : capitalize(formatShortDate(date, language))
   const days = daysBetween(today, date)
-  if (days === 0) return text.due(text.today)
-  if (days === 1) return text.due(text.tomorrow)
-  return text.due(formatShortDate(date, language))
+  return { tone: 'upcoming', label: `${day} · ${days === 1 ? text.tomorrow : text.inDays(days)}`, note: null }
 }
 
-// En inglés: «Due: weekend of 14 Nov», «Due: today», «Due: Wed 18 Nov»,
-// «Overdue 3 days (was due Mon 9 Nov)», «Overdue 1 day (was due the weekend of 14 Nov)».
-const DUE_TEXTS = {
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+const BADGE_TEXTS = {
   es: {
     noDate: 'Sin fecha',
-    today: 'hoy',
-    tomorrow: 'mañana',
-    weekendOf: (date: string) => `finde del ${date}`,
-    theWeekendOf: (date: string) => `finde del ${date}`,
-    due: (when: string) => `Toca: ${when}`,
-    overdue: (days: number, date: string) =>
-      `Retrasada ${days === 1 ? '1 día' : `${days} días`} (tocaba el ${date})`,
+    today: 'Toca hoy',
+    thisWeekend: 'Toca este finde',
+    tomorrow: 'Mañana',
+    inDays: (days: number) => `En ${days} días`,
+    overdue: (days: number) => (days === 1 ? '1 día de retraso' : `${days} días de retraso`),
+    wasDue: (when: string) => `Tocaba el ${when}`,
   },
   en: {
     noDate: 'No date',
-    today: 'today',
-    tomorrow: 'tomorrow',
+    today: 'Due today',
+    thisWeekend: 'Due this weekend',
+    tomorrow: 'Tomorrow',
+    inDays: (days: number) => `In ${days} days`,
+    overdue: (days: number) => (days === 1 ? '1 day overdue' : `${days} days overdue`),
+    wasDue: (when: string) => `Was due ${when}`,
+  },
+} satisfies Record<Language, unknown>
+
+// Partes de las fechas de fin de semana: «finde del 14 nov» o «weekend of 14 Nov» (también en
+// describeWeekend) y «the weekend of 14 Nov» (en «Was due the weekend of 14 Nov»).
+const DUE_TEXTS = {
+  es: {
+    weekendOf: (date: string) => `finde del ${date}`,
+    theWeekendOf: (date: string) => `finde del ${date}`,
+  },
+  en: {
     weekendOf: (date: string) => `weekend of ${date}`,
     theWeekendOf: (date: string) => `the weekend of ${date}`,
-    due: (when: string) => `Due: ${when}`,
-    overdue: (days: number, date: string) =>
-      `Overdue ${days === 1 ? '1 day' : `${days} days`} (was due ${date})`,
   },
 } satisfies Record<Language, unknown>

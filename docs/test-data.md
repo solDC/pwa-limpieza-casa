@@ -4,7 +4,7 @@ Consultas SQL para preparar los datos de una prueba en el **proyecto de pruebas*
 
 > ⚠️ **Solo en el proyecto de pruebas.** Antes de pegar nada, comprueba arriba a la izquierda del panel de Supabase que estás en el proyecto de pruebas, no en el de producción.
 
-> En las consultas, las tareas por defecto van siempre con su nombre en castellano (`'Baño'`), aunque la app esté en inglés: así se guardan en la base de datos. Si has renombrado la tarea o sus partes desde la app (con «Cambiar nombre», US-54, o «Cambiar partes», US-51), pon el nombre nuevo, tal como lo escribiste. Los textos de ejemplo («Retrasada 5 días») son los de la app en castellano; en inglés se ve «Bathroom» y «Overdue 5 days».
+> En las consultas, las tareas por defecto van siempre con su nombre en castellano (`'Baño'`), aunque la app esté en inglés: así se guardan en la base de datos. Si has renombrado la tarea o sus partes desde la app (con «Cambiar nombre», US-54, o «Cambiar partes», US-51), pon el nombre nuevo, tal como lo escribiste. Los textos de ejemplo («5 días de retraso») son los de la app en castellano; en inglés se ve «Bathroom» y «5 days overdue».
 
 ## Cómo usarlas
 
@@ -72,7 +72,7 @@ where t.household_id = m.household_id and m.user_id = u.id
 
 ## Que una tarea se creara hace unos días
 
-Para tener una tarea de cada N días retrasada sin esperar: una que nunca se ha hecho toca desde el día en que se creó. Con `- 5`, Baño (cada 3 días) tocaba hace 5 días y sale «Retrasada 5 días».
+Para tener una tarea de cada N días retrasada sin esperar: una que nunca se ha hecho toca desde el día en que se creó. Con `- 5`, Baño (cada 3 días) tocaba hace 5 días y sale «5 días de retraso».
 
 **Solo funciona si la tarea nunca se ha marcado como hecha** en esa cuenta, ni se le ha elegido o cambiado el día desde la app (US-41 y US-50), ni se le ha cambiado la frecuencia (US-53, que cuenta desde el día del cambio, `frequency_changed_on`): cuando ya se ha hecho, la próxima vez se cuenta desde el día en que se hizo, y con un día elegido, toca ese día; en los dos casos, el día de creación no cuenta. Si es así, ejecuta antes «Dejar todas las tareas sin hacer».
 
@@ -87,7 +87,7 @@ where t.household_id = m.household_id and m.user_id = u.id
 
 ## Que la cuenta se creara hace unas semanas
 
-Para tener tareas de **fin de semana** retrasadas. Una tarea nueva no empieza con retraso: si se crea entre semana, su primera vuelta es el finde siguiente (US-48). Así que, con una cuenta recién creada, de lunes a viernes Superficies dice «Toca: finde del…» y no se puede marcar. Con esta consulta, todas sus tareas se crearon hace 4 semanas, y de lunes a viernes Superficies sale «Retrasada». En el histórico (US-31) salen sus findes pasados como «No completada». Sirve también para probar «Marcar en otro día» (US-46): en una cuenta recién creada no sale, porque ninguna tarea tiene días anteriores que elegir.
+Para tener tareas de **fin de semana** retrasadas. Una tarea nueva no empieza con retraso: si se crea entre semana, su primera vuelta es el finde siguiente (US-48). Así que, con una cuenta recién creada, de lunes a viernes Superficies dice «Finde del … · En N días» y no se puede marcar. Con esta consulta, todas sus tareas se crearon hace 4 semanas, y de lunes a viernes Superficies sale con «N días de retraso». En el histórico (US-31) salen sus findes pasados como «No completada». Sirve también para probar «Marcar en otro día» (US-46): en una cuenta recién creada no sale, porque ninguna tarea tiene días anteriores que elegir.
 
 Como la de arriba, solo cambia algo en las tareas que nunca se han marcado como hechas, ni, si son semanales, se han movido a otro finde desde la app (US-42), ni se les ha cambiado la frecuencia (US-53). Para eso, entra con otra cuenta.
 
@@ -109,7 +109,7 @@ where p.household_id = m.household_id and m.user_id = u.id
 
 ## Que una tarea de cada N días se hiciera hace unos días
 
-Apunta que se hizo por última vez hace 10 días. Con Baño (cada 3 días), tocaba hace 7 y sale «Retrasada 7 días». Solo para las de **cada N días**; si la tarea ya se ha marcado después, primero deja las tareas sin hacer (arriba). En el histórico (US-31) sale como «Completada» hace 10 días; como es de hace más de 7 días, no tiene «No la hice» (US-63). La app también puede marcarla en un día anterior con «Marcar en otro día» (US-46), pero solo desde el día en que se creó la tarea.
+Apunta que se hizo por última vez hace 10 días. Con Baño (cada 3 días), tocaba hace 7 y sale «7 días de retraso». Solo para las de **cada N días**; si la tarea ya se ha marcado después, primero deja las tareas sin hacer (arriba). En el histórico (US-31) sale como «Completada» hace 10 días; como es de hace más de 7 días, no tiene «No la hice» (US-63). La app también puede marcarla en un día anterior con «Marcar en otro día» (US-46), pero solo desde el día en que se creó la tarea.
 
 ```sql
 insert into public.task_rounds (household_id, task_id, starts_on, completed_on)
@@ -125,7 +125,7 @@ where u.email = 'mariasol.dc+prueba1@gmail.com' and u.email like '%+prueba%'
 
 ## Que una puntual tuviera fecha hace unos días
 
-Para tener una puntual retrasada sin esperar (US-38): la app solo deja elegir hoy o un día futuro. Con `- 2`, Limpiar juntas sale «Retrasada 2 días (tocaba el …)». Desde la app se le puede poner después otra fecha, hoy o futura.
+Para tener una puntual retrasada sin esperar (US-38): la app solo deja elegir hoy o un día futuro. Con `- 2`, Limpiar juntas sale «2 días de retraso», con «Tocaba el …» al lado. Desde la app se le puede poner después otra fecha, hoy o futura.
 
 ```sql
 update public.tasks t

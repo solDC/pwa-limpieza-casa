@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   canMarkDone,
   currentRound,
-  describeDue,
+  dueBadge,
   describeWeekend,
   dueDate,
   dueStatus,
@@ -16,6 +16,10 @@ import type { Frequency } from '../../../src/domain/task'
 // US-28 · Frecuencias (#37). Las reglas están en «Conceptos» de docs/user-stories.md.
 
 const createdOn = '2026-11-08'
+// US-64 · Las etiquetas de cuándo toca.
+const overdue = (label: string, note: string) => ({ tone: 'overdue', label, note })
+const dueToday = (label: string) => ({ tone: 'today', label, note: null })
+const upcoming = (label: string) => ({ tone: 'upcoming', label, note: null })
 const round = (frequency: Frequency, lastCompletedOn: string | null, today: string) =>
   currentRound({ frequency, frequencySince: createdOn, lastCompletedOn }, today)
 
@@ -83,7 +87,7 @@ describe('US-42 · una semanal movida a otro finde', () => {
     })
     const moved = round(movedTo('2026-11-28'), null, '2026-11-18')!
     expect(dueStatus(movedTo('2026-11-28'), moved, '2026-11-18')).toEqual({ status: 'upcoming' })
-    expect(describeDue(movedTo('2026-11-28'), moved, '2026-11-18', 'es')).toBe('Toca: finde del 28 nov')
+    expect(dueBadge(movedTo('2026-11-28'), moved, '2026-11-18', 'es')).toEqual(upcoming('Finde del 28 nov · En 10 días'))
     expect(canMarkDone({ frequency: movedTo('2026-11-28'), lastCompletedOn: null }, moved, '2026-11-18')).toBe(false)
   })
 
@@ -277,16 +281,16 @@ describe('cada N días con otro día elegido para la próxima vez (US-41)', () =
   it('si llega el día elegido sin hacerla, va con retraso desde el día siguiente', () => {
     const natural = { startsOn: '2026-11-13', dueBy: null }
     expect(dueStatus(moved('2026-11-17'), natural, '2026-11-19')).toEqual({ status: 'overdue', days: 2 })
-    expect(describeDue(moved('2026-11-17'), natural, '2026-11-19', 'es')).toBe(
-      'Retrasada 2 días (tocaba el mar 17 nov)',
+    expect(dueBadge(moved('2026-11-17'), natural, '2026-11-19', 'es')).toEqual(
+      overdue('2 días de retraso', 'Tocaba el mar 17 nov'),
     )
   })
 
-  it('dice el día elegido en «Toca:»', () => {
+  it('dice el día elegido en la etiqueta', () => {
     const natural = { startsOn: '2026-11-13', dueBy: null }
-    expect(describeDue(moved('2026-11-15'), natural, '2026-11-15', 'es')).toBe('Toca: hoy')
-    expect(describeDue(moved('2026-11-16'), natural, '2026-11-15', 'es')).toBe('Toca: mañana')
-    expect(describeDue(moved('2026-11-18'), natural, '2026-11-15', 'en')).toBe('Due: Wed 18 Nov')
+    expect(dueBadge(moved('2026-11-15'), natural, '2026-11-15', 'es')).toEqual(dueToday('Toca hoy'))
+    expect(dueBadge(moved('2026-11-16'), natural, '2026-11-15', 'es')).toEqual(upcoming('Lun 16 nov · Mañana'))
+    expect(dueBadge(moved('2026-11-18'), natural, '2026-11-15', 'en')).toEqual(upcoming('Wed 18 Nov · In 3 days'))
   })
 })
 
@@ -322,64 +326,92 @@ describe('puntual con fecha', () => {
 
   it('dice cuándo toca, como las de cada N días', () => {
     const noRound = { startsOn: null, dueBy: null }
-    const text = (dueOn: string, today: string, language: 'es' | 'en' = 'es') =>
-      describeDue({ kind: 'oneOff', dueOn }, noRound, today, language)
-    expect(text('2026-11-08', '2026-11-08')).toBe('Toca: hoy')
-    expect(text('2026-11-09', '2026-11-08')).toBe('Toca: mañana')
-    expect(text('2026-11-18', '2026-11-08')).toBe('Toca: mié 18 nov')
-    expect(text('2026-11-09', '2026-11-12')).toBe('Retrasada 3 días (tocaba el lun 9 nov)')
-    expect(text('2026-11-09', '2026-11-10')).toBe('Retrasada 1 día (tocaba el lun 9 nov)')
-    expect(text('2026-11-18', '2026-11-08', 'en')).toBe('Due: Wed 18 Nov')
-    expect(text('2026-11-09', '2026-11-12', 'en')).toBe('Overdue 3 days (was due Mon 9 Nov)')
+    const badge = (dueOn: string, today: string, language: 'es' | 'en' = 'es') =>
+      dueBadge({ kind: 'oneOff', dueOn }, noRound, today, language)
+    expect(badge('2026-11-08', '2026-11-08')).toEqual(dueToday('Toca hoy'))
+    expect(badge('2026-11-09', '2026-11-08')).toEqual(upcoming('Lun 9 nov · Mañana'))
+    expect(badge('2026-11-18', '2026-11-08')).toEqual(upcoming('Mié 18 nov · En 10 días'))
+    expect(badge('2026-11-09', '2026-11-12')).toEqual(overdue('3 días de retraso', 'Tocaba el lun 9 nov'))
+    expect(badge('2026-11-09', '2026-11-10')).toEqual(overdue('1 día de retraso', 'Tocaba el lun 9 nov'))
+    expect(badge('2026-11-18', '2026-11-08', 'en')).toEqual(upcoming('Wed 18 Nov · In 10 days'))
+    expect(badge('2026-11-09', '2026-11-12', 'en')).toEqual(overdue('3 days overdue', 'Was due Mon 9 Nov'))
   })
 })
 
-describe('describeDue: el texto de «Toca:»', () => {
+// US-64 · La situación de cada tarea, de un vistazo (#141)
+describe('dueBadge: la etiqueta de cuándo toca', () => {
   const weekly: Frequency = { kind: 'weekendWeekly', startOn: null }
   const bathroom: Frequency = { kind: 'interval', days: 3, nextDueOn: null }
+  const on = (startsOn: string) => ({ startsOn, dueBy: null })
+  const weekend = { startsOn: '2026-11-14', dueBy: '2026-11-20' }
 
-  it('las de fin de semana dicen de qué finde son', () => {
-    const round = { startsOn: '2026-11-14', dueBy: '2026-11-20' }
-    expect(describeDue(weekly, round, '2026-11-12', 'es')).toBe('Toca: finde del 14 nov')
-    expect(describeDue(weekly, round, '2026-11-14', 'es')).toBe('Toca: finde del 14 nov')
-    expect(describeDue(weekly, round, '2026-11-15', 'es')).toBe('Toca: finde del 14 nov')
+  it('con retraso: los días de retraso en la etiqueta y, aparte, cuándo tocaba', () => {
+    expect(dueBadge(bathroom, on('2026-11-09'), '2026-11-12', 'es')).toEqual(
+      overdue('3 días de retraso', 'Tocaba el lun 9 nov'),
+    )
+    expect(dueBadge(bathroom, on('2026-10-25'), '2026-12-06', 'es')).toEqual(
+      overdue('42 días de retraso', 'Tocaba el dom 25 oct'),
+    )
   })
 
-  it('hoy y mañana', () => {
-    expect(describeDue(bathroom, { startsOn: '2026-11-08', dueBy: null }, '2026-11-08', 'es')).toBe('Toca: hoy')
-    expect(describeDue(bathroom, { startsOn: '2026-11-09', dueBy: null }, '2026-11-08', 'es')).toBe('Toca: mañana')
+  it('con un día de retraso, en singular', () => {
+    expect(dueBadge(bathroom, on('2026-11-09'), '2026-11-10', 'es')).toEqual(
+      overdue('1 día de retraso', 'Tocaba el lun 9 nov'),
+    )
   })
 
-  it('otro día futuro, con el día de la semana', () => {
-    expect(describeDue(bathroom, { startsOn: '2026-11-18', dueBy: null }, '2026-11-08', 'es')).toBe(
-      'Toca: mié 18 nov',
+  it('las de fin de semana, con retraso desde el lunes: tocaban el finde', () => {
+    expect(dueBadge(weekly, weekend, '2026-11-16', 'es')).toEqual(
+      overdue('1 día de retraso', 'Tocaba el finde del 14 nov'),
+    )
+    expect(dueBadge(weekly, weekend, '2026-11-20', 'es')).toEqual(
+      overdue('5 días de retraso', 'Tocaba el finde del 14 nov'),
+    )
+  })
+
+  it('toca hoy', () => {
+    expect(dueBadge(bathroom, on('2026-11-08'), '2026-11-08', 'es')).toEqual(dueToday('Toca hoy'))
+  })
+
+  it('las de fin de semana, durante su finde, el sábado y el domingo: «Toca este finde»', () => {
+    expect(dueBadge(weekly, weekend, '2026-11-14', 'es')).toEqual(dueToday('Toca este finde'))
+    expect(dueBadge(weekly, weekend, '2026-11-15', 'es')).toEqual(dueToday('Toca este finde'))
+  })
+
+  it('más adelante: el día y cuánto falta', () => {
+    expect(dueBadge(bathroom, on('2026-12-09'), '2026-12-06', 'es')).toEqual(upcoming('Mié 9 dic · En 3 días'))
+    expect(dueBadge(bathroom, on('2026-12-07'), '2026-12-06', 'es')).toEqual(upcoming('Lun 7 dic · Mañana'))
+  })
+
+  it('las de fin de semana, antes de su finde: el finde y lo que falta hasta el sábado', () => {
+    expect(dueBadge(weekly, weekend, '2026-11-12', 'es')).toEqual(upcoming('Finde del 14 nov · En 2 días'))
+    expect(dueBadge(weekly, weekend, '2026-11-13', 'es')).toEqual(upcoming('Finde del 14 nov · Mañana'))
+    expect(dueBadge(weekly, { startsOn: '2026-12-12', dueBy: '2026-12-18' }, '2026-12-06', 'es')).toEqual(
+      upcoming('Finde del 12 dic · En 6 días'),
+    )
+  })
+
+  it('cuenta bien los días a fin de mes, de año y en un año bisiesto', () => {
+    expect(dueBadge(bathroom, on('2027-01-02'), '2026-12-30', 'es')).toEqual(upcoming('Sáb 2 ene · En 3 días'))
+    expect(dueBadge(bathroom, on('2028-03-01'), '2028-02-27', 'es')).toEqual(upcoming('Mié 1 mar · En 3 días'))
+    expect(dueBadge(bathroom, on('2026-11-30'), '2026-12-02', 'es')).toEqual(
+      overdue('2 días de retraso', 'Tocaba el lun 30 nov'),
+    )
+  })
+
+  it('cuenta bien los días con el cambio de hora (28 mar 2027)', () => {
+    expect(dueBadge(bathroom, on('2027-03-29'), '2027-03-27', 'es')).toEqual(upcoming('Lun 29 mar · En 2 días'))
+    expect(dueBadge(bathroom, on('2027-03-26'), '2027-03-30', 'es')).toEqual(
+      overdue('4 días de retraso', 'Tocaba el vie 26 mar'),
     )
   })
 
   it('sin fecha', () => {
-    expect(describeDue({ kind: 'oneOff', dueOn: null }, { startsOn: null, dueBy: null }, '2026-11-08', 'es')).toBe(
-      'Sin fecha',
-    )
-  })
-
-  // US-29 · Qué toca (#38)
-  it('si va con retraso, cuántos días y cuándo tocaba', () => {
-    expect(describeDue(bathroom, { startsOn: '2026-11-09', dueBy: null }, '2026-11-12', 'es')).toBe(
-      'Retrasada 3 días (tocaba el lun 9 nov)',
-    )
-    expect(describeDue(bathroom, { startsOn: '2026-11-09', dueBy: null }, '2026-11-10', 'es')).toBe(
-      'Retrasada 1 día (tocaba el lun 9 nov)',
-    )
-  })
-
-  it('las de fin de semana, entre semana, con retraso desde el lunes', () => {
-    const round = { startsOn: '2026-11-14', dueBy: '2026-11-20' }
-    expect(describeDue(weekly, round, '2026-11-16', 'es')).toBe(
-      'Retrasada 1 día (tocaba el finde del 14 nov)',
-    )
-    expect(describeDue(weekly, round, '2026-11-20', 'es')).toBe(
-      'Retrasada 5 días (tocaba el finde del 14 nov)',
-    )
+    expect(dueBadge({ kind: 'oneOff', dueOn: null }, { startsOn: null, dueBy: null }, '2026-11-08', 'es')).toEqual({
+      tone: 'none',
+      label: 'Sin fecha',
+      note: null,
+    })
   })
 })
 
@@ -458,11 +490,12 @@ describe('una tarea nueva no empieza con una vuelta anterior a crearla', () => {
 
   it('de fin de semana, creada de lunes a viernes: empieza el sábado siguiente, sin retraso', () => {
     // Lunes, miércoles y viernes.
+    const left: Record<string, string> = { '2026-11-16': 'En 5 días', '2026-11-18': 'En 3 días', '2026-11-20': 'Mañana' }
     for (const day of ['2026-11-16', '2026-11-18', '2026-11-20']) {
       const first = roundOf(weekly, day, day)
       expect(first).toEqual({ startsOn: '2026-11-21', dueBy: '2026-11-27' })
       expect(dueStatus(weekly, first, day)).toEqual({ status: 'upcoming' })
-      expect(describeDue(weekly, first, day, 'es')).toBe('Toca: finde del 21 nov')
+      expect(dueBadge(weekly, first, day, 'es')).toEqual(upcoming(`Finde del 21 nov · ${left[day]}`))
     }
   })
 

@@ -7,6 +7,12 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 ## [Unreleased]
 
 ### Added
+- **US-64 · La situación de cada tarea, de un vistazo** (#141). Cada tarjeta de «Qué toca» dice cuándo toca con una etiqueta de color, en lugar del texto «Toca: …» o «Retrasada N días (tocaba el …)», para ver de un vistazo qué es urgente:
+  - Amarillo claro, con retraso: «42 días de retraso» y, al lado, fuera de la etiqueta, cuándo tocaba («Tocaba el dom 25 oct» o «Tocaba el finde del 24 oct»), que Sol quería conservar. Al principio era rosa claro, pero resultaba cantoso y estresaba: el amarillo avisa sin agobiar.
+  - Verde, si toca hoy: «Toca hoy» o, en las de fin de semana durante su finde (sábado y domingo), «Toca este finde».
+  - Gris, si toca más adelante, con el día y cuánto falta: «Mié 9 dic · En 3 días», «Lun 7 dic · Mañana» o, en las de fin de semana, «Finde del 12 dic · En 6 días» (lo que falta hasta el sábado). Una puntual sin fecha dice «Sin fecha», también en gris.
+  - En inglés: «42 days overdue» · «Was due Sun 25 Oct», «Due today», «Due this weekend», «Wed 9 Dec · In 3 days», «Mon 7 Dec · Tomorrow», «No date».
+  - El texto lo da `dueBadge()` de `src/domain/frequency.ts`, que sustituye a `describeDue()`. Los colores tienen el contraste suficiente para leerse bien (AA). La etiqueta va debajo de la frecuencia, a todo lo ancho de la tarjeta (el botón «Marcar» queda al lado de la frecuencia), para que «Tocaba el …» quepa al lado también en el móvil; solo en pantallas muy estrechas pasaría a la línea de abajo.
 - **US-56 · Volver con el botón atrás** (#106). El botón atrás de Android y el del navegador cierran lo que está abierto encima de «Qué toca», en lugar de salir de la app: desde el histórico vuelve a «Qué toca», como su pestaña, y con Ajustes o el menú de tres puntos de una tarea abiertos (en «Qué toca» o en el histórico), los cierra. En «Qué toca», sin nada abierto, atrás sale de la app, como siempre. En el iPhone, la app instalada no tiene botón atrás: nada cambia.
   - Al volver, «Qué toca» sigue como estaba: lo que se estaba escribiendo, el foco y el sitio de la página.
   - Lo que se cierra de otra forma (la pestaña «Qué toca», Escape, tocar fuera, elegir una opción del menú) no deja un atrás de más: después de ir y volver al histórico varias veces, un solo atrás sale de la app.

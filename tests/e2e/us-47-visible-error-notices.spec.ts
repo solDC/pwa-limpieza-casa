@@ -55,7 +55,7 @@ function inMadrid(day: string, time: string) {
 async function signInYesterdayNight(page: Page) {
   await page.clock.install({ time: inMadrid(addDays(todayInMadrid(), -1), '23:58:00') })
   await signIn(page, uniqueEmail())
-  await expect(task(page, 'Baño')).toContainText('Toca: mañana')
+  await expect(task(page, 'Baño')).toContainText('· Mañana')
 }
 
 test.describe('US-47 · Avisos de error visibles', () => {
@@ -169,7 +169,7 @@ test.describe('US-47 · Avisos de error visibles', () => {
     await expect(notice).toContainText('No se ha guardado: acaba de cambiar el día.')
     await expect(notice).not.toContainText('la fecha de este dispositivo')
     await notice.getByRole('button', { name: 'Cerrar' }).click()
-    await expect(task(page, 'Baño')).toContainText('Toca: hoy')
+    await expect(task(page, 'Baño')).toContainText('Toca hoy')
   })
 
   test('también al marcar una parte: el aviso lleva la parte y dice que ha cambiado el día', async ({ page }) => {

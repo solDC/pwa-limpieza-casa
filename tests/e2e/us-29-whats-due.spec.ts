@@ -31,11 +31,11 @@ test.describe('US-29 · Qué toca', () => {
     await page.reload()
 
     await expect(task(page, 'Superficies')).toContainText(
-      'Retrasada 3 días (tocaba el finde del 24 oct)',
+      '3 días de retraso Tocaba el finde del 24 oct',
     )
-    await expect(task(page, 'Baño')).toContainText('Retrasada 2 días (tocaba el lun 26 oct)')
-    await expect(task(page, 'Cristales y espejos')).toContainText('Toca: hoy')
-    await expect(task(page, 'Aspirar cosas de Cati')).toContainText('Toca: finde del 5 dic')
+    await expect(task(page, 'Baño')).toContainText('2 días de retraso Tocaba el lun 26 oct')
+    await expect(task(page, 'Cristales y espejos')).toContainText('Toca hoy')
+    await expect(task(page, 'Aspirar cosas de Cati')).toContainText('Finde del 5 dic · En 38 días')
 
     await expect(taskNames(page)).toHaveText([
       'Superficies',
@@ -55,26 +55,26 @@ test.describe('US-29 · Qué toca', () => {
     await signIn(page, email)
     await setAllTasksCreatedOn(email, '2026-10-01')
     await page.reload()
-    await expect(task(page, 'Superficies')).toContainText('Toca: finde del 31 oct')
-    await expect(task(page, 'Superficies')).not.toContainText('Retrasada')
+    await expect(task(page, 'Superficies')).toContainText('Toca este finde')
+    await expect(task(page, 'Superficies')).not.toContainText('de retraso')
 
     await setToday(page, '2026-11-01') // domingo
-    await expect(task(page, 'Superficies')).toContainText('Toca: finde del 31 oct')
-    await expect(task(page, 'Superficies')).not.toContainText('Retrasada')
+    await expect(task(page, 'Superficies')).toContainText('Toca este finde')
+    await expect(task(page, 'Superficies')).not.toContainText('de retraso')
 
     await setToday(page, '2026-11-02') // lunes
     await expect(task(page, 'Superficies')).toContainText(
-      'Retrasada 1 día (tocaba el finde del 31 oct)',
+      '1 día de retraso Tocaba el finde del 31 oct',
     )
 
     await setToday(page, '2026-11-06') // viernes
     await expect(task(page, 'Superficies')).toContainText(
-      'Retrasada 5 días (tocaba el finde del 31 oct)',
+      '5 días de retraso Tocaba el finde del 31 oct',
     )
 
     await setToday(page, '2026-11-07') // sábado: vuelta nueva
-    await expect(task(page, 'Superficies')).toContainText('Toca: finde del 7 nov')
-    await expect(task(page, 'Superficies')).not.toContainText('Retrasada')
+    await expect(task(page, 'Superficies')).toContainText('Toca este finde')
+    await expect(task(page, 'Superficies')).not.toContainText('de retraso')
   })
 
   test('en las de cada N días, el retraso cuenta desde el día siguiente; las puntuales sin fecha nunca van con retraso', async ({
@@ -85,17 +85,17 @@ test.describe('US-29 · Qué toca', () => {
     await signIn(page, email)
     await setTaskCreatedOn(email, 'Baño', '2026-10-27')
     await page.reload()
-    await expect(task(page, 'Baño')).toContainText('Toca: hoy')
+    await expect(task(page, 'Baño')).toContainText('Toca hoy')
 
     await setToday(page, '2026-10-28')
-    await expect(task(page, 'Baño')).toContainText('Retrasada 1 día (tocaba el mar 27 oct)')
+    await expect(task(page, 'Baño')).toContainText('1 día de retraso Tocaba el mar 27 oct')
 
     // Una puntual creada hace casi dos años sigue sin fecha y sin retraso.
     await setTaskCreatedOn(email, 'Cepillar suelo', '2025-01-01')
     await page.reload()
     for (const name of ['Cepillar suelo', 'Limpiar juntas']) {
       await expect(task(page, name)).toContainText('Sin fecha')
-      await expect(task(page, name)).not.toContainText('Retrasada')
+      await expect(task(page, name)).not.toContainText('de retraso')
     }
   })
 
@@ -108,8 +108,8 @@ test.describe('US-29 · Qué toca', () => {
     await setTaskCreatedOn(email, 'Baño', '2026-12-10')
     await page.reload()
 
-    await expect(task(page, 'Cristales y espejos')).toContainText('Toca: vie 30 oct')
-    await expect(task(page, 'Baño')).toContainText('Toca: jue 10 dic')
+    await expect(task(page, 'Cristales y espejos')).toContainText('Vie 30 oct · En 2 días')
+    await expect(task(page, 'Baño')).toContainText('Jue 10 dic · En 43 días')
     await expect(taskNames(page)).toHaveText([
       'Superficies',
       'Cepillar suelo',

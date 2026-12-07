@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { addDays, formatShortDate } from '../../src/domain/dates'
 import { newTaskForm, signIn, signInInEnglish, task, todayInMadrid } from './helpers/app'
 import { setTaskCreatedOn, setTaskNextDueOn } from './helpers/database'
+import { dueOn } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-50 · Elegir desde qué día toca una tarea de cada N días (#81)
@@ -14,8 +15,8 @@ import { uniqueEmail } from './helpers/mailbox'
 
 /** Un día respecto a hoy en Madrid. */
 const day = (days: number) => addDays(todayInMadrid(), days)
-/** «Toca: mié 25 nov», para un día que no es hoy ni mañana. */
-const dueText = (days: number) => `Toca: ${formatShortDate(day(days), 'es')}`
+/** «Mié 25 nov · En 5 días» (US-64). */
+const dueText = (days: number) => dueOn(day(days))
 
 /** Abre «Nueva tarea» con una de cada 7 días con ese nombre (sin guardarla). */
 async function fillNewInterval(page: Page, name: string) {
@@ -49,7 +50,7 @@ test.describe('US-50 · Elegir desde qué día toca una tarea de cada N días', 
     await signIn(page, uniqueEmail())
     await fillNewInterval(page, 'Regar las plantas')
     await newTaskForm(page).getByRole('button', { name: 'Guardar tarea' }).click()
-    await expect(task(page, 'Regar las plantas')).toContainText('Toca: hoy')
+    await expect(task(page, 'Regar las plantas')).toContainText('Toca hoy')
   })
 
   test('solo puedo elegir hoy o un día futuro', async ({ page }) => {
@@ -69,7 +70,7 @@ test.describe('US-50 · Elegir desde qué día toca una tarea de cada N días', 
     await expect(newTaskForm(page)).toContainText('Elige hoy o un día futuro.')
   })
 
-  test('hasta ese día dice «Toca: <día>», sin retraso', async ({ page }) => {
+  test('hasta ese día dice el día y cuánto falta, sin retraso', async ({ page }) => {
     await signIn(page, uniqueEmail())
     await fillNewInterval(page, 'Regar las plantas')
     await firstDueField(page).fill(day(5))
@@ -77,7 +78,7 @@ test.describe('US-50 · Elegir desde qué día toca una tarea de cada N días', 
 
     const card = task(page, 'Regar las plantas')
     await expect(card).toContainText(dueText(5))
-    await expect(card).not.toContainText('Retrasada')
+    await expect(card).not.toContainText('de retraso')
     await page.reload()
     await expect(card).toContainText(dueText(5))
   })
@@ -95,13 +96,13 @@ test.describe('US-50 · Elegir desde qué día toca una tarea de cada N días', 
     await setTaskCreatedOn(email, 'Regar las plantas', day(-5))
     await setTaskNextDueOn(email, 'Regar las plantas', todayInMadrid())
     await page.reload()
-    await expect(task(page, 'Regar las plantas')).toContainText('Toca: hoy')
+    await expect(task(page, 'Regar las plantas')).toContainText('Toca hoy')
 
     // Y el día siguiente sin hacerla, 1 día de retraso.
     await setTaskNextDueOn(email, 'Regar las plantas', day(-1))
     await page.reload()
     await expect(task(page, 'Regar las plantas')).toContainText(
-      `Retrasada 1 día (tocaba el ${formatShortDate(day(-1), 'es')})`,
+      `1 día de retraso Tocaba el ${formatShortDate(day(-1), 'es')}`,
     )
   })
 
@@ -139,7 +140,7 @@ test.describe('US-50 · Elegir desde qué día toca una tarea de cada N días', 
       await form.getByRole('button', { name: 'Save task' }).click()
       await expect(
         page.getByRole('list', { name: 'Your tasks' }).getByRole('listitem').filter({ hasText: 'Water the plants' }),
-      ).toContainText(`Due: ${formatShortDate(day(5), 'en')}`)
+      ).toContainText(dueOn(day(5), todayInMadrid(), 'en'))
     })
   })
 })

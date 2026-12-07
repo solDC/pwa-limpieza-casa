@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { addDays, formatShortDate } from '../../src/domain/dates'
 import { openTaskActions, saveErrorNotice, signIn, signInInEnglish, task, taskActions, taskInEnglish, todayInMadrid } from './helpers/app'
 import { addPastRound, makeIntervalWithPartDoneDaysAgo, setAllTasksCreatedOn } from './helpers/database'
+import { dueOn } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-46 · Marcar como hecha en un día anterior (#65)
@@ -37,7 +38,7 @@ test.describe('US-46 · Marcar como hecha en un día anterior', () => {
     await expect(button).toHaveText('Marcar')
 
     await button.click()
-    await expect(task(page, 'Baño')).toContainText(`Toca: ${formatShortDate(addDays(today(), 3), 'es')}`)
+    await expect(task(page, 'Baño')).toContainText(dueOn(addDays(today(), 3)))
   })
 
   test('desde el menú, «Marcar en otro día» con ayer elegido: la vuelta sale ayer en el histórico', async ({ page }) => {
@@ -62,9 +63,9 @@ test.describe('US-46 · Marcar como hecha en un día anterior', () => {
     await form.getByRole('button', { name: 'Guardar' }).click()
 
     // Cada 3 días: desde hace 2 días, toca mañana.
-    await expect(task(page, 'Baño')).toContainText('Toca: mañana')
+    await expect(task(page, 'Baño')).toContainText('· Mañana')
     await page.reload()
-    await expect(task(page, 'Baño')).toContainText('Toca: mañana')
+    await expect(task(page, 'Baño')).toContainText('· Mañana')
   })
 
   test('no puedo elegir un día futuro ni anterior a la última vez que la hice', async ({ page }) => {
@@ -86,7 +87,7 @@ test.describe('US-46 · Marcar como hecha en un día anterior', () => {
     await day.fill(daysAgo(2))
     await expect(form).not.toContainText(warning)
     await form.getByRole('button', { name: 'Guardar' }).click()
-    await expect(task(page, 'Baño')).toContainText('Toca: mañana')
+    await expect(task(page, 'Baño')).toContainText('· Mañana')
   })
 
   test('si no hay ningún día anterior que valga, no sale en el menú', async ({ page }) => {
@@ -114,7 +115,7 @@ test.describe('US-46 · Marcar como hecha en un día anterior', () => {
     await form.getByRole('button', { name: 'Guardar' }).click()
 
     // Terminada ayer: toca dentro de 6 días.
-    await expect(task(page, 'Superficies')).toContainText(`Toca: ${formatShortDate(addDays(today(), 6), 'es')}`)
+    await expect(task(page, 'Superficies')).toContainText(dueOn(addDays(today(), 6)))
     await page.getByRole('button', { name: 'Histórico' }).click()
     await expect(page.getByRole('region', { name: 'Ayer' })).toContainText('Superficies')
   })

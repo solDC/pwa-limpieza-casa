@@ -92,7 +92,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-45 | Recuperar una tarea cancelada | Backlog | Descartada | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Hecha | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
 | US-49 | Saltarse una vuelta | Backlog | Hecha | [#72](https://github.com/solDC/pwa-limpieza-casa/issues/72) |
-| US-64 | La situación de cada tarea, de un vistazo | Backlog | Pendiente | [#141](https://github.com/solDC/pwa-limpieza-casa/issues/141) |
+| US-64 | La situación de cada tarea, de un vistazo | Backlog | Hecha | [#141](https://github.com/solDC/pwa-limpieza-casa/issues/141) |
 | US-65 | Marcar y deshacer con un círculo | Backlog | Pendiente | [#142](https://github.com/solDC/pwa-limpieza-casa/issues/142) |
 | US-66 | Una animación en los botones mientras se guarda | Backlog | Pendiente | [#143](https://github.com/solDC/pwa-limpieza-casa/issues/143) |
 | US-67 | Categorías de tareas | Backlog | Pendiente | [#144](https://github.com/solDC/pwa-limpieza-casa/issues/144) |
@@ -585,12 +585,12 @@ para que el histórico quede limpio y no me ofrezca deshacer cosas antiguas que 
 Como usuario,
 quiero ver en una etiqueta de color si cada tarea va con retraso, toca hoy o más adelante,
 para saber de un vistazo qué es urgente.
-- Una tarea retrasada lleva una etiqueta rosa claro con los días de retraso («42 días de retraso») y, al lado, fuera de la etiqueta, cuándo tocaba («Tocaba el dom 25 oct»).
+- Una tarea retrasada lleva una etiqueta amarillo claro con los días de retraso («42 días de retraso») y, al lado, fuera de la etiqueta, cuándo tocaba («Tocaba el dom 25 oct»).
 - Una tarea que toca hoy lleva una etiqueta verde: «Toca hoy» o, en las de fin de semana durante su finde, «Toca este finde».
 - Una tarea que toca más adelante lleva una etiqueta gris con el día y cuánto falta: «Mié 9 dic · En 3 días», «Lun 7 dic · Mañana» o «Finde del 12 dic · En 6 días». Una puntual sin fecha dice «Sin fecha».
 - Sale en el idioma elegido.
 
-*Depende de la US-29. Sustituye el texto «Toca: …» y «Retrasada N días (tocaba el …)» de cada tarjeta. Sale de unas capturas de Sol con el aspecto que quiere; las etiquetas de categoría de esas capturas son la US-67.*
+*Depende de la US-29. Sustituye el texto «Toca: …» y «Retrasada N días (tocaba el …)» de cada tarjeta. Sale de unas capturas de Sol con el aspecto que quiere; las etiquetas de categoría de esas capturas son la US-67. Se decidió al implementarla, con Sol: la etiqueta de retraso pasó de rosa claro a amarillo claro, porque el rosa resultaba cantoso y estresaba; y la etiqueta va debajo de la frecuencia, a todo lo ancho de la tarjeta, para que «Tocaba el …» quepa al lado también en el móvil.*
 
 ### US-65 · Marcar y deshacer con un círculo · [#142](https://github.com/solDC/pwa-limpieza-casa/issues/142)
 Como usuario,
