@@ -9,9 +9,9 @@
   --color-control-border: #898276;
   --color-border: #d9d3c7;
   --color-error: #a63d32;
-  /* US-64 · Las etiquetas de cuándo toca: rosa claro (con retraso) y gris (más adelante). */
-  --color-overdue: #8c2f45;
-  --color-overdue-soft: #fbe1e6;
+  /* US-64 · Las etiquetas de cuándo toca: amarillo claro (con retraso; el rosa resultaba estresante) y gris (más adelante). */
+  --color-overdue: #6e5400;
+  --color-overdue-soft: #faf0cd;
   --color-neutral-soft: #eeebe5;
 
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -601,15 +601,39 @@ body:has(.notice-dialog[open]) {
   padding: 0.65rem 0.85rem 0.8rem;
 }
 
-.task-heading, .task-summary {
+.task-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
 }
 
+/* La frecuencia, con el botón «Marcar» al lado, y debajo la etiqueta de cuándo toca, a todo lo
+   ancho, para que «Tocaba el …» quepa al lado de la etiqueta también en el móvil (US-64). */
+.task-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+
 .task-summary > div {
-  min-width: 0;
+  display: contents;
+}
+
+.task-summary .task-frequency {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.task-summary .due {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.task-summary > button {
+  grid-column: 2;
+  grid-row: 1;
 }
 
 .task-frequency, .due {

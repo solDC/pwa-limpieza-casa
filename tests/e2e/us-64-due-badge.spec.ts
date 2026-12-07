@@ -12,13 +12,21 @@ import { uniqueEmail } from './helpers/mailbox'
 // la base de datos no importa. Los textos de todos los casos (fin de mes, singular y plural,
 // las de fin de semana), en tests/unit/domain/frequency.test.ts.
 
-// Los colores de las etiquetas (src/styles.css): rosa claro, verde y gris.
-const PINK = 'rgb(251, 225, 230)'
+// Los colores de las etiquetas (src/styles.css): amarillo claro, verde y gris.
+const YELLOW = 'rgb(250, 240, 205)'
 const GREEN = 'rgb(229, 234, 223)'
 const GREY = 'rgb(238, 235, 229)'
 
 const badge = (card: Locator) => card.locator('.due-badge')
 const note = (card: Locator) => card.locator('.due-note')
+
+/** «Tocaba el …» va al lado de la etiqueta, en la misma línea, no debajo. */
+async function expectNoteBeside(card: Locator) {
+  const pill = (await badge(card).boundingBox())!
+  const beside = (await note(card).boundingBox())!
+  expect(beside.x).toBeGreaterThanOrEqual(pill.x + pill.width)
+  expect(beside.y).toBeLessThan(pill.y + pill.height)
+}
 
 /** Entra el miércoles 28 oct 2026 con las tareas creadas el 1 oct. */
 async function signInOnWednesday(page: Page, english = false): Promise<string> {
@@ -31,28 +39,26 @@ async function signInOnWednesday(page: Page, english = false): Promise<string> {
 }
 
 test.describe('US-64 · La situación de cada tarea, de un vistazo', () => {
-  test('una retrasada lleva una etiqueta rosa con los días de retraso y, al lado, fuera de ella, cuándo tocaba', async ({
+  test('una retrasada lleva una etiqueta amarilla con los días de retraso y, al lado, fuera de ella, cuándo tocaba', async ({
     page,
   }) => {
     const email = await signInOnWednesday(page)
-    await setTaskCreatedOn(email, 'Baño', '2026-10-26')
+    await setTaskCreatedOn(email, 'Baño', '2026-09-16')
     await page.reload()
 
+    // Con dos cifras y en una tarea con el botón «Marcar», que le quita sitio.
     const bathroom = task(page, 'Baño')
-    await expect(badge(bathroom)).toHaveText('2 días de retraso')
-    await expect(badge(bathroom)).toHaveCSS('background-color', PINK)
-    await expect(note(bathroom)).toHaveText('Tocaba el lun 26 oct')
+    await expect(badge(bathroom)).toHaveText('42 días de retraso')
+    await expect(badge(bathroom)).toHaveCSS('background-color', YELLOW)
+    await expect(note(bathroom)).toHaveText('Tocaba el mié 16 sep')
     await expect(badge(bathroom)).not.toContainText('Tocaba')
-    // Al lado, en la misma línea, no debajo.
-    const pill = (await badge(bathroom).boundingBox())!
-    const beside = (await note(bathroom).boundingBox())!
-    expect(beside.x).toBeGreaterThanOrEqual(pill.x + pill.width)
-    expect(beside.y).toBeLessThan(pill.y + pill.height)
+    await expectNoteBeside(bathroom)
 
     // Las de fin de semana tocaban el finde.
     const surfaces = task(page, 'Superficies')
     await expect(badge(surfaces)).toHaveText('3 días de retraso')
     await expect(note(surfaces)).toHaveText('Tocaba el finde del 24 oct')
+    await expectNoteBeside(surfaces)
   })
 
   test('una que toca hoy lleva una etiqueta verde: «Toca hoy», o «Toca este finde» en las de fin de semana', async ({

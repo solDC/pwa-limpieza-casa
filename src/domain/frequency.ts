@@ -240,7 +240,7 @@ export function dueStatus(frequency: Frequency, round: Round, today: LocalDate):
 }
 
 /**
- * US-64 · La etiqueta de cuándo toca, en cada tarjeta de «Qué toca». `tone` es el color: rosa
+ * US-64 · La etiqueta de cuándo toca, en cada tarjeta de «Qué toca». `tone` es el color: amarillo
  * (con retraso), verde (toca hoy) y gris (más adelante o sin fecha). `note` va al lado de la
  * etiqueta, fuera de ella: cuándo tocaba, solo si va con retraso.
  */
