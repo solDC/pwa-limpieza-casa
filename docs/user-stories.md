@@ -89,9 +89,13 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-62 | Lista vacía y volver a intentar | Backlog | Hecha | [#122](https://github.com/solDC/pwa-limpieza-casa/issues/122) |
 | US-63 | «No la hice» y «Reactivar» en el menú del histórico, con plazo | Backlog | Hecha | [#126](https://github.com/solDC/pwa-limpieza-casa/issues/126) |
 | US-40 | Ver en el histórico las tareas canceladas | Backlog | Hecha | [#58](https://github.com/solDC/pwa-limpieza-casa/issues/58) |
-| US-45 | Recuperar una tarea cancelada | Backlog | Pendiente | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
+| US-45 | Recuperar una tarea cancelada | Backlog | Descartada | [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64) |
 | US-47 | Avisos de error visibles | Backlog | Hecha | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
 | US-49 | Saltarse una vuelta | Backlog | Hecha | [#72](https://github.com/solDC/pwa-limpieza-casa/issues/72) |
+| US-64 | La situación de cada tarea, de un vistazo | Backlog | Pendiente | [#141](https://github.com/solDC/pwa-limpieza-casa/issues/141) |
+| US-65 | Marcar y deshacer con un círculo | Backlog | Pendiente | [#142](https://github.com/solDC/pwa-limpieza-casa/issues/142) |
+| US-66 | Una animación en los botones mientras se guarda | Backlog | Pendiente | [#143](https://github.com/solDC/pwa-limpieza-casa/issues/143) |
+| US-67 | Categorías de tareas | Backlog | Pendiente | [#144](https://github.com/solDC/pwa-limpieza-casa/issues/144) |
 
 ## Conceptos
 
@@ -185,7 +189,7 @@ para saber qué hacer sin buscar.
 - En las de cada N días, el retraso se cuenta desde el día siguiente al que tocaban. Las puntuales sin fecha nunca van con retraso; las que tienen fecha, como las de cada N días (US-38).
 - En «Qué toca», primero salen las retrasadas (las de más retraso arriba), luego las que tocan hoy, luego las puntuales sin fecha y al final las que tocan más adelante (también las puntuales con fecha), por fecha.
 
-*El progreso de las tareas con partes (la barra con su %) es de la US-39, que es la que deja marcarlas.*
+*El progreso de las tareas con partes (la barra con su %) es de la US-39, que es la que deja marcarlas. Desde la US-64, el retraso y cuándo toca salen en una etiqueta de color («42 días de retraso», con «Tocaba el …» al lado; «Toca hoy»; «Mié 9 dic · En 3 días»), en lugar de «Retrasada N días» y «Toca: …».*
 
 ### US-30 · Marcar una tarea como hecha (Must have)
 Como usuario,
@@ -216,7 +220,7 @@ para que deje de aparecer sin perder su histórico.
 - Una tarea cancelada deja de aparecer en «Qué toca».
 - En el histórico, la tarea sale como «Cancelada» el día en que se canceló, con «Deshacer»: al deshacerlo, vuelve a «Qué toca» como estaba.
 
-*Se decidió al implementarla: «Cancelar tarea» va al final del menú de tres puntos, y la confirmación se abre en la tarjeta, con el foco en «No». Las vueltas pasadas de una tarea cancelada siguen en el histórico, como hasta el día en que se canceló (sin sus vueltas no completadas posteriores; desde la US-40, la vuelta en curso se cierra con el estado Cancelada, el día en que se canceló); su nombre queda libre para otra tarea. El tercer criterio se añadió al probarla, a petición de Sol: «Deshacer» no se puede si ya hay otra tarea en la lista con su nombre (lo dice), y las vueltas que no se hicieron mientras estuvo cancelada cuentan como no hechas. «Deshacer» no tiene límite de tiempo: una cancelación antigua se busca con «Ver más», y la tarea vuelve como estaba. Desde la US-63, «Deshacer» es «Reactivar», en el menú de tres puntos de la entrada «Cancelada», y sigue sin plazo. De la US-45 queda una lista de las canceladas y recuperarlas como recién creadas (sin las vueltas no hechas mientras estuvieron canceladas): hay que decidir si sigue teniendo sentido junto a «Reactivar».*
+*Se decidió al implementarla: «Cancelar tarea» va al final del menú de tres puntos, y la confirmación se abre en la tarjeta, con el foco en «No». Las vueltas pasadas de una tarea cancelada siguen en el histórico, como hasta el día en que se canceló (sin sus vueltas no completadas posteriores; desde la US-40, la vuelta en curso se cierra con el estado Cancelada, el día en que se canceló); su nombre queda libre para otra tarea. El tercer criterio se añadió al probarla, a petición de Sol: «Deshacer» no se puede si ya hay otra tarea en la lista con su nombre (lo dice), y las vueltas que no se hicieron mientras estuvo cancelada cuentan como no hechas. «Deshacer» no tiene límite de tiempo: una cancelación antigua se busca con «Ver más», y la tarea vuelve como estaba. Desde la US-63, «Deshacer» es «Reactivar», en el menú de tres puntos de la entrada «Cancelada», y sigue sin plazo. De la US-45 quedaba una lista de las canceladas y recuperarlas como recién creadas (sin las vueltas no hechas mientras estuvieron canceladas); se descartó, porque «Reactivar» basta.*
 
 ### US-33 · Añadir una tarea (Must have)
 Como usuario,
@@ -245,7 +249,7 @@ para planificarla si quiero.
 - Si llega esa fecha sin hacerse, aparece como retrasada.
 - Solo se puede elegir hoy o una fecha futura, al crearla y al cambiarla.
 
-*Depende de la US-30 y, para el primer criterio, de la US-33.*
+*Depende de la US-30 y, para el primer criterio, de la US-33. Desde la US-64, la fecha sale en una etiqueta de color («Mié 9 dic · En 3 días»; con retraso, «3 días de retraso» y «Tocaba el …» al lado).*
 
 ### US-41 · Cambiar cuándo toca la próxima vez (Must have)
 Como usuario,
@@ -274,6 +278,8 @@ para que la lista solo me avise de lo que de verdad he dejado sin hacer.
 - Creada en sábado o domingo, toca ese mismo fin de semana.
 - En las de cada 15 días, la primera vuelta es la primera de su calendario cuyo sábado o domingo es el día en que se crea o después (como en las semanales: creada en el domingo de un finde que toca, toca ese finde).
 - Si alguien se da de alta entre semana, sus tareas por defecto de fin de semana no salen retrasadas.
+
+*Desde la US-64, «Toca: finde del…» es la etiqueta gris «Finde del 14 nov · En 3 días».*
 
 ### US-50 · Elegir desde qué día toca una tarea de cada N días (Must have)
 Como usuario,
@@ -362,7 +368,7 @@ Las historias US-04 a US-25 eran del MVP original, más amplio. Así quedan con 
 
 ## Backlog
 
-Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasaron al MMP como Must have y están hechas. La US-46, la US-55 y la US-56 eran del MMP y pasaron aquí al cerrarlo, sin hacer; las tres ya están hechas.
+Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasaron al MMP como Must have y están hechas. La US-46, la US-55 y la US-56 eran del MMP y pasaron aquí al cerrarlo, sin hacer; las tres ya están hechas. La US-45 se descartó: la cubre «Reactivar».
 
 ### US-35 · Épica: Rediseño de la interfaz · [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44)
 Como usuario,
@@ -445,6 +451,8 @@ para volver a hacerla sin crearla de nuevo.
 - Si falla el guardado, la app lo dice y la tarea sigue cancelada.
 
 *Depende de la US-32, que ya deja deshacer la cancelación desde su entrada «Cancelada» del histórico, sin límite de tiempo, y la tarea vuelve como estaba (con la US-63, con «Reactivar» en el menú de tres puntos de esa entrada). Lo que añadiría esta: la lista de canceladas y recuperarlas como recién creadas. Revisar si sigue haciendo falta.*
+
+*Descartada por Sol al revisarla: «Reactivar» (US-32 y US-63) ya recupera una tarea cancelada, y para una sola persona no compensa ni la lista de canceladas (o un filtro «Canceladas» en el histórico) ni recuperarlas como recién creadas. Si una tarea cancelada hace tiempo vuelve con retraso, se quita con lo que ya hay: «Cambiar la próxima vez» en las de cada N días (US-41), «Saltar esta vez» (US-49) o «Mover a otro finde» (US-42) en las de fin de semana y «Cambiar fecha» en las puntuales (US-38); o se crea de nuevo en lugar de reactivarla. Si algún día la app la usan más personas (ver «Visión»), se puede recuperar como historia nueva.*
 
 ### US-47 · Avisos de error visibles · [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67)
 Como usuario de la app en el móvil,
@@ -544,7 +552,7 @@ para saber para cuándo era, cuándo la hice y qué partes hice.
 Como usuario de un lector de pantalla (VoiceOver o TalkBack),
 quiero que la app me diga solo lo que cambia y que cada botón diga de qué tarea es,
 para usarla sin perderme.
-- Al cambiar de idioma o de día con la app abierta, el lector no lee el «Toca: …» ni el % de cada tarjeta a la vez: solo se anuncia lo que cambia al marcar una tarea o una parte.
+- Al cambiar de idioma o de día con la app abierta, el lector no lee la etiqueta de cuándo toca (US-64) ni el % de cada tarjeta a la vez: solo se anuncia lo que cambia al marcar una tarea o una parte.
 - Los botones «Marcar» y «Partes» de cada tarea dicen de qué tarea son (por ejemplo, «Marcar Baño como hecha»), empezando por el texto que se ve.
 - En la lista de botones del lector, no hay dos con el mismo nombre en «Qué toca».
 
@@ -572,6 +580,47 @@ para que el histórico quede limpio y no me ofrezca deshacer cosas antiguas que 
 - Sale en el idioma elegido: «Not done» y «Reactivate» en inglés.
 
 *Depende de la US-43 y la US-32. Cambia el primer criterio de la US-43: antes, la última vuelta completada de cada tarea tenía «Deshacer» sin plazo. Se decidió al escribirla: el plazo es de 7 días desde el día en que se hizo, igual para todas las frecuencias, porque un error al marcar se nota pronto (en las puntuales con el mismo nombre salían varios «Deshacer» que fallaban); las cancelaciones siguen sin plazo (US-32), porque cancelar no es un error al marcar. Texto e icono en cada opción: las dos llevan la misma flecha de deshacer, y el texto dice qué deshace cada una. «Reactivar» es lo que la US-45 llamaba recuperar una tarea cancelada como estaba; lo que le quedaría a la US-45 es la lista de canceladas y recuperarlas como recién creadas. Desde la US-49 (Saltarse una vuelta), el mismo menú tiene «No la salté» en una vuelta saltada, con las mismas reglas. Se decidió al implementarla: el plazo se cuenta con el día de hoy, también si pasa la medianoche con el histórico abierto (entonces «No la hice» desaparece), y la base de datos (`undo_round`) también rechaza una vuelta de más de 7 días, con el mismo aviso que si hubiera cambiado en otro dispositivo; el menú es el mismo componente que el de «Qué toca»; «Reactivar» sigue saliendo aunque otra tarea tenga su nombre: al pulsarlo, la app lo dice en la tarjeta («Ya hay otra tarea llamada «Cepillar suelo» en Qué toca. Cámbiale el nombre para reactivar esta.»). Al probarla, Sol pidió que los avisos de deshacer salgan en la tarjeta que falla, con el foco en sus tres puntos; bajo el título, solo si la entrada desaparece.*
+
+### US-64 · La situación de cada tarea, de un vistazo · [#141](https://github.com/solDC/pwa-limpieza-casa/issues/141)
+Como usuario,
+quiero ver en una etiqueta de color si cada tarea va con retraso, toca hoy o más adelante,
+para saber de un vistazo qué es urgente.
+- Una tarea retrasada lleva una etiqueta rosa claro con los días de retraso («42 días de retraso») y, al lado, fuera de la etiqueta, cuándo tocaba («Tocaba el dom 25 oct»).
+- Una tarea que toca hoy lleva una etiqueta verde: «Toca hoy» o, en las de fin de semana durante su finde, «Toca este finde».
+- Una tarea que toca más adelante lleva una etiqueta gris con el día y cuánto falta: «Mié 9 dic · En 3 días», «Lun 7 dic · Mañana» o «Finde del 12 dic · En 6 días». Una puntual sin fecha dice «Sin fecha».
+- Sale en el idioma elegido.
+
+*Depende de la US-29. Sustituye el texto «Toca: …» y «Retrasada N días (tocaba el …)» de cada tarjeta. Sale de unas capturas de Sol con el aspecto que quiere; las etiquetas de categoría de esas capturas son la US-67.*
+
+### US-65 · Marcar y deshacer con un círculo · [#142](https://github.com/solDC/pwa-limpieza-casa/issues/142)
+Como usuario,
+quiero marcar las tareas y sus partes con un círculo, y deshacer una parte con el mismo círculo,
+para hacerlo con un solo toque y sin botones de texto.
+- Una tarea sin partes que se puede marcar tiene un círculo vacío en lugar de «Marcar»; al pulsarlo, se marca como hecha hoy.
+- Cada parte por hacer tiene un círculo vacío en lugar de «Marcar». Cada parte hecha de la vuelta en curso tiene un círculo verde con ✓, el nombre atenuado y debajo el día en que se hizo («Mié 2 dic»).
+- Al pulsar el círculo de una parte hecha, se deshace (como «Deshacer», US-44).
+- Mientras se guarda, el círculo muestra una animación de carga, y el lector de pantalla dice «Marcando…» o «Deshaciendo…».
+- Para el lector de pantalla, cada círculo dice qué hace: «Marcar Inodoro como hecha», «Deshacer Inodoro».
+
+*Depende de la US-39 y la US-44. Sale de unas capturas de Sol. Decidido al escribirla, con Sol: el círculo deshace las partes de la vuelta en curso; una tarea entera se sigue deshaciendo desde el histórico («No la hice», US-63), porque al marcarla la tarjeta pasa a la vuelta siguiente. El histórico se queda como está, con «Deshaciendo…». Hoy, al marcar o deshacer una parte, el botón dice «Guardando…» en los dos casos: con esta historia dice lo que hace.*
+
+### US-66 · Una animación en los botones mientras se guarda · [#143](https://github.com/solDC/pwa-limpieza-casa/issues/143)
+Como usuario,
+quiero ver una animación en el botón que he pulsado mientras la app guarda,
+para saber que está trabajando.
+- Mientras se guarda un formulario (por ejemplo, «Guardar» → «Guardando…») o «Marcar todo como hecho», el botón muestra una animación de carga junto al texto.
+- El lector de pantalla sigue leyendo el texto («Guardando…»).
+
+*Nice to have. La animación es la misma que la del círculo (US-65). El «Deshaciendo…» del histórico se queda como está, por decisión de Sol.*
+
+### US-67 · Categorías de tareas · [#144](https://github.com/solDC/pwa-limpieza-casa/issues/144)
+Como usuario,
+quiero poner a cada tarea una categoría (por ejemplo, Baño, Cocina o General) que se vea junto a su nombre,
+para distinguir de un vistazo a qué parte de la casa pertenece.
+- Al crear una tarea, o después desde su menú, puedo elegir su categoría.
+- La categoría se ve como una etiqueta junto al nombre, en «Qué toca».
+
+*Para más adelante. Sale de unas capturas de Sol. Falta decidir si las categorías son fijas o se crean, qué categoría llevan las tareas por defecto y si se puede filtrar por categoría.*
 
 ## Visión
 
