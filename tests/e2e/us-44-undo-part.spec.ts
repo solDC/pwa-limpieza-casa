@@ -30,10 +30,11 @@ async function signInWithDoneParts(page: Page, parts: string[]) {
 }
 
 test.describe('US-44 · Deshacer una parte marcada como hecha', () => {
-  test('una parte hecha de la vuelta en curso tiene un botón «Deshacer»', async ({ page }) => {
+  test('una parte hecha de la vuelta en curso se puede deshacer', async ({ page }) => {
     await signInWithDoneParts(page, ['Cocina'])
-    await expect(undoPart(page, 'Cocina')).toHaveText('Deshacer')
-    await expect(taskParts(task(page, 'Superficies')).first()).toHaveText(/^Cocina 50 %\s*Hecha el .+Deshacer$/)
+    // US-65 · Con su círculo verde, sin texto.
+    await expect(undoPart(page, 'Cocina')).toHaveText('')
+    await expect(taskParts(task(page, 'Superficies')).first()).toHaveText(/^Cocina 50 %\s*Hecha el .+$/)
     // Las que no están hechas, no: se marcan.
     await expect(undoPart(page, 'Salón')).toHaveCount(0)
   })
@@ -46,7 +47,7 @@ test.describe('US-44 · Deshacer una parte marcada como hecha', () => {
     await undoPart(page, 'Cocina').click()
     await expect(surfaces).toContainText('Llevas 25 %')
     await expect(markPart(page, 'Cocina')).toBeVisible()
-    // El foco no se pierde: pasa a su «Marcar».
+    // El foco no se pierde: se queda en su círculo, ahora para marcarla.
     await expect(markPart(page, 'Cocina')).toBeFocused()
     await expect(undoPart(page, 'Salón')).toBeVisible()
 
@@ -97,7 +98,7 @@ test.describe('US-44 · Deshacer una parte marcada como hecha', () => {
       const surfaces = taskInEnglish(page, 'Surfaces')
       await openTaskParts(surfaces)
       await surfaces.getByRole('button', { name: 'Mark Kitchen as done' }).click()
-      await expect(surfaces.getByRole('button', { name: 'Undo Kitchen' })).toHaveText('Undo')
+      await expect(surfaces.getByRole('button', { name: 'Undo Kitchen' })).toBeVisible()
       await surfaces.getByRole('button', { name: 'Undo Kitchen' }).click()
       await expect(surfaces).toContainText('0 % done')
     })

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addDays, formatShortDate } from '../../src/domain/dates'
+import { addDays, capitalize, formatShortDate } from '../../src/domain/dates'
 import { describeHistoryDay } from '../../src/domain/history'
 import { openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
 import { addPastRound, makeWeeklyInterval, setAllTasksCreatedOn } from './helpers/database'
@@ -157,14 +157,14 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
     await openTaskParts(task(page, 'Superficies'))
     await task(page, 'Superficies').getByRole('button', { name: 'Marcar Salón como hecha' }).click()
 
-    // Se ve «✓ sáb 5 dic», y el lector de pantalla lee «Hecha el sáb 5 dic».
+    // Se ve «Sáb 5 dic» debajo del nombre (US-65), y el lector de pantalla lee «Hecha el Sáb 5 dic».
     const parts = taskParts(task(page, 'Superficies'))
     await expect(parts).toHaveText([
-      new RegExp(`^Cocina 50 %\\s*Hecha el ${formatShortDate(daysAgo(2), 'es')}\\s*Deshacer$`),
-      new RegExp(`^Salón 25 %\\s*Hecha el ${formatShortDate(today(), 'es')}\\s*Deshacer$`),
-      /^Dormitorio 25 %\s*Marcar$/,
+      new RegExp(`^Cocina 50 %\\s*Hecha el ${capitalize(formatShortDate(daysAgo(2), 'es'))}$`),
+      new RegExp(`^Salón 25 %\\s*Hecha el ${capitalize(formatShortDate(today(), 'es'))}$`),
+      /^Dormitorio 25 %$/,
     ])
-    await expect(parts.first().getByText(formatShortDate(daysAgo(2), 'es'))).toBeVisible()
+    await expect(parts.first().getByText(capitalize(formatShortDate(daysAgo(2), 'es')))).toBeVisible()
     // «Hecha el» no se ve: es solo para el lector de pantalla.
     await expect(parts.first().getByText('Hecha el', { exact: true })).toHaveClass('visually-hidden')
   })

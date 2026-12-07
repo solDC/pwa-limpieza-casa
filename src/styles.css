@@ -170,7 +170,7 @@ button:disabled {
   font-size: 1.1rem;
 }
 
-/* Las partes de una tarea (US-39): cada una en su línea, con su botón a la derecha. */
+/* Las partes de una tarea (US-39): cada una en su línea, con su círculo a la izquierda (US-65). */
 .parts {
   display: flex;
   flex-direction: column;
@@ -185,7 +185,6 @@ button:disabled {
   overflow-wrap: anywhere;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
   /* La misma altura con botón y sin él, para que la lista no salte al marcar una parte. */
   min-height: 2.75rem;
@@ -797,10 +796,109 @@ body:has(.notice-dialog[open]) {
   font-weight: 600;
 }
 
-/* US-44 · «Deshacer», junto a «✓» y el día en que se hizo (US-59): más discreto que «Marcar». */
-.part-undo {
+/* US-65 · El nombre de la parte y, si está hecha, debajo el día en que se hizo (US-59). */
+.part-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.part-done-on {
+  font-size: 0.8rem;
+}
+
+/* US-65 · El círculo para marcar y deshacer: el área que se pulsa mide 44 × 44 px; el círculo
+   que se ve, 28 px, vacío con el borde verde (por hacer) o verde con «✓» (hecha). */
+.check-circle {
   flex: none;
-  font-size: 0.875rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-height: 0;
+  margin: 0 -0.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-surface);
+  cursor: pointer;
+}
+
+.check-circle-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-surface);
+}
+
+.check-circle-done .check-circle-mark {
+  background: var(--color-accent);
+}
+
+.check-circle .line-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  stroke-width: 2.5;
+}
+
+.check-circle:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.check-circle:disabled:not([aria-busy='true']) {
+  opacity: 0.55;
+}
+
+/* Mientras se guarda, un arco gira sobre el borde del círculo. */
+.check-circle-spinner {
+  position: absolute;
+  inset: -2px;
+  border: 2px solid transparent;
+  border-top-color: var(--color-progress);
+  border-right-color: var(--color-progress);
+  border-radius: 50%;
+  animation: check-circle-spin 0.8s linear infinite;
+}
+
+.check-circle-done .check-circle-spinner {
+  inset: 2px;
+  border-top-color: var(--color-surface);
+  border-right-color: var(--color-surface);
+}
+
+.check-circle[aria-busy='true'] .check-circle-mark {
+  border-color: var(--color-accent-soft);
+}
+
+.check-circle-done[aria-busy='true'] .check-circle-mark {
+  border-color: var(--color-accent);
+}
+
+.check-circle-done[aria-busy='true'] .line-icon {
+  opacity: 0;
+}
+
+@keyframes check-circle-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Con «menos movimiento», el arco no gira: el círculo solo se atenúa. */
+@media (prefers-reduced-motion: reduce) {
+  .check-circle-spinner {
+    animation: none;
+  }
+
+  .check-circle[aria-busy='true'] {
+    opacity: 0.55;
+  }
 }
 
 .history h2, .history-range {

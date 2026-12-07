@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   addDays,
+  capitalize,
   dayOfWeek,
   daysBetween,
   formatDayMonth,
@@ -86,5 +87,14 @@ describe('US-31 · fecha larga', () => {
     expect(formatLongDate('2026-11-21', 'es')).toBe('sábado 21 de noviembre')
     expect(formatLongDate('2026-11-21', 'en')).toBe('Saturday 21 November')
     expect(formatLongDate('2028-02-29', 'es')).toBe('martes 29 de febrero')
+  })
+})
+
+describe('capitalize', () => {
+  it('pone en mayúscula la primera letra, también con tilde, y deja igual el resto', () => {
+    expect(capitalize('mié 2 dic')).toBe('Mié 2 dic')
+    expect(capitalize('Wed 2 Dec')).toBe('Wed 2 Dec')
+    expect(capitalize('él')).toBe('Él')
+    expect(capitalize('')).toBe('')
   })
 })

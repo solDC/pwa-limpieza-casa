@@ -1,7 +1,7 @@
 // US-28 · Frecuencias: cuándo toca cada tarea. TypeScript puro.
 // Las reglas están en «Conceptos» de docs/user-stories.md.
 
-import { addDays, daysBetween, dayOfWeek, formatDayMonth, formatShortDate } from './dates'
+import { addDays, capitalize, daysBetween, dayOfWeek, formatDayMonth, formatShortDate } from './dates'
 import type { Language } from './language'
 import type { Frequency, LocalDate, Task } from './task'
 
@@ -280,10 +280,6 @@ export function dueBadge(
     : capitalize(formatShortDate(date, language))
   const days = daysBetween(today, date)
   return { tone: 'upcoming', label: `${day} · ${days === 1 ? text.tomorrow : text.inDays(days)}`, note: null }
-}
-
-function capitalize(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 const BADGE_TEXTS = {

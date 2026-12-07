@@ -93,7 +93,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-47 | Avisos de error visibles | Backlog | Hecha | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
 | US-49 | Saltarse una vuelta | Backlog | Hecha | [#72](https://github.com/solDC/pwa-limpieza-casa/issues/72) |
 | US-64 | La situación de cada tarea, de un vistazo | Backlog | Hecha | [#141](https://github.com/solDC/pwa-limpieza-casa/issues/141) |
-| US-65 | Marcar y deshacer con un círculo | Backlog | Pendiente | [#142](https://github.com/solDC/pwa-limpieza-casa/issues/142) |
+| US-65 | Marcar y deshacer con un círculo | Backlog | Hecha | [#142](https://github.com/solDC/pwa-limpieza-casa/issues/142) |
 | US-66 | Una animación en los botones mientras se guarda | Backlog | Pendiente | [#143](https://github.com/solDC/pwa-limpieza-casa/issues/143) |
 | US-67 | Categorías de tareas | Backlog | Pendiente | [#144](https://github.com/solDC/pwa-limpieza-casa/issues/144) |
 

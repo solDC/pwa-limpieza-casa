@@ -67,6 +67,11 @@ export function formatShortDate(date: LocalDate, language: Language): string {
   return `${WEEKDAYS[language][dayOfWeek(date)]} ${formatDayMonth(date, language)}`
 }
 
+/** «Mié 18 nov»: el texto con la primera letra en mayúscula (US-64 y US-65). */
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
 const LONG_WEEKDAYS: Record<Language, string[]> = {
   es: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
