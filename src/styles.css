@@ -890,7 +890,7 @@ body:has(.notice-dialog[open]) {
   }
 }
 
-/* Con «menos movimiento», el arco no gira: el círculo solo se atenúa. */
+/* Con «menos movimiento», el arco no gira: se queda quieto y el círculo se atenúa. */
 @media (prefers-reduced-motion: reduce) {
   .check-circle-spinner {
     animation: none;

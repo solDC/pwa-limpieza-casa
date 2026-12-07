@@ -602,7 +602,7 @@ para hacerlo con un solo toque y sin botones de texto.
 - Mientras se guarda, el círculo muestra una animación de carga, y el lector de pantalla dice «Marcando…» o «Deshaciendo…».
 - Para el lector de pantalla, cada círculo dice qué hace: «Marcar Inodoro como hecha», «Deshacer Inodoro».
 
-*Depende de la US-39 y la US-44. Sale de unas capturas de Sol. Decidido al escribirla, con Sol: el círculo deshace las partes de la vuelta en curso; una tarea entera se sigue deshaciendo desde el histórico («No la hice», US-63), porque al marcarla la tarjeta pasa a la vuelta siguiente. El histórico se queda como está, con «Deshaciendo…». Antes, al marcar o deshacer una parte, el botón decía «Guardando…» en los dos casos: con esta historia dice lo que hace. Se decidió al implementarla: «Marcar todo como hecho» sigue siendo un botón con texto («Guardando…»); con «menos movimiento», el círculo no gira, solo se atenúa.*
+*Depende de la US-39 y la US-44. Sale de unas capturas de Sol. Decidido al escribirla, con Sol: el círculo deshace las partes de la vuelta en curso; una tarea entera se sigue deshaciendo desde el histórico («No la hice», US-63), porque al marcarla la tarjeta pasa a la vuelta siguiente. El histórico se queda como está, con «Deshaciendo…». Antes, al marcar o deshacer una parte, el botón decía «Guardando…» en los dos casos: con esta historia dice lo que hace. Se decidió al implementarla: «Marcar todo como hecho» sigue siendo un botón con texto («Guardando…»); con «menos movimiento», el arco no gira: se queda quieto y el círculo se atenúa.*
 
 ### US-66 · Una animación en los botones mientras se guarda · [#143](https://github.com/solDC/pwa-limpieza-casa/issues/143)
 Como usuario,
