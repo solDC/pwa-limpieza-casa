@@ -11,13 +11,14 @@ import { describeFrequency, partDisplayName, taskDisplayName, type Frequency, ty
 import { checkToday, todayNow } from '../../hooks/use-today'
 import { useLanguage } from '../../i18n/language-context'
 import { AlreadyDoneError, completeParts, completeTask, StalePartsError, StaleTaskError, undoPartCompletion } from '../../storage/tasks'
+import { CheckCircle } from './CheckCircle'
 import type { SaveError } from './SaveErrorNotice'
 import { TaskFormSlot } from './TaskFormSlot'
 import { TaskMenu, type TaskForm } from './TaskMenu'
 import { TaskPartsPanel } from './TaskPartsPanel'
 
-// La tarjeta de una tarea: su frecuencia y cuándo toca (US-28 y US-29). Sin partes, el botón
-// para marcarla como hecha hoy (US-30; otro día, desde el menú, US-46); con partes, sus partes plegadas (`TaskPartsPanel`, US-39).
+// La tarjeta de una tarea: su frecuencia y cuándo toca (US-28 y US-29). Sin partes, el círculo
+// para marcarla como hecha hoy (US-30 y US-65; otro día, desde el menú, US-46); con partes, sus partes plegadas (`TaskPartsPanel`, US-39).
 // Arriba, el menú de tres puntos (`TaskMenu`), que abre en la tarjeta uno de sus formularios
 // (`TaskFormSlot`).
 
@@ -79,7 +80,8 @@ export function TaskItem({
 }) {
   const { language, t } = useLanguage()
   // Qué se está guardando: la tarea entera, todas las partes que faltan o una parte (su id).
-  // El «Guardando…» sale en el botón pulsado; mientras, los demás no se pueden pulsar.
+  // En un círculo (US-65), gira y el lector de pantalla dice «Marcando…» o «Deshaciendo…»; en
+  // «Marcar todo como hecho», el botón dice «Guardando…». Mientras, no se puede pulsar nada más.
   const [savingTarget, setSavingTarget] = useState<string | null>(null)
   const saving = savingTarget !== null
 
@@ -131,7 +133,7 @@ export function TaskItem({
       onPartsDone(task.id, round, partIds, await completeParts(task, round, partIds))
       focusNext.current = true
     })
-  // US-44 · Al deshacer una parte, el foco pasa a su «Marcar», que sale en lugar de «Deshacer».
+  // US-44 · Al deshacer una parte, el foco se queda en su círculo, ahora vacío (US-65).
   const handleUndo = (partId: string) =>
     save(`undo-${partId}`, [partId], async () => {
       await undoPartCompletion(task.id, round, partId)
@@ -139,9 +141,9 @@ export function TaskItem({
       focusAfterUndo.current = partId
     })
 
-  // Al marcar una parte, su botón desaparece. Para que el foco no se pierda (teclado y
-  // lectores de pantalla), pasa a la primera parte por hacer (no a un «Deshacer») o, si ya no
-  // queda ninguna, al nombre de la tarea.
+  // Al marcar, el foco (teclado y lectores de pantalla) pasa a la primera parte por hacer (no a
+  // un círculo de una parte hecha, que la deshace) o, si ya no queda ninguna, al nombre de la
+  // tarea: en una tarea sin partes, su círculo desaparece.
   const card = useRef<HTMLLIElement>(null)
   const focusNext = useRef(false)
   const focusAfterUndo = useRef<string | null>(null)
@@ -156,7 +158,7 @@ export function TaskItem({
     }
     if (!focusNext.current) return
     focusNext.current = false
-    const next = card.current?.querySelector<HTMLElement>('.parts button:not(:disabled):not(.part-undo)') ?? card.current?.querySelector('h3')
+    const next = card.current?.querySelector<HTMLElement>('.parts .check-circle:not(:disabled):not(.check-circle-done)') ?? card.current?.querySelector('h3')
     next?.focus()
   }, [saving, task.partCompletions])
 
@@ -229,19 +231,23 @@ export function TaskItem({
           </p>
         </div>
         {!hasParts && canMark && (
-          <button
-            type="button"
-            className="button-secondary"
-            aria-label={t.tasks.markDone}
-            onClick={handleComplete}
+          <CheckCircle
+            done={false}
+            label={t.tasks.markDone}
+            busy={savingTarget === 'task'}
             disabled={saving}
-            aria-busy={saving}
-          >
-            {t.tasks.markPart}
-          </button>
+            onClick={handleComplete}
+          />
         )}
       </div>
-      {savingTarget === 'task' && <p className="muted" role="status">{t.tasks.saving}</p>}
+      {/* US-65 · Lo que está guardando un círculo, para el lector de pantalla. */}
+      <span className="visually-hidden" role="status">
+        {savingTarget === 'task' || (savingTarget !== null && task.parts.some((part) => part.id === savingTarget))
+          ? t.tasks.marking
+          : savingTarget?.startsWith('undo-')
+            ? t.tasks.undoingPart
+            : ''}
+      </span>
       {hasParts && (
         <TaskPartsPanel
           progress={roundProgress(task, round)}

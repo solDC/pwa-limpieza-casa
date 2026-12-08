@@ -32,10 +32,11 @@ async function openMarkEarlier(page: Page, name: string) {
 }
 
 test.describe('US-46 · Marcar como hecha en un día anterior', () => {
-  test('«Marcar», en la tarjeta, sigue marcándola hoy', async ({ page }) => {
+  test('el círculo de la tarjeta sigue marcándola hoy', async ({ page }) => {
     await signIn(page, uniqueEmail())
     const button = task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' })
-    await expect(button).toHaveText('Marcar')
+    // US-65 · Es un círculo, sin texto.
+    await expect(button).toHaveText('')
 
     await button.click()
     await expect(task(page, 'Baño')).toContainText(dueOn(addDays(today(), 3)))

@@ -1,10 +1,10 @@
 import { useId, useState } from 'react'
 import { LineIcon } from '../../components/LineIcon'
-import { PartDone } from '../../components/PartDone'
 import { formatShortDate } from '../../domain/dates'
 import { describeRoundDue, type RoundDetail } from '../../domain/history'
 import { partDisplayName } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
+import { PartDone } from './PartDone'
 
 /**
  * US-58 · El detalle de una vuelta del histórico, plegado, con el mismo botón que las partes de

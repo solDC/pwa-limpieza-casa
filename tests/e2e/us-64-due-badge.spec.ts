@@ -46,7 +46,7 @@ test.describe('US-64 · La situación de cada tarea, de un vistazo', () => {
     await setTaskCreatedOn(email, 'Baño', '2026-09-16')
     await page.reload()
 
-    // Con dos cifras y en una tarea con el botón «Marcar», que le quita sitio.
+    // Con dos cifras y en una tarea con el círculo para marcarla, que le quita sitio.
     const bathroom = task(page, 'Baño')
     await expect(badge(bathroom)).toHaveText('42 días de retraso')
     await expect(badge(bathroom)).toHaveCSS('background-color', YELLOW)

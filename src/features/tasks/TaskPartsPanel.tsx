@@ -1,14 +1,16 @@
 import { useId, useState } from 'react'
 import { LineIcon } from '../../components/LineIcon'
-import { PartDone } from '../../components/PartDone'
+import { capitalize, formatShortDate } from '../../domain/dates'
 import type { RoundProgress } from '../../domain/progress'
 import { partDisplayName } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
+import { CheckCircle } from './CheckCircle'
 
 /**
  * US-39 · Las partes de una tarea en su tarjeta: la barra con lo que se lleva de la vuelta y,
- * al pulsarla, cada parte con su peso y su botón: «Marcar» o, si ya está hecha, «✓» con el día
- * en que se hizo (US-59) y «Deshacer» (US-44); y «Marcar todo como hecho». Salen plegadas.
+ * al pulsarla, cada parte con su peso y, a la derecha, su círculo (US-65): vacío, para marcarla,
+ * o verde con «✓», para deshacerla (US-44), con el nombre atenuado y debajo el día en que se hizo
+ * (US-59); y «Marcar todo como hecho», un texto verde con un doble «✓». Salen plegadas.
  */
 export function TaskPartsPanel({
   progress,
@@ -25,7 +27,7 @@ export function TaskPartsPanel({
   saving: boolean
   /** Qué se está guardando: una parte (su id), «all» (todas las que faltan) u otra cosa. */
   savingTarget: string | null
-  /** Marca esas partes. `target` es lo que se ha pulsado, para su «Guardando…». */
+  /** Marca esas partes. `target` es lo que se ha pulsado, para su «Marcando…» o «Guardando…». */
   onMark: (target: string, partIds: string[]) => void
   /** Deshace esa parte hecha (US-44). */
   onUndo: (partId: string) => void
@@ -62,33 +64,33 @@ export function TaskPartsPanel({
             const partName = partDisplayName(part, language)
             return (
               <li key={part.id} className={done ? 'part-done' : undefined} data-part={part.id}>
-                <span>
-                  {partName} {part.weight} %
-                </span>
-                {done && (
-                  <>
-                    <PartDone doneOn={doneOn} />
-                    <button
-                      type="button"
-                      className="button-secondary part-undo"
-                      aria-label={t.tasks.undoPartLabel(partName)}
-                      onClick={() => onUndo(part.id)}
-                      disabled={saving}
-                    >
-                      {savingTarget === `undo-${part.id}` ? t.tasks.saving : t.tasks.undoPart}
-                    </button>
-                  </>
+                {/* El nombre, el peso a la derecha y, debajo del nombre, el día en que se hizo. */}
+                <span className="part-name">{partName}</span>{' '}
+                <span className="part-weight">{part.weight} %</span>
+                {done && doneOn && (
+                  <span className="part-done-on">
+                    <span className="visually-hidden">{t.tasks.partDoneOn} </span>
+                    {capitalize(formatShortDate(doneOn, language))}
+                  </span>
                 )}
-                {canMark && !done && (
-                  <button
-                    type="button"
-                    className="button-secondary"
-                    aria-label={t.tasks.markPartLabel(partName)}
-                    onClick={() => onMark(part.id, [part.id])}
+                {done ? (
+                  <CheckCircle
+                    done
+                    label={t.tasks.undoPartLabel(partName)}
+                    busy={savingTarget === `undo-${part.id}`}
                     disabled={saving}
-                  >
-                    {savingTarget === part.id ? t.tasks.saving : t.tasks.markPart}
-                  </button>
+                    onClick={() => onUndo(part.id)}
+                  />
+                ) : (
+                  canMark && (
+                    <CheckCircle
+                      done={false}
+                      label={t.tasks.markPartLabel(partName)}
+                      busy={savingTarget === part.id}
+                      disabled={saving}
+                      onClick={() => onMark(part.id, [part.id])}
+                    />
+                  )
                 )}
               </li>
             )
@@ -98,9 +100,11 @@ export function TaskPartsPanel({
         {canMark && progress.remaining.length > 1 && (
           <button
             type="button"
+            className="mark-all"
             onClick={() => onMark('all', progress.remaining.map((part) => part.id))}
             disabled={saving}
           >
+            <LineIcon name="checks" />
             {savingTarget === 'all' ? t.tasks.saving : t.tasks.markAll}
           </button>
         )}

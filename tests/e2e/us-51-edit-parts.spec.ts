@@ -263,7 +263,8 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
     await save(page, 'Superficies')
 
     await expect(card).toContainText('Llevas 60 %')
-    await expect(taskParts(card)).toHaveText([/^Cocina 60 %\s*Hecha/, /^Dormitorio 40 %\s*Marcar/])
+    await expect(taskParts(card)).toHaveText([/^Cocina 60 %\s*Hecha/, /^Dormitorio 40 %$/])
+    await expect(card.getByRole('button', { name: 'Marcar Dormitorio como hecha' })).toBeVisible()
     await page.reload()
     await expect(card).toContainText('Llevas 60 %')
   })

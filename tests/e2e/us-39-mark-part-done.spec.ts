@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { addDays, dayOfWeek, formatShortDate } from '../../src/domain/dates'
+import { addDays, capitalize, dayOfWeek, formatShortDate } from '../../src/domain/dates'
 import { newTaskForm, openTaskParts, saveErrorNotice, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
 import { addPastPartCompletions, setAllTasksCreatedOn } from './helpers/database'
 import { dueOn, dueWeekend } from './helpers/due'
@@ -19,13 +19,13 @@ function markPart(page: Page, taskName: string, part: string) {
 }
 
 /**
- * «✓» y el día de una parte hecha hoy (US-59), junto a su «Deshacer» (US-44); el lector de
- * pantalla lo lee «Hecha el …».
+ * El día de una parte hecha hoy (US-59), debajo de su nombre, junto a su círculo verde con «✓»
+ * (US-65); el lector de pantalla lo lee «Hecha el …».
  */
 function doneMark(page: Page, taskName: string, part: string) {
   return taskParts(task(page, taskName))
     .filter({ hasText: part })
-    .getByText(`Hecha el ${formatShortDate(todayInMadrid(), 'es')}`, { exact: true })
+    .getByText(`Hecha el ${capitalize(formatShortDate(todayInMadrid(), 'es'))}`, { exact: true })
 }
 
 function markAll(page: Page, taskName: string) {
@@ -81,11 +81,11 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
     await expect(surfaces).toContainText('Llevas 50 %')
     await expect(taskParts(surfaces)).toContainText(['Cocina 50 %', 'Salón 25 %', 'Dormitorio 25 %'])
-    // La parte hecha lo dice, «✓» y el día (con «Deshacer», US-44), y ya no se puede marcar; las
-    // otras, sí, con «Marcar».
+    // La parte hecha lo dice, el círculo verde con «✓» y el día (US-65), y ya no se puede marcar;
+    // las otras, sí, con su círculo vacío.
     await expect(doneMark(page, 'Superficies', 'Cocina')).toBeVisible()
     await expect(markPart(page, 'Superficies', 'Cocina')).toHaveCount(0)
-    await expect(markPart(page, 'Superficies', 'Salón')).toHaveText('Marcar')
+    await expect(markPart(page, 'Superficies', 'Salón')).toBeVisible()
     await expect(doneMark(page, 'Superficies', 'Salón')).toHaveCount(0)
 
     await page.reload()
@@ -355,8 +355,8 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
       await expect(surfaces).toContainText('50 % done')
       await expect(taskParts(surfaces)).toContainText(['Kitchen 50 %', 'Living room 25 %', 'Bedroom 25 %'])
       await expect(taskParts(surfaces).first().getByText(`Done on ${formatShortDate(todayInMadrid(), 'en')}`, { exact: true })).toBeVisible()
-      await expect(surfaces.getByRole('button', { name: 'Undo Kitchen' })).toHaveText('Undo')
-      await expect(surfaces.getByRole('button', { name: 'Mark Living room as done' })).toHaveText('Mark')
+      await expect(surfaces.getByRole('button', { name: 'Undo Kitchen' })).toBeVisible()
+      await expect(surfaces.getByRole('button', { name: 'Mark Living room as done' })).toBeVisible()
       await expect(surfaces.getByRole('button', { name: 'Mark all as done' })).toBeVisible()
     })
   })

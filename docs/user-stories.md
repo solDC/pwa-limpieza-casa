@@ -93,9 +93,11 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-47 | Avisos de error visibles | Backlog | Hecha | [#67](https://github.com/solDC/pwa-limpieza-casa/issues/67) |
 | US-49 | Saltarse una vuelta | Backlog | Hecha | [#72](https://github.com/solDC/pwa-limpieza-casa/issues/72) |
 | US-64 | La situación de cada tarea, de un vistazo | Backlog | Hecha | [#141](https://github.com/solDC/pwa-limpieza-casa/issues/141) |
-| US-65 | Marcar y deshacer con un círculo | Backlog | Pendiente | [#142](https://github.com/solDC/pwa-limpieza-casa/issues/142) |
+| US-65 | Marcar y deshacer con un círculo | Backlog | Hecha | [#142](https://github.com/solDC/pwa-limpieza-casa/issues/142) |
 | US-66 | Una animación en los botones mientras se guarda | Backlog | Pendiente | [#143](https://github.com/solDC/pwa-limpieza-casa/issues/143) |
 | US-67 | Categorías de tareas | Backlog | Pendiente | [#144](https://github.com/solDC/pwa-limpieza-casa/issues/144) |
+| US-68 | Marcar una parte como hecha a medias | Backlog | Pendiente | — |
+| US-69 | Colores del menú de tres puntos | Backlog | Pendiente | — |
 
 ## Conceptos
 
@@ -210,7 +212,7 @@ para avanzar poco a poco y que la app sepa cuánto llevo.
 - Al marcar todas las partes, la vuelta queda completada.
 - Si falla el guardado, la app lo dice y no muestra la parte como hecha.
 
-*Depende de la US-30. Las partes salen plegadas bajo la barra de progreso, y se abren al pulsarla. Cada parte tiene su botón «Marcar»; hecha, dice «✓ Hecha» y tiene «Deshacer» (US-44). Las tareas con partes se marcan enteras con «Marcar todo como hecho», que marca las partes que faltan. Una vuelta que se queda a medias no se arrastra: la siguiente empieza con todo por hacer. Desde la US-59, una parte hecha dice «✓» y el día en que se hizo.*
+*Depende de la US-30. Las partes salen plegadas bajo la barra de progreso, y se abren al pulsarla. Cada parte tiene su botón «Marcar»; hecha, dice «✓ Hecha» y tiene «Deshacer» (US-44). Las tareas con partes se marcan enteras con «Marcar todo como hecho», que marca las partes que faltan. Una vuelta que se queda a medias no se arrastra: la siguiente empieza con todo por hacer. Desde la US-59, una parte hecha dice «✓» y el día en que se hizo. Desde la US-65, se marca con un círculo vacío; hecha, el círculo es verde con ✓ y la deshace, con el nombre atenuado y debajo el día («Mié 2 dic»).*
 
 ### US-32 · Cancelar una tarea (Must have)
 Como usuario,
@@ -439,7 +441,7 @@ para que el progreso de la vuelta sea el real.
 - Al deshacer, la parte vuelve a estar sin hacer y el progreso de la vuelta baja su peso.
 - Si falla el guardado, la app lo dice y la parte sigue como hecha.
 
-*Depende de la US-39. Se decidió al implementarla: solo se deshacen partes de una vuelta abierta (sin terminar y con plazo). Una vuelta completada ya no se ve en «Qué toca» (la tarjeta pasa a la siguiente): se deshace entera desde el histórico (US-43). Antes, este criterio decía «si la vuelta estaba completada por tener todas las partes hechas, al deshacer una deja de estarlo». Desde la US-59, en lugar de «✓ Hecha» dice «✓» y el día en que se hizo.*
+*Depende de la US-39. Se decidió al implementarla: solo se deshacen partes de una vuelta abierta (sin terminar y con plazo). Una vuelta completada ya no se ve en «Qué toca» (la tarjeta pasa a la siguiente): se deshace entera desde el histórico (US-43). Antes, este criterio decía «si la vuelta estaba completada por tener todas las partes hechas, al deshacer una deja de estarlo». Desde la US-59, en lugar de «✓ Hecha» dice «✓» y el día en que se hizo. Desde la US-65, en lugar del botón «Deshacer», se pulsa el círculo verde de la parte hecha.*
 
 ### US-45 · Recuperar una tarea cancelada · [#64](https://github.com/solDC/pwa-limpieza-casa/issues/64)
 Como usuario,
@@ -514,7 +516,7 @@ para que la app cuente bien aunque me acuerde de marcarla tarde.
 - No puedo elegir un día futuro, ni anterior al inicio de la vuelta en curso (en las de fin de semana, su sábado; en todas, después de la última vez que se hizo).
 - La próxima vez que toca se cuenta desde el día elegido.
 
-*Depende de la US-30. Se decidió al implementarla: «Marcar» sigue marcando hoy (se probó «Hecha hoy», pero ocupaba demasiado en el móvil; que otro día se marca desde el menú se contará en un paseo de bienvenida); otro día se elige con «Marcar en otro día», en el menú de tres puntos, con ayer ya elegido. Solo sale si hay algún día anterior que valga. Con cualquier frecuencia, el primer día que vale es el siguiente a la última vez (las vueltas se apuntan en orden, y una de fin de semana solo puede ser la de ahora); en todas, no antes del día en que se creó la tarea o se cambió su frecuencia (US-53), ni, si ya hay partes hechas en la vuelta, antes del último día en que se hizo una. En una tarea con partes, las que faltan quedan hechas ese día. Desde la US-59 se eligen cuáles, y el día puede ser anterior al de otra parte ya hecha. Sin límite de días hacia atrás: las reglas de arriba ya impiden tocar otras vueltas.*
+*Depende de la US-30. Se decidió al implementarla: «Marcar» (desde la US-65, el círculo) sigue marcando hoy (se probó «Hecha hoy», pero ocupaba demasiado en el móvil; que otro día se marca desde el menú se contará en un paseo de bienvenida); otro día se elige con «Marcar en otro día», en el menú de tres puntos, con ayer ya elegido. Solo sale si hay algún día anterior que valga. Con cualquier frecuencia, el primer día que vale es el siguiente a la última vez (las vueltas se apuntan en orden, y una de fin de semana solo puede ser la de ahora); en todas, no antes del día en que se creó la tarea o se cambió su frecuencia (US-53), ni, si ya hay partes hechas en la vuelta, antes del último día en que se hizo una. En una tarea con partes, las que faltan quedan hechas ese día. Desde la US-59 se eligen cuáles, y el día puede ser anterior al de otra parte ya hecha. Sin límite de días hacia atrás: las reglas de arriba ya impiden tocar otras vueltas.*
 
 ### US-59 · Marcar una parte en un día anterior · [#117](https://github.com/solDC/pwa-limpieza-casa/issues/117)
 Como usuario,
@@ -525,7 +527,7 @@ para que la vuelta cuente bien aunque la marque tarde.
 - Si con esa parte se terminan todas, la vuelta queda terminada el día de la última parte hecha, y la próxima vez se cuenta desde ese día.
 - En las partes de la vuelta en curso y en el detalle de cada vuelta del histórico, cada parte hecha dice el día en que se hizo.
 
-*Depende de la US-39 y de la US-46. Se decidió al implementarla, con Sol: el día de una parte se elige en «Marcar en otro día» (US-46), no con un botón más en cada parte, para no llenar la tarjeta en el móvil. En una tarea con partes, debajo del día salen las que faltan, todas elegidas: las elegidas quedan hechas ese día (hay que elegir al menos una), y las demás siguen por hacer; si se dejan todas, es como antes, salvo que el día puede ser anterior al de otra parte ya hecha. Los límites del día son los de la US-46 salvo uno: puede ser anterior al de otra parte ya hecha, porque las partes se hacen en cualquier orden; por eso, con una parte hecha hoy, «Marcar en otro día» sigue saliendo para las demás. Al terminarse todas, la vuelta queda terminada el día de la última parte hecha, también al marcar la última hoy con «Marcar»; al quitar partes (US-51), si ya están hechas todas las que quedan, se termina hoy, como hasta ahora. Una parte ya hecha no cambia de día: se deshace (US-44) y se vuelve a marcar. El último criterio lo añadió Sol al probarla, porque sin ver el día de cada parte no servía de mucho marcarlas en otro día: sale «✓» con la fecha («✓ sáb 5 dic»), sin «Hecha el», para que no ocupe tanto en el móvil (el lector de pantalla sí dice «Hecha el sáb 5 dic»); en una vuelta marcada entera antes de la US-39, que no guardó sus partes, sigue diciendo «✓ Hecha».*
+*Depende de la US-39 y de la US-46. Se decidió al implementarla, con Sol: el día de una parte se elige en «Marcar en otro día» (US-46), no con un botón más en cada parte, para no llenar la tarjeta en el móvil. En una tarea con partes, debajo del día salen las que faltan, todas elegidas: las elegidas quedan hechas ese día (hay que elegir al menos una), y las demás siguen por hacer; si se dejan todas, es como antes, salvo que el día puede ser anterior al de otra parte ya hecha. Los límites del día son los de la US-46 salvo uno: puede ser anterior al de otra parte ya hecha, porque las partes se hacen en cualquier orden; por eso, con una parte hecha hoy, «Marcar en otro día» sigue saliendo para las demás. Al terminarse todas, la vuelta queda terminada el día de la última parte hecha, también al marcar la última hoy con «Marcar»; al quitar partes (US-51), si ya están hechas todas las que quedan, se termina hoy, como hasta ahora. Una parte ya hecha no cambia de día: se deshace (US-44) y se vuelve a marcar. El último criterio lo añadió Sol al probarla, porque sin ver el día de cada parte no servía de mucho marcarlas en otro día: sale «✓» con la fecha («✓ sáb 5 dic»), sin «Hecha el», para que no ocupe tanto en el móvil (el lector de pantalla sí dice «Hecha el sáb 5 dic»); en una vuelta marcada entera antes de la US-39, que no guardó sus partes, sigue diciendo «✓ Hecha». Desde la US-65, en «Qué toca» el día va debajo del nombre, con mayúscula («Mié 2 dic»), junto al círculo verde; «✓ sáb 5 dic» sigue en el detalle del histórico.*
 
 ### US-60 · Recorrido de bienvenida (onboarding) · [#119](https://github.com/solDC/pwa-limpieza-casa/issues/119)
 Como usuario que entra por primera vez,
@@ -602,7 +604,7 @@ para hacerlo con un solo toque y sin botones de texto.
 - Mientras se guarda, el círculo muestra una animación de carga, y el lector de pantalla dice «Marcando…» o «Deshaciendo…».
 - Para el lector de pantalla, cada círculo dice qué hace: «Marcar Inodoro como hecha», «Deshacer Inodoro».
 
-*Depende de la US-39 y la US-44. Sale de unas capturas de Sol. Decidido al escribirla, con Sol: el círculo deshace las partes de la vuelta en curso; una tarea entera se sigue deshaciendo desde el histórico («No la hice», US-63), porque al marcarla la tarjeta pasa a la vuelta siguiente. El histórico se queda como está, con «Deshaciendo…». Hoy, al marcar o deshacer una parte, el botón dice «Guardando…» en los dos casos: con esta historia dice lo que hace.*
+*Depende de la US-39 y la US-44. Sale de unas capturas de Sol. Decidido al escribirla, con Sol: el círculo deshace las partes de la vuelta en curso; una tarea entera se sigue deshaciendo desde el histórico («No la hice», US-63), porque al marcarla la tarjeta pasa a la vuelta siguiente. El histórico se queda como está, con «Deshaciendo…». Antes, al marcar o deshacer una parte, el botón decía «Guardando…» en los dos casos: con esta historia dice lo que hace. Se decidió al implementarla, con Sol y sus capturas: en cada parte, el peso va a la derecha, separado del nombre, y el círculo después; el día en que se hizo, en verde. «Marcar todo como hecho» pasa a ser un texto verde centrado con un doble «✓», debajo de una línea (sigue diciendo «Guardando…» mientras se guarda); con «menos movimiento», el arco no gira: se queda quieto y el círculo se atenúa.*
 
 ### US-66 · Una animación en los botones mientras se guarda · [#143](https://github.com/solDC/pwa-limpieza-casa/issues/143)
 Como usuario,
@@ -621,6 +623,28 @@ para distinguir de un vistazo a qué parte de la casa pertenece.
 - La categoría se ve como una etiqueta junto al nombre, en «Qué toca».
 
 *Para más adelante. Sale de unas capturas de Sol. Falta decidir si las categorías son fijas o se crean, qué categoría llevan las tareas por defecto y si se puede filtrar por categoría.*
+
+### US-68 · Marcar una parte como hecha a medias
+Como usuario,
+quiero apuntar que he hecho solo un trozo de una parte (por ejemplo, 15 % de los 25 % de Salón), también en varios días,
+para que el progreso de la vuelta refleje lo que de verdad he hecho.
+- En una parte por hacer de la vuelta en curso puedo apuntar el trozo que he hecho, menos que lo que le falta; puedo apuntar varios trozos, en días distintos.
+- El progreso de la vuelta suma esos trozos («Llevas 65 %»), y la parte sigue por hacer, con lo que lleva («Salón 15 de 25 %»).
+- Puedo completar la parte después con su círculo (US-65), o deshacer el último trozo apuntado.
+- En el histórico, una vuelta que acaba a medias cuenta esos trozos en su %, y el detalle de la vuelta (US-58) dice cuánto se hizo de cada parte y cuántas veces.
+
+*Depende de la US-39, la US-44 y la US-65. La pidió Sol. Falta decidir la interfaz para apuntar el trozo. Decidido al escribirla, con Sol: cada trozo se guarda por separado, con su día y cuánto se hizo (como hoy cada parte hecha en `task_part_completions`, pero con varias filas por parte en la misma vuelta), y no como un contador de veces con la última fecha: así se sabe qué se hizo cada día, se puede deshacer solo el último trozo y siguen valiendo las reglas de los días de «Marcar en otro día» (US-46 y US-59). Cuántas veces llevó y la última fecha salen de esos trozos. El trozo se guarda como proporción de la parte (15 de 25 es el 60 % de Salón), para que siga valiendo lo mismo si cambia el peso de la parte a mitad de vuelta (US-31). Necesita migración.*
+
+### US-69 · Colores del menú de tres puntos
+Como usuario,
+quiero que el menú de tres puntos tenga los iconos en verde y el texto en gris carbón,
+para leerlo con facilidad y que vaya con el estilo de la app.
+- Los iconos de las opciones son verdes, el verde de la app.
+- El texto de las opciones es negro o gris carbón, con buen contraste sobre el fondo blanco.
+- «Cancelar tarea» sigue en rojo, el icono y el texto, como ahora.
+- El fondo sigue blanco, como ahora.
+
+*Sale de unas indicaciones de Sol. Falta decidir si el texto va en negrita: se prueban las dos versiones en el despliegue de prueba y Sol elige. El menú es el mismo en «Qué toca» y en el histórico (`ActionMenu`), así que cambia en los dos.*
 
 ## Visión
 
