@@ -47,7 +47,7 @@ export function FrequencyForm({
   const formRef = useRef<HTMLFormElement>(null)
   const submitButton = useRef<HTMLButtonElement>(null)
   // #148 · Si falla el guardado, el foco vuelve al botón pulsado.
-  const { saving, saveError, setSaveError, run } = useTaskSave({ onStale, focusTarget: () => submitButton.current })
+  const { saving, saveError, setSaveError, run } = useTaskSave({ today, onStale, focusTarget: () => submitButton.current })
   const weekends = changeFrequencyWeekends(task, round, today)
   // La fecha de una puntual se cambia con «Cambiar fecha» (US-38): aquí solo al pasar a puntual.
   const showDueOn = task.frequency.kind !== 'oneOff'

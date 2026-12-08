@@ -53,7 +53,7 @@ export function NewTaskForm({
   const submitButton = useRef<HTMLButtonElement>(null)
   // #148 · Si falla el guardado, el foco vuelve al nombre si está repetido (para corregirlo) o,
   // si no, a «Guardar tarea» (para reintentarlo).
-  const { saving, saveError, setSaveError, run } = useTaskSave({
+  const { saving, saveError, setSaveError, run } = useTaskSave({ today,
     fallback: 'taskSaveFailed',
     focusTarget: (code) => (code === 'duplicateTaskName' ? nameRef.current : submitButton.current),
   })

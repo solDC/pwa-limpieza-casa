@@ -63,15 +63,19 @@ export function TaskList({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version])
   // US-62 · «Volver a intentar» de la lista: mientras reintenta, el botón sigue (con «Cargando…»)
-  // y conserva el foco; si carga bien, el foco pasa a «Añadir tarea» (o a la primera tarea).
+  // y conserva el foco; si carga bien, el foco pasa a «Añadir tarea» (o a la primera tarea), y
+  // si la sesión ha caducado, a «Volver a entrar», que sale en su lugar.
   const [retrying, setRetrying] = useState(false)
+  const signInAgainRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (!retrying || state.status === 'loading') return
     setRetrying(false)
     if (state.status === 'loaded') {
       ;(addButtonRef.current ?? listRef.current?.querySelector<HTMLElement>('h3'))?.focus()
+    } else if (state.error === 'sessionExpiredLoad') {
+      signInAgainRef.current?.focus()
     }
-  }, [retrying, state.status])
+  }, [retrying, state])
   function handleRetry() {
     setRetrying(true)
     retry()
@@ -187,7 +191,7 @@ export function TaskList({
       {/* Con la sesión caducada, «Volver a entrar», no «Volver a intentar». Como este, solo si el
           hogar se ha cargado: si no, ya sale el suyo. */}
       {state.status === 'error' && state.error === 'sessionExpiredLoad' ? (
-        showRetry && <SignInAgainButton />
+        showRetry && <SignInAgainButton buttonRef={signInAgainRef} />
       ) : (
         showRetry &&
         (state.status === 'error' || (retrying && state.status === 'loading')) && (

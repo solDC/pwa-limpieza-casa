@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { saveErrorCode, type ErrorCode } from '../../domain/errors'
 import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
-import { checkToday, todayNow, useToday } from '../../hooks/use-today'
+import type { LocalDate } from '../../domain/task'
+import { checkToday, todayNow } from '../../hooks/use-today'
 import { AlreadyDoneError, StalePartsError, StaleTaskError } from '../../storage/tasks'
 
 /**
@@ -15,20 +16,25 @@ import { AlreadyDoneError, StalePartsError, StaleTaskError } from '../../storage
  *   la lista se pone al día con el día nuevo (US-47), en lugar de decir que va mal la fecha del
  *   dispositivo.
  *
- * `run(save)` guarda: si va bien, el formulario se cierra (lo hace `save`), así que `saving` se
- * queda; si falla, devuelve `false`.
+ * `run(save)` guarda: si va bien, el formulario se cierra (lo hace `save` o, en «Añadir tarea»,
+ * `onSaved`), así que `saving` se queda; si falla, devuelve `false`.
  */
 export function useTaskSave({
+  today,
   fallback = 'saveFailed',
   onStale,
   focusTarget,
 }: {
+  /**
+   * El día que muestra la lista (el de `TaskList`), no uno propio: así, justo a medianoche,
+   * «acaba de cambiar el día» se compara con lo que se ve.
+   */
+  today: LocalDate
   /** El fallo general de lo que se guarda, si no es uno de los conocidos. */
   fallback?: ErrorCode
   onStale?: () => void
   focusTarget: (code: ErrorCode) => HTMLElement | null | undefined
 }) {
-  const today = useToday()
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<ErrorCode | null>(null)
   useFocusAfterSaveError(saving, saveError, () => (saveError ? focusTarget(saveError) : null))

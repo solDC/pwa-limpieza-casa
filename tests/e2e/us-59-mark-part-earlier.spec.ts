@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, capitalize, formatShortDate } from '../../src/domain/dates'
 import { describeHistoryDay } from '../../src/domain/history-text'
-import { openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
+import { openTaskActions, openTaskParts, saveErrorNotice, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
 import { addPastRound, archivePart, makeWeeklyInterval, setAllTasksCreatedOn } from './helpers/database'
 import { dueOn } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
@@ -72,7 +72,10 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
     await form.getByLabel('Día en que la hiciste').fill(daysAgo(1))
     await form.getByRole('button', { name: 'Guardar' }).click()
 
-    // Falla, la lista se vuelve a cargar y el formulario ya no ofrece la parte quitada.
+    // Falla: lo dice, la lista se vuelve a cargar y el formulario ya no ofrece la parte quitada.
+    const notice = saveErrorNotice(page, 'Superficies')
+    await expect(notice).toBeVisible()
+    await notice.getByRole('button', { name: 'Cerrar' }).click()
     await expect(form.getByRole('checkbox')).toHaveCount(2)
     await expect(form.getByRole('checkbox', { name: 'Salón 50 %' })).toBeChecked()
     await form.getByRole('button', { name: 'Guardar' }).click()

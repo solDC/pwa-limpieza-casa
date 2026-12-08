@@ -20,6 +20,7 @@ export function DueOnForm({
   onSaved,
   onClose,
   onStale,
+  today,
 }: {
   taskId: string
   /** El nombre de la tarea, en el idioma elegido: para que se sepa de cuál es el formulario. */
@@ -39,6 +40,8 @@ export function DueOnForm({
   onClose: () => void
   /** La lista no está al día (la tarea ya se hizo, o ha cambiado, en otro dispositivo): hay que volver a cargarla. */
   onStale: () => void
+  /** Hoy, el de la lista. */
+  today: LocalDate
 }) {
   const { t } = useLanguage()
   const [value, setValue] = useState(dueOn ?? '')
@@ -49,7 +52,7 @@ export function DueOnForm({
   const input = useRef<HTMLInputElement>(null)
   const submitButton = useRef<HTMLButtonElement>(null)
   const removeButton = useRef<HTMLButtonElement>(null)
-  const { saving, saveError, run } = useTaskSave({
+  const { saving, saveError, run } = useTaskSave({ today,
     onStale,
     focusTarget: () => (action === 'remove' && removeButton.current) || submitButton.current,
   })

@@ -28,6 +28,7 @@ export function PartsForm({
   onSaved,
   onClose,
   onStale,
+  today,
 }: {
   task: Task
   /** El nombre de la tarea, en el idioma elegido: para que se sepa de cuál es el formulario. */
@@ -39,6 +40,8 @@ export function PartsForm({
   onClose: () => void
   /** La lista no está al día (se cambió en otro dispositivo): hay que volver a cargarla. */
   onStale: () => void
+  /** Hoy, el de la lista. */
+  today: LocalDate
 }) {
   const { language, t } = useLanguage()
   const [draft, setDraft] = useState<EditPartsDraft>(() => editPartsDraft(task, language))
@@ -53,7 +56,7 @@ export function PartsForm({
   const form = useRef<HTMLFormElement>(null)
   const submitButton = useRef<HTMLButtonElement>(null)
   // #148 · Si falla el guardado, el foco vuelve al botón pulsado.
-  const { saving, saveError, setSaveError, run } = useTaskSave({ onStale, focusTarget: () => submitButton.current })
+  const { saving, saveError, setSaveError, run } = useTaskSave({ today, onStale, focusTarget: () => submitButton.current })
   // Si las partes de la tarea cambian con el formulario abierto (se han cambiado en otro
   // dispositivo y la lista se ha vuelto a cargar), el formulario se pone al día con ellas: con
   // las de antes, guardar volvería a fallar. El aviso de por qué se queda. También si cambia

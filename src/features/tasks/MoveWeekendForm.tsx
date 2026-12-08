@@ -16,6 +16,7 @@ export function MoveWeekendForm({
   onSaved,
   onClose,
   onStale,
+  today,
 }: {
   taskId: string
   /** El nombre de la tarea, en el idioma elegido: para que se sepa de cuál es el formulario. */
@@ -27,6 +28,8 @@ export function MoveWeekendForm({
   onClose: () => void
   /** La lista no está al día (la tarea ha cambiado en otro dispositivo): hay que volver a cargarla. */
   onStale: () => void
+  /** Hoy, el de la lista. */
+  today: LocalDate
 }) {
   const { language, t } = useLanguage()
   const [chosen, setChosen] = useState(options[0])
@@ -36,7 +39,7 @@ export function MoveWeekendForm({
   const select = useRef<HTMLSelectElement>(null)
   const submitButton = useRef<HTMLButtonElement>(null)
   // #148 · Si falla el guardado, el foco vuelve al botón pulsado.
-  const { saving, saveError, run } = useTaskSave({ onStale, focusTarget: () => submitButton.current })
+  const { saving, saveError, run } = useTaskSave({ today, onStale, focusTarget: () => submitButton.current })
   const fieldId = `move-weekend-${taskId}`
 
   // Al abrirlo, se empieza por la lista (también con el teclado o VoiceOver).

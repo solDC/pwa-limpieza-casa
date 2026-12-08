@@ -7,7 +7,7 @@ import {
   type RenameDraft,
   type TaskRename,
 } from '../../domain/rename-task'
-import type { Task } from '../../domain/task'
+import type { LocalDate, Task } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
 import { renameTask } from '../../storage/tasks'
 import { FieldError } from './FieldError'
@@ -23,6 +23,7 @@ export function RenameForm({
   onSaved,
   onClose,
   onStale,
+  today,
 }: {
   task: Task
   /** Las tareas del hogar, para no repetir un nombre. */
@@ -32,6 +33,8 @@ export function RenameForm({
   onClose: () => void
   /** La lista no está al día (las partes se cambiaron en otro dispositivo): hay que volver a cargarla. */
   onStale: () => void
+  /** Hoy, el de la lista. */
+  today: LocalDate
 }) {
   const { language, t } = useLanguage()
   // Los nombres como se ven al abrirlo. Si se cambia de idioma con el formulario abierto, se
@@ -59,7 +62,7 @@ export function RenameForm({
   const submitButton = useRef<HTMLButtonElement>(null)
   // #148 · Si falla el guardado, el foco vuelve al nombre de la tarea si está repetido (para
   // corregirlo) o, si no, a «Guardar» (para reintentarlo).
-  const { saving, saveError, setSaveError, run } = useTaskSave({
+  const { saving, saveError, setSaveError, run } = useTaskSave({ today,
     onStale,
     focusTarget: (code) => (code === 'duplicateTaskName' ? nameInput.current : submitButton.current),
   })

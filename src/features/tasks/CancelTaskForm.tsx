@@ -1,5 +1,6 @@
 import { useEffect, useRef, type FormEvent } from 'react'
 import { ErrorMessage } from '../../components/ErrorMessage'
+import type { LocalDate } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
 import { cancelTask } from '../../storage/tasks'
 import { FormActions } from './FormActions'
@@ -14,6 +15,7 @@ export function CancelTaskForm({
   onCancelled,
   onClose,
   onStale,
+  today,
 }: {
   taskId: string
   /** El nombre de la tarea, en el idioma elegido. */
@@ -24,13 +26,15 @@ export function CancelTaskForm({
   onClose: () => void
   /** Ya estaba cancelada (en otro dispositivo): hay que volver a cargar la lista. */
   onStale: () => void
+  /** Hoy, el de la lista. */
+  today: LocalDate
 }) {
   const { t } = useLanguage()
   // Al abrirlo, el foco va a «No»: cancelar sin querer cuesta más que no hacerlo.
   const keepButton = useRef<HTMLButtonElement>(null)
   const submitButton = useRef<HTMLButtonElement>(null)
   // #148 · Si falla el guardado, el foco vuelve al botón pulsado.
-  const { saving, saveError, run } = useTaskSave({ onStale, focusTarget: () => submitButton.current })
+  const { saving, saveError, run } = useTaskSave({ today, onStale, focusTarget: () => submitButton.current })
   useEffect(() => keepButton.current?.focus(), [])
 
   function handleSubmit(event: FormEvent) {

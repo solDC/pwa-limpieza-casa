@@ -39,7 +39,7 @@ export function SkipRoundForm({
   const keepButton = useRef<HTMLButtonElement>(null)
   const submitButton = useRef<HTMLButtonElement>(null)
   // #148 · Si falla el guardado, el foco vuelve al botón pulsado.
-  const { saving, saveError, run } = useTaskSave({ onStale, focusTarget: () => submitButton.current })
+  const { saving, saveError, run } = useTaskSave({ today, onStale, focusTarget: () => submitButton.current })
   useEffect(() => keepButton.current?.focus(), [])
 
   function handleSubmit(event: FormEvent) {
