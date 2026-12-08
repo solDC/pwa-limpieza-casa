@@ -1,14 +1,10 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, dayOfWeek } from '../../src/domain/dates'
-import { describeHistoryDay, describeWeekendDays } from '../../src/domain/history'
-import { openTaskParts, newTaskForm, signIn, task, todayInMadrid } from './helpers/app'
-import {
-  addPastPartCompletions,
-  addPastRound,
-  changePartsDuringRound,
-  setAllTasksCreatedOn,
-} from './helpers/database'
+import { describeHistoryDay, describeWeekendDays } from '../../src/domain/history-text'
+import { newTaskForm, openTaskParts, signIn, signInWithTasksFrom, task, todayInMadrid } from './helpers/app'
+import { addPastPartCompletions, addPastRound, changePartsDuringRound } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
+import { historyDay, historyEntry, openHistory, previousWeekend } from './helpers/history'
 
 // US-31 · Histórico de cada vuelta (#40)
 //
@@ -18,41 +14,9 @@ import { uniqueEmail } from './helpers/mailbox'
 // vueltas salen y en qué día, con todos los casos (findes movidos, cada 15 días, a medias sin
 // plazo…), se prueba en tests/unit/domain/history.test.ts.
 
-/** El sábado de la vuelta de fin de semana anterior a la de hoy, y el viernes en que acabó. */
-function previousWeekend() {
-  const today = todayInMadrid()
-  const saturday = addDays(today, -((dayOfWeek(today) + 1) % 7) - 7)
-  return { saturday, friday: addDays(saturday, 6) }
-}
-
-/** El grupo de un día del histórico, por su título («Hoy», «Ayer», «Viernes 20 de noviembre»). */
-function historyDay(page: Page, day: string) {
-  return page.getByRole('region', { name: describeHistoryDay(day, todayInMadrid(), 'es'), exact: true })
-}
-
-/** Una vuelta del histórico, en el día en que sale, por el nombre de la tarea. */
-function historyEntry(page: Page, day: string, taskName: string) {
-  return historyDay(page, day).getByRole('listitem').filter({ hasText: taskName })
-}
-
 /** Los títulos de los días del histórico, en el orden en que salen. */
 function dayHeadings(page: Page) {
   return page.getByRole('region', { name: 'Histórico', exact: true }).getByRole('heading', { level: 3 })
-}
-
-async function openHistory(page: Page) {
-  await page.getByRole('button', { name: 'Histórico' }).click()
-  await expect(page.getByRole('heading', { level: 2, name: 'Histórico' })).toBeVisible()
-}
-
-/** Entra con las tareas por defecto creadas hace `days` días: así ya tienen vueltas pasadas. */
-async function signInWithTasksFrom(page: Page, days: number) {
-  const email = uniqueEmail()
-  await signIn(page, email)
-  await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -days))
-  await page.reload()
-  await expect(task(page, 'Superficies')).toBeVisible()
-  return email
 }
 
 test.describe('US-31 · Histórico de cada vuelta', () => {

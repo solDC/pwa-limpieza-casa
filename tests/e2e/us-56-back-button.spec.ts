@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { historyMenu, newTaskForm, openTaskActions, signIn, task, taskActions } from './helpers/app'
 import { uniqueEmail } from './helpers/mailbox'
+import { openHistory } from './helpers/history'
 
 // US-56 · Volver con el botón atrás (#106)
 //
@@ -10,11 +11,6 @@ import { uniqueEmail } from './helpers/mailbox'
 const dueTab = (page: Page) => page.getByRole('button', { name: 'Qué toca' })
 const historyTab = (page: Page) => page.getByRole('button', { name: 'Histórico' })
 const settingsButton = (page: Page) => page.getByRole('button', { name: 'Ajustes' })
-
-async function openHistory(page: Page) {
-  await historyTab(page).click()
-  await expect(page.getByRole('heading', { level: 2, name: 'Histórico' })).toBeVisible()
-}
 
 /** Atrás, y espera a que el navegador lo haya hecho. */
 async function back(page: Page) {

@@ -1,7 +1,18 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, dayOfWeek, formatDayMonth } from '../../src/domain/dates'
-import { openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
-import { cancelTask, setAllTasksCreatedOn } from './helpers/database'
+import {
+  openTaskActions,
+  openTaskParts,
+  signIn,
+  signInInEnglish,
+  signInWithTasksFrom,
+  task,
+  taskActions,
+  taskInEnglish,
+  taskParts,
+  todayInMadrid,
+} from './helpers/app'
+import { cancelTask } from './helpers/database'
 import { dueWeekend } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
@@ -52,18 +63,9 @@ async function moveTo(page: Page, taskName: string, saturday: string) {
   await moveForm(page, taskName).getByRole('button', { name: 'Guardar' }).click()
 }
 
-/** Entra con una cuenta nueva cuyas tareas se crearon hace 4 semanas (con su vuelta en curso). */
-async function signInWithOldTasks(page: Page) {
-  const email = uniqueEmail()
-  await signIn(page, email)
-  await setAllTasksCreatedOn(email, addDays(today, -28))
-  await page.reload()
-  return email
-}
-
 test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
   test('si la tarea se ha cancelado en otro dispositivo, la lista se pone al día y la quita', async ({ page }) => {
-    const email = await signInWithOldTasks(page)
+    const email = await signInWithTasksFrom(page, 28)
     // Con la lista ya cargada: si se cancela antes, la tarea no llega a salir.
     await expect(task(page, 'Superficies')).toBeVisible()
     await cancelTask(email, 'Superficies')
@@ -100,7 +102,7 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
   })
 
   test('una semanal con retraso, movida, deja de estar retrasada', async ({ page }) => {
-    await signInWithOldTasks(page)
+    await signInWithTasksFrom(page, 28)
     const card = task(page, 'Superficies')
     // Entre semana va con retraso; en sábado o domingo, toca este finde.
     await expect(card).toContainText(isWeekend ? dueWeekend(currentSaturday) : 'de retraso')
@@ -181,7 +183,7 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
   })
 
   test('si la vuelta tenía partes hechas, la vuelta movida empieza con todas por hacer', async ({ page }) => {
-    await signInWithOldTasks(page)
+    await signInWithTasksFrom(page, 28)
     const card = task(page, 'Superficies')
     await openTaskParts(card)
     await card.getByRole('button', { name: 'Marcar Cocina como hecha' }).click()

@@ -1,6 +1,17 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { addDays, formatShortDate } from '../../src/domain/dates'
-import { openTaskParts, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
+import {
+  markPart,
+  openTaskParts,
+  signIn,
+  signInInEnglish,
+  signInWithSurfaces,
+  task,
+  taskInEnglish,
+  taskParts,
+  todayInMadrid,
+  undoPart,
+} from './helpers/app'
 import { setAllTasksCreatedOn } from './helpers/database'
 import { dueOn } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
@@ -18,14 +29,6 @@ const ACCENT = 'rgb(73, 104, 79)'
 
 function part(page: Page, name: string) {
   return taskParts(task(page, 'Superficies')).filter({ hasText: name })
-}
-
-function markPart(page: Page, name: string) {
-  return task(page, 'Superficies').getByRole('button', { name: `Marcar ${name} como hecha` })
-}
-
-function undoPart(page: Page, name: string) {
-  return task(page, 'Superficies').getByRole('button', { name: `Deshacer ${name}` })
 }
 
 /** «Mié 2 dic»: el día en que se hizo, con mayúscula. */
@@ -62,15 +65,6 @@ async function holdRequests(page: Page, url: string) {
   return release
 }
 
-/** Entra con las tareas creadas hace un mes y abre las partes de Superficies. */
-async function signInWithSurfaces(page: Page) {
-  const email = uniqueEmail()
-  await signIn(page, email)
-  await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -30))
-  await page.reload()
-  await openTaskParts(task(page, 'Superficies'))
-}
-
 test.describe('US-65 · Marcar y deshacer con un círculo', () => {
   test('una tarea sin partes que se puede marcar tiene un círculo vacío en lugar de «Marcar», y al pulsarlo se marca hoy', async ({
     page,
@@ -93,12 +87,12 @@ test.describe('US-65 · Marcar y deshacer con un círculo', () => {
     page,
   }) => {
     await signInWithSurfaces(page)
-    for (const name of ['Cocina', 'Salón', 'Dormitorio']) await expectEmptyCircle(markPart(page, name))
+    for (const name of ['Cocina', 'Salón', 'Dormitorio']) await expectEmptyCircle(markPart(page, 'Superficies', name))
     await expect(task(page, 'Superficies').getByRole('button', { name: 'Marcar', exact: true })).toHaveCount(0)
 
-    await markPart(page, 'Cocina').click()
+    await markPart(page, 'Superficies', 'Cocina').click()
 
-    const done = undoPart(page, 'Cocina')
+    const done = undoPart(page, 'Superficies', 'Cocina')
     await expect(done).toHaveClass(/\bcheck-circle-done\b/)
     await expect(done.locator('svg')).toBeVisible()
     await expect(done.locator('.check-circle-mark')).toHaveCSS('background-color', GREEN)
@@ -129,14 +123,14 @@ test.describe('US-65 · Marcar y deshacer con un círculo', () => {
 
   test('en cada parte, el peso va a la derecha, separado del nombre, y el círculo después, a la derecha del todo', async ({ page }) => {
     await signInWithSurfaces(page)
-    await markPart(page, 'Cocina').click()
-    await expect(undoPart(page, 'Cocina')).toBeVisible()
+    await markPart(page, 'Superficies', 'Cocina').click()
+    await expect(undoPart(page, 'Superficies', 'Cocina')).toBeVisible()
 
     const parts = taskParts(task(page, 'Superficies'))
     const listBox = (await parts.first().boundingBox())!
     for (const [name, weight, circle] of [
-      ['Cocina', '50 %', undoPart(page, 'Cocina')],
-      ['Salón', '25 %', markPart(page, 'Salón')],
+      ['Cocina', '50 %', undoPart(page, 'Superficies', 'Cocina')],
+      ['Salón', '25 %', markPart(page, 'Superficies', 'Salón')],
     ] as const) {
       const nameBox = (await part(page, name).getByText(name, { exact: true }).boundingBox())!
       const weightBox = (await part(page, name).getByText(weight, { exact: true }).boundingBox())!
@@ -183,18 +177,18 @@ test.describe('US-65 · Marcar y deshacer con un círculo', () => {
   test('al pulsar el círculo de una parte hecha, se deshace', async ({ page }) => {
     await signInWithSurfaces(page)
     const surfaces = task(page, 'Superficies')
-    await markPart(page, 'Cocina').click()
+    await markPart(page, 'Superficies', 'Cocina').click()
     await expect(surfaces).toContainText('Llevas 50 %')
 
-    await undoPart(page, 'Cocina').click()
+    await undoPart(page, 'Superficies', 'Cocina').click()
 
     await expect(surfaces).toContainText('Llevas 0 %')
-    await expectEmptyCircle(markPart(page, 'Cocina'))
+    await expectEmptyCircle(markPart(page, 'Superficies', 'Cocina'))
     // El foco no se pierde: se queda en su círculo, ahora vacío.
-    await expect(markPart(page, 'Cocina')).toBeFocused()
+    await expect(markPart(page, 'Superficies', 'Cocina')).toBeFocused()
     await page.reload()
     await openTaskParts(surfaces)
-    await expect(markPart(page, 'Cocina')).toBeVisible()
+    await expect(markPart(page, 'Superficies', 'Cocina')).toBeVisible()
   })
 
   test('mientras se guarda, el círculo muestra una animación de carga y el lector de pantalla dice «Marcando…» o «Deshaciendo…»', async ({
@@ -205,25 +199,25 @@ test.describe('US-65 · Marcar y deshacer con un círculo', () => {
     const status = surfaces.getByRole('status')
 
     let release = await holdRequests(page, '**/rest/v1/task_part_completions*')
-    await markPart(page, 'Cocina').click()
-    await expect(markPart(page, 'Cocina')).toHaveAttribute('aria-busy', 'true')
-    await expect(markPart(page, 'Cocina').locator('.check-circle-spinner')).toBeVisible()
+    await markPart(page, 'Superficies', 'Cocina').click()
+    await expect(markPart(page, 'Superficies', 'Cocina')).toHaveAttribute('aria-busy', 'true')
+    await expect(markPart(page, 'Superficies', 'Cocina').locator('.check-circle-spinner')).toBeVisible()
     await expect(status).toHaveText('Marcando…')
     // Ya no sale «Guardando…».
     await expect(surfaces).not.toContainText('Guardando…')
     release()
-    await expect(undoPart(page, 'Cocina')).toBeVisible()
-    await expect(undoPart(page, 'Cocina')).not.toHaveAttribute('aria-busy', 'true')
+    await expect(undoPart(page, 'Superficies', 'Cocina')).toBeVisible()
+    await expect(undoPart(page, 'Superficies', 'Cocina')).not.toHaveAttribute('aria-busy', 'true')
     await expect(status).toHaveText('')
     await page.unrouteAll({ behavior: 'wait' })
 
     release = await holdRequests(page, '**/rest/v1/rpc/undo_part_completion*')
-    await undoPart(page, 'Cocina').click()
-    await expect(undoPart(page, 'Cocina')).toHaveAttribute('aria-busy', 'true')
-    await expect(undoPart(page, 'Cocina').locator('.check-circle-spinner')).toBeVisible()
+    await undoPart(page, 'Superficies', 'Cocina').click()
+    await expect(undoPart(page, 'Superficies', 'Cocina')).toHaveAttribute('aria-busy', 'true')
+    await expect(undoPart(page, 'Superficies', 'Cocina').locator('.check-circle-spinner')).toBeVisible()
     await expect(status).toHaveText('Deshaciendo…')
     release()
-    await expect(markPart(page, 'Cocina')).toBeVisible()
+    await expect(markPart(page, 'Superficies', 'Cocina')).toBeVisible()
     await expect(status).toHaveText('')
   })
 
@@ -244,20 +238,20 @@ test.describe('US-65 · Marcar y deshacer con un círculo', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await signInWithSurfaces(page)
     const release = await holdRequests(page, '**/rest/v1/task_part_completions*')
-    await markPart(page, 'Cocina').click()
-    await expect(markPart(page, 'Cocina').locator('.check-circle-spinner')).toHaveCSS('animation-name', 'none')
+    await markPart(page, 'Superficies', 'Cocina').click()
+    await expect(markPart(page, 'Superficies', 'Cocina').locator('.check-circle-spinner')).toHaveCSS('animation-name', 'none')
     release()
-    await expect(undoPart(page, 'Cocina')).toBeVisible()
+    await expect(undoPart(page, 'Superficies', 'Cocina')).toBeVisible()
   })
 
   test('para el lector de pantalla, cada círculo dice qué hace', async ({ page }) => {
     await signInWithSurfaces(page)
-    await markPart(page, 'Salón').click()
+    await markPart(page, 'Superficies', 'Salón').click()
     // Sin texto que se vea: lo dice su nombre.
     await expect(taskParts(task(page, 'Superficies')).getByRole('button')).toHaveText(['', '', ''])
-    await expect(markPart(page, 'Cocina')).toBeVisible()
-    await expect(undoPart(page, 'Salón')).toBeVisible()
-    await expect(markPart(page, 'Dormitorio')).toBeVisible()
+    await expect(markPart(page, 'Superficies', 'Cocina')).toBeVisible()
+    await expect(undoPart(page, 'Superficies', 'Salón')).toBeVisible()
+    await expect(markPart(page, 'Superficies', 'Dormitorio')).toBeVisible()
   })
 
   test.describe('en inglés', () => {

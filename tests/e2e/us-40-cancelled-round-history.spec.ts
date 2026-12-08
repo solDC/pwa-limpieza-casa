@@ -1,27 +1,22 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { addDays, dayOfWeek, daysBetween } from '../../src/domain/dates'
-import { describeHistoryDay, describeWeekendDays } from '../../src/domain/history'
-import { historyMenu, openTaskActions, openTaskParts, signIn, task, todayInMadrid } from './helpers/app'
-import { addPastPartCompletions, cancelTask, setAllTasksCreatedOn } from './helpers/database'
-import { uniqueEmail } from './helpers/mailbox'
+import { describeWeekendDays } from '../../src/domain/history-text'
+import {
+  historyMenu,
+  openTaskActions,
+  openTaskParts,
+  signInWithTasksFrom,
+  task,
+  todayInMadrid,
+} from './helpers/app'
+import { addPastPartCompletions, cancelTask } from './helpers/database'
+import { historyDay, openHistory, previousWeekend } from './helpers/history'
 
 // US-40 · Ver en el histórico las tareas canceladas (#58)
 //
 // Necesitan Supabase en local (npx supabase start): usan su buzón de pruebas.
 // Qué vuelta se cierra al cancelar, con cada frecuencia (y cuándo no hay ninguna), se prueba en
 // tests/unit/domain/history.test.ts.
-
-/** El sábado de la vuelta de fin de semana anterior a la de hoy, y el viernes en que acabó. */
-function previousWeekend() {
-  const today = todayInMadrid()
-  const saturday = addDays(today, -((dayOfWeek(today) + 1) % 7) - 7)
-  return { saturday, friday: addDays(saturday, 6) }
-}
-
-/** Las entradas del histórico de un día. */
-function historyDay(page: Page, day: string) {
-  return page.getByRole('region', { name: describeHistoryDay(day, todayInMadrid(), 'es'), exact: true })
-}
 
 function cancelledEntry(page: Page, day: string, taskName: string) {
   return historyDay(page, day)
@@ -35,24 +30,9 @@ function detailParts(entry: Locator) {
   return entry.getByRole('list', { name: 'Partes' }).getByRole('listitem')
 }
 
-async function openHistory(page: Page) {
-  await page.getByRole('button', { name: 'Histórico' }).click()
-  await expect(page.getByRole('heading', { level: 2, name: 'Histórico' })).toBeVisible()
-}
-
-/** Entra con las tareas por defecto creadas hace un mes: así ya tienen vueltas pasadas. */
-async function signInWithOldTasks(page: Page) {
-  const email = uniqueEmail()
-  await signIn(page, email)
-  await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -30))
-  await page.reload()
-  await expect(task(page, 'Superficies')).toBeVisible()
-  return email
-}
-
 test.describe('US-40 · Ver en el histórico las tareas canceladas', () => {
   test('al cancelar una tarea, su vuelta en curso se cierra como «Cancelada», con su % y sus partes', async ({ page }) => {
-    await signInWithOldTasks(page)
+    await signInWithTasksFrom(page, 30)
     // La vuelta de ahora de Superficies, con la cocina hecha; después, se cancela.
     const surfaces = task(page, 'Superficies')
     await openTaskParts(surfaces)
@@ -78,7 +58,7 @@ test.describe('US-40 · Ver en el histórico las tareas canceladas', () => {
   })
 
   test('las vueltas anteriores siguen con su estado, y la que se cerró ya no sale como «Parcial»', async ({ page }) => {
-    const email = await signInWithOldTasks(page)
+    const email = await signInWithTasksFrom(page, 30)
     // Los dos findes anteriores, la cocina; y se canceló el domingo del finde pasado.
     const { saturday, friday } = previousWeekend()
     await addPastPartCompletions(email, 'Superficies', ['Cocina'], 2)
@@ -99,7 +79,7 @@ test.describe('US-40 · Ver en el histórico las tareas canceladas', () => {
   })
 
   test('en el histórico se ve que la tarea está cancelada, y se puede reactivar', async ({ page }) => {
-    const email = await signInWithOldTasks(page)
+    const email = await signInWithTasksFrom(page, 30)
     await cancelTask(email, 'Baño')
     await page.reload()
     await openHistory(page)

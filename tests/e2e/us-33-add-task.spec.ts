@@ -127,6 +127,8 @@ test.describe('US-33 · Añadir una tarea', () => {
 
   test('«Cancelar» vuelve a la lista sin guardar nada', async ({ page }) => {
     await signIn(page, uniqueEmail())
+    // Con la lista ya cargada: si no, se cerraría el formulario mientras aún se carga.
+    await expect(taskNames(page)).toHaveCount(6)
     await openForm(page)
     await newTaskForm(page).getByLabel('Nombre').fill('No la quiero')
     await newTaskForm(page).getByLabel('Puntual').check()
@@ -136,6 +138,10 @@ test.describe('US-33 · Añadir una tarea', () => {
     await expect(newTaskForm(page)).toHaveCount(0)
     await expect(task(page, 'No la quiero')).toHaveCount(0)
     await expect(taskNames(page)).toHaveCount(6)
+    // Y no se ha guardado: tampoco sale al volver a cargar la app.
+    await page.reload()
+    await expect(taskNames(page)).toHaveCount(6)
+    await expect(task(page, 'No la quiero')).toHaveCount(0)
   })
 
   // Para usarlo con el teclado o con un lector de pantalla (VoiceOver).

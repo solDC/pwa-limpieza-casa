@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page } from '@playwright/test'
-import { localDateIn } from '../../../src/domain/dates'
-import { waitForSignInEmail, type SignInEmail } from './mailbox'
+import { addDays, localDateIn } from '../../../src/domain/dates'
+import { setAllTasksCreatedOn } from './database'
+import { uniqueEmail, waitForSignInEmail, type SignInEmail } from './mailbox'
 
 // Pasos comunes de las pruebas e2e. Necesitan Supabase en local: usan su buzón de pruebas.
 
@@ -132,4 +133,42 @@ export function historyMenu(page: Page, taskName: string) {
  */
 export function saveErrorNotice(page: Page, title: string) {
   return page.getByRole('dialog', { name: title, exact: true })
+}
+
+/**
+ * Entra con un usuario nuevo y hace como si sus tareas por defecto se hubieran creado hace
+ * `days` días (con 0, de hoy). Espera a que salga la lista, con `visible` en ella.
+ */
+export async function signInWithTasksFrom(page: Page, days: number, visible = 'Superficies') {
+  const email = uniqueEmail()
+  await signIn(page, email)
+  if (days > 0) {
+    await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -days))
+    await page.reload()
+  }
+  await expect(task(page, visible)).toBeVisible()
+  return email
+}
+
+/** US-39 · Entra con tareas de hace 30 días y abre las partes de «Superficies». */
+export async function signInWithSurfaces(page: Page) {
+  const email = await signInWithTasksFrom(page, 30)
+  await openTaskParts(task(page, 'Superficies'))
+  await expect(markPart(page, 'Superficies', 'Cocina')).toBeVisible()
+  return email
+}
+
+/** US-65 · El círculo que marca una parte de esa tarea como hecha. */
+export function markPart(page: Page, taskName: string, part: string) {
+  return task(page, taskName).getByRole('button', { name: `Marcar ${part} como hecha` })
+}
+
+/** US-44 y US-65 · El círculo verde que deshace una parte hecha de esa tarea. */
+export function undoPart(page: Page, taskName: string, part: string) {
+  return task(page, taskName).getByRole('button', { name: `Deshacer ${part}` })
+}
+
+/** US-55 · Como volver a la app (desde otra app o desde la pantalla de inicio). */
+export function returnToApp(page: Page) {
+  return page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
 }

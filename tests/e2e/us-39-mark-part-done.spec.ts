@@ -1,6 +1,18 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, capitalize, dayOfWeek, formatShortDate } from '../../src/domain/dates'
-import { newTaskForm, openTaskParts, saveErrorNotice, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
+import {
+  markPart,
+  newTaskForm,
+  openTaskParts,
+  saveErrorNotice,
+  signIn,
+  signInInEnglish,
+  signInWithSurfaces,
+  task,
+  taskInEnglish,
+  taskParts,
+  todayInMadrid,
+} from './helpers/app'
 import { addPastPartCompletions, setAllTasksCreatedOn } from './helpers/database'
 import { dueOn, dueWeekend } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
@@ -14,10 +26,6 @@ import { uniqueEmail } from './helpers/mailbox'
 // que la base de datos termina la vuelta con la última parte (y que la app no elige el peso
 // ni el día), en tests/integration/task-part-completions.test.ts.
 
-function markPart(page: Page, taskName: string, part: string) {
-  return task(page, taskName).getByRole('button', { name: `Marcar ${part} como hecha` })
-}
-
 /**
  * El día de una parte hecha hoy (US-59), debajo de su nombre, junto a su círculo verde con «✓»
  * (US-65); el lector de pantalla lo lee «Hecha el …».
@@ -30,20 +38,6 @@ function doneMark(page: Page, taskName: string, part: string) {
 
 function markAll(page: Page, taskName: string) {
   return task(page, taskName).getByRole('button', { name: 'Marcar todo como hecho' })
-}
-
-/**
- * Entra con «Superficies» (Cocina 50 %, Salón 25 %, Dormitorio 25 %) en una vuelta que se
- * puede marcar: creada hace un mes, porque si fuera de hoy y hoy es entre semana, su primera
- * vuelta sería el sábado siguiente (US-48).
- */
-async function signInWithSurfaces(page: Page) {
-  const email = uniqueEmail()
-  await signIn(page, email)
-  await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -30))
-  await page.reload()
-  await openTaskParts(task(page, 'Superficies'))
-  await expect(markPart(page, 'Superficies', 'Cocina')).toBeVisible()
 }
 
 /** Añade una tarea con dos partes, Horno (60 %) y Nevera (40 %), con esa frecuencia. */

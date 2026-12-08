@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, dayOfWeek } from '../../src/domain/dates'
-import { describeHistoryDay, describeWeekendDays } from '../../src/domain/history'
+import { describeHistoryDay, describeWeekendDays } from '../../src/domain/history-text'
 import {
   historyMenu,
   openTaskActions,
-  signIn,
   signInInEnglish,
+  signInWithTasksFrom,
   task,
   taskActions,
   taskInEnglish,
@@ -15,6 +15,7 @@ import {
 import { setAllTasksCreatedOn } from './helpers/database'
 import { dueOn } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
+import { openHistory } from './helpers/history'
 
 // US-49 · Saltarse una vuelta (#72)
 //
@@ -37,16 +38,6 @@ function thisSaturday() {
   return addDays(today, -((dayOfWeek(today) + 1) % 7))
 }
 
-/** Entra con las tareas por defecto creadas hace un mes: así ya tocan, o van con retraso. */
-async function signInWithOldTasks(page: Page) {
-  const email = uniqueEmail()
-  await signIn(page, email)
-  await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -30))
-  await page.reload()
-  await expect(task(page, 'Superficies')).toBeVisible()
-  return email
-}
-
 /** Abre «Saltar esta vez» en el menú de la tarea y confirma. */
 async function skip(page: Page, taskName: string) {
   await openTaskActions(task(page, taskName))
@@ -62,14 +53,9 @@ async function dueText(page: Page, taskName: string): Promise<string> {
   return (await due.textContent()) ?? ''
 }
 
-async function openHistory(page: Page) {
-  await page.getByRole('button', { name: 'Histórico' }).click()
-  await expect(page.getByRole('heading', { level: 2, name: 'Histórico' })).toBeVisible()
-}
-
 test.describe('US-49 · Saltarse una vuelta', () => {
   test('una tarea que toca o va con retraso tiene «Saltar esta vez» en su menú, que pide confirmación', async ({ page }) => {
-    await signInWithOldTasks(page)
+    await signInWithTasksFrom(page, 30)
     const surfaces = task(page, 'Superficies')
     // El sábado y el domingo toca este finde; de lunes a viernes va con retraso (el finde pasado).
     await expect(surfaces).toContainText(
@@ -93,7 +79,7 @@ test.describe('US-49 · Saltarse una vuelta', () => {
   })
 
   test('en el menú, primero lo que se hace con la vuelta de ahora y, aparte, lo que cambia la tarea', async ({ page }) => {
-    await signInWithOldTasks(page)
+    await signInWithTasksFrom(page, 30)
     // Baño va con retraso: se puede marcar en otro día y saltar.
     await openTaskActions(task(page, 'Baño'))
     await expect(task(page, 'Baño').locator('.action-menu').getByRole('button')).toHaveText([
@@ -110,7 +96,7 @@ test.describe('US-49 · Saltarse una vuelta', () => {
   test('al saltarla, muestra cuándo vuelve a tocar, como si se hubiera hecho; una puntual no se puede saltar', async ({
     page,
   }) => {
-    await signInWithOldTasks(page)
+    await signInWithTasksFrom(page, 30)
     await skip(page, 'Superficies')
     const surfaces = task(page, 'Superficies')
     await expect(surfaces).not.toContainText('de retraso')
@@ -130,7 +116,7 @@ test.describe('US-49 · Saltarse una vuelta', () => {
   })
 
   test('en las de cada N días, la siguiente se cuenta desde el día en que se salta', async ({ page }) => {
-    await signInWithOldTasks(page)
+    await signInWithTasksFrom(page, 30)
     // Baño, cada 3 días, va con retraso: saltada hoy, toca dentro de 3 días.
     await expect(task(page, 'Baño')).toContainText('de retraso')
     await skip(page, 'Baño')
@@ -138,7 +124,7 @@ test.describe('US-49 · Saltarse una vuelta', () => {
   })
 
   test('si falla el guardado, la app lo dice y la tarea sigue como estaba', async ({ page }) => {
-    await signInWithOldTasks(page)
+    await signInWithTasksFrom(page, 30)
     await page.route('**/rest/v1/rpc/skip_round*', (route) => route.abort('internetdisconnected'))
     await openTaskActions(task(page, 'Baño'))
     await skipButton(page, 'Baño').click()
@@ -153,7 +139,7 @@ test.describe('US-49 · Saltarse una vuelta', () => {
   test('en el histórico, la vuelta sale como «Saltada», no como «No completada»; y se puede deshacer con «No la salté»', async ({
     page,
   }) => {
-    await signInWithOldTasks(page)
+    await signInWithTasksFrom(page, 30)
     const due = await dueText(page, 'Superficies')
     await skip(page, 'Superficies')
     await openHistory(page)
