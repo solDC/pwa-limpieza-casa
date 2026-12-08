@@ -251,6 +251,8 @@ test.describe('US-38 · Poner fecha a una tarea puntual', () => {
     )
     await expect(task(page, 'Cepillar suelo')).toContainText('Sin fecha')
     await expect(form.getByRole('button', { name: 'Guardar' })).toBeEnabled()
+    // #148 · El foco no se pierde: vuelve al botón pulsado, para reintentarlo.
+    await expect(form.getByRole('button', { name: 'Guardar' })).toBeFocused()
   })
 
   test.describe('en inglés', () => {

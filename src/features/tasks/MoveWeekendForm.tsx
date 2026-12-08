@@ -5,6 +5,7 @@ import { describeWeekend } from '../../domain/frequency'
 import type { LocalDate } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
 import { moveWeekendTask, StaleTaskError } from '../../storage/tasks'
+import { useFocusAfterSaveError } from './use-focus-after-save-error'
 
 // US-42 · Mover una tarea de fin de semana a otro finde, dentro de su tarjeta. Se elige de
 // una lista de los próximos findes, así que siempre es un sábado y nunca uno pasado.
@@ -35,6 +36,9 @@ export function MoveWeekendForm({
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<ErrorCode | null>(null)
   const select = useRef<HTMLSelectElement>(null)
+  const submitButton = useRef<HTMLButtonElement>(null)
+  // #148 · Si falla el guardado, el foco vuelve al botón pulsado.
+  useFocusAfterSaveError(saving, saveError, () => submitButton.current)
   const fieldId = `move-weekend-${taskId}`
 
   // Al abrirlo, se empieza por la lista (también con el teclado o VoiceOver).
@@ -76,7 +80,7 @@ export function MoveWeekendForm({
         <button type="button" className="button-secondary" onClick={onClose} disabled={saving}>
           {t.tasks.cancel}
         </button>
-        <button type="submit" disabled={saving}>
+        <button ref={submitButton} type="submit" disabled={saving}>
           {saving ? t.tasks.saving : t.tasks.save}
         </button>
       </div>

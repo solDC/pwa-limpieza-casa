@@ -3,6 +3,7 @@ import { ErrorMessage } from '../../components/ErrorMessage'
 import { errorCode, type ErrorCode } from '../../domain/errors'
 import { useLanguage } from '../../i18n/language-context'
 import { cancelTask, StaleTaskError } from '../../storage/tasks'
+import { useFocusAfterSaveError } from './use-focus-after-save-error'
 
 // US-32 · Cancelar una tarea, dentro de su tarjeta: pide confirmación antes, porque la tarea
 // deja de salir en «Qué toca» (la cancelación se deshace desde el histórico). Lo hecho sigue
@@ -29,6 +30,9 @@ export function CancelTaskForm({
   const [saveError, setSaveError] = useState<ErrorCode | null>(null)
   // Al abrirlo, el foco va a «No»: cancelar sin querer cuesta más que no hacerlo.
   const keepButton = useRef<HTMLButtonElement>(null)
+  const submitButton = useRef<HTMLButtonElement>(null)
+  // #148 · Si falla el guardado, el foco vuelve al botón pulsado.
+  useFocusAfterSaveError(saving, saveError, () => submitButton.current)
   useEffect(() => keepButton.current?.focus(), [])
 
   async function handleSubmit(event: FormEvent) {
@@ -53,7 +57,7 @@ export function CancelTaskForm({
         <button ref={keepButton} type="button" className="button-secondary" onClick={onClose} disabled={saving}>
           {t.tasks.keepTask}
         </button>
-        <button type="submit" className="button-danger" disabled={saving}>
+        <button ref={submitButton} type="submit" className="button-danger" disabled={saving}>
           {saving ? t.tasks.cancelling : t.tasks.cancelTask}
         </button>
       </div>

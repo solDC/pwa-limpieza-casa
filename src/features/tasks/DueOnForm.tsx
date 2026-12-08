@@ -5,6 +5,7 @@ import type { LocalDate } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
 import { AlreadyDoneError, StaleTaskError } from '../../storage/tasks'
 import { FieldError } from './FieldError'
+import { useFocusAfterSaveError } from './use-focus-after-save-error'
 
 // La fecha de una tarea que ya existe, dentro de su tarjeta. Solo hoy o un día futuro.
 // - US-38 · En una puntual: ponerla, cambiarla o quitarla (con `remove`).
@@ -47,6 +48,14 @@ export function DueOnForm({
   const [saving, setSaving] = useState<'save' | 'remove' | null>(null)
   const [saveError, setSaveError] = useState<ErrorCode | null>(null)
   const input = useRef<HTMLInputElement>(null)
+  const submitButton = useRef<HTMLButtonElement>(null)
+  const removeButton = useRef<HTMLButtonElement>(null)
+  // Qué se pulsó la última vez: «Guardar» o «Quitar fecha».
+  const lastAction = useRef<'save' | 'remove'>('save')
+  // #148 · Si falla el guardado, el foco vuelve al botón pulsado.
+  useFocusAfterSaveError(saving !== null, saveError, () =>
+    lastAction.current === 'remove' ? removeButton.current : submitButton.current,
+  )
   const fieldId = `due-on-${taskId}`
   // El aviso sale al intentar guardar, y después se pone al día solo al corregir la fecha.
   const error = showError ? validate(value) : undefined
@@ -55,6 +64,7 @@ export function DueOnForm({
   useEffect(() => input.current?.focus(), [])
 
   async function run(target: 'save' | 'remove', newDueOn: LocalDate | null) {
+    lastAction.current = target
     setSaving(target)
     setSaveError(null)
     try {
@@ -101,6 +111,7 @@ export function DueOnForm({
         </button>
         {remove && dueOn !== null && (
           <button
+            ref={removeButton}
             type="button"
             className="button-secondary"
             onClick={() => void run('remove', null)}
@@ -109,7 +120,7 @@ export function DueOnForm({
             {saving === 'remove' ? t.tasks.saving : t.tasks.removeDueOn}
           </button>
         )}
-        <button type="submit" disabled={saving !== null}>
+        <button ref={submitButton} type="submit" disabled={saving !== null}>
           {saving === 'save' ? t.tasks.saving : t.tasks.save}
         </button>
       </div>

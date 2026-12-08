@@ -330,9 +330,11 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
     await expect(form.getByRole('alert')).toHaveText(
       'No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.',
     )
+    await expect(form.getByRole('button', { name: 'Guardar' })).toBeEnabled()
+    // #148 · El foco no se pierde: vuelve al botón pulsado, para reintentarlo.
+    await expect(form.getByRole('button', { name: 'Guardar' })).toBeFocused()
     await openTaskParts(task(page, 'Superficies'))
     await expect(taskParts(task(page, 'Superficies'))).toHaveText([/^Cocina 50 %/, /^Salón 25 %/, /^Dormitorio 25 %/])
-    await expect(form.getByRole('button', { name: 'Guardar' })).toBeEnabled()
   })
 
   test('si las partes han cambiado en otro dispositivo, la app lo dice y el formulario se pone al día', async ({

@@ -276,4 +276,17 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
     await expect(frequencyForm(page, 'Baño')).toBeHidden()
     await expect(task(page, 'Baño')).toContainText('Cada 3 días desde la última vez')
   })
+
+  test('si falla el guardado, la app lo dice, no cambia la frecuencia y el foco vuelve a «Guardar»', async ({ page }) => {
+    await signInWithTasksFrom(page, 0)
+    await page.route('**/rest/v1/rpc/change_task_frequency*', (route) => route.abort('internetdisconnected'))
+    const form = await openFrequencyForm(page, 'Baño')
+    await form.getByLabel('Cada cuántos días').fill('5')
+    await form.getByRole('button', { name: 'Guardar' }).click()
+
+    await expect(form.getByRole('alert')).toHaveText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
+    await expect(task(page, 'Baño')).toContainText('Cada 3 días desde la última vez')
+    // #148 · El foco no se pierde: vuelve al botón pulsado, para reintentarlo.
+    await expect(form.getByRole('button', { name: 'Guardar' })).toBeFocused()
+  })
 })

@@ -230,6 +230,8 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
     )
     await expect(task(page, 'Superficies')).toContainText(dueWeekend(currentSaturday))
     await expect(form.getByRole('button', { name: 'Guardar' })).toBeEnabled()
+    // #148 · El foco no se pierde: vuelve al botón pulsado, para reintentarlo.
+    await expect(form.getByRole('button', { name: 'Guardar' })).toBeFocused()
   })
 
   test.describe('en inglés', () => {

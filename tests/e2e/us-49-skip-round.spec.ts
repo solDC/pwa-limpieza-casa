@@ -146,6 +146,8 @@ test.describe('US-49 · Saltarse una vuelta', () => {
     await form.getByRole('button', { name: 'Saltar', exact: true }).click()
     await expect(form.getByRole('alert')).toHaveText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
     await expect(task(page, 'Baño')).toContainText('de retraso')
+    // #148 · El foco no se pierde: vuelve al botón pulsado, para reintentarlo.
+    await expect(form.getByRole('button', { name: 'Saltar', exact: true })).toBeFocused()
   })
 
   test('en el histórico, la vuelta sale como «Saltada», no como «No completada»; y se puede deshacer con «No la salté»', async ({

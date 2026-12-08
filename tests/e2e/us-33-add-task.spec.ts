@@ -176,6 +176,8 @@ test.describe('US-33 · Añadir una tarea', () => {
     )
     await expect(newTaskForm(page).getByLabel('Nombre')).toHaveValue('Regar las plantas')
     await expect(newTaskForm(page).getByLabel('Puntual')).toBeChecked()
+    // #148 · El foco no se pierde: vuelve al botón pulsado, para reintentarlo.
+    await expect(newTaskForm(page).getByRole('button', { name: 'Guardar tarea' })).toBeFocused()
   })
 
   // Para no añadirla dos veces: si se guarda pero la lista no se puede poner al día
@@ -243,5 +245,7 @@ test.describe('US-33 · Añadir una tarea', () => {
 
     await expect(form.getByRole('alert')).toHaveText('Ya tienes una tarea con ese nombre.')
     await expect(form.getByRole('button', { name: 'Guardar tarea' })).toBeEnabled()
+    // #148 · El foco vuelve a «Nombre», como cuando lo detecta la app, para corregirlo.
+    await expect(form.getByLabel('Nombre')).toBeFocused()
   })
 })
