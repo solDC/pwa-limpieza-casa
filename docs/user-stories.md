@@ -98,8 +98,8 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-67 | Categorías de tareas | Backlog | Pendiente | [#144](https://github.com/solDC/pwa-limpieza-casa/issues/144) |
 | US-68 | Marcar una parte como hecha a medias | Backlog | Pendiente | [#150](https://github.com/solDC/pwa-limpieza-casa/issues/150) |
 | US-69 | Colores del menú de tres puntos | Backlog | Pendiente | [#151](https://github.com/solDC/pwa-limpieza-casa/issues/151) |
-| US-70 | Cuántas tareas van con retraso, tocan hoy y más adelante | Backlog | Pendiente | — |
-| US-71 | Cancelar varias tareas a la vez | Backlog | Pendiente | — |
+| US-70 | Cuántas tareas van con retraso, tocan hoy y más adelante | Backlog | Pendiente | [#152](https://github.com/solDC/pwa-limpieza-casa/issues/152) |
+| US-71 | Cancelar varias tareas a la vez | Backlog | Pendiente | [#153](https://github.com/solDC/pwa-limpieza-casa/issues/153) |
 
 ## Conceptos
 
@@ -648,7 +648,7 @@ para leerlo con facilidad y que vaya con el estilo de la app.
 
 *Sale de unas indicaciones de Sol. Falta decidir si el texto va en negrita: se prueban las dos versiones en el despliegue de prueba y Sol elige. El menú es el mismo en «Qué toca» y en el histórico (`ActionMenu`), así que cambia en los dos.*
 
-### US-70 · Cuántas tareas van con retraso, tocan hoy y más adelante
+### US-70 · Cuántas tareas van con retraso, tocan hoy y más adelante · [#152](https://github.com/solDC/pwa-limpieza-casa/issues/152)
 Como usuario,
 quiero ver de un vistazo cuántas tareas van con retraso, cuántas tocan hoy y cuántas más adelante,
 para saber cómo va la casa sin recorrer la lista.
@@ -659,7 +659,7 @@ para saber cómo va la casa sin recorrer la lista.
 
 *Sale de unas indicaciones de Sol, con un prototipo, y de la idea del resumen de «Visión»; las estadísticas por tarea siguen en «Visión», sin diseñar. Propuesto por Claude y pendiente de confirmar con Sol al implementarla: que las de fin de semana cuenten como «hoy» todo el finde, que las puntuales sin fecha y las ya hechas cuenten como «futuras», y que el texto concuerde con el número. Del prototipo no entran el icono de ajustes de la cabecera, el texto «Cada 30 días desde la última vez», la etiqueta «Hoy» (sigue «Toca hoy») ni la flecha para bajar.*
 
-### US-71 · Cancelar varias tareas a la vez
+### US-71 · Cancelar varias tareas a la vez · [#153](https://github.com/solDC/pwa-limpieza-casa/issues/153)
 Como usuario,
 quiero elegir varias tareas y cancelarlas de una vez,
 para quitar de la lista las que ya no hago sin ir una por una.
