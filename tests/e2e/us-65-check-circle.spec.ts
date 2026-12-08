@@ -121,6 +121,8 @@ test.describe('US-65 · Marcar y deshacer con un círculo', () => {
     const nameBox = (await doneName.boundingBox())!
     const dayBox = (await day.boundingBox())!
     expect(dayBox.y).toBeGreaterThanOrEqual(nameBox.y + nameBox.height - 1)
+    // Justo debajo, sin hueco entre las dos líneas.
+    expect(dayBox.y - (nameBox.y + nameBox.height)).toBeLessThan(4)
     expect(Math.abs(dayBox.x - nameBox.x)).toBeLessThan(2)
     await expect(part(page, 'Cocina')).toHaveText(new RegExp(`^Cocina 50 %\\s*Hecha el ${capitalizedShortDate(todayInMadrid())}$`))
   })

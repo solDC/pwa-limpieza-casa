@@ -820,7 +820,8 @@ body:has(.notice-dialog[open]) {
 .task-parts-panel .parts li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  column-gap: 0.75rem;
+  /* Sin hueco entre filas: el día va justo debajo del nombre. */
+  gap: 0 0.75rem;
   align-items: center;
   align-content: center;
 }
@@ -911,6 +912,16 @@ body:has(.notice-dialog[open]) {
 .check-circle:disabled {
   cursor: default;
   opacity: 1;
+}
+
+/* El anillo de foco rodea el círculo que se ve, no toda el área que se pulsa, para no pisar el peso. */
+.check-circle:focus-visible {
+  outline: none;
+}
+
+.check-circle:focus-visible .check-circle-mark {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 .check-circle:disabled:not([aria-busy='true']) {
