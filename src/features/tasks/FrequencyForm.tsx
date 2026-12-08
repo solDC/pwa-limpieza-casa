@@ -10,10 +10,10 @@ import { errorCode, type ErrorCode } from '../../domain/errors'
 import type { Round } from '../../domain/frequency'
 import type { FrequencyDraft } from '../../domain/new-task'
 import type { Frequency, LocalDate, Task } from '../../domain/task'
+import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
 import { changeTaskFrequency, StaleTaskError } from '../../storage/tasks'
 import { FrequencyFields } from './FrequencyFields'
-import { useFocusAfterSaveError } from './use-focus-after-save-error'
 
 // US-53 · Cambiar cada cuánto toca una tarea, dentro de su tarjeta: las cuatro frecuencias y
 // lo que pide cada una, como al crearla (US-33). Sin cambiar nada, «Guardar» lo cierra.

@@ -12,12 +12,12 @@ import {
   type NewTaskDraft,
 } from '../../domain/new-task'
 import type { LocalDate, Task } from '../../domain/task'
+import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
 import { createTask } from '../../storage/tasks'
 import { FieldError } from './FieldError'
 import { FrequencyFields } from './FrequencyFields'
 import { PartsFields } from './PartsFields'
-import { useFocusAfterSaveError } from './use-focus-after-save-error'
 
 // US-33 · Añadir una tarea: nombre, frecuencia y, si se quiere, partes.
 // US-34 · Elegir el peso de las partes: si no se cambian, cuentan lo mismo.

@@ -90,6 +90,8 @@ test.describe('US-26 · Entrar con código desde la app instalada', () => {
 
     await expect(page.getByRole('alert')).toHaveText(wrongCodeError)
     await expect(page.getByLabel('Código del email')).toBeVisible()
+    // #148 · El foco vuelve al código, para corregirlo (mientras se comprobaba, estaba desactivado).
+    await expect(page.getByLabel('Código del email')).toBeFocused()
 
     await enterCode(page, code)
     await expect(page.getByRole('button', { name: 'Qué toca' })).toBeVisible()
@@ -164,6 +166,20 @@ test.describe('US-26 · Entrar con código desde la app instalada', () => {
     await expect(page.getByRole('alert')).toHaveText(
       'Algo ha fallado al comprobar el código. Inténtalo de nuevo en un momento.',
     )
+    // #148 · El código está bien: el foco vuelve a «Entrar», para reintentarlo.
+    await expect(page.getByRole('button', { name: 'Entrar' })).toBeFocused()
+  })
+
+  test('si no se puede reenviar el email, la app lo dice y el foco vuelve a «Reenviar email»', async ({ page }) => {
+    await requestEmailWithoutSending(page)
+    await page.unroute('**/auth/v1/otp*')
+    await page.route('**/auth/v1/otp*', (route) => route.abort('internetdisconnected'))
+
+    await page.getByRole('button', { name: 'Reenviar email' }).click()
+
+    await expect(page.getByRole('alert')).toBeVisible()
+    // #148 · El foco no se pierde: vuelve al botón pulsado, para reintentarlo.
+    await expect(page.getByRole('button', { name: 'Reenviar email' })).toBeFocused()
   })
 
   test('si pego el código con texto alrededor, se queda solo el código', async ({ page }) => {

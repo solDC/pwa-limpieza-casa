@@ -5,9 +5,9 @@ import type { Round } from '../../domain/frequency'
 import { describeRoundDue } from '../../domain/history'
 import { nextDueAfterSkip } from '../../domain/skip'
 import type { LocalDate, Task } from '../../domain/task'
+import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
 import { AlreadyDoneError, skipRound, StaleTaskError } from '../../storage/tasks'
-import { useFocusAfterSaveError } from './use-focus-after-save-error'
 
 // US-49 · Saltar la vuelta de una tarea («Saltar esta vez»), dentro de su tarjeta: pide
 // confirmación y dice cuándo vuelve a tocar. Al saltarla, la tarea pasa a la vuelta siguiente,

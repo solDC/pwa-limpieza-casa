@@ -9,10 +9,10 @@ import {
   type TaskRename,
 } from '../../domain/rename-task'
 import type { Task } from '../../domain/task'
+import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
 import { renameTask, StalePartsError } from '../../storage/tasks'
 import { FieldError } from './FieldError'
-import { useFocusAfterSaveError } from './use-focus-after-save-error'
 
 // US-54 · Cambiar el nombre de una tarea y de sus partes, dentro de su tarjeta. Sale con los
 // nombres como se ven; lo que se cambia deja de traducirse.

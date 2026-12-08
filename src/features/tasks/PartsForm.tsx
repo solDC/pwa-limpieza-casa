@@ -13,10 +13,10 @@ import { errorCode, type ErrorCode } from '../../domain/errors'
 import type { Round } from '../../domain/frequency'
 import { renamePart, setPartWeight } from '../../domain/new-task'
 import type { LocalDate, Task } from '../../domain/task'
+import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
 import { AlreadyDoneError, setTaskParts, StalePartsError } from '../../storage/tasks'
 import { PartsFields } from './PartsFields'
-import { useFocusAfterSaveError } from './use-focus-after-save-error'
 
 // US-51 · Cambiar las partes de una tarea, dentro de su tarjeta: el nombre y el peso de cada
 // una, añadir partes y quitarlas, con las mismas reglas que al crearla (US-34).

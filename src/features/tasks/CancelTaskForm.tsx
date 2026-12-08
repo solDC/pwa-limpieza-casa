@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ErrorMessage } from '../../components/ErrorMessage'
 import { errorCode, type ErrorCode } from '../../domain/errors'
+import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
 import { cancelTask, StaleTaskError } from '../../storage/tasks'
-import { useFocusAfterSaveError } from './use-focus-after-save-error'
 
 // US-32 · Cancelar una tarea, dentro de su tarjeta: pide confirmación antes, porque la tarea
 // deja de salir en «Qué toca» (la cancelación se deshace desde el histórico). Lo hecho sigue

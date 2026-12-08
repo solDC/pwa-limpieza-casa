@@ -3,9 +3,9 @@ import { ErrorMessage } from '../../components/ErrorMessage'
 import { errorCode, type ErrorCode } from '../../domain/errors'
 import { describeWeekend } from '../../domain/frequency'
 import type { LocalDate } from '../../domain/task'
+import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
 import { moveWeekendTask, StaleTaskError } from '../../storage/tasks'
-import { useFocusAfterSaveError } from './use-focus-after-save-error'
 
 // US-42 · Mover una tarea de fin de semana a otro finde, dentro de su tarjeta. Se elige de
 // una lista de los próximos findes, así que siempre es un sábado y nunca uno pasado.
