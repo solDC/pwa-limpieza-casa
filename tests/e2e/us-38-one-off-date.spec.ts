@@ -255,6 +255,30 @@ test.describe('US-38 · Poner fecha a una tarea puntual', () => {
     await expect(form.getByRole('button', { name: 'Guardar' })).toBeFocused()
   })
 
+  test('si falla al quitar la fecha, la app lo dice, la fecha sigue y el foco vuelve a «Quitar fecha»', async ({
+    page,
+  }) => {
+    await signInAs(page)
+    await openTaskActions(task(page, 'Cepillar suelo'))
+    await dueOnButton(page, 'Cepillar suelo').click()
+    await dueOnForm(page, 'Cepillar suelo').getByLabel('Fecha').fill(day(5))
+    await dueOnForm(page, 'Cepillar suelo').getByRole('button', { name: 'Guardar' }).click()
+    await expect(dueOnForm(page, 'Cepillar suelo')).toHaveCount(0)
+
+    await page.route('**/rest/v1/rpc/set_task_due_on*', (route) => route.abort('internetdisconnected'))
+    await openTaskActions(task(page, 'Cepillar suelo'))
+    await dueOnButton(page, 'Cepillar suelo').click()
+    const form = dueOnForm(page, 'Cepillar suelo')
+    await form.getByRole('button', { name: 'Quitar fecha' }).click()
+
+    await expect(form.getByRole('alert')).toHaveText(
+      'No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.',
+    )
+    await expect(task(page, 'Cepillar suelo')).not.toContainText('Sin fecha')
+    // #148 · El foco no se pierde: vuelve al botón pulsado, para reintentarlo.
+    await expect(form.getByRole('button', { name: 'Quitar fecha' })).toBeFocused()
+  })
+
   test.describe('en inglés', () => {
     test.use({ locale: 'en-US' })
 
