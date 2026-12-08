@@ -1,7 +1,17 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Route } from '@playwright/test'
 import { newTaskForm, returnToApp, signIn, signInInEnglish, task, taskNames } from './helpers/app'
 import { cancelTask } from './helpers/database'
+import { openHistory } from './helpers/history'
 import { uniqueEmail } from './helpers/mailbox'
+
+/** Responde como Supabase con la sesión caducada (PGRST303, «JWT expired»). */
+function sessionExpired(route: Route) {
+  return route.fulfill({
+    status: 401,
+    contentType: 'application/json',
+    body: JSON.stringify({ code: 'PGRST303', message: 'JWT expired', details: null, hint: null }),
+  })
+}
 
 // US-62 · Lista vacía y volver a intentar (#122)
 //
@@ -64,17 +74,48 @@ test.describe('US-62 · Lista vacía y volver a intentar', () => {
   // US-47 · Con la sesión caducada, volver a intentarlo no sirve: hay que volver a entrar.
   test('si la sesión ha caducado al cargar la lista, lo dice y «Volver a entrar» lleva a entrar', async ({ page }) => {
     await signIn(page, uniqueEmail())
-    await page.route('**/rest/v1/tasks*', (route) =>
-      route.fulfill({
-        status: 401,
-        contentType: 'application/json',
-        body: JSON.stringify({ code: 'PGRST303', message: 'JWT expired', details: null, hint: null }),
-      }),
-    )
+    await page.route('**/rest/v1/tasks*', sessionExpired)
     await page.reload()
 
     await expect(page.getByRole('alert')).toHaveText('Tu sesión ha caducado. Vuelve a entrar.')
     await expect(retryButton(page)).toHaveCount(0)
+    await page.getByRole('button', { name: 'Volver a entrar' }).click()
+    await expect(page.getByLabel('Correo electrónico')).toBeVisible()
+  })
+
+  test('si la sesión ha caducado al cargar el hogar, lo dice y «Volver a entrar» lleva a entrar', async ({ page }) => {
+    await signIn(page, uniqueEmail())
+    await page.route('**/rest/v1/households*', sessionExpired)
+    await page.reload()
+
+    await expect(page.getByRole('alert').filter({ hasText: 'Tu sesión ha caducado. Vuelve a entrar.' })).toBeVisible()
+    await expect(retryButton(page)).toHaveCount(0)
+    await page.getByRole('button', { name: 'Volver a entrar' }).click()
+    await expect(page.getByLabel('Correo electrónico')).toBeVisible()
+  })
+
+  test('si al volver a intentar cargar el hogar la sesión ha caducado, el foco pasa a «Volver a entrar»', async ({
+    page,
+  }) => {
+    test.slow()
+    await signIn(page, uniqueEmail())
+    await page.route('**/rest/v1/households*', (route) => route.abort('internetdisconnected'))
+    await page.reload()
+    await expect(retryButton(page)).toHaveCount(1, { timeout: 20_000 })
+
+    await page.unroute('**/rest/v1/households*')
+    await page.route('**/rest/v1/households*', sessionExpired)
+    await retryButton(page).click()
+    await expect(page.getByRole('button', { name: 'Volver a entrar' })).toBeFocused()
+    await expect(retryButton(page)).toHaveCount(0)
+  })
+
+  test('si la sesión ha caducado al abrir el histórico, lo dice y «Volver a entrar» lleva a entrar', async ({ page }) => {
+    await signIn(page, uniqueEmail())
+    await page.route('**/rest/v1/task_rounds*', sessionExpired)
+    await openHistory(page)
+
+    await expect(page.getByRole('alert').filter({ hasText: 'Tu sesión ha caducado. Vuelve a entrar.' })).toBeVisible()
     await page.getByRole('button', { name: 'Volver a entrar' }).click()
     await expect(page.getByLabel('Correo electrónico')).toBeVisible()
   })

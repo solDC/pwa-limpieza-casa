@@ -48,6 +48,13 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
   // (ya se había deshecho en otro dispositivo, o pasó el plazo), bajo el título, con el foco.
   const [undoing, setUndoing] = useState<string | null>(null)
   const [undoError, setUndoError] = useState<UndoError | null>(null)
+  // Si «Ver más» falla porque la sesión ha caducado, «Volver a entrar» sale en su lugar, con el
+  // foco (#148).
+  const moreError = state.status === 'loaded' ? state.moreError : undefined
+  const signInAgainRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (moreError === 'sessionExpiredLoad') signInAgainRef.current?.focus()
+  }, [moreError])
 
   async function handleUndo(taskId: string, kind: UndoError['kind'], action: () => Promise<void>) {
     setUndoing(taskId)
@@ -211,7 +218,9 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
             {state.days.length > 0 && state.loadedMore?.firstDay === null && t.history.emptyMore}
           </p>
           {state.moreError && <ErrorMessage>{t.errors[state.moreError]}</ErrorMessage>}
-          {state.hasMore && (
+          {state.moreError === 'sessionExpiredLoad' ? (
+            <SignInAgainButton buttonRef={signInAgainRef} />
+          ) : state.hasMore && (
             <button
               type="button"
               className="button-secondary"

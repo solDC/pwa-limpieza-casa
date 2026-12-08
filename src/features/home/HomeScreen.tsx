@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ErrorMessage } from '../../components/ErrorMessage'
 import { LanguageSwitch } from '../../components/LanguageSwitch'
 import { LineIcon } from '../../components/LineIcon'
@@ -11,11 +11,8 @@ import { useDismissable } from '../../hooks/use-dismissable'
 import { useLanguage } from '../../i18n/language-context'
 import { signOut, type Session } from '../../storage/auth'
 import { getMyHousehold, type Household } from '../../storage/households'
+import { HistoryScreen } from '../history/HistoryScreen'
 import { TaskList } from '../tasks/TaskList'
-
-// El histórico se carga aparte, al abrirlo por primera vez: así la app arranca con menos código.
-// Viene en la app instalada (el service worker guarda todos los archivos), así que no tarda.
-const HistoryScreen = lazy(() => import('../history/HistoryScreen').then((module) => ({ default: module.HistoryScreen })))
 
 type HouseholdState =
   | { status: 'loading' }
@@ -108,6 +105,7 @@ export function HomeScreen({ session }: { session: Session }) {
   // pasa a «Añadir tarea» (o a la pestaña «Qué toca»).
   const [tasksRetry, setTasksRetry] = useState(0)
   const [householdRetrying, setHouseholdRetrying] = useState(false)
+  const signInAgainRef = useRef<HTMLButtonElement>(null)
   function retryHousehold() {
     setHouseholdRetrying(true)
     loadHousehold()
@@ -119,8 +117,11 @@ export function HomeScreen({ session }: { session: Session }) {
     if (state.status === 'loaded') {
       // «Añadir tarea» sale en cuanto hay hogar: después de pintarse.
       requestAnimationFrame(() => (document.querySelector<HTMLButtonElement>('.add-task') ?? dueTab.current)?.focus())
+    } else if (state.error === 'sessionExpiredLoad') {
+      // Con la sesión caducada, «Volver a entrar» sale en lugar de «Volver a intentar»: el foco, a él.
+      signInAgainRef.current?.focus()
     }
-  }, [householdRetrying, state.status])
+  }, [householdRetrying, state])
 
   // US-62 · Si no se pudo cargar el hogar, al volver a la app se reintenta solo, como la lista
   // (US-55).
@@ -170,11 +171,7 @@ export function HomeScreen({ session }: { session: Session }) {
           </button>
         </nav>
       </div>
-      {showHistory && (
-        <Suspense fallback={<p className="muted">{t.history.loading}</p>}>
-          <HistoryScreen onTasksChanged={() => setTasksVersion((current) => current + 1)} />
-        </Suspense>
-      )}
+      {showHistory && <HistoryScreen onTasksChanged={() => setTasksVersion((current) => current + 1)} />}
       <div hidden={showHistory} onFocusCapture={(event) => {
         if (event.target instanceof HTMLElement) previousFocus.current = event.target
       }}>
@@ -184,7 +181,7 @@ export function HomeScreen({ session }: { session: Session }) {
         </p>
         {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}
         {state.status === 'error' && state.error === 'sessionExpiredLoad' ? (
-          <SignInAgainButton />
+          <SignInAgainButton buttonRef={signInAgainRef} />
         ) : (
           (state.status === 'error' || (householdRetrying && state.status === 'loading')) && (
             <RetryButton busy={state.status === 'loading'} onRetry={retryHousehold} />
