@@ -94,30 +94,10 @@ describe('US-52 · las tareas por defecto llevan su clave', () => {
     expect(saved).toEqual({ task: [{ default_key: null }], parts: [{ default_key: null }] })
   })
 
-  // Los hogares que ya existían antes de esta migración (como el de Sol).
-  it('las tareas por defecto que ya existían sin clave la reciben; las del usuario, no', async () => {
-    await db.query('begin')
-    try {
-      await db.query('update public.task_parts set default_key = null where household_id = $1', [household])
-      await db.query('update public.tasks set default_key = null where household_id = $1', [household])
-      // Una del usuario con el nombre de una por defecto, al final de la lista.
-      await db.query(
-        `insert into public.tasks (household_id, name, position, frequency) values ($1, 'Baño', 7, 'one_off')`,
-        [household],
-      )
-
-      await db.query('select public.set_default_task_keys()')
-
-      expect(await tasksOf()).toEqual([...taskKeys, { name: 'Baño', default_key: null }])
-      expect(await partsOf()).toEqual(partKeys)
-    } finally {
-      await db.query('rollback')
-    }
-  })
-
-  it('la app no puede ejecutar el relleno de claves', async () => {
-    await expect(
-      asUser(db, ana, (query) => query('select public.set_default_task_keys()')),
-    ).rejects.toThrow(/permission denied/)
+  // El relleno de claves de los hogares que ya existían se ejecutó una vez, en su migración, y
+  // después se quitó (migración …_drop_one_off_backfill_functions.sql).
+  it('el relleno de claves ya no existe', async () => {
+    const { rows } = await db.query(`select count(*)::int as total from pg_proc where proname = 'set_default_task_keys'`)
+    expect(rows[0].total).toBe(0)
   })
 })
