@@ -39,6 +39,14 @@ export default tseslint.config(
           ],
         },
       ],
+      // Ni APIs del navegador: recibe los datos (también «hoy») como parámetros.
+      'no-restricted-globals': [
+        'error',
+        ...['window', 'document', 'localStorage', 'sessionStorage', 'navigator', 'location', 'fetch'].map((name) => ({
+          name,
+          message: 'domain/ no usa APIs del navegador.',
+        })),
+      ],
     },
   },
   {
