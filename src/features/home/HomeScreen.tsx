@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ErrorMessage } from '../../components/ErrorMessage'
 import { LanguageSwitch } from '../../components/LanguageSwitch'
 import { LineIcon } from '../../components/LineIcon'
 import { RetryButton } from '../../components/RetryButton'
+import { SignInAgainButton } from '../../components/SignInAgainButton'
 import { Screen } from '../../components/Screen'
 import { errorCode, type ErrorCode } from '../../domain/errors'
 import { useBackToClose } from '../../hooks/use-back-to-close'
@@ -10,8 +11,11 @@ import { useDismissable } from '../../hooks/use-dismissable'
 import { useLanguage } from '../../i18n/language-context'
 import { signOut, type Session } from '../../storage/auth'
 import { getMyHousehold, type Household } from '../../storage/households'
-import { HistoryScreen } from '../history/HistoryScreen'
 import { TaskList } from '../tasks/TaskList'
+
+// El histórico se carga aparte, al abrirlo por primera vez: así la app arranca con menos código.
+// Viene en la app instalada (el service worker guarda todos los archivos), así que no tarda.
+const HistoryScreen = lazy(() => import('../history/HistoryScreen').then((module) => ({ default: module.HistoryScreen })))
 
 type HouseholdState =
   | { status: 'loading' }
@@ -166,7 +170,11 @@ export function HomeScreen({ session }: { session: Session }) {
           </button>
         </nav>
       </div>
-      {showHistory && <HistoryScreen onTasksChanged={() => setTasksVersion((current) => current + 1)} />}
+      {showHistory && (
+        <Suspense fallback={<p className="muted">{t.history.loading}</p>}>
+          <HistoryScreen onTasksChanged={() => setTasksVersion((current) => current + 1)} />
+        </Suspense>
+      )}
       <div hidden={showHistory} onFocusCapture={(event) => {
         if (event.target instanceof HTMLElement) previousFocus.current = event.target
       }}>
@@ -175,8 +183,12 @@ export function HomeScreen({ session }: { session: Session }) {
           {state.status === 'loading' && t.home.loadingHousehold}
         </p>
         {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}
-        {(state.status === 'error' || (householdRetrying && state.status === 'loading')) && (
-          <RetryButton busy={state.status === 'loading'} onRetry={retryHousehold} />
+        {state.status === 'error' && state.error === 'sessionExpiredLoad' ? (
+          <SignInAgainButton />
+        ) : (
+          (state.status === 'error' || (householdRetrying && state.status === 'loading')) && (
+            <RetryButton busy={state.status === 'loading'} onRetry={retryHousehold} />
+          )
         )}
         <TaskList
           householdId={state.status === 'loaded' ? state.household?.id : undefined}

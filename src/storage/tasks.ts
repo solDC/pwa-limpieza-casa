@@ -1,9 +1,10 @@
-import { AppError, type ErrorCode } from '../domain/errors'
+import { AppError } from '../domain/errors'
 import type { Round } from '../domain/frequency'
 import { MAX_PARTS, type NewTask } from '../domain/new-task'
 import type { PartsChange } from '../domain/edit-parts'
 import type { TaskRename } from '../domain/rename-task'
 import type { Frequency, LocalDate, Task } from '../domain/task'
+import { throwOnError, throwOnLoadError } from './errors'
 import { getSupabase } from './supabase-client'
 
 // Tareas del hogar (US-27 y US-33) y sus vueltas terminadas (US-30).
@@ -65,7 +66,7 @@ export async function listTasks({ includeCancelled = false }: { includeCancelled
     // ellas, la tarea no puede volver a ser puntual, y el formulario tiene que saberlo.
     .is('one_off_completions.starts_on', null)
     .limit(MAX_PARTS, { referencedTable: 'one_off_completions' })
-  if (error) throw new AppError('tasksLoad')
+  throwOnLoadError(error, 'tasksLoad')
   return (data as TaskRow[]).map(toTask)
 }
 
@@ -530,28 +531,6 @@ function required<T>(value: T | null, row: FrequencyColumns): T {
     throw new Error(`Una frecuencia «${row.frequency}» está incompleta en la base de datos.`)
   }
   return value
-}
-
-/**
- * US-47 · Los fallos de una sesión caducada: el token ya no vale (PGRST301 y PGRST303, de
- * PostgREST) o la petición llega sin sesión y la base de datos no deja tocar el hogar (42501,
- * de las reglas RLS y de las funciones). Desde la app no hay otra forma de llegar a un 42501:
- * solo se ven y se marcan las tareas del propio hogar.
- */
-const SESSION_EXPIRED_CODES = new Set(['PGRST301', 'PGRST303', '42501'])
-
-/** Los fallos de la base de datos que tienen su propio aviso, por su código de PostgreSQL. */
-type ErrorsByCode = Partial<Record<'22023' | '23505' | '23514', () => AppError>>
-
-/**
- * Si la base de datos ha fallado, lanza el aviso de su código (`known`) o, si no tiene uno, el
- * general de esa operación (`fallback`). Qué significa cada código lo dice cada función.
- */
-function throwOnError(error: { code?: string } | null, known: ErrorsByCode, fallback: ErrorCode): void {
-  if (!error) return
-  if (error.code && SESSION_EXPIRED_CODES.has(error.code)) throw new AppError('sessionExpired')
-  const make = known[error.code as keyof ErrorsByCode]
-  throw make ? make() : new AppError(fallback)
 }
 
 const alreadyDone = () => new AlreadyDoneError()

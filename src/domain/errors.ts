@@ -22,8 +22,12 @@ export type ErrorCode =
   | 'deviceDate'
   // US-47: la base de datos rechaza el día porque acaba de cambiar (la lista era de ayer).
   | 'dayChanged'
+  // Lo mismo en un formulario del menú (saltar, mover, cambiar fecha o frecuencia…).
+  | 'dayChangedForm'
   // US-47: la sesión ha caducado; hay que volver a entrar.
   | 'sessionExpired'
+  // Lo mismo al cargar el hogar, la lista o el histórico: volver a intentarlo no serviría.
+  | 'sessionExpiredLoad'
   | 'saveFailed'
   | 'taskSaveFailed'
   // US-33 y US-54: el hogar ya tiene otra tarea con ese nombre (guardada en otro dispositivo).
@@ -62,4 +66,15 @@ export function errorCode(error: unknown, fallback: ErrorCode): ErrorCode {
  */
 export function dateErrorCode(shownToday: string, nowToday: string): 'dayChanged' | 'deviceDate' {
   return shownToday === nowToday ? 'deviceDate' : 'dayChanged'
+}
+
+/**
+ * El código de un fallo al guardar un formulario: como `errorCode()`, pero si la base de datos
+ * rechaza el día, `dateErrorCode()` dice si va mal la fecha del dispositivo o acaba de cambiar
+ * el día (`dayChangedForm`).
+ */
+export function saveErrorCode(error: unknown, fallback: ErrorCode, shownToday: string, nowToday: string): ErrorCode {
+  const code = errorCode(error, fallback)
+  if (code !== 'deviceDate') return code
+  return dateErrorCode(shownToday, nowToday) === 'dayChanged' ? 'dayChangedForm' : 'deviceDate'
 }

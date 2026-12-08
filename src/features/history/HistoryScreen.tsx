@@ -2,13 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { ActionMenu } from '../../components/ActionMenu'
 import { LineIcon } from '../../components/LineIcon'
 import { ErrorMessage } from '../../components/ErrorMessage'
+import { SignInAgainButton } from '../../components/SignInAgainButton'
 import {
-  describeHistoryDay,
-  describeOutcome,
-  describeWeekendDays,
   withinUndoDays,
   type RoundOutcome,
 } from '../../domain/history'
+import { describeHistoryDay, describeOutcome, describeWeekendDays } from '../../domain/history-text'
 import { errorCode, type ErrorCode } from '../../domain/errors'
 import { taskDisplayName } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
@@ -128,6 +127,7 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
 
       {state.status === 'loading' && <p className="muted">{t.history.loading}</p>}
       {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}
+      {state.status === 'error' && state.error === 'sessionExpiredLoad' && <SignInAgainButton />}
       {state.status === 'loaded' && (
         <>
           {state.days.length === 0 && (

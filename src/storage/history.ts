@@ -1,13 +1,97 @@
 import { addDays, localDateIn } from '../domain/dates'
-import { AppError } from '../domain/errors'
-import type { CompletedRound, DonePart, FrequencyPeriod, PartHistory } from '../domain/history'
+import type { CompletedRound, DonePart, FrequencyPeriod, HistoryPart, PartHistory, PartPeriod } from '../domain/history'
 import type { LocalDate } from '../domain/task'
+import { throwOnLoadError } from './errors'
 import { getSupabase } from './supabase-client'
 import { toFrequency, type FrequencyColumns } from './tasks'
 
 // US-31 · Lo guardado de las vueltas, para el histórico: las vueltas terminadas
 // (`task_rounds`) y las partes hechas (`task_part_completions`). Las reglas RLS hacen que
 // cada usuario solo vea las de su hogar.
+
+/** Una fila de `task_rounds`. */
+type RoundRow = {
+  task_id: string
+  starts_on: string | null
+  due_by: string | null
+  due_on: string | null
+  completed_on: string
+  skipped: boolean
+}
+
+/** Una fila de la vista `history_part_completions`. */
+type DonePartRow = {
+  task_id: string
+  part_id: string
+  starts_on: string | null
+  due_by: string | null
+  weight: number
+  archived_on: string | null
+  completed_on: string
+}
+
+/** Una fila de `task_parts`. */
+type PartRow = {
+  id: string
+  task_id: string
+  name: string
+  default_key: string | null
+  weight: number
+  position: number
+  created_at: string
+  archived_on: string | null
+}
+
+/** Una fila de `task_part_periods`. */
+type PartPeriodRow = { part_id: string; name: string; default_key: string | null; weight: number; ends_on: string }
+
+/** Una fila de `task_frequency_periods`. */
+type FrequencyPeriodRow = FrequencyColumns & { task_id: string; starts_on: string; ends_on: string }
+
+function toCompletedRound(row: RoundRow): CompletedRound {
+  return {
+    taskId: row.task_id,
+    startsOn: row.starts_on,
+    dueBy: row.due_by,
+    dueOn: row.due_on,
+    completedOn: row.completed_on,
+    skipped: row.skipped,
+  }
+}
+
+function toDonePart(row: DonePartRow): DonePart {
+  return {
+    taskId: row.task_id,
+    partId: row.part_id,
+    startsOn: row.starts_on,
+    dueBy: row.due_by,
+    weight: row.weight,
+    removedOn: row.archived_on,
+    completedOn: row.completed_on,
+  }
+}
+
+function toHistoryPart(row: PartRow): HistoryPart {
+  return {
+    id: row.id,
+    taskId: row.task_id,
+    name: row.name,
+    defaultKey: row.default_key,
+    weight: row.weight,
+    position: row.position,
+    // El día en Madrid, como «hoy» en toda la app.
+    createdOn: localDateIn('Europe/Madrid', new Date(row.created_at)),
+    removedOn: row.archived_on,
+  }
+}
+
+function toPartPeriod(row: PartPeriodRow): PartPeriod {
+  return { partId: row.part_id, name: row.name, defaultKey: row.default_key, weight: row.weight, endsOn: row.ends_on }
+}
+
+function toFrequencyPeriod(row: FrequencyPeriodRow): FrequencyPeriod {
+  return { taskId: row.task_id, frequency: toFrequency(row), startsOn: row.starts_on, endsOn: row.ends_on }
+}
 
 /**
  * Lo que hace falta para el histórico de los días de `from` a `to`: las vueltas terminadas
@@ -37,44 +121,10 @@ export async function listHistory(
         `and(due_by.gte.${from},due_by.lte.${to}),and(round_completed_on.gte.${roundsFrom},round_completed_on.lte.${to})`,
       ),
   ])
-  if (rounds.error || parts.error) throw new AppError('historyLoad')
+  throwOnLoadError(rounds.error ?? parts.error, 'historyLoad')
   return {
-    rounds: (
-      rounds.data as {
-        task_id: string
-        starts_on: string | null
-        due_by: string | null
-        due_on: string | null
-        completed_on: string
-        skipped: boolean
-      }[]
-    ).map((row) => ({
-      taskId: row.task_id,
-      startsOn: row.starts_on,
-      dueBy: row.due_by,
-      dueOn: row.due_on,
-      completedOn: row.completed_on,
-      skipped: row.skipped,
-    })),
-    parts: (
-      parts.data as {
-        task_id: string
-        part_id: string
-        starts_on: string | null
-        due_by: string | null
-        weight: number
-        archived_on: string | null
-        completed_on: string
-      }[]
-    ).map((row) => ({
-      taskId: row.task_id,
-      partId: row.part_id,
-      startsOn: row.starts_on,
-      dueBy: row.due_by,
-      weight: row.weight,
-      removedOn: row.archived_on,
-      completedOn: row.completed_on,
-    })),
+    rounds: (rounds.data as RoundRow[]).map(toCompletedRound),
+    parts: (parts.data as DonePartRow[]).map(toDonePart),
   }
 }
 
@@ -89,39 +139,10 @@ export async function listPartHistory(): Promise<PartHistory> {
     supabase.from('task_parts').select('id, task_id, name, default_key, weight, position, created_at, archived_on'),
     supabase.from('task_part_periods').select('part_id, name, default_key, weight, ends_on'),
   ])
-  if (parts.error || periods.error) throw new AppError('historyLoad')
+  throwOnLoadError(parts.error ?? periods.error, 'historyLoad')
   return {
-    parts: (
-      parts.data as {
-        id: string
-        task_id: string
-        name: string
-        default_key: string | null
-        weight: number
-        position: number
-        created_at: string
-        archived_on: string | null
-      }[]
-    ).map((row) => ({
-      id: row.id,
-      taskId: row.task_id,
-      name: row.name,
-      defaultKey: row.default_key,
-      weight: row.weight,
-      position: row.position,
-      // El día en Madrid, como «hoy» en toda la app.
-      createdOn: localDateIn('Europe/Madrid', new Date(row.created_at)),
-      removedOn: row.archived_on,
-    })),
-    periods: (
-      periods.data as { part_id: string; name: string; default_key: string | null; weight: number; ends_on: string }[]
-    ).map((row) => ({
-      partId: row.part_id,
-      name: row.name,
-      defaultKey: row.default_key,
-      weight: row.weight,
-      endsOn: row.ends_on,
-    })),
+    parts: (parts.data as PartRow[]).map(toHistoryPart),
+    periods: (periods.data as PartPeriodRow[]).map(toPartPeriod),
   }
 }
 
@@ -134,17 +155,6 @@ export async function listFrequencyPeriods(): Promise<FrequencyPeriod[]> {
   const { data, error } = await getSupabase()
     .from('task_frequency_periods')
     .select('task_id, frequency, interval_days, biweekly_start_on, weekly_start_on, starts_on, ends_on')
-  if (error) throw new AppError('historyLoad')
-  return (
-    data as (FrequencyColumns & {
-      task_id: string
-      starts_on: string
-      ends_on: string
-    })[]
-  ).map((row) => ({
-    taskId: row.task_id,
-    frequency: toFrequency(row),
-    startsOn: row.starts_on,
-    endsOn: row.ends_on,
-  }))
+  throwOnLoadError(error, 'historyLoad')
+  return (data as FrequencyPeriodRow[]).map(toFrequencyPeriod)
 }

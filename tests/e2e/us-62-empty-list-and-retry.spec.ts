@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { newTaskForm, signIn, signInInEnglish, task, taskNames } from './helpers/app'
+import { newTaskForm, returnToApp, signIn, signInInEnglish, task, taskNames } from './helpers/app'
 import { cancelTask } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
@@ -11,11 +11,6 @@ import { uniqueEmail } from './helpers/mailbox'
 // más margen (test.slow()).
 
 const DEFAULT_TASKS = ['Superficies', 'Baño', 'Aspirar cosas de Cati', 'Cristales y espejos', 'Cepillar suelo', 'Limpiar juntas']
-
-/** Como si la app volviera a verse después de estar en segundo plano (US-55). */
-function returnToApp(page: Page) {
-  return page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-}
 
 function retryButton(page: Page) {
   return page.getByRole('button', { name: 'Volver a intentar' })
@@ -64,6 +59,24 @@ test.describe('US-62 · Lista vacía y volver a intentar', () => {
     await expect(page.getByRole('alert')).toHaveCount(0)
     await expect(retryButton(page)).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Añadir tarea' })).toBeFocused()
+  })
+
+  // US-47 · Con la sesión caducada, volver a intentarlo no sirve: hay que volver a entrar.
+  test('si la sesión ha caducado al cargar la lista, lo dice y «Volver a entrar» lleva a entrar', async ({ page }) => {
+    await signIn(page, uniqueEmail())
+    await page.route('**/rest/v1/tasks*', (route) =>
+      route.fulfill({
+        status: 401,
+        contentType: 'application/json',
+        body: JSON.stringify({ code: 'PGRST303', message: 'JWT expired', details: null, hint: null }),
+      }),
+    )
+    await page.reload()
+
+    await expect(page.getByRole('alert')).toHaveText('Tu sesión ha caducado. Vuelve a entrar.')
+    await expect(retryButton(page)).toHaveCount(0)
+    await page.getByRole('button', { name: 'Volver a entrar' }).click()
+    await expect(page.getByLabel('Correo electrónico')).toBeVisible()
   })
 
   test('si no se puede cargar el hogar, lo dice, no sale «Añadir tarea», y «Volver a intentar» lo vuelve a cargar', async ({
