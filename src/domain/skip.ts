@@ -2,8 +2,7 @@
 // Una vuelta saltada cuenta como hecha para lo que viene después (la siguiente, desde hoy),
 // pero en el histórico sale como «Saltada».
 
-import type { RoundDue } from './history'
-import { currentRound, dueDate, isWeekend, type Round } from './frequency'
+import { currentRound, dueDate, isWeekend, roundDue, type Round, type RoundDue } from './frequency'
 import { withRoundDone } from './progress'
 import type { LocalDate, Task } from './task'
 
@@ -30,7 +29,5 @@ export function nextDueAfterSkip(task: Task, today: LocalDate): RoundDue {
   const skipped = withRoundDone(task, today)
   const next = currentRound(skipped, today)
   if (next === null) return { kind: 'none' }
-  if (isWeekend(skipped.frequency) && next.startsOn !== null) return { kind: 'weekend', saturday: next.startsOn }
-  const dueOn = dueDate(skipped.frequency, next)
-  return dueOn === null ? { kind: 'none' } : { kind: 'date', day: dueOn }
+  return roundDue(isWeekend(skipped.frequency) ? next.startsOn : null, dueDate(skipped.frequency, next))
 }

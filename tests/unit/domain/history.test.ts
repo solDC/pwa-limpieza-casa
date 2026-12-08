@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addDays } from '../../../src/domain/dates'
 import {
-  describeHistoryDay,
-  describeRoundDue,
-  describeOutcome,
-  describeWeekendDays,
+  canUndo,
   hasOlderHistory,
   historyDays,
   historyPage,
@@ -13,6 +10,7 @@ import {
   type PartPeriod,
   withinUndoDays,
 } from '../../../src/domain/history'
+import { describeOutcome } from '../../../src/domain/history-text'
 
 // US-31 · Histórico de cada vuelta (#40).
 // Noviembre de 2026: el sábado 14, el viernes 20, el sábado 21, el lunes 23.
@@ -231,6 +229,38 @@ describe('US-43 · deshacer la última vuelta completada', () => {
       { day: '2026-11-22', entries: [{ task: done, outcome: { status: 'completed' }, undo: { startsOn: '2026-11-20' } }] },
       { day: '2026-11-12', entries: [{ task: done, outcome: { status: 'completed' } }] },
     ])
+  })
+})
+
+describe('canUndo: qué vuelta se puede deshacer', () => {
+  const done: HistoryTask = { ...interval, lastCompletedOn: '2026-11-22' }
+
+  it('la última completada o saltada de la tarea, de hace 7 días o menos', () => {
+    expect(canUndo({ day: '2026-11-22', outcome: { status: 'completed' }, startsOn: '2026-11-20' }, done, [done], today)).toBe(true)
+    expect(canUndo({ day: '2026-11-22', outcome: { status: 'skipped', weekend: null }, startsOn: '2026-11-20' }, done, [done], today)).toBe(true)
+    const weekAgo: HistoryTask = { ...interval, lastCompletedOn: '2026-11-16' }
+    expect(canUndo({ day: '2026-11-16', outcome: { status: 'completed' }, startsOn: '2026-11-14' }, weekAgo, [weekAgo], today)).toBe(true)
+    const eightDaysAgo: HistoryTask = { ...interval, lastCompletedOn: '2026-11-15' }
+    expect(canUndo({ day: '2026-11-15', outcome: { status: 'completed' }, startsOn: '2026-11-14' }, eightDaysAgo, [eightDaysAgo], today)).toBe(false)
+  })
+
+  it('no una anterior, ni la de una tarea cancelada, ni una parcial', () => {
+    expect(canUndo({ day: '2026-11-12', outcome: { status: 'completed' }, startsOn: '2026-11-10' }, done, [done], today)).toBe(false)
+    const cancelled: HistoryTask = { ...done, cancelledOn: '2026-11-23' }
+    expect(canUndo({ day: '2026-11-22', outcome: { status: 'completed' }, startsOn: '2026-11-20' }, cancelled, [cancelled], today)).toBe(false)
+    expect(
+      canUndo({ day: '2026-11-22', outcome: { status: 'partial', percent: 50, weekend: '2026-11-14' } }, done, [done], today),
+    ).toBe(false)
+  })
+
+  it('una puntual, solo si ninguna otra tarea de la lista tiene su nombre', () => {
+    const oneOffDone: HistoryTask = { ...oneOff, lastCompletedOn: '2026-11-23' }
+    const sameName: HistoryTask = { ...interval, id: 'same', name: ' horno ' }
+    const round = { day: '2026-11-23', outcome: { status: 'completed' as const }, startsOn: null }
+    expect(canUndo(round, oneOffDone, [oneOffDone], today)).toBe(true)
+    expect(canUndo(round, oneOffDone, [oneOffDone, sameName], today)).toBe(false)
+    // Una cancelada no ocupa su nombre.
+    expect(canUndo(round, oneOffDone, [oneOffDone, { ...sameName, cancelledOn: '2026-11-20' }], today)).toBe(true)
   })
 })
 
@@ -584,38 +614,6 @@ describe('páginas de 4 semanas', () => {
   })
 })
 
-describe('textos', () => {
-  it('el día: «Hoy», «Ayer» o la fecha larga', () => {
-    expect(describeHistoryDay('2026-11-23', today, 'es')).toBe('Hoy')
-    expect(describeHistoryDay('2026-11-22', today, 'es')).toBe('Ayer')
-    expect(describeHistoryDay('2026-11-21', today, 'es')).toBe('Sábado 21 de noviembre')
-    expect(describeHistoryDay('2026-11-23', today, 'en')).toBe('Today')
-    expect(describeHistoryDay('2026-11-22', today, 'en')).toBe('Yesterday')
-    expect(describeHistoryDay('2026-11-21', today, 'en')).toBe('Saturday 21 November')
-  })
-
-  it('ayer, también a fin de mes y de año', () => {
-    expect(describeHistoryDay('2026-11-30', '2026-12-01', 'es')).toBe('Ayer')
-    expect(describeHistoryDay('2026-12-31', '2027-01-01', 'es')).toBe('Ayer')
-  })
-
-  it('el estado', () => {
-    expect(describeOutcome({ status: 'completed' }, 'es')).toBe('Completada')
-    expect(describeOutcome({ status: 'partial', percent: 60, weekend: '2026-11-14' }, 'es')).toBe('Parcial')
-    expect(describeOutcome({ status: 'notCompleted', weekend: '2026-11-14' }, 'es')).toBe('No completada')
-    expect(describeOutcome({ status: 'completed' }, 'en')).toBe('Completed')
-    expect(describeOutcome({ status: 'partial', percent: 60, weekend: '2026-11-14' }, 'en')).toBe('Partial')
-    expect(describeOutcome({ status: 'notCompleted', weekend: '2026-11-14' }, 'en')).toBe('Not completed')
-  })
-
-  it('el finde, también entre dos meses', () => {
-    expect(describeWeekendDays('2026-11-14', 'es')).toBe('Finde del 14-15 nov')
-    expect(describeWeekendDays('2026-10-31', 'es')).toBe('Finde del 31 oct-1 nov')
-    expect(describeWeekendDays('2026-11-14', 'en')).toBe('Weekend of 14-15 Nov')
-    expect(describeWeekendDays('2027-01-30', 'en')).toBe('Weekend of 30-31 Jan')
-  })
-})
-
 // US-58 · Detalle de cada vuelta en el histórico (#115).
 describe('el detalle de cada vuelta', () => {
   // Superficies: Cocina 50, Salón 25, Dormitorio 25, desde el 1 de noviembre.
@@ -840,14 +838,6 @@ describe('el detalle de cada vuelta', () => {
     expect(detailOf([cancelledTask], [], [], [])).toEqual([
       { day: '2026-11-22', details: [{ due: { kind: 'date', day: '2026-11-01' }, doneOn: null, percent: 0, parts: [] }] },
     ])
-  })
-
-  it('para cuándo era, en los dos idiomas', () => {
-    expect(describeRoundDue({ kind: 'weekend', saturday: '2026-11-14' }, 'es')).toBe('Finde del 14-15 nov')
-    expect(describeRoundDue({ kind: 'date', day: '2026-12-03' }, 'es')).toBe('jue 3 dic')
-    expect(describeRoundDue({ kind: 'date', day: '2026-12-03' }, 'en')).toBe('Thu 3 Dec')
-    expect(describeRoundDue({ kind: 'none' }, 'es')).toBe('Sin fecha')
-    expect(describeRoundDue({ kind: 'none' }, 'en')).toBe('No date')
   })
 })
 

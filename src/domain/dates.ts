@@ -67,6 +67,11 @@ export function formatShortDate(date: LocalDate, language: Language): string {
   return `${WEEKDAYS[language][dayOfWeek(date)]} ${formatDayMonth(date, language)}`
 }
 
+/** Si el texto es un día con la forma 'YYYY-MM-DD' (la de un campo de fecha). */
+export function isLocalDate(text: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(text)
+}
+
 /** «Mié 18 nov»: el texto con la primera letra en mayúscula (US-64 y US-65). */
 export function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)

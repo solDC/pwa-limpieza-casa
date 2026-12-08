@@ -93,4 +93,19 @@ describe('nextDueAfterSkip: cuándo vuelve a tocar, para la confirmación', () =
     expect(nextDueAfterSkip(task(bathroom), '2026-12-30')).toEqual({ kind: 'date', day: '2027-01-02' })
     expect(nextDueAfterSkip(task(weekly), '2027-02-27')).toEqual({ kind: 'weekend', saturday: '2027-03-06' })
   })
+
+  it('con el cambio de hora (domingo 29 de marzo y 25 de octubre de 2026)', () => {
+    const since = { createdOn: '2026-01-01', frequencySince: '2026-01-01' }
+    expect(nextDueAfterSkip(task(weekly, since), '2026-03-29')).toEqual({ kind: 'weekend', saturday: '2026-04-04' })
+    expect(nextDueAfterSkip(task(weekly), '2026-10-25')).toEqual({ kind: 'weekend', saturday: '2026-10-31' })
+    expect(nextDueAfterSkip(task(bathroom, since), '2026-03-28')).toEqual({ kind: 'date', day: '2026-03-31' })
+    expect(nextDueAfterSkip(task(bathroom), '2026-10-24')).toEqual({ kind: 'date', day: '2026-10-27' })
+  })
+
+  it('en un año bisiesto, con el 29 de febrero', () => {
+    expect(nextDueAfterSkip(task(bathroom), '2028-02-27')).toEqual({ kind: 'date', day: '2028-03-01' })
+    expect(nextDueAfterSkip(task(bathroom), '2027-02-27')).toEqual({ kind: 'date', day: '2027-03-02' })
+    expect(nextDueAfterSkip(task(weekly), '2028-02-26')).toEqual({ kind: 'weekend', saturday: '2028-03-04' })
+    expect(skippable(task(weekly, { lastCompletedOn: '2028-02-20' }), '2028-02-29')).toBe(true)
+  })
 })
