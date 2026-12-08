@@ -73,6 +73,12 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
   - **En la base de datos** (migración nueva, `…_complete_task_on.sql`): la función `complete_task_on`, que apunta la vuelta (y las partes que faltan) el día elegido después de comprobar el hogar, la tarea y el día. La app sigue sin poder escribir el día directamente.
 
 ### Fixed
+- **El foco ya no se pierde si falla el guardado de un formulario** (#148). Mientras se guarda, los formularios de las tareas desactivan sus campos y sus botones, y el que tenía el foco lo perdía. Si el guardado fallaba, nadie lo devolvía: con lector de pantalla (VoiceOver o TalkBack) se perdía el sitio, y había que volver a buscar el campo para corregirlo o el botón para reintentarlo. Ahora, al fallar, el foco vuelve:
+  - al campo del nombre, si la base de datos dice que ya hay otra tarea con ese nombre (en «Añadir tarea» y «Cambiar nombre»), como cuando lo detecta la app antes de guardar;
+  - con cualquier otro fallo, al botón pulsado («Guardar tarea», «Guardar», «Quitar fecha», «Saltar» o «Cancelar tarea»), para reintentarlo.
+  Vale para todos los formularios de las tareas: añadir, cambiar nombre, partes, frecuencia, fecha, mover a otro finde, saltar y cancelar. «Marcar en otro día» ya lo devolvía, con su aviso (US-47).
+  Y en la pantalla de entrar, en «Revisa tu correo»: si el código está mal o ha caducado, al campo del código, para corregirlo; con otro fallo, a «Entrar»; y si no se puede reenviar el email, a «Reenviar email». El campo del email ya lo recuperaba si fallaba el envío.
+  Si, mientras se guardaba, se ha llevado el foco a otro sitio (otra tarjeta, otra pestaña), el fallo no se lo quita.
 - **Las tarjetas del histórico, alineadas.** El estado («Parcial», «No completada») y su finde salían a distinta altura, y las barras de lo que se llevaba no acababan en el mismo sitio de una tarjeta a otra (el % ocupaba más o menos según el número). Ahora el estado y el finde van centrados y con el mismo tamaño, y el % tiene siempre el ancho de «100 %», también en las partes de «Qué toca».
 - **Arreglos de la revisión del código** (todo el proyecto, después de la versión 1.0.0):
   - Una tarea de cada N días hecha antes de tiempo y cambiada de frecuencia ese día o el siguiente se quedaba sin poder marcarse nunca: su vuelta nueva empezaba el mismo día que la ya guardada. Ahora empieza, como pronto, el día siguiente. Por lo mismo, si se pasa a fin de semana con partes a medias, no pasan a este finde cuando ya hay una vuelta guardada de un finde posterior.

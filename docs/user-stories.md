@@ -96,8 +96,10 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-65 | Marcar y deshacer con un círculo | Backlog | Hecha | [#142](https://github.com/solDC/pwa-limpieza-casa/issues/142) |
 | US-66 | Una animación en los botones mientras se guarda | Backlog | Pendiente | [#143](https://github.com/solDC/pwa-limpieza-casa/issues/143) |
 | US-67 | Categorías de tareas | Backlog | Pendiente | [#144](https://github.com/solDC/pwa-limpieza-casa/issues/144) |
-| US-68 | Marcar una parte como hecha a medias | Backlog | Pendiente | — |
-| US-69 | Colores del menú de tres puntos | Backlog | Pendiente | — |
+| US-68 | Marcar una parte como hecha a medias | Backlog | Pendiente | [#150](https://github.com/solDC/pwa-limpieza-casa/issues/150) |
+| US-69 | Colores del menú de tres puntos | Backlog | Pendiente | [#151](https://github.com/solDC/pwa-limpieza-casa/issues/151) |
+| US-70 | Cuántas tareas van con retraso, tocan hoy y más adelante | Backlog | Pendiente | [#152](https://github.com/solDC/pwa-limpieza-casa/issues/152) |
+| US-71 | Cancelar varias tareas a la vez | Backlog | Pendiente | [#153](https://github.com/solDC/pwa-limpieza-casa/issues/153) |
 
 ## Conceptos
 
@@ -470,7 +472,7 @@ para darme cuenta de que algo no se ha guardado.
 
 *Para revisar con esta historia: en el histórico, mientras se deshace algo con «No la hice» o «Reactivar» (US-63), la tarjeta dice «Deshaciendo…», y a Sol no le convence; habría que pensar cómo se cuenta mientras se guarda, junto con los avisos. Se dejó fuera al implementarla, con Sol: no es un error, y se verá aparte.*
 
-*Se decidió al implementarla, con Sol: el aviso es una ventana en el centro de la pantalla, con el fondo oscurecido, como el de versión nueva, con el nombre de la tarea (y «· parte», si era solo una) y el motivo; se cierra con «Cerrar» (o con Escape), y el foco vuelve después al botón pulsado. También sale al deshacer una parte (US-44), con el nombre de la tarea y el de la parte. Con «Marcar en otro día», el formulario sigue abierto debajo, con el día elegido, para volver a intentarlo. Si la sesión ha caducado, el aviso tiene también «Volver a entrar», que lleva a la pantalla de entrar. Los formularios del menú de tres puntos (cambiar fecha, frecuencia, nombre o partes, saltar o cancelar) siguen diciendo el fallo dentro del formulario abierto, que es donde se está mirando.*
+*Se decidió al implementarla, con Sol: el aviso es una ventana en el centro de la pantalla, con el fondo oscurecido, como el de versión nueva, con el nombre de la tarea (y «· parte», si era solo una) y el motivo; se cierra con «Cerrar» (o con Escape), y el foco vuelve después al botón pulsado. También sale al deshacer una parte (US-44), con el nombre de la tarea y el de la parte. Con «Marcar en otro día», el formulario sigue abierto debajo, con el día elegido, para volver a intentarlo. Si la sesión ha caducado, el aviso tiene también «Volver a entrar», que lleva a la pantalla de entrar. Los formularios del menú de tres puntos (cambiar fecha, frecuencia, nombre o partes, saltar o cancelar) siguen diciendo el fallo dentro del formulario abierto, que es donde se está mirando; si falla, el foco vuelve al botón pulsado o, con un nombre repetido, al campo del nombre (#148).*
 
 *El aviso de versión nueva de la app (#76) ya es una ventana en el centro de la pantalla, con el fondo oscurecido. En esta historia se convirtió en un componente común, `src/components/Notice.tsx`, que reutilizan los avisos de error con lo que piden los criterios de arriba.*
 
@@ -624,7 +626,7 @@ para distinguir de un vistazo a qué parte de la casa pertenece.
 
 *Para más adelante. Sale de unas capturas de Sol. Falta decidir si las categorías son fijas o se crean, qué categoría llevan las tareas por defecto y si se puede filtrar por categoría.*
 
-### US-68 · Marcar una parte como hecha a medias
+### US-68 · Marcar una parte como hecha a medias · [#150](https://github.com/solDC/pwa-limpieza-casa/issues/150)
 Como usuario,
 quiero apuntar que he hecho solo un trozo de una parte (por ejemplo, 15 % de los 25 % de Salón), también en varios días,
 para que el progreso de la vuelta refleje lo que de verdad he hecho.
@@ -635,7 +637,7 @@ para que el progreso de la vuelta refleje lo que de verdad he hecho.
 
 *Depende de la US-39, la US-44 y la US-65. La pidió Sol. Falta decidir la interfaz para apuntar el trozo. Decidido al escribirla, con Sol: cada trozo se guarda por separado, con su día y cuánto se hizo (como hoy cada parte hecha en `task_part_completions`, pero con varias filas por parte en la misma vuelta), y no como un contador de veces con la última fecha: así se sabe qué se hizo cada día, se puede deshacer solo el último trozo y siguen valiendo las reglas de los días de «Marcar en otro día» (US-46 y US-59). Cuántas veces llevó y la última fecha salen de esos trozos. El trozo se guarda como proporción de la parte (15 de 25 es el 60 % de Salón), para que siga valiendo lo mismo si cambia el peso de la parte a mitad de vuelta (US-31). Necesita migración.*
 
-### US-69 · Colores del menú de tres puntos
+### US-69 · Colores del menú de tres puntos · [#151](https://github.com/solDC/pwa-limpieza-casa/issues/151)
 Como usuario,
 quiero que el menú de tres puntos tenga los iconos en verde y el texto en gris carbón,
 para leerlo con facilidad y que vaya con el estilo de la app.
@@ -646,9 +648,34 @@ para leerlo con facilidad y que vaya con el estilo de la app.
 
 *Sale de unas indicaciones de Sol. Falta decidir si el texto va en negrita: se prueban las dos versiones en el despliegue de prueba y Sol elige. El menú es el mismo en «Qué toca» y en el histórico (`ActionMenu`), así que cambia en los dos.*
 
+### US-70 · Cuántas tareas van con retraso, tocan hoy y más adelante · [#152](https://github.com/solDC/pwa-limpieza-casa/issues/152)
+Como usuario,
+quiero ver de un vistazo cuántas tareas van con retraso, cuántas tocan hoy y cuántas más adelante,
+para saber cómo va la casa sin recorrer la lista.
+- Entre la cabecera y las pestañas sale una línea discreta, sin tarjeta, fondo ni borde: «2 retrasadas · 1 hoy · 5 futuras», con el número de retrasadas en ámbar, el de hoy en verde y el de futuras en gris, y los textos en gris. El texto concuerda con el número («1 retrasada», «1 futura»), en castellano y en inglés.
+- Se ve en las dos pestañas, «Qué toca» y «Histórico».
+- Cuenta las tareas, no sus partes, con la misma situación que su etiqueta de color (US-64): retrasadas, las que van con retraso; hoy, las que tocan hoy y las de fin de semana que tocan este finde, el sábado y el domingo; futuras, las demás, también las puntuales sin fecha y las ya hechas, por su vuelta siguiente. Las canceladas no cuentan.
+- Se pone al día sola al marcar o deshacer una tarea, al añadirla, cancelarla o cambiarla, y al cambiar de día con la app abierta.
+
+*Sale de unas indicaciones de Sol, con un prototipo, y de la idea del resumen de «Visión»; las estadísticas por tarea siguen en «Visión», sin diseñar. Propuesto por Claude y pendiente de confirmar con Sol al implementarla: que las de fin de semana cuenten como «hoy» todo el finde, que las puntuales sin fecha y las ya hechas cuenten como «futuras», y que el texto concuerde con el número. Del prototipo no entran el icono de ajustes de la cabecera, el texto «Cada 30 días desde la última vez», la etiqueta «Hoy» (sigue «Toca hoy») ni la flecha para bajar.*
+
+### US-71 · Cancelar varias tareas a la vez · [#153](https://github.com/solDC/pwa-limpieza-casa/issues/153)
+Como usuario,
+quiero elegir varias tareas y cancelarlas de una vez,
+para quitar de la lista las que ya no hago sin ir una por una.
+- En «Qué toca», debajo de las pestañas y a la derecha, «Añadir tarea» pasa a ser un botón redondo con «+», y a su lado otro con «−», que abre el modo de selección. Los dos son iguales, verdes y sin texto visible, con un nombre para el lector de pantalla («Añadir tarea», «Cancelar varias tareas») y un área para pulsar de al menos 44 × 44 px.
+- En el modo de selección, en lugar de los botones salen cuántas tareas hay elegidas, a la izquierda, y «Seleccionar todas» a la derecha («Deseleccionar todas» cuando ya lo están todas). Al entrar no hay ninguna elegida. Las tarjetas salen compactas, sin partes, círculos ni menú de tres puntos, con un círculo a la izquierda; una tarjeta se elige o se deja de elegir pulsando el círculo o la tarjeta, y la elegida tiene el círculo verde con ✓, el fondo verde suave y el borde verde.
+- Abajo, fijos al bajar por la lista y sin tapar la última tarjeta, salen «Volver», que sale del modo sin cambiar nada, y «Cancelar tareas (N)», en rojo, desactivado si no hay ninguna elegida.
+- «Cancelar tareas (N)» pide confirmación: «¿Cancelar las N tareas seleccionadas?», con que dejarán de salir en «Qué toca» y su histórico se conserva, y «Sí» y «No», con el foco en «No». Al confirmar, se cancelan todas o ninguna, igual que «Cancelar tarea» del menú (US-32): salen de la lista, su histórico se conserva, en el histórico sale «Cancelada» para cada una y se pueden reactivar (US-63). Después se vuelve a la lista de siempre.
+- Si falla el guardado, no se cancela ninguna, lo dice y se sigue en el modo de selección con las mismas tareas elegidas.
+
+*Depende de la US-32. Sale de unas indicaciones de Sol, con un prototipo. Propuesto por Claude y pendiente de confirmar con Sol al implementarla: que se cancelen todas o ninguna, con una función de la base de datos que haga lo mismo que `cancel_task` con varias tareas, y que la confirmación sea un diálogo en lugar de abrirse en la tarjeta. Si la US-70 ya está hecha, el resumen se pone al día al cancelarlas.*
+
 ## Visión
 
 Ideas para más adelante, todavía sin historia.
 
+- **Estadísticas.** De las tareas ya hechas, estadísticas por tarea (el resumen de cuántas van con retraso, tocan hoy y más adelante es la US-70). Falta decidir dónde van: en la pestaña que hoy ocupa el histórico (y el histórico pasaría al menú de la app) o en una tercera pestaña, y qué estadísticas se ven. Lo pidió Sol, sin decidir todavía.
+- **Exportar los datos.** Poder sacar los datos de la app (las tareas, sus partes y lo hecho en cada vuelta), por ejemplo para guardar una copia o mirarlos en una hoja de cálculo. Falta decidir qué se exporta, en qué formato (CSV, JSON…) y desde dónde se pide. Lo pidió Sol, sin decidir todavía.
 - **Deuda técnica: comprobar en la base de datos cada vuelta que manda la app.** Al marcar una tarea o una parte, la app manda cuándo empieza la vuelta y su plazo, y la base de datos solo comprueba que el día de hoy cae dentro. No comprueba que esa vuelta encaje con la frecuencia de la tarea (por ejemplo, una de fin de semana sin plazo). Solo afectaría a los datos del propio hogar, con llamadas hechas a mano, así que no es un fallo de seguridad; se blindaría con un trigger que calcule la vuelta según `tasks.frequency`. Salió de la revisión del código.
 - **Compartir la casa con otras personas:** invitar a alguien por email; las dos personas ven las mismas tareas, pueden marcarlas y el histórico dice quién hizo cada cosa; quien creó la casa puede quitar a otras personas. La base de datos ya está preparada: todo cuelga del hogar y un hogar puede tener varios miembros.

@@ -218,6 +218,8 @@ test.describe('US-54 · Cambiar el nombre de una tarea y de sus partes', () => {
     )
     await expect(task(page, 'Baño')).toBeVisible()
     await expect(form.getByRole('button', { name: 'Guardar' })).toBeEnabled()
+    // #148 · El foco no se pierde: vuelve al botón pulsado, para reintentarlo.
+    await expect(form.getByRole('button', { name: 'Guardar' })).toBeFocused()
   })
 })
 
@@ -237,6 +239,8 @@ test.describe('US-54 · No hay dos tareas con el mismo nombre', () => {
     await form.getByLabel('Nombre de la tarea').fill('Baño de arriba')
     await form.getByRole('button', { name: 'Guardar' }).click()
     await expect(form.getByRole('alert')).toHaveText('Ya tienes una tarea con ese nombre.')
+    // #148 · El foco vuelve al nombre de la tarea, para corregirlo.
+    await expect(form.getByLabel('Nombre de la tarea')).toBeFocused()
   })
 })
 

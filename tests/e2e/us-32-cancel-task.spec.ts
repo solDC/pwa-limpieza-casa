@@ -112,6 +112,8 @@ test.describe('US-32 · Cancelar una tarea', () => {
 
     await expect(form.getByRole('alert')).toHaveText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
     await expect(task(page, 'Baño')).toBeVisible()
+    // #148 · El foco no se pierde: vuelve al botón pulsado, para reintentarlo.
+    await expect(form.getByRole('button', { name: 'Cancelar tarea' })).toBeFocused()
   })
 
   test.describe('en inglés', () => {

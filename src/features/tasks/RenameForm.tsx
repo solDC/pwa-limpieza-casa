@@ -9,6 +9,7 @@ import {
   type TaskRename,
 } from '../../domain/rename-task'
 import type { Task } from '../../domain/task'
+import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
 import { renameTask, StalePartsError } from '../../storage/tasks'
 import { FieldError } from './FieldError'
@@ -58,6 +59,12 @@ export function RenameForm({
   const [saveError, setSaveError] = useState<ErrorCode | null>(null)
   const form = useRef<HTMLFormElement>(null)
   const nameInput = useRef<HTMLInputElement>(null)
+  const submitButton = useRef<HTMLButtonElement>(null)
+  // #148 · Si falla el guardado, el foco vuelve al nombre de la tarea si está repetido (para
+  // corregirlo) o, si no, a «Guardar» (para reintentarlo).
+  useFocusAfterSaveError(saving, saveError, () =>
+    saveError === 'duplicateTaskName' ? nameInput.current : submitButton.current,
+  )
   const fieldId = `rename-${task.id}`
   // El nombre de la tarea como se ve ahora, para saber de cuál es el formulario.
   const shownName = renameDraft(task, language).name
@@ -136,7 +143,7 @@ export function RenameForm({
         <button type="button" className="button-secondary" onClick={onClose} disabled={saving}>
           {t.tasks.cancel}
         </button>
-        <button type="submit" disabled={saving}>
+        <button ref={submitButton} type="submit" disabled={saving}>
           {saving ? t.tasks.saving : t.tasks.save}
         </button>
       </div>

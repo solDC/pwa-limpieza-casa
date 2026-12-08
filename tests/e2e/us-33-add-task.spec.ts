@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { formatDayMonth } from '../../src/domain/dates'
 import { nextWeekends } from '../../src/domain/new-task'
-import { openTaskParts, newTaskForm, signIn, task, taskNames, todayInMadrid, taskParts } from './helpers/app'
+import { openTaskParts, newTaskForm, signIn, task, taskActions, taskNames, todayInMadrid, taskParts } from './helpers/app'
 import { dueWeekend } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
@@ -176,6 +176,32 @@ test.describe('US-33 · Añadir una tarea', () => {
     )
     await expect(newTaskForm(page).getByLabel('Nombre')).toHaveValue('Regar las plantas')
     await expect(newTaskForm(page).getByLabel('Puntual')).toBeChecked()
+    // #148 · El foco no se pierde: vuelve al botón pulsado, para reintentarlo.
+    await expect(newTaskForm(page).getByRole('button', { name: 'Guardar tarea' })).toBeFocused()
+  })
+
+  // #148 · Mientras se guarda, el resto de la página sigue activo: si llevo el foco a otro
+  // sitio, el fallo no me lo quita.
+  test('si muevo el foco a otra tarea mientras se guarda, el fallo no me lo quita', async ({ page }) => {
+    await signIn(page, uniqueEmail())
+    let failSave: () => void = () => {}
+    const saveFailed = new Promise<void>((resolve) => (failSave = resolve))
+    await page.route('**/rest/v1/rpc/create_task', async (route) => {
+      await saveFailed
+      await route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"Error"}' })
+    })
+    await openForm(page)
+    await newTaskForm(page).getByLabel('Nombre').fill('Regar las plantas')
+    await newTaskForm(page).getByLabel('Puntual').check()
+    await newTaskForm(page).getByRole('button', { name: 'Guardar tarea' }).click()
+    await expect(newTaskForm(page).getByLabel('Nombre')).toBeDisabled()
+
+    const otherTask = taskActions(task(page, 'Cristales y espejos'))
+    await otherTask.focus()
+    failSave()
+
+    await expect(newTaskForm(page).getByRole('alert')).toBeVisible()
+    await expect(otherTask).toBeFocused()
   })
 
   // Para no añadirla dos veces: si se guarda pero la lista no se puede poner al día
@@ -243,5 +269,7 @@ test.describe('US-33 · Añadir una tarea', () => {
 
     await expect(form.getByRole('alert')).toHaveText('Ya tienes una tarea con ese nombre.')
     await expect(form.getByRole('button', { name: 'Guardar tarea' })).toBeEnabled()
+    // #148 · El foco vuelve a «Nombre», como cuando lo detecta la app, para corregirlo.
+    await expect(form.getByLabel('Nombre')).toBeFocused()
   })
 })

@@ -13,6 +13,7 @@ import { errorCode, type ErrorCode } from '../../domain/errors'
 import type { Round } from '../../domain/frequency'
 import { renamePart, setPartWeight } from '../../domain/new-task'
 import type { LocalDate, Task } from '../../domain/task'
+import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
 import { AlreadyDoneError, setTaskParts, StalePartsError } from '../../storage/tasks'
 import { PartsFields } from './PartsFields'
@@ -51,6 +52,9 @@ export function PartsForm({
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<ErrorCode | null>(null)
   const form = useRef<HTMLFormElement>(null)
+  const submitButton = useRef<HTMLButtonElement>(null)
+  // #148 · Si falla el guardado, el foco vuelve al botón pulsado.
+  useFocusAfterSaveError(saving, saveError, () => submitButton.current)
   // Si las partes de la tarea cambian con el formulario abierto (se han cambiado en otro
   // dispositivo y la lista se ha vuelto a cargar), el formulario se pone al día con ellas: con
   // las de antes, guardar volvería a fallar. El aviso de por qué se queda. También si cambia
@@ -140,7 +144,7 @@ export function PartsForm({
         <button type="button" className="button-secondary" onClick={onClose} disabled={saving}>
           {t.tasks.cancel}
         </button>
-        <button type="submit" disabled={saving}>
+        <button ref={submitButton} type="submit" disabled={saving}>
           {saving ? t.tasks.saving : t.tasks.save}
         </button>
       </div>

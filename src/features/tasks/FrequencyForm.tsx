@@ -10,6 +10,7 @@ import { errorCode, type ErrorCode } from '../../domain/errors'
 import type { Round } from '../../domain/frequency'
 import type { FrequencyDraft } from '../../domain/new-task'
 import type { Frequency, LocalDate, Task } from '../../domain/task'
+import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
 import { changeTaskFrequency, StaleTaskError } from '../../storage/tasks'
 import { FrequencyFields } from './FrequencyFields'
@@ -46,6 +47,9 @@ export function FrequencyForm({
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<ErrorCode | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
+  const submitButton = useRef<HTMLButtonElement>(null)
+  // #148 · Si falla el guardado, el foco vuelve al botón pulsado.
+  useFocusAfterSaveError(saving, saveError, () => submitButton.current)
   const weekends = changeFrequencyWeekends(task, round, today)
   // La fecha de una puntual se cambia con «Cambiar fecha» (US-38): aquí solo al pasar a puntual.
   const showDueOn = task.frequency.kind !== 'oneOff'
@@ -107,7 +111,7 @@ export function FrequencyForm({
         <button type="button" className="button-secondary" onClick={onClose} disabled={saving}>
           {t.tasks.cancel}
         </button>
-        <button type="submit" disabled={saving}>
+        <button ref={submitButton} type="submit" disabled={saving}>
           {saving ? t.tasks.saving : t.tasks.save}
         </button>
       </div>

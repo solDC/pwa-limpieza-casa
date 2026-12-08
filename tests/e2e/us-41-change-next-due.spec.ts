@@ -202,6 +202,8 @@ test.describe('US-41 · Cambiar cuándo toca la próxima vez', () => {
     )
     await expect(task(page, 'Baño')).toContainText('Toca hoy')
     await expect(form.getByRole('button', { name: 'Guardar' })).toBeEnabled()
+    // #148 · El foco no se pierde: vuelve al botón pulsado, para reintentarlo.
+    await expect(form.getByRole('button', { name: 'Guardar' })).toBeFocused()
   })
 
   test.describe('en inglés', () => {

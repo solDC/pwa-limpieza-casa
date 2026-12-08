@@ -5,6 +5,7 @@ import { LineIcon } from '../../components/LineIcon'
 import logo from '../../assets/logo.svg'
 import { Screen } from '../../components/Screen'
 import { errorCode, type ErrorCode } from '../../domain/errors'
+import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
 import { sendMagicLink, takeSignInErrorFromUrl, verifyEmailCode } from '../../storage/auth'
 
@@ -39,6 +40,18 @@ export function SignInScreen() {
   // tu correo»; al volver (con «Cambiar correo» o si falla el envío), al campo del email.
   const sentHeading = useRef<HTMLHeadingElement>(null)
   const emailInput = useRef<HTMLInputElement>(null)
+  const codeInput = useRef<HTMLInputElement>(null)
+  const enterButton = useRef<HTMLButtonElement>(null)
+  const resendButton = useRef<HTMLButtonElement>(null)
+  // #148 · Si falla la comprobación del código o el reenvío, el foco vuelve al código si no es
+  // correcto (para corregirlo) o, si no, al botón pulsado (para reintentarlo).
+  const sentBusy = step.name === 'sent' && step.busy !== null
+  const sentError = step.name === 'sent' ? step.error : null
+  const lastSentAction = useRef<'checking' | 'resending'>('checking')
+  useFocusAfterSaveError(sentBusy, sentError, () => {
+    if (lastSentAction.current === 'resending') return resendButton.current
+    return sentError === 'codeWrong' ? codeInput.current : enterButton.current
+  })
   const previousStep = useRef(step.name)
   useEffect(() => {
     const previous = previousStep.current
@@ -72,6 +85,7 @@ export function SignInScreen() {
     event.preventDefault()
     if (step.name !== 'sent') return
     const sentTo = step.email
+    lastSentAction.current = 'checking'
     updateSent(sentTo, { error: null, resent: false, busy: 'checking' })
     try {
       // Si es correcto, la sesión cambia y la app pasa sola a «Qué toca».
@@ -84,6 +98,7 @@ export function SignInScreen() {
   async function handleResend() {
     if (step.name !== 'sent') return
     const sentTo = step.email
+    lastSentAction.current = 'resending'
     updateSent(sentTo, { error: null, resent: false, busy: 'resending' })
     try {
       await sendMagicLink(sentTo, language)
@@ -118,6 +133,7 @@ export function SignInScreen() {
             <label htmlFor="code">{t.signIn.code}</label>
             <input
               id="code"
+              ref={codeInput}
               type="text"
               required
               inputMode="numeric"
@@ -132,7 +148,7 @@ export function SignInScreen() {
               }
               disabled={step.busy !== null}
             />
-            <button type="submit" disabled={step.busy !== null}>
+            <button ref={enterButton} type="submit" disabled={step.busy !== null}>
               {step.busy === 'checking' ? t.signIn.checking : t.signIn.enter}
             </button>
             {step.error && <ErrorMessage>{t.errors[step.error]}</ErrorMessage>}
@@ -147,6 +163,7 @@ export function SignInScreen() {
           <div className="stack login-followup">
             <p className="muted">{t.signIn.notArrived}</p>
             <button
+              ref={resendButton}
               type="button"
               className="button-secondary"
               onClick={handleResend}

@@ -5,6 +5,7 @@ import type { Round } from '../../domain/frequency'
 import { describeRoundDue } from '../../domain/history'
 import { nextDueAfterSkip } from '../../domain/skip'
 import type { LocalDate, Task } from '../../domain/task'
+import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
 import { AlreadyDoneError, skipRound, StaleTaskError } from '../../storage/tasks'
 
@@ -38,6 +39,9 @@ export function SkipRoundForm({
   const [saveError, setSaveError] = useState<ErrorCode | null>(null)
   // Al abrirlo, el foco va a «No», como al cancelar una tarea.
   const keepButton = useRef<HTMLButtonElement>(null)
+  const submitButton = useRef<HTMLButtonElement>(null)
+  // #148 · Si falla el guardado, el foco vuelve al botón pulsado.
+  useFocusAfterSaveError(saving, saveError, () => submitButton.current)
   useEffect(() => keepButton.current?.focus(), [])
 
   async function handleSubmit(event: FormEvent) {
@@ -65,7 +69,7 @@ export function SkipRoundForm({
         <button ref={keepButton} type="button" className="button-secondary" onClick={onClose} disabled={saving}>
           {t.tasks.keepTask}
         </button>
-        <button type="submit" disabled={saving}>
+        <button ref={submitButton} type="submit" disabled={saving}>
           {saving ? t.tasks.skipping : t.tasks.skipConfirm}
         </button>
       </div>

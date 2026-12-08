@@ -12,6 +12,7 @@ import {
   type NewTaskDraft,
 } from '../../domain/new-task'
 import type { LocalDate, Task } from '../../domain/task'
+import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
 import { createTask } from '../../storage/tasks'
 import { FieldError } from './FieldError'
@@ -51,6 +52,12 @@ export function NewTaskForm({
   const [saveError, setSaveError] = useState<ErrorCode | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
+  const submitButton = useRef<HTMLButtonElement>(null)
+  // #148 · Si falla el guardado, el foco vuelve al nombre si está repetido (para corregirlo) o,
+  // si no, a «Guardar tarea» (para reintentarlo).
+  useFocusAfterSaveError(saving, saveError, () =>
+    saveError === 'duplicateTaskName' ? nameRef.current : submitButton.current,
+  )
   const weekends = nextWeekends(today)
 
   // Al abrirlo, se empieza por el nombre (también con el teclado o VoiceOver).
@@ -152,7 +159,7 @@ export function NewTaskForm({
         <button type="button" className="button-secondary" onClick={onCancel} disabled={saving}>
           {t.newTask.cancel}
         </button>
-        <button type="submit" disabled={saving}>
+        <button ref={submitButton} type="submit" disabled={saving}>
           {saving ? t.newTask.saving : t.newTask.save}
         </button>
       </div>
