@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ErrorMessage } from '../../components/ErrorMessage'
-import { errorCode, type ErrorCode } from '../../domain/errors'
 import {
   isEmptyRename,
   renameDraft,
@@ -9,10 +8,12 @@ import {
   type TaskRename,
 } from '../../domain/rename-task'
 import type { Task } from '../../domain/task'
-import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
-import { renameTask, StalePartsError } from '../../storage/tasks'
+import { renameTask } from '../../storage/tasks'
 import { FieldError } from './FieldError'
+import { FormActions } from './FormActions'
+import { useResetWhenChanged } from './use-reset-when-changed'
+import { useTaskSave } from './use-task-save'
 
 // US-54 · Cambiar el nombre de una tarea y de sus partes, dentro de su tarjeta. Sale con los
 // nombres como se ven; lo que se cambia deja de traducirse.
@@ -40,31 +41,28 @@ export function RenameForm({
   // nombres van por posición, y con las partes de antes se renombraría otra parte. Si solo
   // cambian los pesos, no: lo escrito se queda.
   const [draft, setDraft] = useState<RenameDraft>(() => renameDraft(task, language))
-  const taskNow = JSON.stringify([
-    language,
-    task.name,
-    task.defaultKey,
-    task.parts.map((part) => [part.id, part.name, part.defaultKey]),
-  ])
-  const [taskShown, setTaskShown] = useState(taskNow)
-  if (taskShown !== taskNow) {
-    setTaskShown(taskNow)
-    setDraft(renameDraft(task, language))
-  }
+  useResetWhenChanged(
+    JSON.stringify([
+      language,
+      task.name,
+      task.defaultKey,
+      task.parts.map((part) => [part.id, part.name, part.defaultKey]),
+    ]),
+    () => setDraft(renameDraft(task, language)),
+  )
   // Los avisos salen al intentar guardar, y después se ponen al día solos al corregir.
   const [showErrors, setShowErrors] = useState(false)
   const validation = validateRename(task, draft, otherTasks, language)
   const errors = showErrors && !validation.ok ? validation.errors : null
-  const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState<ErrorCode | null>(null)
   const form = useRef<HTMLFormElement>(null)
   const nameInput = useRef<HTMLInputElement>(null)
   const submitButton = useRef<HTMLButtonElement>(null)
   // #148 · Si falla el guardado, el foco vuelve al nombre de la tarea si está repetido (para
   // corregirlo) o, si no, a «Guardar» (para reintentarlo).
-  useFocusAfterSaveError(saving, saveError, () =>
-    saveError === 'duplicateTaskName' ? nameInput.current : submitButton.current,
-  )
+  const { saving, saveError, setSaveError, run } = useTaskSave({
+    onStale,
+    focusTarget: (code) => (code === 'duplicateTaskName' ? nameInput.current : submitButton.current),
+  })
   const fieldId = `rename-${task.id}`
   // El nombre de la tarea como se ve ahora, para saber de cuál es el formulario.
   const shownName = renameDraft(task, language).name
@@ -72,7 +70,7 @@ export function RenameForm({
   // Al abrirlo, se empieza por el nombre (también con el teclado o VoiceOver).
   useEffect(() => nameInput.current?.focus(), [])
 
-  async function handleSubmit(event: FormEvent) {
+  function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setSaveError(null)
     if (!validation.ok) {
@@ -84,16 +82,11 @@ export function RenameForm({
     const { rename } = validation
     // Sin cambios, no hay nada que guardar.
     if (isEmptyRename(rename)) return onClose()
-    setSaving(true)
-    try {
+    void run(async () => {
       await renameTask(task.id, rename)
       onSaved(rename)
       onClose()
-    } catch (renameError) {
-      setSaveError(errorCode(renameError, 'saveFailed'))
-      setSaving(false)
-      if (renameError instanceof StalePartsError) onStale()
-    }
+    })
   }
 
   return (
@@ -139,14 +132,14 @@ export function RenameForm({
         )
       })}
       {saveError && <ErrorMessage>{t.errors[saveError]}</ErrorMessage>}
-      <div className="form-actions">
-        <button type="button" className="button-secondary" onClick={onClose} disabled={saving}>
-          {t.tasks.cancel}
-        </button>
-        <button ref={submitButton} type="submit" disabled={saving}>
-          {saving ? t.tasks.saving : t.tasks.save}
-        </button>
-      </div>
+      <FormActions
+        saving={saving}
+        onClose={onClose}
+        closeLabel={t.tasks.cancel}
+        submitLabel={t.tasks.save}
+        savingLabel={t.tasks.saving}
+        submitRef={submitButton}
+      />
     </form>
   )
 }

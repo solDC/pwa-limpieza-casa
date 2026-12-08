@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, capitalize, formatShortDate } from '../../src/domain/dates'
-import { describeHistoryDay } from '../../src/domain/history'
+import { describeHistoryDay } from '../../src/domain/history-text'
 import { openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
-import { addPastRound, makeWeeklyInterval, setAllTasksCreatedOn } from './helpers/database'
+import { addPastRound, archivePart, makeWeeklyInterval, setAllTasksCreatedOn } from './helpers/database'
 import { dueOn } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
@@ -19,7 +19,7 @@ const today = () => todayInMadrid()
 const daysAgo = (days: number) => addDays(today(), -days)
 
 /** Entra con las tareas creadas hace un mes y «Superficies» de cada 7 días. */
-async function signInWithSurfaces(page: Page) {
+async function signInWithWeeklySurfaces(page: Page) {
   const email = uniqueEmail()
   await signIn(page, email)
   await setAllTasksCreatedOn(email, daysAgo(30))
@@ -53,7 +53,7 @@ const progress = (page: Page, percent: number) =>
 
 test.describe('US-59 · Marcar una parte en un día anterior', () => {
   test('en «Marcar en otro día» salen las partes que faltan, todas elegidas', async ({ page }) => {
-    await signInWithSurfaces(page)
+    await signInWithWeeklySurfaces(page)
     const form = await openMarkEarlier(page)
     await expect(form.getByRole('group', { name: 'Partes hechas ese día' })).toBeVisible()
     await expect(form.getByRole('checkbox')).toHaveCount(3)
@@ -62,8 +62,26 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
     }
   })
 
+  test('si las partes han cambiado en otro dispositivo, el formulario se pone al día con ellas', async ({ page }) => {
+    const email = await signInWithWeeklySurfaces(page)
+    const form = await openMarkEarlier(page)
+    await expect(form.getByRole('checkbox')).toHaveCount(3)
+    // En otro dispositivo, se quita Dormitorio (su peso pasa a Salón).
+    await archivePart(email, 'Superficies', 'Dormitorio', 'Salón')
+
+    await form.getByLabel('Día en que la hiciste').fill(daysAgo(1))
+    await form.getByRole('button', { name: 'Guardar' }).click()
+
+    // Falla, la lista se vuelve a cargar y el formulario ya no ofrece la parte quitada.
+    await expect(form.getByRole('checkbox')).toHaveCount(2)
+    await expect(form.getByRole('checkbox', { name: 'Salón 50 %' })).toBeChecked()
+    await form.getByRole('button', { name: 'Guardar' }).click()
+    await expect(form).toHaveCount(0)
+    await expect(progress(page, 100)).toHaveCount(0)
+  })
+
   test('puedo marcar una parte un día anterior y otra hoy, con «Marcar»', async ({ page }) => {
-    await signInWithSurfaces(page)
+    await signInWithWeeklySurfaces(page)
     await markPartsOn(page, ['Cocina'], daysAgo(1))
     await expect(progress(page, 50)).toBeVisible()
 
@@ -81,7 +99,7 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
   })
 
   test('con una parte hecha hoy, «Marcar en otro día» sigue saliendo para las demás', async ({ page }) => {
-    await signInWithSurfaces(page)
+    await signInWithWeeklySurfaces(page)
     await progress(page, 0).click()
     await task(page, 'Superficies').getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
     await expect(progress(page, 50)).toBeVisible()
@@ -91,7 +109,7 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
   })
 
   test('tengo que elegir al menos una parte', async ({ page }) => {
-    await signInWithSurfaces(page)
+    await signInWithWeeklySurfaces(page)
     const form = await openMarkEarlier(page)
     for (const checkbox of await form.getByRole('checkbox').all()) await checkbox.uncheck()
     await form.getByRole('button', { name: 'Guardar' }).click()
@@ -109,7 +127,7 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
   })
 
   test('no puedo elegir un día futuro ni anterior al inicio de la vuelta', async ({ page }) => {
-    const email = await signInWithSurfaces(page)
+    const email = await signInWithWeeklySurfaces(page)
     // Hecha hace 3 días: la vuelta en curso empieza después.
     await addPastRound(email, 'Superficies', { startsOn: daysAgo(10), dueBy: null, completedOn: daysAgo(3) })
     await page.reload()
@@ -138,7 +156,7 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
   test('con la última parte, la vuelta queda terminada el día de la última hecha y la próxima se cuenta desde él', async ({
     page,
   }) => {
-    await signInWithSurfaces(page)
+    await signInWithWeeklySurfaces(page)
     await markPartsOn(page, ['Cocina'], daysAgo(2))
     await expect(progress(page, 50)).toBeVisible()
     // Las que faltan, un día antes: la última hecha sigue siendo Cocina, hace 2 días.
@@ -152,7 +170,7 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
   })
 
   test('en «Qué toca», cada parte hecha dice el día en que se hizo', async ({ page }) => {
-    await signInWithSurfaces(page)
+    await signInWithWeeklySurfaces(page)
     await markPartsOn(page, ['Cocina'], daysAgo(2))
     await openTaskParts(task(page, 'Superficies'))
     await task(page, 'Superficies').getByRole('button', { name: 'Marcar Salón como hecha' }).click()
@@ -170,7 +188,7 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
   })
 
   test('en el histórico, cada parte hecha dice el día en que se hizo', async ({ page }) => {
-    await signInWithSurfaces(page)
+    await signInWithWeeklySurfaces(page)
     await markPartsOn(page, ['Cocina'], daysAgo(2))
     await markPartsOn(page, ['Salón', 'Dormitorio'], daysAgo(4))
 
@@ -191,7 +209,7 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
   })
 
   test('sin partes, «Marcar en otro día» sigue siendo solo el día', async ({ page }) => {
-    await signInWithSurfaces(page)
+    await signInWithWeeklySurfaces(page)
     await openTaskActions(task(page, 'Baño'))
     await page.getByRole('button', { name: 'Marcar en otro día: Baño' }).click()
     const form = page.getByRole('form', { name: 'Marcar en otro día: Baño' })

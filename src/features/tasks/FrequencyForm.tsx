@@ -6,14 +6,14 @@ import {
   validateFrequencyChange,
   type FrequencyChangeSaved,
 } from '../../domain/change-frequency'
-import { errorCode, type ErrorCode } from '../../domain/errors'
 import type { Round } from '../../domain/frequency'
 import type { FrequencyDraft } from '../../domain/new-task'
 import type { Frequency, LocalDate, Task } from '../../domain/task'
-import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
-import { changeTaskFrequency, StaleTaskError } from '../../storage/tasks'
+import { changeTaskFrequency } from '../../storage/tasks'
+import { FormActions } from './FormActions'
 import { FrequencyFields } from './FrequencyFields'
+import { useTaskSave } from './use-task-save'
 
 // US-53 · Cambiar cada cuánto toca una tarea, dentro de su tarjeta: las cuatro frecuencias y
 // lo que pide cada una, como al crearla (US-33). Sin cambiar nada, «Guardar» lo cierra.
@@ -44,12 +44,10 @@ export function FrequencyForm({
   const [showErrors, setShowErrors] = useState(false)
   const validation = validateFrequencyChange(task, draft, language, today)
   const errors = showErrors && validation.status === 'invalid' ? validation.errors : null
-  const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState<ErrorCode | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const submitButton = useRef<HTMLButtonElement>(null)
   // #148 · Si falla el guardado, el foco vuelve al botón pulsado.
-  useFocusAfterSaveError(saving, saveError, () => submitButton.current)
+  const { saving, saveError, setSaveError, run } = useTaskSave({ onStale, focusTarget: () => submitButton.current })
   const weekends = changeFrequencyWeekends(task, round, today)
   // La fecha de una puntual se cambia con «Cambiar fecha» (US-38): aquí solo al pasar a puntual.
   const showDueOn = task.frequency.kind !== 'oneOff'
@@ -57,7 +55,7 @@ export function FrequencyForm({
   // Al abrirlo, se empieza por la frecuencia que tiene (también con el teclado o VoiceOver).
   useEffect(() => formRef.current?.querySelector<HTMLInputElement>('input:checked')?.focus(), [])
 
-  async function handleSubmit(event: FormEvent) {
+  function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setSaveError(null)
     if (validation.status === 'unchanged') return onClose()
@@ -69,21 +67,17 @@ export function FrequencyForm({
       return
     }
     setShowErrors(false)
-    setSaving(true)
-    try {
-      const saved = await changeTaskFrequency(task.id, validation.frequency, round)
-      onSaved(validation.frequency, {
+    const { frequency } = validation
+    void run(async () => {
+      const saved = await changeTaskFrequency(task.id, frequency, round)
+      onSaved(frequency, {
         frequencySince: saved.frequencySince,
         nextDueOn: saved.nextDueOn,
         lastCompletedOn: saved.lastCompletedOn,
         carried: saved.carriedTo === undefined ? null : { from: round.startsOn, to: saved.carriedTo },
       })
       onClose()
-    } catch (saveFailed) {
-      setSaveError(errorCode(saveFailed, 'saveFailed'))
-      setSaving(false)
-      if (saveFailed instanceof StaleTaskError) onStale()
-    }
+    })
   }
 
   return (
@@ -107,14 +101,14 @@ export function FrequencyForm({
       />
       <p className="muted">{t.tasks.frequencyChangeHint}</p>
       {saveError && <ErrorMessage>{t.errors[saveError]}</ErrorMessage>}
-      <div className="form-actions">
-        <button type="button" className="button-secondary" onClick={onClose} disabled={saving}>
-          {t.tasks.cancel}
-        </button>
-        <button ref={submitButton} type="submit" disabled={saving}>
-          {saving ? t.tasks.saving : t.tasks.save}
-        </button>
-      </div>
+      <FormActions
+        saving={saving}
+        onClose={onClose}
+        closeLabel={t.tasks.cancel}
+        submitLabel={t.tasks.save}
+        savingLabel={t.tasks.saving}
+        submitRef={submitButton}
+      />
     </form>
   )
 }
