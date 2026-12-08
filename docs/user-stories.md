@@ -97,6 +97,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-66 | Una animación en los botones mientras se guarda | Backlog | Pendiente | [#143](https://github.com/solDC/pwa-limpieza-casa/issues/143) |
 | US-67 | Categorías de tareas | Backlog | Pendiente | [#144](https://github.com/solDC/pwa-limpieza-casa/issues/144) |
 | US-68 | Marcar una parte como hecha a medias | Backlog | Pendiente | — |
+| US-69 | Colores del menú de tres puntos | Backlog | Pendiente | — |
 
 ## Conceptos
 
@@ -633,6 +634,17 @@ para que el progreso de la vuelta refleje lo que de verdad he hecho.
 - En el histórico, una vuelta que acaba a medias cuenta esos trozos en su %, y el detalle de la vuelta (US-58) dice cuánto se hizo de cada parte y cuántas veces.
 
 *Depende de la US-39, la US-44 y la US-65. La pidió Sol. Falta decidir la interfaz para apuntar el trozo. Decidido al escribirla, con Sol: cada trozo se guarda por separado, con su día y cuánto se hizo (como hoy cada parte hecha en `task_part_completions`, pero con varias filas por parte en la misma vuelta), y no como un contador de veces con la última fecha: así se sabe qué se hizo cada día, se puede deshacer solo el último trozo y siguen valiendo las reglas de los días de «Marcar en otro día» (US-46 y US-59). Cuántas veces llevó y la última fecha salen de esos trozos. El trozo se guarda como proporción de la parte (15 de 25 es el 60 % de Salón), para que siga valiendo lo mismo si cambia el peso de la parte a mitad de vuelta (US-31). Necesita migración.*
+
+### US-69 · Colores del menú de tres puntos
+Como usuario,
+quiero que el menú de tres puntos tenga los iconos en verde y el texto en gris carbón,
+para leerlo con facilidad y que vaya con el estilo de la app.
+- Los iconos de las opciones son verdes, el verde de la app.
+- El texto de las opciones es negro o gris carbón, con buen contraste sobre el fondo blanco.
+- «Cancelar tarea» sigue en rojo, el icono y el texto, como ahora.
+- El fondo sigue blanco, como ahora.
+
+*Sale de unas indicaciones de Sol. Falta decidir si el texto va en negrita: se prueban las dos versiones en el despliegue de prueba y Sol elige. El menú es el mismo en «Qué toca» y en el histórico (`ActionMenu`), así que cambia en los dos.*
 
 ## Visión
 
