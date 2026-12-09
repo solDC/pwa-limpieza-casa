@@ -157,6 +157,8 @@ para entrar desde cualquier dispositivo sin abrir otra ventana, también en la a
 
 *Por qué:* en iOS, una app instalada en la pantalla de inicio guarda su sesión aparte de Safari, y el enlace del email se abre en Safari. El código es una alternativa al enlace, no un paso más.
 
+*Si falla el código o el reenvío del email, el foco vuelve al campo del código o al botón pulsado (#148).*
+
 ## Tareas
 
 ### US-27 · Mis tareas por defecto (Must have)
@@ -294,7 +296,7 @@ para que no me salga como pendiente hoy algo que pienso empezar más adelante.
 - Hasta ese día, la tarea dice «Toca: <día>», sin retraso; desde el día siguiente sin hacerla, va con retraso, como las demás.
 - Después, las siguientes se cuentan desde el día en que se termine, como siempre.
 
-*Depende de la US-33. Cambiarlo en una tarea que ya existe es la US-41; ponerle fecha a una puntual al crearla, la US-38.*
+*Depende de la US-33. Cambiarlo en una tarea que ya existe es la US-41; ponerle fecha a una puntual al crearla, la US-38. Desde la US-64, «Toca: <día>» es la etiqueta gris «Mié 9 dic · En 3 días».*
 
 ### US-51 · Cambiar las partes de una tarea (Must have)
 Como usuario,
@@ -321,7 +323,7 @@ para entender qué toca y qué he hecho sin traducir nada.
 - Las tareas por defecto y sus partes se ven en el idioma elegido («Superficies» / «Surfaces»); las que añado yo, como las escribí (y también las que renombro, US-54).
 - El email para entrar llega en el idioma de la cuenta: el de la app al darse de alta y, después, el último elegido dentro de la app.
 
-*La interfaz, la app instalada y el email para entrar se llaman «My House Cleaning» en ambos idiomas.*
+*El nombre de la app es el mismo en los dos idiomas. Desde la US-64, «Due: weekend of 14 Nov» es la etiqueta «Weekend of 14 Nov · In 3 days».*
 
 ### US-53 · Cambiar cada cuánto toca una tarea (Must have)
 Como usuario,
@@ -372,7 +374,7 @@ Las historias US-04 a US-25 eran del MVP original, más amplio. Así quedan con 
 
 ## Backlog
 
-Para una versión futura. Algunas ya no lo son y se quedan aquí con su texto: la US-35 (el rediseño) y la US-57 (el icono), hechas; y la US-43 y la US-44 (deshacer), que pasaron al MMP como Must have y están hechas. La US-46, la US-55 y la US-56 eran del MMP y pasaron aquí al cerrarlo, sin hacer; las tres ya están hechas. La US-45 se descartó: la cubre «Reactivar».
+Las historias de fuera del MVP y del MMP, hechas o no: su estado, en las tablas de arriba. La US-43 y la US-44 (deshacer) pasaron al MMP como Must have; la US-46, la US-55 y la US-56 eran del MMP y pasaron aquí al cerrarlo. La US-45 se descartó: la cubre «Reactivar».
 
 ### US-35 · Épica: Rediseño de la interfaz · [#44](https://github.com/solDC/pwa-limpieza-casa/issues/44)
 Como usuario,
@@ -424,7 +426,7 @@ para no perder lo que hice.
 
 *Depende de la US-31 y de la US-32. Se decidió al implementarla, con Sol: la entrada «Cancelada» del día en que se cancela la tarea es el cierre de su vuelta en curso, con la barra de su % y su detalle (US-58: para cuándo era y sus partes, hechas o no, como eran ese día); esa vuelta ya no sale después como «Parcial» al acabar su plazo. La vuelta en curso es la que tocaba ese día, o iba retrasada, según el día en que tocaba (el elegido en las de cada N días, o la fecha de una puntual; una puntual sin fecha está siempre por hacer); también una de cada N días que aún no tocaba pero ya tenía partes hechas. Si no había empezado y no tenía nada hecho (por ejemplo, la del finde siguiente de una hecha este finde), «Cancelada» sale sin barra ni detalle. Antes, las partes hechas de una vuelta de cada N días o puntual de una tarea cancelada no salían nunca. Al revisarla, Sol decidió dejar como está la vuelta que ya se había dejado a medias antes de cancelar, al moverla a otro finde (US-42) o al cambiar la frecuencia sin que sus partes pasaran a la nueva (US-53): sale como «Parcial» al acabar su plazo, aunque sea después de «Cancelada», para no perder lo que se hizo. No hace falta base de datos: se calcula, como el resto del histórico.*
 
-### US-43 · Deshacer una tarea marcada como hecha (Must have) · [#62](https://github.com/solDC/pwa-limpieza-casa/issues/62)
+### US-43 · Deshacer una tarea marcada como hecha (Must have)
 Como usuario,
 quiero deshacer desde el histórico una tarea que marqué como hecha por error,
 para que la app no crea que la he limpiado.
@@ -435,7 +437,7 @@ para que la app no crea que la he limpiado.
 
 *Depende de la US-31. Solo la última vuelta de cada tarea: deshacer una anterior cambiaría cuándo tocan las siguientes. No en una tarea cancelada (US-32). Una puntual no vuelve a la lista si ya hay otra tarea con su nombre (US-54): lo dice. Si era una vuelta de fin de semana con el plazo ya pasado, al deshacerla pasa en el histórico a «No completada» (o «Parcial», si quedan partes de días anteriores), y en «Qué toca» sale la vuelta siguiente. Una parte de la vuelta en curso se deshace en «Qué toca» (US-44). Se decidió al implementarla: el día elegido para la próxima vez de una de cada N días (US-41) no vuelve al deshacer, porque se borra al marcarla; toca otra vez según la última vez que se hizo. Desde la US-63, «Deshacer» es «No la hice», en el menú de tres puntos de la entrada, solo hasta 7 días después de hacerla, y una puntual no lo tiene si ya hay otra tarea en la lista con su nombre.*
 
-### US-44 · Deshacer una parte marcada como hecha (Must have) · [#63](https://github.com/solDC/pwa-limpieza-casa/issues/63)
+### US-44 · Deshacer una parte marcada como hecha (Must have)
 Como usuario,
 quiero deshacer una parte que he marcado como hecha por error,
 para que el progreso de la vuelta sea el real.
@@ -472,7 +474,7 @@ para darme cuenta de que algo no se ha guardado.
 
 *Para revisar con esta historia: en el histórico, mientras se deshace algo con «No la hice» o «Reactivar» (US-63), la tarjeta dice «Deshaciendo…», y a Sol no le convence; habría que pensar cómo se cuenta mientras se guarda, junto con los avisos. Se dejó fuera al implementarla, con Sol: no es un error, y se verá aparte.*
 
-*Se decidió al implementarla, con Sol: el aviso es una ventana en el centro de la pantalla, con el fondo oscurecido, como el de versión nueva, con el nombre de la tarea (y «· parte», si era solo una) y el motivo; se cierra con «Cerrar» (o con Escape), y el foco vuelve después al botón pulsado. También sale al deshacer una parte (US-44), con el nombre de la tarea y el de la parte. Con «Marcar en otro día», el formulario sigue abierto debajo, con el día elegido, para volver a intentarlo. Si la sesión ha caducado, el aviso tiene también «Volver a entrar», que lleva a la pantalla de entrar. Los formularios del menú de tres puntos (cambiar fecha, frecuencia, nombre o partes, saltar o cancelar) siguen diciendo el fallo dentro del formulario abierto, que es donde se está mirando; si falla, el foco vuelve al botón pulsado o, con un nombre repetido, al campo del nombre (#148).*
+*Se decidió al implementarla, con Sol: el aviso es una ventana en el centro de la pantalla, con el fondo oscurecido, como el de versión nueva, con el nombre de la tarea (y «· parte», si era solo una) y el motivo; se cierra con «Cerrar» (o con Escape), y el foco vuelve después al botón pulsado. También sale al deshacer una parte (US-44), con el nombre de la tarea y el de la parte. Con «Marcar en otro día», el formulario sigue abierto debajo, con el día elegido, para volver a intentarlo. Si la sesión ha caducado, el aviso tiene también «Volver a entrar», que lleva a la pantalla de entrar. Los formularios del menú de tres puntos (cambiar fecha, frecuencia, nombre o partes, saltar o cancelar) y el de tarea nueva siguen diciendo el fallo dentro del formulario abierto, que es donde se está mirando; si falla, el foco vuelve al botón pulsado o, con un nombre repetido, al campo del nombre (#148). En la revisión general (después del #148): si acaba de cambiar el día, también estos formularios lo dicen así y ponen la lista al día; y si la sesión ha caducado al cargar el hogar, la lista o el histórico, sale «Volver a entrar» en lugar de «Volver a intentar».*
 
 *El aviso de versión nueva de la app (#76) ya es una ventana en el centro de la pantalla, con el fondo oscurecido. En esta historia se convirtió en un componente común, `src/components/Notice.tsx`, que reutilizan los avisos de error con lo que piden los criterios de arriba.*
 
@@ -615,7 +617,7 @@ para saber que está trabajando.
 - Mientras se guarda un formulario (por ejemplo, «Guardar» → «Guardando…») o «Marcar todo como hecho», el botón muestra una animación de carga junto al texto.
 - El lector de pantalla sigue leyendo el texto («Guardando…»).
 
-*Nice to have. La animación es la misma que la del círculo (US-65). El «Deshaciendo…» del histórico se queda como está, por decisión de Sol.*
+*La animación es la misma que la del círculo (US-65). El «Deshaciendo…» del histórico se queda como está, por decisión de Sol.*
 
 ### US-67 · Categorías de tareas · [#144](https://github.com/solDC/pwa-limpieza-casa/issues/144)
 Como usuario,
@@ -678,4 +680,5 @@ Ideas para más adelante, todavía sin historia.
 - **Estadísticas.** De las tareas ya hechas, estadísticas por tarea (el resumen de cuántas van con retraso, tocan hoy y más adelante es la US-70). Falta decidir dónde van: en la pestaña que hoy ocupa el histórico (y el histórico pasaría al menú de la app) o en una tercera pestaña, y qué estadísticas se ven. Lo pidió Sol, sin decidir todavía.
 - **Exportar los datos.** Poder sacar los datos de la app (las tareas, sus partes y lo hecho en cada vuelta), por ejemplo para guardar una copia o mirarlos en una hoja de cálculo. Falta decidir qué se exporta, en qué formato (CSV, JSON…) y desde dónde se pide. Lo pidió Sol, sin decidir todavía.
 - **Deuda técnica: comprobar en la base de datos cada vuelta que manda la app.** Al marcar una tarea o una parte, la app manda cuándo empieza la vuelta y su plazo, y la base de datos solo comprueba que el día de hoy cae dentro. No comprueba que esa vuelta encaje con la frecuencia de la tarea (por ejemplo, una de fin de semana sin plazo). Solo afectaría a los datos del propio hogar, con llamadas hechas a mano, así que no es un fallo de seguridad; se blindaría con un trigger que calcule la vuelta según `tasks.frequency`. Salió de la revisión del código.
+- **Uso sin conexión.** Que la app funcione sin conexión y guarde lo marcado para mandarlo al recuperarla. Hoy necesita conexión (es instalable, pero no guarda nada sin ella). Se apartó del MVP, sin historia todavía.
 - **Compartir la casa con otras personas:** invitar a alguien por email; las dos personas ven las mismas tareas, pueden marcarlas y el histórico dice quién hizo cada cosa; quien creó la casa puede quitar a otras personas. La base de datos ya está preparada: todo cuelga del hogar y un hogar puede tener varios miembros.

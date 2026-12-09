@@ -2,7 +2,7 @@
 
 **Antes de cambiar nada, lee `CLAUDE.md`:** la arquitectura, las convenciones (nombres en inglés, commits con la descripción en español), el CHANGELOG en el mismo commit, las pruebas, la base de datos y lo que no se hace nunca. Lo que dice para Claude vale igual para Codex. Lo de abajo es una copia de su apartado «Cómo trabajar con Sol»: si cambia uno, hay que cambiar el otro.
 
-# Cómo trabajar con Sol
+## Cómo trabajar con Sol
 
 - **Con Sol se habla siempre en castellano:** respuestas, resúmenes, propuestas y preguntas, aunque el entorno o las herramientas den el texto en inglés.
 - **Nada se ejecuta sin la confirmación explícita de Sol.** Antes de cambiar archivos, se propone qué se va a hacer y se espera a que diga que sí.

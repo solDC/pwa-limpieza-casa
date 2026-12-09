@@ -83,7 +83,7 @@ Todo con `gh api` (REST). El cuerpo, en un archivo fuera del repositorio (el scr
 
 ## 5. Enlazar en el documento
 
-En la tabla de resumen de `docs/user-stories.md`, la columna «Issue» con el enlace de cada historia (`[#29](https://github.com/solDC/pwa-limpieza-casa/issues/29)`). Este cambio de documentación sigue el flujo normal: rama, ok de Sol y `open-pr`. No va en el CHANGELOG, porque no cambia la app.
+En la tabla de resumen de `docs/user-stories.md`, la columna «Issue» con el enlace de cada historia (`[#29](https://github.com/solDC/pwa-limpieza-casa/issues/29)`). Las del «Backlog» lo llevan también en su encabezado (`### US-xx · Título · [#n](…)`), sin la prioridad; las de un *milestone*, solo en la tabla (`### US-xx · Título (Must have)`), aunque vengan del Backlog, como la US-43 y la US-44. Este cambio de documentación sigue el flujo normal: rama, ok de Sol y `open-pr`. No va en el CHANGELOG, porque no cambia la app.
 
 ## Antes de terminar
 
