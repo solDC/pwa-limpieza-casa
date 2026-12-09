@@ -26,6 +26,10 @@ description: Prepara y abre un pull request a main en este proyecto con las comp
 3. **Pruebas y compilación**, con Supabase local arrancado (`npx supabase start`, `npm run env:local`):
 
    ```bash
+   npm run lint
+   ```
+
+   ```bash
    npm test
    ```
 
@@ -167,7 +171,7 @@ gh api repos/solDC/pwa-limpieza-casa/pulls -X POST -f title='<título>' -f head=
 
 - [ ] Sol ha dado su ok al resumen y a la descripción antes de abrir el pull request.
 - [ ] Rama al día con `main` y subida.
-- [ ] `npm test`, `npm run test:integration`, `npm run build` y `npm run test:e2e` pasan, o el PR es borrador y dice por qué.
+- [ ] `npm run lint`, `npm test`, `npm run test:integration`, `npm run build` y `npm run test:e2e` pasan, o el PR es borrador y dice por qué.
 - [ ] `code-reviewer` y `docs-reviewer` sin bloqueantes ni importantes pendientes.
 - [ ] CHANGELOG actualizado; sin secretos en el diff.
 - [ ] Descripción con `Closes #…`, pruebas, aviso de migración (si hay) y «Cómo probarlo a mano», con la dirección del despliegue de prueba.

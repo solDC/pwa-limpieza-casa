@@ -78,6 +78,10 @@ No comentes cuestiones de gusto o de formato que no incumplan ninguna regla.
 Si hay dependencias instaladas (`node_modules`), ejecuta:
 
 ```bash
+npm run lint
+```
+
+```bash
 npm run build
 ```
 

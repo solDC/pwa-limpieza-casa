@@ -18,7 +18,7 @@ Las reglas están en `CLAUDE.md`; aquí está el orden en que se aplican.
 1. **Si no se ha dicho cuál**, propón la siguiente: la primera **Must have** de las tablas de `docs/user-stories.md` que no esté «Hecha» y cuyas dependencias sí lo estén (por ejemplo, US-30 necesita las tareas de US-27). Si no queda ninguna Must have, pregunta a Sol cuál quiere de «Próximas versiones».
 2. **Lee:**
    - La historia y sus criterios de aceptación en `docs/user-stories.md`, y su issue (enlazado en la tabla), con `gh api repos/solDC/pwa-limpieza-casa/issues/<n> --jq .body`.
-   - «Cómo se modelan las tareas» en `README.md` y «Modelo de datos» en `CLAUDE.md`.
+   - «Cómo se modelan las tareas» en `README.md`, «Modelo de datos» en `CLAUDE.md` y, si toca la base de datos o las vueltas, `docs/data-model.md`.
    - «Conceptos» en `docs/user-stories.md` (tareas, partes, vueltas, frecuencias) y las notas en cursiva bajo la historia, por si depende de otra.
    - El código que ya existe y que vas a tocar.
 3. **Dudas antes que suposiciones.** Si un criterio es ambiguo o depende de una decisión pendiente, pregunta a Sol antes de programar. No cambies los criterios por tu cuenta.
@@ -46,7 +46,7 @@ De abajo arriba, cada capa probada antes de pasar a la siguiente:
 
 1. **Base de datos** (si hace falta): skill `new-migration`. Incluye su prueba de aislamiento entre hogares.
 2. **`src/domain/`**: tipos y lógica pura (frecuencias, próximas fechas, progreso). Sin React, Supabase ni APIs del navegador. «Hoy» llega como parámetro `'YYYY-MM-DD'`. Escribe las pruebas unitarias con `write-tests`, mejor antes que el código.
-3. **`src/storage/`**: una función por operación, en el archivo de su tabla (`src/storage/tasks.ts`), con `getSupabase()` de `supabase-client.ts`. Traduce filas `snake_case` a tipos de `domain/` en `camelCase` y nunca devuelve filas crudas. Los fallos, como `AppError` con un código de `src/domain/errors.ts` (como en `households.ts`), no con una frase: la frase la pone la pantalla en el idioma elegido.
+3. **`src/storage/`**: una función por operación, en el archivo de su tabla (`src/storage/tasks.ts`), con `getSupabase()` de `supabase-client.ts`. Traduce filas `snake_case` a tipos de `domain/` en `camelCase` y nunca devuelve filas crudas. Los fallos, como `AppError` con un código de `src/domain/errors.ts`, con `throwOnError()` al guardar y `throwOnLoadError()` al cargar (`src/storage/errors.ts`), no con una frase: la frase la pone la pantalla en el idioma elegido.
 4. **`src/features/<pantalla>/`**: componentes `PascalCase.tsx` y hooks `use-*.ts`. Usa `domain/` para la lógica y `storage/` para los datos; nunca Supabase directamente.
    - Textos en castellano y en inglés, en `src/i18n/messages.ts`, leídos con `useLanguage()`; ninguno escrito directamente en el componente (ver «Idiomas» en `CLAUDE.md`). Los textos que da `domain/` reciben el idioma como parámetro. Formularios con `<label>` y botones con texto, para que se puedan usar (y probar) por su nombre.
    - Pensado primero para el móvil.
@@ -63,6 +63,10 @@ Con la skill `write-tests`: al menos una prueba e2e por criterio de aceptación 
 ## 5. Comprobar
 
 Con Supabase local arrancado (`npx supabase start`, `npm run env:local`):
+
+```bash
+npm run lint
+```
 
 ```bash
 npm test
@@ -89,7 +93,8 @@ En el mismo commit que el código:
 - **`CHANGELOG.md`**, en `## [Unreleased]` → `### Added`: `**US-xx · Título** (#issue).` y qué puede hacer ahora el usuario, qué decisiones se tomaron y por qué. Mira las entradas de US-01 y US-02 como modelo.
 - **`docs/user-stories.md`**: la historia pasa a «Hecha» en la columna «Estado» de su tabla (es el único sitio donde se apunta qué está hecho) y, si Sol ha aclarado o cambiado un criterio, el criterio.
 - **`README.md`**: lo que puede hacer ahora el usuario, en «Qué hace la app», y lo que cambie en cómo se instala o se configura.
-- **`CLAUDE.md`**: lo que cambie en la arquitectura o en el modelo de datos (tablas, columnas, funciones de la base de datos y sus reglas).
+- **`CLAUDE.md`**: lo que cambie en la arquitectura; del modelo de datos, solo su tabla, sus reglas y el mapa de `src/domain/`.
+- **`docs/data-model.md`**: lo que cambie en el modelo de datos (tablas, columnas, funciones de la base de datos y sus reglas).
 
 ## 7. Revisión
 
@@ -115,7 +120,7 @@ Antes del pull request, enséñale a Sol:
 - [ ] Cada criterio de aceptación está implementado y tiene su prueba e2e.
 - [ ] Las capas respetan las reglas de dependencias de `CLAUDE.md`.
 - [ ] Los días son `'YYYY-MM-DD'`, nunca `Date` con hora.
-- [ ] `npm test`, `npm run test:integration`, `npm run build` y `npm run test:e2e` pasan, o se ha dicho cuáles no se pudieron ejecutar.
+- [ ] `npm run lint`, `npm test`, `npm run test:integration`, `npm run build` y `npm run test:e2e` pasan, o se ha dicho cuáles no se pudieron ejecutar.
 - [ ] Ni `code-reviewer` ni `docs-reviewer` dejan bloqueantes o importantes sin resolver.
 - [ ] CHANGELOG, la tabla de `docs/user-stories.md` («Hecha») y «Qué hace la app» del README actualizados, para ir en el mismo commit que el código.
 - [ ] Sol ha dado su ok al resumen (paso 8) antes de pasar a `open-pr`.
