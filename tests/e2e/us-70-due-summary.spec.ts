@@ -51,7 +51,7 @@ async function signInToday(page: Page): Promise<string> {
   await cancelTask(email, 'Superficies')
   await cancelTask(email, 'Aspirar cosas de Cati')
   await page.reload()
-  await expect(summary(page)).toHaveText('2 retrasadas · 0 hoy · 2 futuras')
+  await expect(summary(page)).toHaveText('2 retrasadas, 0 hoy, 2 futuras')
   return email
 }
 
@@ -64,7 +64,7 @@ test.describe('US-70 · Cuántas tareas van con retraso, tocan hoy y más adelan
     await page.reload()
 
     const line = summary(page)
-    await expect(line).toHaveText('2 retrasadas · 1 hoy · 3 futuras')
+    await expect(line).toHaveText('2 retrasadas, 1 hoy, 3 futuras')
     await expect(line).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     await expect(line).toHaveCSS('border-style', 'none')
     await expect(line).toHaveCSS('color', GREY)
@@ -77,6 +77,22 @@ test.describe('US-70 · Cuántas tareas van con retraso, tocan hoy y más adelan
     const tabs = (await page.locator('.home-tabs').boundingBox())!
     expect(box.y).toBeGreaterThanOrEqual(header.y + header.height)
     expect(box.y + box.height).toBeLessThanOrEqual(tabs.y)
+
+    // Repartido a lo ancho, en una línea: retrasadas a la izquierda, hoy en el centro y
+    // futuras a la derecha, un poco metido hacia dentro; sin «·».
+    await expect(line).not.toContainText('·')
+    const [overdue, today, later] = await Promise.all(
+      ['.due-summary-overdue', '.due-summary-today', '.due-summary-later'].map(
+        async (number) => (await line.locator(number).locator('..').boundingBox())!,
+      ),
+    )
+    expect(overdue.x).toBeGreaterThan(box.x)
+    expect(overdue.x).toBeLessThan(box.x + 16)
+    expect(Math.abs(today.x + today.width / 2 - (box.x + box.width / 2))).toBeLessThan(4)
+    expect(later.x + later.width).toBeLessThan(box.x + box.width)
+    expect(later.x + later.width).toBeGreaterThan(box.x + box.width - 16)
+    expect(today.y).toBe(overdue.y)
+    expect(later.y).toBe(overdue.y)
   })
 
   test('el texto concuerda con el número, y las canceladas no cuentan', async ({ page }) => {
@@ -88,17 +104,17 @@ test.describe('US-70 · Cuántas tareas van con retraso, tocan hoy y más adelan
     await cancelTask(email, 'Aspirar cosas de Cati')
     await page.reload()
 
-    await expect(summary(page)).toHaveText('1 retrasada · 1 hoy · 1 futura')
+    await expect(summary(page)).toHaveText('1 retrasada, 1 hoy, 1 futura')
   })
 
   test('se ve en las dos pestañas, «Qué toca» y «Histórico»', async ({ page }) => {
     await signInOn(page, '2026-10-28')
     await page.reload()
-    await expect(summary(page)).toHaveText('3 retrasadas · 0 hoy · 3 futuras')
+    await expect(summary(page)).toHaveText('3 retrasadas, 0 hoy, 3 futuras')
 
     await page.getByRole('button', { name: 'Histórico' }).click()
     await expect(page.getByRole('region', { name: 'Histórico' })).toBeVisible()
-    await expect(summary(page)).toHaveText('3 retrasadas · 0 hoy · 3 futuras')
+    await expect(summary(page)).toHaveText('3 retrasadas, 0 hoy, 3 futuras')
   })
 
   test('cuenta las tareas, no sus partes; las de fin de semana tocan hoy el sábado y el domingo, y las puntuales sin fecha son futuras', async ({
@@ -109,16 +125,16 @@ test.describe('US-70 · Cuántas tareas van con retraso, tocan hoy y más adelan
     const email = await signInOn(page, '2026-10-31')
     await page.reload()
     await expect(task(page, 'Superficies')).toContainText('Toca este finde')
-    await expect(summary(page)).toHaveText('2 retrasadas · 1 hoy · 3 futuras')
+    await expect(summary(page)).toHaveText('2 retrasadas, 1 hoy, 3 futuras')
 
     await page.clock.setFixedTime(new Date('2026-11-01T12:00:00+01:00'))
     await page.reload()
-    await expect(summary(page)).toHaveText('2 retrasadas · 1 hoy · 3 futuras')
+    await expect(summary(page)).toHaveText('2 retrasadas, 1 hoy, 3 futuras')
 
     // Una puntual ya hecha sale de la lista y deja de contar.
     await completeOneOffTask(email, 'Cepillar suelo')
     await page.reload()
-    await expect(summary(page)).toHaveText('2 retrasadas · 1 hoy · 2 futuras')
+    await expect(summary(page)).toHaveText('2 retrasadas, 1 hoy, 2 futuras')
   })
 
   test('se pone al día al marcar o deshacer una tarea, al añadirla, cancelarla o cambiarla', async ({ page }) => {
@@ -126,10 +142,10 @@ test.describe('US-70 · Cuántas tareas van con retraso, tocan hoy y más adelan
 
     // Una hecha cuenta como futura, por su vuelta siguiente.
     await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
-    await expect(summary(page)).toHaveText('1 retrasada · 0 hoy · 3 futuras')
+    await expect(summary(page)).toHaveText('1 retrasada, 0 hoy, 3 futuras')
     await page.getByRole('button', { name: 'Histórico' }).click()
     await undoFromHistory(page, 'Baño', 'No la hice')
-    await expect(summary(page)).toHaveText('2 retrasadas · 0 hoy · 2 futuras')
+    await expect(summary(page)).toHaveText('2 retrasadas, 0 hoy, 2 futuras')
     await page.getByRole('button', { name: 'Qué toca' }).click()
 
     await page.getByRole('button', { name: 'Añadir tarea' }).click()
@@ -138,19 +154,19 @@ test.describe('US-70 · Cuántas tareas van con retraso, tocan hoy y más adelan
     await form.getByLabel('Puntual').check()
     await form.getByLabel('Fecha (opcional)').fill(todayInMadrid())
     await form.getByRole('button', { name: 'Guardar tarea' }).click()
-    await expect(summary(page)).toHaveText('2 retrasadas · 1 hoy · 2 futuras')
+    await expect(summary(page)).toHaveText('2 retrasadas, 1 hoy, 2 futuras')
 
     await openTaskActions(task(page, 'Limpiar el horno'))
     await page.getByRole('button', { name: 'Cancelar tarea: Limpiar el horno' }).click()
     await page.getByRole('form', { name: 'Cancelar Limpiar el horno' }).getByRole('button', { name: 'Cancelar tarea' }).click()
-    await expect(summary(page)).toHaveText('2 retrasadas · 0 hoy · 2 futuras')
+    await expect(summary(page)).toHaveText('2 retrasadas, 0 hoy, 2 futuras')
 
     await openTaskActions(task(page, 'Cepillar suelo'))
     await task(page, 'Cepillar suelo').getByRole('button', { name: 'Poner fecha a Cepillar suelo' }).click()
     const dueOnForm = page.getByRole('form', { name: 'Fecha de Cepillar suelo' })
     await dueOnForm.getByLabel('Fecha').fill(todayInMadrid())
     await dueOnForm.getByRole('button', { name: 'Guardar' }).click()
-    await expect(summary(page)).toHaveText('2 retrasadas · 1 hoy · 1 futura')
+    await expect(summary(page)).toHaveText('2 retrasadas, 1 hoy, 1 futura')
   })
 
   test('se pone al día al cambiar de día con la app abierta', async ({ page }) => {
@@ -160,12 +176,12 @@ test.describe('US-70 · Cuántas tareas van con retraso, tocan hoy y más adelan
     const email = await signInToday(page)
     await setTaskDueOn(email, 'Cepillar suelo', today)
     await page.reload()
-    await expect(summary(page)).toHaveText('2 retrasadas · 0 hoy · 2 futuras')
+    await expect(summary(page)).toHaveText('2 retrasadas, 0 hoy, 2 futuras')
 
     // Al día siguiente, vuelve a la app.
     await page.clock.setFixedTime(new Date(`${today}T12:00:00Z`))
     await returnToApp(page)
-    await expect(summary(page)).toHaveText('2 retrasadas · 1 hoy · 1 futura')
+    await expect(summary(page)).toHaveText('2 retrasadas, 1 hoy, 1 futura')
   })
 
   test('no sale mientras carga la lista ni si no se ha podido cargar', async ({ page }) => {
@@ -182,7 +198,7 @@ test.describe('US-70 · Cuántas tareas van con retraso, tocan hoy y más adelan
     await expect(page.getByText('Cargando tus tareas…')).toBeVisible()
     await expect(summary(page)).toHaveCount(0)
     answer()
-    await expect(summary(page)).toHaveText('3 retrasadas · 0 hoy · 3 futuras')
+    await expect(summary(page)).toHaveText('3 retrasadas, 0 hoy, 3 futuras')
     await page.unroute('**/rest/v1/tasks*')
 
     // Si no se ha podido cargar, tampoco.
@@ -193,7 +209,7 @@ test.describe('US-70 · Cuántas tareas van con retraso, tocan hoy y más adelan
 
     await page.unroute('**/rest/v1/tasks*')
     await page.getByRole('button', { name: 'Volver a intentar' }).click()
-    await expect(summary(page)).toHaveText('3 retrasadas · 0 hoy · 3 futuras')
+    await expect(summary(page)).toHaveText('3 retrasadas, 0 hoy, 3 futuras')
   })
 
   test.describe('en inglés', () => {
@@ -203,14 +219,14 @@ test.describe('US-70 · Cuántas tareas van con retraso, tocan hoy y más adelan
       const email = await signInOn(page, '2026-10-28', true)
       await setTaskCreatedOn(email, 'Cristales y espejos', '2026-10-28')
       await page.reload()
-      await expect(summary(page)).toHaveText('2 overdue · 1 today · 3 upcoming')
+      await expect(summary(page)).toHaveText('2 overdue, 1 today, 3 upcoming')
 
       await cancelTask(email, 'Baño')
       await cancelTask(email, 'Superficies')
       await cancelTask(email, 'Cepillar suelo')
       await cancelTask(email, 'Limpiar juntas')
       await page.reload()
-      await expect(summary(page)).toHaveText('0 overdue · 1 today · 1 upcoming')
+      await expect(summary(page)).toHaveText('0 overdue, 1 today, 1 upcoming')
     })
   })
 })

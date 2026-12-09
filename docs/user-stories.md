@@ -654,7 +654,7 @@ para leerlo con facilidad y que vaya con el estilo de la app.
 Como usuario,
 quiero ver de un vistazo cuántas tareas van con retraso, cuántas tocan hoy y cuántas más adelante,
 para saber cómo va la casa sin recorrer la lista.
-- Entre la cabecera y las pestañas sale una línea discreta, sin tarjeta, fondo ni borde: «2 retrasadas · 1 hoy · 5 futuras», con el número de retrasadas en ámbar, el de hoy en verde y el de futuras en gris, y los textos en gris. El texto concuerda con el número («1 retrasada», «1 futura»), en castellano y en inglés.
+- Entre la cabecera y las pestañas sale una línea discreta, sin tarjeta, fondo ni borde, repartida a lo ancho: «2 retrasadas» a la izquierda, «1 hoy» en el centro y «5 futuras» a la derecha, con el número de retrasadas en ámbar, el de hoy en verde y el de futuras en gris, y los textos en gris. El texto concuerda con el número («1 retrasada», «1 futura»), en castellano y en inglés.
 - Se ve en las dos pestañas, «Qué toca» y «Histórico».
 - Cuenta las tareas, no sus partes, con la misma situación que su etiqueta de color (US-64): retrasadas, las que van con retraso; hoy, las que tocan hoy y las de fin de semana que tocan este finde, el sábado y el domingo; futuras, las demás, también las puntuales sin fecha y las ya hechas, por su vuelta siguiente. Las canceladas no cuentan.
 - Se pone al día sola al marcar o deshacer una tarea, al añadirla, cancelarla o cambiarla, y al cambiar de día con la app abierta.
