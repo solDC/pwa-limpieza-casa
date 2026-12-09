@@ -15,7 +15,7 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 - **Cuenta de usuario:** se entra por email, sin contraseña, con el enlace o con el código que llega en el email, y se cierra sesión desde Ajustes, que muestra también el email con el que se ha entrado.
 - **Mis tareas por defecto:** Superficies (cocina, salón y dormitorio), Baño, Aspirar cosas de Cati, Cristales y espejos, Cepillar suelo y Limpiar juntas.
 - **Qué toca:** lo que toca hoy y lo retrasado, con su progreso. Cada tarea lleva una etiqueta de color: amarilla con los días de retraso (y, al lado, cuándo tocaba), verde si toca hoy o este finde y gris con el día y cuánto falta. Al volver a la app, se pone al día sola, también con lo hecho en otro dispositivo. Si no queda ninguna tarea, lo dice; si no se ha podido cargar, tiene «Volver a intentar».
-- **Marcar como hecha** una tarea entera o una parte, también en un día anterior (las partes, cada una el suyo, que se ve junto a cada parte hecha), o **saltarse una vuelta** a propósito (por ejemplo, un finde que no estás), que sale como «Saltada» en el histórico. Lo marcado por error se deshace: una parte, en la lista, y una tarea entera, desde el histórico («No la hice», o «No la salté» en una vuelta saltada, en su menú de tres puntos, hasta 7 días después). Si no se puede guardar, lo dice un aviso en el centro de la pantalla, con la tarea y el motivo (sin conexión, ya hecha en otro dispositivo, acaba de cambiar el día o la sesión ha caducado).
+- **Marcar como hecha** una tarea entera o una parte, también en un día anterior (las partes, cada una el suyo, que se ve junto a cada parte hecha), o **saltarse una vuelta** a propósito (por ejemplo, un finde que no estás), que sale como «Saltada» en el histórico. Lo marcado por error se deshace: una parte, en la lista, y una tarea entera, desde el histórico («No la hice», o «No la salté» en una vuelta saltada, en su menú de tres puntos, hasta 7 días después). Si no se puede marcar, lo dice un aviso en el centro de la pantalla, con la tarea y el motivo (sin conexión, ya hecha en otro dispositivo, acaba de cambiar el día o la sesión ha caducado).
 - **Cambiar cuándo toca:** poner fecha a una puntual, cambiar la próxima vez de una de cada N días, mover una de fin de semana a otro finde o cambiar cada cuánto toca.
 - **Añadir** tareas nuevas, con sus partes y el peso de cada una, eligiendo desde qué día tocan las de cada N días.
 - **Cambiar** el nombre y las partes (con su peso) de cualquier tarea, también las de por defecto, o **cancelarla** (sus vueltas pasadas siguen en el histórico, y la cancelación se deshace desde allí, con «Reactivar»).
@@ -28,12 +28,10 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 
 Las historias se agrupan por *milestone* (MVP, MMP, MLP y Multicasa, más las de próximas versiones), en [`docs/user-stories.md`](docs/user-stories.md) y en los issues de GitHub.
 
-- **MMP (v1.0, terminado):** cambiar cada cuánto toca una tarea, cancelar una tarea (sus vueltas pasadas siguen en el histórico y la cancelación se deshace desde allí) y deshacer lo marcado (una parte o, desde el histórico, una tarea entera).
-- **Próximas versiones:** marcar como hecha en un día anterior, el detalle de cada vuelta en el histórico, deshacer desde su menú de tres puntos, con plazo, que la vuelta en curso de una tarea cancelada salga como «Cancelada», saltarse una vuelta, que la lista se ponga al día al volver a la app, qué hacer con la lista vacía o si no carga, avisos de error más visibles, marcar una parte en un día anterior, volver con el botón atrás, ver la situación de cada tarea en una etiqueta de color y marcar y deshacer con un círculo (ya hechos), una animación en los botones mientras se guarda, categorías de tareas, un recorrido de bienvenida (onboarding) y que se entienda bien con lector de pantalla.
-- **MLP:** el rediseño de la interfaz y el icono de la app con la casa del logo (los dos ya hechos).
-- **Multicasa (v2.0):** tener varias casas y cambiar entre ellas.
+- **MVP, MMP (v1.0) y MLP:** terminados.
+- **Multicasa (v2.0) y próximas versiones:** lo que viene. Cuáles están hechas y cuáles quedan lo dice solo la columna «Estado» de las tablas de [`docs/user-stories.md`](docs/user-stories.md).
 - **Compartir el hogar** con otras personas. La base de datos ya está pensada para ello: todo cuelga del hogar, no del usuario. Está descrito en la sección «Visión» de [`docs/user-stories.md`](docs/user-stories.md).
-- **Uso sin conexión,** con sincronización al recuperar la conexión.
+- **Uso sin conexión,** con sincronización al recuperar la conexión. También es una idea de «Visión».
 - El detalle de las historias aplazadas está en la sección «Backlog» de [`docs/user-stories.md`](docs/user-stories.md).
 
 ## Cómo se modelan las tareas
@@ -52,7 +50,7 @@ El detalle, con las tablas de frecuencias y estados, está en «Conceptos» de [
 | Compilación | Vite | Rápido y sencillo |
 | PWA | vite-plugin-pwa | Genera el manifiesto y el service worker para poder instalarla |
 | Datos | Supabase (PostgreSQL) | Base de datos en la nube, con reglas de seguridad por usuario (Row Level Security) |
-| Usuarios | Supabase Auth | Inicio de sesión con enlace mágico, sin contraseñas que gestionar |
+| Usuarios | Supabase Auth | Inicio de sesión con un código o un enlace por email, sin contraseñas que gestionar |
 | Pruebas | Vitest | Pruebas unitarias del motor de frecuencias y el progreso, y de la base de datos |
 | Pruebas en navegador | Playwright | Comprueban cada historia de usuario usando la app como una persona |
 | Integración continua | GitHub Actions | Pasa todas las pruebas en cada pull request, para detectar regresiones |
@@ -70,7 +68,7 @@ La lógica de tareas, frecuencias y progreso va en `src/domain/`. Esa carpeta no
 ├── .claude/                Cómo trabaja la IA en el proyecto: skills y agentes revisores
 ├── .devcontainer/          Dev container para VS Code (usa el mismo Dockerfile)
 ├── .github/workflows/      Integración continua: pruebas en cada pull request
-├── docs/                   Historias de usuario (user-stories.md), datos para probar a mano (test-data.md) y el encargo del rediseño (design/)
+├── docs/                   Historias de usuario (user-stories.md), el modelo de datos (data-model.md), datos para probar a mano (test-data.md) y el encargo del rediseño (design/)
 ├── public/                 Iconos y favicon de la PWA (la casa del logo) y el logo del email
 ├── supabase/
 │   ├── config.toml         Configuración de Supabase en local
@@ -88,7 +86,7 @@ La lógica de tareas, frecuencias y progreso va en `src/domain/`. Esa carpeta no
 │   │   ├── history/        «Histórico»: cómo acabó cada vuelta, por días, y su detalle
 │   │   └── app-update/     El aviso de que hay una versión nueva de la app
 │   ├── components/         Componentes visuales comunes a varias pantallas
-│   ├── hooks/              Hooks comunes a varias pantallas (el día de hoy, cerrar los menús, el botón atrás)
+│   ├── hooks/              Hooks comunes a varias pantallas (el día de hoy, cerrar los menús, el botón atrás, devolver el foco si falla un guardado)
 │   ├── assets/             El logo
 │   ├── i18n/               Los textos en castellano y en inglés, y el idioma elegido
 │   ├── App.tsx
@@ -100,6 +98,7 @@ La lógica de tareas, frecuencias y progreso va en `src/domain/`. Esa carpeta no
 │   └── e2e/                La app en un navegador, una prueba por historia (Playwright)
 ├── index.html
 ├── vite.config.ts          Configuración de Vite, de la PWA y de Vitest
+├── eslint.config.js        Reglas de ESLint (`npm run lint`): las de los hooks de React y las de dependencias entre carpetas
 ├── playwright.config.ts    Configuración de las pruebas en navegador
 ├── .env.example            Variables de entorno necesarias, sin valores reales
 ├── Dockerfile              Entorno de desarrollo (Node 22, como Vercel)
@@ -133,6 +132,7 @@ El proyecto trae un dev container (`.devcontainer/`) que construye la misma imag
 La terminal de VS Code ya está dentro del contenedor, así que los comandos se escriben sin `docker compose exec app`:
 
 ```
+npm run lint
 npm test
 npm run test:integration
 npm run test:e2e
@@ -163,7 +163,7 @@ La app necesita Supabase. En desarrollo se usa una copia local, dentro del dev c
    ```
 
 3. Arranca la app con `npm run dev` y entra con cualquier email.
-4. El enlace mágico no llega a tu correo: llega al **buzón de pruebas**, en http://localhost:54324. Ábrelo desde ahí.
+4. El email para entrar no llega a tu correo: llega al **buzón de pruebas**, en http://localhost:54324. Ábrelo desde ahí.
 
 Las tablas se pueden ver en **Supabase Studio**, en http://localhost:54323.
 
@@ -184,6 +184,10 @@ docker compose up --build
 Abre http://localhost:5173. Los cambios que hagas en el código se ven al momento, sin reiniciar nada. Para pararlo, `Ctrl+C`.
 
 Con el entorno arrancado, desde otra terminal:
+
+```
+docker compose exec app npm run lint
+```
 
 ```
 docker compose exec app npm test
@@ -219,6 +223,7 @@ npm run dev
 Abre http://localhost:5173.
 
 ```
+npm run lint
 npm test
 ```
 
@@ -353,5 +358,5 @@ Cuando se publica una versión nueva, la app lo avisa con una ventana en el cent
 - Cada cambio que afecte a alguien se apunta en `CHANGELOG.md`, en el mismo commit, explicando qué y por qué.
 - Cada historia de usuario tiene su issue en GitHub y se desarrolla en su propia rama (`feature/…`), con un pull request a `main`.
 - Una historia no está terminada sin pruebas automáticas que cubran sus criterios de aceptación (ver `tests/README.md`).
-- Antes de subir un cambio: `npm test`, `npm run test:integration`, `npm run build` y `npm run test:e2e` deben pasar. La CI de GitHub lo comprueba en cada pull request.
+- Antes de subir un cambio: `npm run lint`, `npm test`, `npm run test:integration`, `npm run build` y `npm run test:e2e` deben pasar. La CI de GitHub lo comprueba en cada pull request.
 - Nunca subas `.env` ni claves reales.

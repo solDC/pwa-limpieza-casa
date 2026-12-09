@@ -64,8 +64,11 @@ Y lee enteros estos documentos, comparándolos con el código tal como queda en 
 - «Conceptos» sigue describiendo cómo funciona la app.
 - Que el texto, la prioridad, el estado y el *milestone* de los issues coincidan con el documento, también los de los cerrados. Se leen con `gh api` (REST): `gh api "repos/solDC/pwa-limpieza-casa/issues?state=all&per_page=100" --paginate`, o uno con `gh api repos/solDC/pwa-limpieza-casa/issues/<n>`. Si `gh` no funciona, dilo en «No comprobado».
 
+**`docs/data-model.md`**
+- Cada tabla, función, trigger y migración que cita existe y hace lo que dice; la tabla de «Modelo de datos» de `CLAUDE.md` dice lo mismo.
+
 **`docs/design/`**
-- Las notas de lo que cambió después del encargo siguen contando lo que hay en la app.
+- El encargo del rediseño no se pone al día; solo la lista de lo que se ha añadido al sistema visual (colores, el círculo, la etiqueta).
 
 **`docs/test-data.md`**
 - Las consultas siguen valiendo con las tablas y columnas actuales, y lo que dicen que se verá en la app sigue siendo cierto.

@@ -16,7 +16,7 @@ Todo cambio en la base de datos es una migración en `supabase/migrations/`. Nun
    ```
 
    Una migración de la rama actual que aún no está en `main` sí se puede editar, si no se ha aplicado ya en la nube (pregúntaselo a Sol).
-2. **Diseña con el modelo de datos de `CLAUDE.md`:**
+2. **Diseña con el modelo de datos** («Modelo de datos» de `CLAUDE.md` y el detalle de `docs/data-model.md`, que se pone al día con la migración):
    - **Todo cuelga del hogar**, no del usuario: cada tabla de datos lleva `household_id uuid not null references public.households (id) on delete cascade`. Las tablas hijas (como `task_parts`) también lo llevan, para que su regla RLS sea igual de simple que la del padre.
    - **Días como `date`** (`'YYYY-MM-DD'` en TypeScript), nunca `timestamptz`. Los momentos exactos (`created_at`) sí son `timestamptz not null default now()`.
    - Nombres de tablas y columnas en inglés y `snake_case`, tablas en plural.
@@ -91,7 +91,8 @@ El código que usa la tabla va en `src/storage/` (que traduce `snake_case` a `ca
 ## 6. Documentar
 
 - **CHANGELOG** (mismo commit): en `### Added` o `### Changed`, qué tablas o columnas cambian, qué reglas de seguridad tienen y por qué.
-- **Pull request:** avisa a Sol de que hay una migración nueva y de que debe aplicarla desde la rama del PR: en pruebas al abrirlo (`npm run db:push:pruebas`) y en producción justo antes de fusionar (`npm run db:push:produccion`) (README, «Puesta en producción»). Si no es compatible con la versión anterior, dilo en el aviso.
+- **`docs/data-model.md`** (mismo commit): la tabla, la columna o la función nueva, con sus reglas y su migración; y, si cambia, la tabla de «Modelo de datos» de `CLAUDE.md`.
+- **Pull request:** con el paso a paso entero para aplicarla (la plantilla de `open-pr`, «⚠️ Antes de fusionar: migración nueva»), incluido cómo comprobar que ha funcionado. Avisa a Sol de que hay una migración nueva y de que debe aplicarla desde la rama del PR: en pruebas al abrirlo (`npm run db:push:pruebas`) y en producción justo antes de fusionar (`npm run db:push:produccion`) (README, «Puesta en producción»). Si no es compatible con la versión anterior, dilo en el aviso.
 - Commit: `feat: …` si forma parte de una historia; `fix: …` si corrige una migración anterior.
 
 ## Nunca
