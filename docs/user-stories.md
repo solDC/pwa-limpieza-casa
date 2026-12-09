@@ -96,10 +96,11 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-65 | Marcar y deshacer con un círculo | Backlog | Hecha | [#142](https://github.com/solDC/pwa-limpieza-casa/issues/142) |
 | US-66 | Una animación en los botones mientras se guarda | Backlog | Pendiente | [#143](https://github.com/solDC/pwa-limpieza-casa/issues/143) |
 | US-67 | Categorías de tareas | Backlog | Pendiente | [#144](https://github.com/solDC/pwa-limpieza-casa/issues/144) |
-| US-68 | Marcar una parte como hecha a medias | Backlog | Pendiente | [#150](https://github.com/solDC/pwa-limpieza-casa/issues/150) |
+| US-68 | Marcar una parte como hecha a medias | Backlog | Descartada | [#150](https://github.com/solDC/pwa-limpieza-casa/issues/150) |
 | US-69 | Colores del menú de tres puntos | Backlog | Pendiente | [#151](https://github.com/solDC/pwa-limpieza-casa/issues/151) |
 | US-70 | Cuántas tareas van con retraso, tocan hoy y más adelante | Backlog | Pendiente | [#152](https://github.com/solDC/pwa-limpieza-casa/issues/152) |
 | US-71 | Cancelar varias tareas a la vez | Backlog | Pendiente | [#153](https://github.com/solDC/pwa-limpieza-casa/issues/153) |
+| US-72 | «Añadir tarea» como botón redondo con «+» | Backlog | Pendiente | [#157](https://github.com/solDC/pwa-limpieza-casa/issues/157) |
 
 ## Conceptos
 
@@ -639,6 +640,8 @@ para que el progreso de la vuelta refleje lo que de verdad he hecho.
 
 *Depende de la US-39, la US-44 y la US-65. La pidió Sol. Falta decidir la interfaz para apuntar el trozo. Decidido al escribirla, con Sol: cada trozo se guarda por separado, con su día y cuánto se hizo (como hoy cada parte hecha en `task_part_completions`, pero con varias filas por parte en la misma vuelta), y no como un contador de veces con la última fecha: así se sabe qué se hizo cada día, se puede deshacer solo el último trozo y siguen valiendo las reglas de los días de «Marcar en otro día» (US-46 y US-59). Cuántas veces llevó y la última fecha salen de esos trozos. El trozo se guarda como proporción de la parte (15 de 25 es el 60 % de Salón), para que siga valiendo lo mismo si cambia el peso de la parte a mitad de vuelta (US-31). Necesita migración.*
 
+*Descartada por Sol antes de implementarla: lo mismo se consigue partiendo la tarea en más partes (US-51), cada una con su peso, y marcando cada parte por separado, sin cambiar la base de datos ni la interfaz.*
+
 ### US-69 · Colores del menú de tres puntos · [#151](https://github.com/solDC/pwa-limpieza-casa/issues/151)
 Como usuario,
 quiero que el menú de tres puntos tenga los iconos en verde y el texto en gris carbón,
@@ -665,13 +668,24 @@ para saber cómo va la casa sin recorrer la lista.
 Como usuario,
 quiero elegir varias tareas y cancelarlas de una vez,
 para quitar de la lista las que ya no hago sin ir una por una.
-- En «Qué toca», debajo de las pestañas y a la derecha, «Añadir tarea» pasa a ser un botón redondo con «+», y a su lado otro con «−», que abre el modo de selección. Los dos son iguales, verdes y sin texto visible, con un nombre para el lector de pantalla («Añadir tarea», «Cancelar varias tareas») y un área para pulsar de al menos 44 × 44 px.
+- En «Qué toca», al lado del «+» (US-72), sale otro botón redondo igual, con «−», que abre el modo de selección. Para el lector de pantalla se llama «Cancelar varias tareas» y tiene un área para pulsar de al menos 44 × 44 px.
 - En el modo de selección, en lugar de los botones salen cuántas tareas hay elegidas, a la izquierda, y «Seleccionar todas» a la derecha («Deseleccionar todas» cuando ya lo están todas). Al entrar no hay ninguna elegida. Las tarjetas salen compactas, sin partes, círculos ni menú de tres puntos, con un círculo a la izquierda; una tarjeta se elige o se deja de elegir pulsando el círculo o la tarjeta, y la elegida tiene el círculo verde con ✓, el fondo verde suave y el borde verde.
 - Abajo, fijos al bajar por la lista y sin tapar la última tarjeta, salen «Volver», que sale del modo sin cambiar nada, y «Cancelar tareas (N)», en rojo, desactivado si no hay ninguna elegida.
 - «Cancelar tareas (N)» pide confirmación: «¿Cancelar las N tareas seleccionadas?», con que dejarán de salir en «Qué toca» y su histórico se conserva, y «Sí» y «No», con el foco en «No». Al confirmar, se cancelan todas o ninguna, igual que «Cancelar tarea» del menú (US-32): salen de la lista, su histórico se conserva, en el histórico sale «Cancelada» para cada una y se pueden reactivar (US-63). Después se vuelve a la lista de siempre.
 - Si falla el guardado, no se cancela ninguna, lo dice y se sigue en el modo de selección con las mismas tareas elegidas.
 
-*Depende de la US-32. Sale de unas indicaciones de Sol, con un prototipo. Propuesto por Claude y pendiente de confirmar con Sol al implementarla: que se cancelen todas o ninguna, con una función de la base de datos que haga lo mismo que `cancel_task` con varias tareas, y que la confirmación sea un diálogo en lugar de abrirse en la tarjeta. Si la US-70 ya está hecha, el resumen se pone al día al cancelarlas.*
+*Depende de la US-32 y de la US-72 (el botón «+», que se separó de esta historia a petición de Sol). Sale de unas indicaciones de Sol, con un prototipo. Propuesto por Claude y pendiente de confirmar con Sol al implementarla: que se cancelen todas o ninguna, con una función de la base de datos que haga lo mismo que `cancel_task` con varias tareas, y que la confirmación sea un diálogo en lugar de abrirse en la tarjeta. Si la US-70 ya está hecha, el resumen se pone al día al cancelarlas.*
+
+### US-72 · «Añadir tarea» como botón redondo con «+» · [#157](https://github.com/solDC/pwa-limpieza-casa/issues/157)
+Como usuario,
+quiero que el botón de añadir tarea sea un «+» pequeño y fácil de pulsar,
+para que no ocupe tanto en la lista y se vea enseguida dónde se añade.
+- En «Qué toca», debajo de las pestañas y a la derecha, «Añadir tarea» pasa a ser un botón redondo, verde, con «+» y sin texto visible, con un área para pulsar de al menos 44 × 44 px.
+- Para el lector de pantalla se sigue llamando «Añadir tarea» («Add task» en inglés).
+- Al pulsarlo pasa lo mismo que hoy: se abre el formulario «Nueva tarea», y al cerrarlo el foco vuelve al botón.
+- Con la lista vacía (US-62), el aviso sigue invitando a añadir una tarea, con este botón.
+
+*Sale de la US-71, que se dividió a petición de Sol: el botón «+» se puede hacer solo, y la US-71 pone a su lado el «−».*
 
 ## Visión
 
