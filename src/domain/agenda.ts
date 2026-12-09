@@ -38,3 +38,21 @@ function tiebreak(a: ItemWithFrequency, b: ItemWithFrequency): number {
   }
   return 0
 }
+
+/** US-70 · Cuántas tareas de «Qué toca» van con retraso, tocan hoy y tocan más adelante. */
+export type AgendaSummary = { overdue: number; today: number; later: number }
+
+/**
+ * US-70 · El resumen de «Qué toca», con la misma situación que la etiqueta de cada tarjeta
+ * (US-64): las de fin de semana cuentan como hoy el sábado y el domingo, y las puntuales sin
+ * fecha y las ya hechas (por su vuelta siguiente), como futuras. Las tareas, no sus partes.
+ */
+export function agendaSummary(items: AgendaItem<unknown>[]): AgendaSummary {
+  const summary: AgendaSummary = { overdue: 0, today: 0, later: 0 }
+  for (const { due } of items) {
+    if (due.status === 'overdue') summary.overdue += 1
+    else if (due.status === 'today') summary.today += 1
+    else summary.later += 1
+  }
+  return summary
+}

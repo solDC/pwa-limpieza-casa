@@ -98,7 +98,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-67 | Categorías de tareas | Backlog | Pendiente | [#144](https://github.com/solDC/pwa-limpieza-casa/issues/144) |
 | US-68 | Marcar una parte como hecha a medias | Backlog | Pendiente | [#150](https://github.com/solDC/pwa-limpieza-casa/issues/150) |
 | US-69 | Colores del menú de tres puntos | Backlog | Pendiente | [#151](https://github.com/solDC/pwa-limpieza-casa/issues/151) |
-| US-70 | Cuántas tareas van con retraso, tocan hoy y más adelante | Backlog | Pendiente | [#152](https://github.com/solDC/pwa-limpieza-casa/issues/152) |
+| US-70 | Cuántas tareas van con retraso, tocan hoy y más adelante | Backlog | Hecha | [#152](https://github.com/solDC/pwa-limpieza-casa/issues/152) |
 | US-71 | Cancelar varias tareas a la vez | Backlog | Pendiente | [#153](https://github.com/solDC/pwa-limpieza-casa/issues/153) |
 
 ## Conceptos
@@ -659,7 +659,7 @@ para saber cómo va la casa sin recorrer la lista.
 - Cuenta las tareas, no sus partes, con la misma situación que su etiqueta de color (US-64): retrasadas, las que van con retraso; hoy, las que tocan hoy y las de fin de semana que tocan este finde, el sábado y el domingo; futuras, las demás, también las puntuales sin fecha y las ya hechas, por su vuelta siguiente. Las canceladas no cuentan.
 - Se pone al día sola al marcar o deshacer una tarea, al añadirla, cancelarla o cambiarla, y al cambiar de día con la app abierta.
 
-*Sale de unas indicaciones de Sol, con un prototipo, y de la idea del resumen de «Visión»; las estadísticas por tarea siguen en «Visión», sin diseñar. Propuesto por Claude y pendiente de confirmar con Sol al implementarla: que las de fin de semana cuenten como «hoy» todo el finde, que las puntuales sin fecha y las ya hechas cuenten como «futuras», y que el texto concuerde con el número. Del prototipo no entran el icono de ajustes de la cabecera, el texto «Cada 30 días desde la última vez», la etiqueta «Hoy» (sigue «Toca hoy») ni la flecha para bajar.*
+*Sale de unas indicaciones de Sol, con un prototipo, y de la idea del resumen de «Visión»; las estadísticas por tarea siguen en «Visión», sin diseñar. Confirmado con Sol al implementarla: que las de fin de semana cuenten como «hoy» todo el finde, que las puntuales sin fecha y las ya hechas cuenten como «futuras» (una puntual hecha sale de la lista y no cuenta), que el texto concuerde con el número, que salgan siempre los tres números, también con 0, y que la línea no salga mientras carga la lista ni si no se ha podido cargar. Del prototipo no entran el icono de ajustes de la cabecera, el texto «Cada 30 días desde la última vez», la etiqueta «Hoy» (sigue «Toca hoy») ni la flecha para bajar.*
 
 ### US-71 · Cancelar varias tareas a la vez · [#153](https://github.com/solDC/pwa-limpieza-casa/issues/153)
 Como usuario,

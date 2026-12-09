@@ -81,7 +81,7 @@ tests/
 - Llegar a la fecha prevista **nunca** marca una tarea como hecha.
 
 **Mapa de `src/domain/`:**
-- **El motor de frecuencias** está en `src/domain/frequency.ts`: `currentRound()` da la vuelta actual o la siguiente de una tarea (desde cuándo toca y hasta cuándo hay plazo), `dueStatus()` si va retrasada (y cuántos días), toca hoy o más adelante, y `dueBadge()` la etiqueta de color de cada tarjeta (US-64): «42 días de retraso» (con «Tocaba el …» al lado), «Toca hoy», «Toca este finde», «Mié 9 dic · En 3 días» o «Sin fecha». El orden de la lista (US-29) está en `src/domain/agenda.ts`.
+- **El motor de frecuencias** está en `src/domain/frequency.ts`: `currentRound()` da la vuelta actual o la siguiente de una tarea (desde cuándo toca y hasta cuándo hay plazo), `dueStatus()` si va retrasada (y cuántos días), toca hoy o más adelante, y `dueBadge()` la etiqueta de color de cada tarjeta (US-64): «42 días de retraso» (con «Tocaba el …» al lado), «Toca hoy», «Toca este finde», «Mié 9 dic · En 3 días» o «Sin fecha». El orden de la lista (US-29) y el resumen de cuántas van con retraso, tocan hoy y más adelante (`agendaSummary()`, US-70) están en `src/domain/agenda.ts`.
 - **El histórico:** `history.ts` (`historyDays()`, `canUndo()`), con el detalle de cada vuelta en `round-detail.ts` y sus textos en `history-text.ts`; el progreso de una vuelta, en `progress.ts` (ver `docs/data-model.md`).
 - **Cada formulario, su lógica:** `new-task.ts` (tarea nueva, partes y frecuencia), `rename-task.ts`, `edit-parts.ts`, `change-frequency.ts`, `done-on.ts` (marcar en otro día), `skip.ts` (saltar). Los días, en `dates.ts`; los códigos de error, en `errors.ts`; el idioma, en `language.ts`; los tipos, en `task.ts`.
 
