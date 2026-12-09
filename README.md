@@ -81,7 +81,7 @@ La lógica de tareas, frecuencias y progreso va en `src/domain/`. Esa carpeta no
 │   ├── storage/            Acceso a Supabase
 │   ├── features/
 │   │   ├── auth/           Entrar con el código o el enlace del email, y la sesión
-│   │   ├── home/           Arriba, el nombre y Ajustes (email, idioma, cerrar sesión); las pestañas «Qué toca» e «Histórico»
+│   │   ├── home/           Arriba, el nombre y Ajustes (email, idioma, cerrar sesión); cuántas van con retraso, tocan hoy y más adelante; las pestañas «Qué toca» e «Histórico»
 │   │   ├── tasks/          «Qué toca»: la lista, cada tarea, sus formularios (marcar en otro día, fecha, mover de finde, frecuencia, nombre, partes, saltar, cancelar) y el de tarea nueva
 │   │   ├── history/        «Histórico»: cómo acabó cada vuelta, por días, y su detalle
 │   │   └── app-update/     El aviso de que hay una versión nueva de la app
