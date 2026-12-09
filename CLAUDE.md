@@ -64,15 +64,15 @@ tests/
 | `households`, `household_members` | El hogar y quién es miembro | No la escribe: la base de datos crea el hogar (y sus tareas por defecto) al darse de alta | `…_households.sql` (US-02) |
 | `tasks` | Cada tarea: frecuencia, fechas, `cancelled_on` | Solo con funciones: `create_task`, `rename_task`, `cancel_task`, `restore_task`, `set_task_due_on`, `set_task_next_due_on`, `change_task_frequency`, `move_weekend_task` | `…_tasks.sql` (US-27) |
 | `task_parts` | Las partes, con su peso; las quitadas, con `archived_on` | Solo con funciones: `create_task`, `set_task_parts`, `rename_task` | `…_tasks.sql` (US-27) |
-| `task_rounds` | Las vueltas terminadas o saltadas | Al marcar, la inserta; también `complete_task_on`, `skip_round` y `undo_round`, y un trigger al hacer todas las partes | `…_task_rounds.sql` (US-30) |
-| `task_part_completions` | Las partes hechas de cada vuelta, con su día y su peso | Al marcar una parte, la inserta; también `complete_parts_on` y `undo_part_completion` | `…_task_part_completions.sql` (US-39) |
+| `task_rounds` | Las vueltas terminadas o saltadas | Al marcar, la inserta; también `complete_task_on`, `skip_round` y `set_task_parts`, y un trigger al hacer todas las partes; la borra `undo_round` | `…_task_rounds.sql` (US-30) |
+| `task_part_completions` | Las partes hechas de cada vuelta, con su día y su peso | Al marcar una parte, la inserta; también `complete_parts_on`, `complete_task_on`, `set_task_parts` y `change_task_frequency`; las borran `undo_part_completion` y `undo_round` | `…_task_part_completions.sql` (US-39) |
 | `task_frequency_periods` | Las frecuencias de antes, con los días en que valieron | Solo la lee (la escribe `change_task_frequency`) | `…_change_task_frequency.sql` (US-53) |
 | `task_part_periods` | El nombre y el peso de antes de cada parte | Solo la lee (la escribe un trigger) | `…_round_detail.sql` (US-58) |
 
 **Reglas que no se pueden olvidar:**
 - **Todo cuelga del hogar, no del usuario**, para poder compartirlo en el futuro (ver «Visión» en `docs/user-stories.md`).
-- **No se borra nada que cuente para el histórico:** las tareas canceladas (`cancelled_on`), las partes quitadas (`archived_on`) y las partes hechas se conservan.
-- **La app nunca escribe directamente** las columnas con reglas (nombres, fechas, frecuencias, partes, `skipped`): lo hace con funciones (`rpc`), que comprueban las reglas.
+- **No se borra nada que cuente para el histórico:** las tareas canceladas (`cancelled_on`), las partes quitadas (`archived_on`) y las partes hechas se conservan, salvo al deshacerlas («No la hice» o deshacer una parte).
+- **La app nunca escribe directamente** las columnas con reglas (nombres, fechas de la tarea, frecuencias, partes, `skipped` y el día en que se hizo): lo hace con funciones (`rpc`), que comprueban las reglas. La vuelta (`starts_on`, `due_by`) sí la manda la app al marcar.
 - Los pesos de las partes de una tarea **suman 100**: lo comprueba la base de datos al final de cada transacción.
 - **El estado de una vuelta** (completada, parcial, no completada, saltada) **se calcula en `src/domain/`**, no se guarda: el cierre de una vuelta no necesita ningún proceso automático.
 - **«Hoy» es el día de Madrid**, en la base de datos (`(now() at time zone 'Europe/Madrid')::date`) y en la app (`useToday()` de `src/hooks/use-today.ts`, que se actualiza al volver a la app, cada minuto y con `checkToday()`, cuando la base de datos rechaza un día porque acaba de cambiar, US-47; al volver, también se vuelven a pedir la lista y el histórico, US-55, en `use-tasks.ts` y `use-history.ts`, y, si no se pudo cargar, el hogar, US-62, en `HomeScreen.tsx`), aunque el dispositivo esté en otra zona horaria. La app es para la casa de Sol; si algún día hay usuarios en otras zonas, se revisa.
@@ -153,7 +153,7 @@ Además de las automáticas, Sol prueba cada historia a mano en el despliegue de
 
 ## Comandos
 
-El entorno de desarrollo es el **dev container** (`.devcontainer/`), que construye el mismo `Dockerfile` que `docker-compose.yml` (Node 22, la misma versión que Vercel). Dentro, los comandos son los de `npm` directamente: `npm run dev`, `npm run lint`, `npm test`, `npm run build`, `npm install X`. Con Docker Compose desde la terminal o sin Docker, ver «Cómo ejecutarlo» en el README.
+El entorno de desarrollo es el **dev container** (`.devcontainer/`), que construye el mismo `Dockerfile` que `docker-compose.yml` (Node 22, la misma versión que Vercel), sin pasar por Compose, porque sus versiones recientes rechazan el Dockerfile temporal que genera la extensión de VS Code. Dentro, los comandos son los de `npm` directamente: `npm run dev`, `npm run lint`, `npm test`, `npm run build`, `npm install X`. Con Docker Compose desde la terminal o sin Docker, ver «Cómo ejecutarlo» en el README.
 
 Supabase en local (dentro del dev container, que trae Docker dentro):
 

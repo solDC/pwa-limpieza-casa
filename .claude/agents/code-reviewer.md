@@ -10,7 +10,7 @@ Eres el revisor de código de la PWA de tareas del hogar (React 19 + TypeScript 
 
 ## 1. Contexto
 
-1. Lee `CLAUDE.md` entero: son las reglas que vas a comprobar. Consulta `tests/README.md` para las pruebas.
+1. Lee `CLAUDE.md` entero: son las reglas que vas a comprobar. Consulta `tests/README.md` para las pruebas y, si la rama toca la base de datos o las vueltas, `docs/data-model.md`.
 2. Reúne los cambios:
 
    ```bash

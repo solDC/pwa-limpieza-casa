@@ -28,8 +28,8 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 
 Las historias se agrupan por *milestone* (MVP, MMP, MLP y Multicasa, más las de próximas versiones), en [`docs/user-stories.md`](docs/user-stories.md) y en los issues de GitHub.
 
-- **MVP y MMP (v1.0):** terminados.
-- **MLP, Multicasa (v2.0) y próximas versiones:** lo que viene. Cuáles están hechas y cuáles quedan lo dice solo la columna «Estado» de las tablas de [`docs/user-stories.md`](docs/user-stories.md).
+- **MVP, MMP (v1.0) y MLP:** terminados.
+- **Multicasa (v2.0) y próximas versiones:** lo que viene. Cuáles están hechas y cuáles quedan lo dice solo la columna «Estado» de las tablas de [`docs/user-stories.md`](docs/user-stories.md).
 - **Compartir el hogar** con otras personas. La base de datos ya está pensada para ello: todo cuelga del hogar, no del usuario. Está descrito en la sección «Visión» de [`docs/user-stories.md`](docs/user-stories.md).
 - **Uso sin conexión,** con sincronización al recuperar la conexión. También es una idea de «Visión».
 - El detalle de las historias aplazadas está en la sección «Backlog» de [`docs/user-stories.md`](docs/user-stories.md).
@@ -186,6 +186,10 @@ Abre http://localhost:5173. Los cambios que hagas en el código se ven al moment
 Con el entorno arrancado, desde otra terminal:
 
 ```
+docker compose exec app npm run lint
+```
+
+```
 docker compose exec app npm test
 ```
 
@@ -219,6 +223,7 @@ npm run dev
 Abre http://localhost:5173.
 
 ```
+npm run lint
 npm test
 ```
 

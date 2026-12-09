@@ -56,7 +56,7 @@ para <para qué le sirve>.
 - Criterio de aceptación 2.
 ```
 
-- **Encabezado:** en las secciones de un *milestone* (Cuenta, Tareas…), `### US-xx · Título (Prioridad)`, sin el issue, que va en la tabla. En «Backlog», sin prioridad (va en la tabla) y con su issue: `### US-xx · Título · [#n](https://github.com/solDC/pwa-limpieza-casa/issues/n)`, que se añade con `sync-issues`.
+- **Encabezado:** según su *milestone*. Las del MVP o el MMP (también la US-43 y la US-44, que están en la sección «Backlog»), `### US-xx · Título (Prioridad)`, sin el issue, que va en la tabla. Las demás, sin prioridad (va en la tabla) y con su issue: `### US-xx · Título · [#n](https://github.com/solDC/pwa-limpieza-casa/issues/n)`, que se añade con `sync-issues`.
 - **Número:** el siguiente libre, mirando la tabla de resumen **y** el backlog (no reutilices números de historias cerradas).
 - **Todo en español:** la historia (*Como…, quiero…, para…*), el título y los criterios.
 - **Criterios comprobables:** cada uno describe algo que se ve o se puede hacer en la app, y se puede convertir en una prueba e2e («Al marcar todas las partes, la vuelta queda completada»). Nada de «que sea rápido» o «que sea bonito» sin concretar.
