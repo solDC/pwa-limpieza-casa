@@ -83,14 +83,25 @@ Y el resultado real: «Comprobado en local: 12/12 de integración y 16/16 e2e».
 Lo que no se pudo ejecutar, dicho claramente.
 
 ## ⚠️ Antes de fusionar: migración nueva
-Aplicarla desde la terminal del dev container, en esta rama:
-    git fetch
-    git switch <rama>
-    npm install
-Para probar el PR, en el proyecto de pruebas:
-    npm run db:push:pruebas
-Justo antes de fusionar, cuando ya está probado, en producción:
-    npm run db:push:produccion
+Qué hace la migración (`<archivo>`), en una frase, y si es compatible con la versión de main.
+
+Paso a paso, en la terminal del dev container:
+1. Cámbiate a esta rama e instala las dependencias:
+       git fetch
+       git switch <rama>
+       npm install
+   Si VS Code pide reconstruir el dev container, acepta, y después vuelve a entrar en Supabase:
+       npx supabase login
+2. Ahora, para probar el PR, en el proyecto de pruebas:
+       npm run db:push:pruebas
+   Pide la contraseña de la base de datos de pruebas (Supabase → Project Settings → Database), lista
+   las migraciones que va a aplicar (debe salir `<archivo>`) y pide confirmación: responde `Y`.
+   Si dice «Remote database is up to date» sin listar nada, no estás en esta rama.
+3. Comprueba que ha funcionado: <dónde mirarlo en el panel de Supabase y qué debe verse>.
+4. Justo antes de fusionar, cuando ya lo has probado, en producción, desde la misma rama:
+       npm run db:push:produccion
+   Pide escribir `produccion`, la contraseña de producción y la misma confirmación. Comprueba lo mismo
+   que en el paso 3, en el proyecto de producción.
 Si no es compatible con la versión de main, explicar qué se rompe y en qué orden hacerlo.
 (También aquí: variables nuevas que haya que añadir en Vercel, o cualquier configuración manual.)
 
@@ -174,5 +185,5 @@ gh api repos/solDC/pwa-limpieza-casa/pulls -X POST -f title='<título>' -f head=
 - [ ] `npm run lint`, `npm test`, `npm run test:integration`, `npm run build` y `npm run test:e2e` pasan, o el PR es borrador y dice por qué.
 - [ ] `code-reviewer` y `docs-reviewer` sin bloqueantes ni importantes pendientes.
 - [ ] CHANGELOG actualizado; sin secretos en el diff.
-- [ ] Descripción con `Closes #…`, pruebas, aviso de migración (si hay) y «Cómo probarlo a mano», con la dirección del despliegue de prueba.
+- [ ] Descripción con `Closes #…`, pruebas, la migración (si hay) con su paso a paso entero (rama, `db:push` en pruebas y en producción, contraseña, confirmación y cómo comprobarlo) y «Cómo probarlo a mano», con la dirección del despliegue de prueba.
 - [ ] El PR no se ha fusionado.

@@ -92,7 +92,7 @@ El código que usa la tabla va en `src/storage/` (que traduce `snake_case` a `ca
 
 - **CHANGELOG** (mismo commit): en `### Added` o `### Changed`, qué tablas o columnas cambian, qué reglas de seguridad tienen y por qué.
 - **`docs/data-model.md`** (mismo commit): la tabla, la columna o la función nueva, con sus reglas y su migración; y, si cambia, la tabla de «Modelo de datos» de `CLAUDE.md`.
-- **Pull request:** avisa a Sol de que hay una migración nueva y de que debe aplicarla desde la rama del PR: en pruebas al abrirlo (`npm run db:push:pruebas`) y en producción justo antes de fusionar (`npm run db:push:produccion`) (README, «Puesta en producción»). Si no es compatible con la versión anterior, dilo en el aviso.
+- **Pull request:** con el paso a paso entero para aplicarla (la plantilla de `open-pr`, «⚠️ Antes de fusionar: migración nueva»), incluido cómo comprobar que ha funcionado. Avisa a Sol de que hay una migración nueva y de que debe aplicarla desde la rama del PR: en pruebas al abrirlo (`npm run db:push:pruebas`) y en producción justo antes de fusionar (`npm run db:push:produccion`) (README, «Puesta en producción»). Si no es compatible con la versión anterior, dilo en el aviso.
 - Commit: `feat: …` si forma parte de una historia; `fix: …` si corrige una migración anterior.
 
 ## Nunca
