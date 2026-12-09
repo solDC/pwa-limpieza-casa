@@ -127,12 +127,15 @@ export function TaskList({
   const shown = state.status === 'loaded' ? agenda(state.tasks, today) : []
   // US-70 · El resumen de lo que se ve, para la pantalla de inicio: solo cuando cambia.
   const summary = state.status === 'loaded' ? agendaSummary(shown) : null
-  const summaryKey = summary && `${summary.overdue}-${summary.today}-${summary.later}`
+  const loaded = summary !== null
+  const overdue = summary?.overdue ?? 0
+  const dueToday = summary?.today ?? 0
+  const later = summary?.later ?? 0
   useEffect(() => {
-    onSummary?.(summary)
-    // Solo cuando cambian los números (`summary` es un objeto nuevo en cada render).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [summaryKey])
+    onSummary?.(loaded ? { overdue, today: dueToday, later } : null)
+  }, [onSummary, loaded, overdue, dueToday, later])
+  // Si la lista deja de estar en la pantalla, el resumen tampoco sale.
+  useEffect(() => () => onSummary?.(null), [onSummary])
   function rememberNeighbour(taskId: string) {
     const index = shown.findIndex(({ task }) => task.id === taskId)
     const neighbour = shown[index + 1] ?? shown[index - 1]

@@ -170,6 +170,22 @@ test.describe('US-70 · Cuántas tareas van con retraso, tocan hoy y más adelan
 
   test('no sale mientras carga la lista ni si no se ha podido cargar', async ({ page }) => {
     await signInOn(page, '2026-10-28')
+
+    // Mientras carga, no sale.
+    let answer = () => {}
+    const waiting = new Promise<void>((resolve) => (answer = resolve))
+    await page.route('**/rest/v1/tasks*', async (route) => {
+      await waiting
+      await route.continue()
+    })
+    await page.reload()
+    await expect(page.getByText('Cargando tus tareas…')).toBeVisible()
+    await expect(summary(page)).toHaveCount(0)
+    answer()
+    await expect(summary(page)).toHaveText('3 retrasadas · 0 hoy · 3 futuras')
+    await page.unroute('**/rest/v1/tasks*')
+
+    // Si no se ha podido cargar, tampoco.
     await page.route('**/rest/v1/tasks*', (route) => route.abort())
     await page.reload()
     await expect(page.getByRole('button', { name: 'Volver a intentar' })).toBeVisible({ timeout: 20_000 })
