@@ -52,10 +52,6 @@ async function tasksOf(householdId: string) {
   return rows
 }
 
-async function backfill(): Promise<void> {
-  await db.query('select public.create_default_tasks_for_existing_households()')
-}
-
 describe('US-27 · al crearse el hogar se crean mis tareas por defecto', () => {
   it('el hogar nuevo tiene exactamente las 6 tareas, en orden y con su frecuencia', async () => {
     expect(await tasksOf(await householdOf(ana))).toEqual(defaultTasks)
@@ -97,56 +93,14 @@ describe('US-27 · al crearse el hogar se crean mis tareas por defecto', () => {
   })
 })
 
-describe('US-27 · los hogares que ya existían también las reciben, una sola vez', () => {
-  it('un hogar sin tareas las recibe al rellenar', async () => {
-    const household = await householdOf(bruno)
-    await db.query('delete from public.tasks where household_id = $1', [household])
-    expect(await tasksOf(household)).toEqual([])
-
-    await backfill()
-
-    expect(await tasksOf(household)).toEqual(defaultTasks)
-  })
-
-  it('un hogar que ya tiene tareas no recibe una segunda copia', async () => {
-    await backfill()
-    expect(await tasksOf(await householdOf(ana))).toHaveLength(6)
-  })
-
-  it('si cancelo una, no vuelve a aparecer otra igual', async () => {
-    const household = await householdOf(ana)
-    await db.query(
-      `update public.tasks set cancelled_on = created_on where household_id = $1 and name = 'Baño'`,
-      [household],
-    )
-
-    await backfill()
-
+describe('US-27 · el relleno de los hogares que ya existían', () => {
+  // Se ejecutó una vez, en su migración, y después se quitó (migración
+  // …_drop_one_off_backfill_functions.sql): los hogares nuevos reciben sus tareas al crearse.
+  it('ya no existe', async () => {
     const { rows } = await db.query(
-      `select count(*)::int as total, count(*) filter (where cancelled_on is null)::int as active
-       from public.tasks where household_id = $1`,
-      [household],
+      `select count(*)::int as total from pg_proc where proname = 'create_default_tasks_for_existing_households'`,
     )
-    expect(rows[0]).toEqual({ total: 6, active: 5 })
-  })
-
-  // Si el relleno solo mirara las tareas activas, un hogar con todas canceladas
-  // recibiría otra vez las 6. Las canceladas cuentan como «ya tiene tareas».
-  it('aunque cancele todas, no vuelven a crearse', async () => {
-    const household = await householdOf(ana)
-    await db.query(
-      `update public.tasks set cancelled_on = created_on where household_id = $1`,
-      [household],
-    )
-
-    await backfill()
-
-    const { rows } = await db.query(
-      `select count(*)::int as total, count(*) filter (where cancelled_on is null)::int as active
-       from public.tasks where household_id = $1`,
-      [household],
-    )
-    expect(rows[0]).toEqual({ total: 6, active: 0 })
+    expect(rows[0].total).toBe(0)
   })
 })
 
@@ -183,9 +137,6 @@ describe('US-27 · solo veo las tareas de mi hogar (RLS)', () => {
     const household = await householdOf(ana)
     await expect(
       asUser(db, ana, (query) => query('select public.create_default_tasks($1)', [household])),
-    ).rejects.toThrow(/permission denied/)
-    await expect(
-      asUser(db, ana, (query) => query('select public.create_default_tasks_for_existing_households()')),
     ).rejects.toThrow(/permission denied/)
   })
 

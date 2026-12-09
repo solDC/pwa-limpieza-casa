@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ErrorMessage } from '../../components/ErrorMessage'
-import { errorCode, type ErrorCode } from '../../domain/errors'
 import {
   addPart,
   emptyDraft,
@@ -12,12 +11,13 @@ import {
   type NewTaskDraft,
 } from '../../domain/new-task'
 import type { LocalDate, Task } from '../../domain/task'
-import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
 import { createTask } from '../../storage/tasks'
 import { FieldError } from './FieldError'
+import { FormActions } from './FormActions'
 import { FrequencyFields } from './FrequencyFields'
 import { PartsFields } from './PartsFields'
+import { useTaskSave } from './use-task-save'
 
 // US-33 · Añadir una tarea: nombre, frecuencia y, si se quiere, partes.
 // US-34 · Elegir el peso de las partes: si no se cambian, cuentan lo mismo.
@@ -48,16 +48,15 @@ export function NewTaskForm({
   const [showErrors, setShowErrors] = useState(false)
   const validation = validateNewTask(draft, language, today, otherTasks)
   const errors = showErrors && !validation.ok ? validation.errors : null
-  const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState<ErrorCode | null>(null)
   const formRef = useRef<HTMLFormElement>(null)
   const nameRef = useRef<HTMLInputElement>(null)
   const submitButton = useRef<HTMLButtonElement>(null)
   // #148 · Si falla el guardado, el foco vuelve al nombre si está repetido (para corregirlo) o,
   // si no, a «Guardar tarea» (para reintentarlo).
-  useFocusAfterSaveError(saving, saveError, () =>
-    saveError === 'duplicateTaskName' ? nameRef.current : submitButton.current,
-  )
+  const { saving, saveError, setSaveError, run } = useTaskSave({ today,
+    fallback: 'taskSaveFailed',
+    focusTarget: (code) => (code === 'duplicateTaskName' ? nameRef.current : submitButton.current),
+  })
   const weekends = nextWeekends(today)
 
   // Al abrirlo, se empieza por el nombre (también con el teclado o VoiceOver).
@@ -77,7 +76,7 @@ export function NewTaskForm({
     setDraft(removePart(draft, index))
   }
 
-  async function handleSubmit(event: FormEvent) {
+  function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setSaveError(null)
     const result = validation
@@ -92,14 +91,11 @@ export function NewTaskForm({
       return
     }
     setShowErrors(false)
-    setSaving(true)
-    try {
-      await createTask(householdId, result.task)
-      onSaved(result.task.name)
-    } catch (error) {
-      setSaveError(errorCode(error, 'taskSaveFailed'))
-      setSaving(false)
-    }
+    const { task } = result
+    void run(async () => {
+      await createTask(householdId, task)
+      onSaved(task.name)
+    })
   }
 
   // Si el formulario ya no vale (para enlazar cada error con su campo).
@@ -155,14 +151,14 @@ export function NewTaskForm({
 
       {saveError && <ErrorMessage>{t.errors[saveError]}</ErrorMessage>}
 
-      <div className="form-actions">
-        <button type="button" className="button-secondary" onClick={onCancel} disabled={saving}>
-          {t.newTask.cancel}
-        </button>
-        <button ref={submitButton} type="submit" disabled={saving}>
-          {saving ? t.newTask.saving : t.newTask.save}
-        </button>
-      </div>
+      <FormActions
+        saving={saving}
+        onClose={onCancel}
+        closeLabel={t.newTask.cancel}
+        submitLabel={t.newTask.save}
+        savingLabel={t.newTask.saving}
+        submitRef={submitButton}
+      />
     </form>
   )
 }

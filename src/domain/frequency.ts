@@ -14,8 +14,25 @@ export type Round = {
   dueBy: LocalDate | null
 }
 
+/** US-58 · Para cuándo era una vuelta: su finde (el sábado), su fecha o sin fecha. */
+export type RoundDue =
+  | { kind: 'weekend'; saturday: LocalDate }
+  | { kind: 'date'; day: LocalDate }
+  | { kind: 'none' }
+
+/** Para cuándo era una vuelta: el finde de `saturday`, si es de fin de semana; si no, `day`, si lo tiene. */
+export function roundDue(saturday: LocalDate | null, day: LocalDate | null): RoundDue {
+  if (saturday !== null) return { kind: 'weekend', saturday }
+  return day !== null ? { kind: 'date', day } : { kind: 'none' }
+}
+
 /** Las tareas de fin de semana tocan el sábado y se pueden hacer hasta el viernes siguiente. */
 const WEEKEND_ROUND_DAYS = 7
+
+/** Cada cuántos días empieza una vuelta de una de fin de semana: cada 7 o cada 14. */
+function weekendEvery(frequency: Frequency): 7 | 14 {
+  return frequency.kind === 'weekendBiweekly' ? 14 : 7
+}
 
 /** Si es de fin de semana (semanal o cada 15 días). */
 export function isWeekend(frequency: Frequency): boolean {
@@ -35,17 +52,18 @@ export function currentRound(
   switch (frequency.kind) {
     case 'weekendWeekly': {
       const saturday = saturdayOnOrBefore(today)
-      return notBefore(weekendRound(saturday, 7, lastCompletedOn), firstWeekend(task))
+      return notBefore(weekendRound(saturday, weekendEvery(frequency), lastCompletedOn), firstWeekend(task))
     }
     case 'weekendBiweekly': {
       if (today < frequency.startOn) {
-        return notBefore(weekendRound(frequency.startOn, 14, lastCompletedOn), firstWeekend(task))
+        return notBefore(weekendRound(frequency.startOn, weekendEvery(frequency), lastCompletedOn), firstWeekend(task))
       }
       const weeksSinceStart = Math.floor(daysBetween(frequency.startOn, today) / 7)
-      const saturday = addDays(frequency.startOn, Math.floor(weeksSinceStart / 2) * 14)
+      const every = weekendEvery(frequency)
+      const saturday = addDays(frequency.startOn, Math.floor(weeksSinceStart / 2) * every)
       // En la semana que no toca, ya se ve el finde siguiente.
-      const current = weeksSinceStart % 2 === 0 ? saturday : addDays(saturday, 14)
-      return notBefore(weekendRound(current, 14, lastCompletedOn), firstWeekend(task))
+      const current = weeksSinceStart % 2 === 0 ? saturday : addDays(saturday, every)
+      return notBefore(weekendRound(current, every, lastCompletedOn), firstWeekend(task))
     }
     case 'interval': {
       // Aunque se haya elegido otro día para la próxima vez (US-41): ese día lo dice
@@ -129,7 +147,7 @@ export function pastWeekendRounds(
 ): Round[] {
   const { frequency } = task
   if (!isWeekend(frequency)) return []
-  const every = frequency.kind === 'weekendBiweekly' ? 14 : 7
+  const every = weekendEvery(frequency)
   const first = firstWeekend(task)
   const lastDueBy = to < today ? to : addDays(today, -1)
   // El primer sábado cuyo viernes no es anterior a `from`.

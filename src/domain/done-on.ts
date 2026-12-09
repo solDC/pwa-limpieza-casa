@@ -1,6 +1,7 @@
-import { addDays, formatShortDate } from './dates'
+import { addDays, formatShortDate, isLocalDate } from './dates'
 import { canMarkDone, isWeekend, type Round } from './frequency'
 import type { Language } from './language'
+import { roundCompletions } from './progress'
 import type { LocalDate, Task } from './task'
 
 // US-46 · Marcar como hecha en un día anterior: qué días se pueden elegir para la vuelta que
@@ -27,9 +28,7 @@ type DoneOnTask = Pick<
  */
 export function earliestDoneOn(task: DoneOnTask, round: Round): LocalDate {
   const days = [earliestPartDoneOn(task, round)]
-  for (const completion of task.partCompletions) {
-    if (completion.startsOn === round.startsOn) days.push(completion.completedOn)
-  }
+  for (const completion of roundCompletions(task, round)) days.push(completion.completedOn)
   return latest(days)
 }
 
@@ -77,7 +76,7 @@ export function doneOnError(
   today: LocalDate,
   language: Language,
 ): string | undefined {
-  const valid = /^\d{4}-\d{2}-\d{2}$/.test(doneOn) && doneOn >= earliest && doneOn <= today
+  const valid = isLocalDate(doneOn) && doneOn >= earliest && doneOn <= today
   return valid ? undefined : TEXTS[language].between(formatShortDate(earliest, language))
 }
 

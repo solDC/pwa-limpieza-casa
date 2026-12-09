@@ -3,6 +3,7 @@ import { ErrorMessage } from '../../components/ErrorMessage'
 import { LanguageSwitch } from '../../components/LanguageSwitch'
 import { LineIcon } from '../../components/LineIcon'
 import { RetryButton } from '../../components/RetryButton'
+import { SignInAgainButton } from '../../components/SignInAgainButton'
 import { Screen } from '../../components/Screen'
 import { errorCode, type ErrorCode } from '../../domain/errors'
 import { useBackToClose } from '../../hooks/use-back-to-close'
@@ -104,6 +105,7 @@ export function HomeScreen({ session }: { session: Session }) {
   // pasa a «Añadir tarea» (o a la pestaña «Qué toca»).
   const [tasksRetry, setTasksRetry] = useState(0)
   const [householdRetrying, setHouseholdRetrying] = useState(false)
+  const signInAgainRef = useRef<HTMLButtonElement>(null)
   function retryHousehold() {
     setHouseholdRetrying(true)
     loadHousehold()
@@ -115,8 +117,11 @@ export function HomeScreen({ session }: { session: Session }) {
     if (state.status === 'loaded') {
       // «Añadir tarea» sale en cuanto hay hogar: después de pintarse.
       requestAnimationFrame(() => (document.querySelector<HTMLButtonElement>('.add-task') ?? dueTab.current)?.focus())
+    } else if (state.error === 'sessionExpiredLoad') {
+      // Con la sesión caducada, «Volver a entrar» sale en lugar de «Volver a intentar»: el foco, a él.
+      signInAgainRef.current?.focus()
     }
-  }, [householdRetrying, state.status])
+  }, [householdRetrying, state])
 
   // US-62 · Si no se pudo cargar el hogar, al volver a la app se reintenta solo, como la lista
   // (US-55).
@@ -175,8 +180,12 @@ export function HomeScreen({ session }: { session: Session }) {
           {state.status === 'loading' && t.home.loadingHousehold}
         </p>
         {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}
-        {(state.status === 'error' || (householdRetrying && state.status === 'loading')) && (
-          <RetryButton busy={state.status === 'loading'} onRetry={retryHousehold} />
+        {state.status === 'error' && state.error === 'sessionExpiredLoad' ? (
+          <SignInAgainButton buttonRef={signInAgainRef} />
+        ) : (
+          (state.status === 'error' || (householdRetrying && state.status === 'loading')) && (
+            <RetryButton busy={state.status === 'loading'} onRetry={retryHousehold} />
+          )
         )}
         <TaskList
           householdId={state.status === 'loaded' ? state.household?.id : undefined}

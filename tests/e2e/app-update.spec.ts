@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { extname, join, normalize } from 'node:path'
+import { returnToApp } from './helpers/app'
 
 // La app tardaba en pasar a la versión nueva tras un despliegue (#76).
 //
@@ -15,11 +16,6 @@ import { extname, join, normalize } from 'node:path'
 /** La ventana del aviso. Cerrada, no cuenta: getByRole solo ve lo que está a la vista. */
 function notice(page: import('@playwright/test').Page) {
   return page.getByRole('dialog', { name: 'Hay una versión nueva de la app.' })
-}
-
-/** Simula volver a la app (desde otra pestaña, o del segundo plano en el iPhone). */
-function returnToApp(page: import('@playwright/test').Page) {
-  return page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
 }
 
 /** Si la página ya funciona con la versión instalada y no queda ninguna esperando. */

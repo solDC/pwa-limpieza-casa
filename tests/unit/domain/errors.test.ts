@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AppError, dateErrorCode, errorCode } from '../../../src/domain/errors'
+import { AppError, dateErrorCode, errorCode, saveErrorCode } from '../../../src/domain/errors'
 
 // Los fallos al leer o guardar, como códigos (US-52).
 
@@ -27,5 +27,20 @@ describe('dateErrorCode: si la base de datos rechaza el día', () => {
     expect(dateErrorCode('2026-02-28', '2026-03-01')).toBe('dayChanged')
     expect(dateErrorCode('2026-10-24', '2026-10-25')).toBe('dayChanged')
     expect(dateErrorCode('2026-10-25', '2026-10-25')).toBe('deviceDate')
+  })
+})
+
+describe('saveErrorCode: el fallo al guardar un formulario', () => {
+  it('si la base de datos rechaza el día y acaba de cambiar, dice que ha cambiado el día', () => {
+    expect(saveErrorCode(new AppError('deviceDate'), 'saveFailed', '2026-12-31', '2027-01-01')).toBe('dayChangedForm')
+  })
+
+  it('si rechaza el día y no ha cambiado, que va mal la fecha del dispositivo', () => {
+    expect(saveErrorCode(new AppError('deviceDate'), 'saveFailed', '2026-12-04', '2026-12-04')).toBe('deviceDate')
+  })
+
+  it('los demás fallos, como errorCode()', () => {
+    expect(saveErrorCode(new AppError('staleTask'), 'saveFailed', '2026-12-04', '2026-12-05')).toBe('staleTask')
+    expect(saveErrorCode(new Error('algo raro'), 'taskSaveFailed', '2026-12-04', '2026-12-04')).toBe('taskSaveFailed')
   })
 })

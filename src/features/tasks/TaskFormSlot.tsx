@@ -105,6 +105,7 @@ export function TaskFormSlot({
             onSaved={onMovedWeekend}
             onClose={onClose}
             onStale={onStale}
+            today={today}
           />
         )
       }
@@ -129,6 +130,7 @@ export function TaskFormSlot({
           onSaved={onDueOnChanged}
           onClose={onClose}
           onStale={onStale}
+          today={today}
         />
       )
     case 'frequency':
@@ -144,14 +146,14 @@ export function TaskFormSlot({
         />
       )
     case 'name':
-      return <RenameForm task={task} otherTasks={otherTasks} onSaved={onRenamed} onClose={onClose} onStale={onStale} />
+      return <RenameForm task={task} otherTasks={otherTasks} onSaved={onRenamed} onClose={onClose} onStale={onStale} today={today} />
     case 'cancel':
       return (
-        <CancelTaskForm taskId={task.id} taskName={name} onCancelled={onCancelled} onClose={onClose} onStale={onStale} />
+        <CancelTaskForm taskId={task.id} taskName={name} onCancelled={onCancelled} onClose={onClose} onStale={onStale} today={today} />
       )
     case 'parts':
       return (
-        <PartsForm task={task} taskName={name} round={round} onSaved={onPartsChanged} onClose={onClose} onStale={onStale} />
+        <PartsForm task={task} taskName={name} round={round} onSaved={onPartsChanged} onClose={onClose} onStale={onStale} today={today} />
       )
   }
 }

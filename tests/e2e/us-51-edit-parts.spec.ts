@@ -1,6 +1,20 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays } from '../../src/domain/dates'
-import { languageButton, openSettings, openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskParts, todayInMadrid } from './helpers/app'
+import {
+  languageButton,
+  markPart,
+  openSettings,
+  openTaskActions,
+  openTaskParts,
+  signIn,
+  signInInEnglish,
+  signInWithSurfaces,
+  task,
+  taskActions,
+  taskInEnglish,
+  taskParts,
+  todayInMadrid,
+} from './helpers/app'
 import { archivePart, setAllTasksCreatedOn } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
@@ -23,22 +37,6 @@ function addPartsButton(page: Page, taskName: string) {
 function partsForm(page: Page, taskName: string) {
   return page.getByRole('form', { name: `Partes de ${taskName}` })
 }
-
-function markPart(page: Page, taskName: string, part: string) {
-  return task(page, taskName).getByRole('button', { name: `Marcar ${part} como hecha` })
-}
-
-/** Entra con las tareas creadas hace un mes, para poder marcar las partes de Superficies cualquier día. */
-async function signInWithSurfaces(page: Page) {
-  const email = uniqueEmail()
-  await signIn(page, email)
-  await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -30))
-  await page.reload()
-  await openTaskParts(task(page, 'Superficies'))
-  await expect(markPart(page, 'Superficies', 'Cocina')).toBeVisible()
-}
-
-
 
 async function save(page: Page, taskName: string) {
   await partsForm(page, taskName).getByRole('button', { name: 'Guardar' }).click()

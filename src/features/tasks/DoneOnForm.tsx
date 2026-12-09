@@ -6,6 +6,8 @@ import { partDisplayName, type LocalDate, type Task } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
 import { completePartsOn, completeTaskOn } from '../../storage/tasks'
 import { FieldError } from './FieldError'
+import { FormActions } from './FormActions'
+import { useResetWhenChanged } from './use-reset-when-changed'
 
 // US-46 · «Marcar en otro día», dentro de la tarjeta: el día en que se hizo la vuelta, de
 // `earliestDoneOn()` a hoy. Sale elegido ayer.
@@ -41,9 +43,13 @@ export function DoneOnForm({
   const { language, t } = useLanguage()
   const hasParts = task.parts.length > 0
   const earliest = hasParts ? earliestPartDoneOn(task, round) : earliestDoneOn(task, round)
-  // Las partes que faltan, en su orden, y las elegidas (al abrirlo, todas).
-  const [remaining] = useState(() => roundProgress(task, round).remaining)
-  const [selected, setSelected] = useState(() => new Set(remaining.map((part) => part.id)))
+  // Las partes que faltan, en su orden, y las elegidas (al abrirlo, todas). Si cambian con el
+  // formulario abierto (la lista se ha vuelto a cargar con cambios de otro dispositivo), vuelven
+  // a estar todas elegidas: con las de antes, guardar volvería a fallar.
+  const remaining = roundProgress(task, round).remaining
+  const allRemaining = () => new Set(remaining.map((part) => part.id))
+  const [selected, setSelected] = useState(allRemaining)
+  useResetWhenChanged(JSON.stringify(remaining.map((part) => part.id)), () => setSelected(allRemaining()))
   const [value, setValue] = useState(defaultDoneOn(today))
   const [showError, setShowError] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -130,14 +136,13 @@ export function DoneOnForm({
           <FieldError id={`${fieldId}-parts-error`} message={partsError} />
         </fieldset>
       )}
-      <div className="form-actions">
-        <button type="button" className="button-secondary" onClick={onClose} disabled={saving}>
-          {t.tasks.cancel}
-        </button>
-        <button type="submit" disabled={saving}>
-          {saving ? t.tasks.saving : t.tasks.save}
-        </button>
-      </div>
+      <FormActions
+        saving={saving}
+        onClose={onClose}
+        closeLabel={t.tasks.cancel}
+        submitLabel={t.tasks.save}
+        savingLabel={t.tasks.saving}
+      />
     </form>
   )
 }

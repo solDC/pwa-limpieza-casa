@@ -1,18 +1,19 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { addDays } from '../../src/domain/dates'
-import { describeHistoryDay } from '../../src/domain/history'
 import {
   historyMenu,
   newTaskForm,
   signIn,
   signInInEnglish,
+  signInWithTasksFrom,
   task,
   taskInEnglish,
   todayInMadrid,
   undoFromHistory,
 } from './helpers/app'
-import { addPastRound, cancelTask, deleteRounds, setAllTasksCreatedOn } from './helpers/database'
+import { addPastRound, cancelTask, deleteRounds } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
+import { historyEntry, openHistory } from './helpers/history'
 
 // US-63 · «No la hice» y «Reactivar» en el menú del histórico, con plazo (#126)
 //
@@ -22,34 +23,11 @@ import { uniqueEmail } from './helpers/mailbox'
 // tests/integration/undo-round-within-a-week.test.ts. Lo que pasa al deshacer, en
 // us-43-undo-round.spec.ts y us-32-cancel-task.spec.ts.
 
-/** Una entrada del histórico, en el día en que sale, por el nombre de la tarea. */
-function historyEntry(page: Page, day: string, taskName: string) {
-  return page
-    .getByRole('region', { name: describeHistoryDay(day, todayInMadrid(), 'es'), exact: true })
-    .getByRole('listitem')
-    .filter({ has: page.getByText(taskName, { exact: true }) })
-}
-
-async function openHistory(page: Page) {
-  await page.getByRole('button', { name: 'Histórico' }).click()
-  await expect(page.getByRole('heading', { level: 2, name: 'Histórico' })).toBeVisible()
-}
-
-/** Entra con las tareas por defecto creadas hace un mes. */
-async function signInWithOldTasks(page: Page) {
-  const email = uniqueEmail()
-  await signIn(page, email)
-  await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -30))
-  await page.reload()
-  await expect(task(page, 'Baño')).toBeVisible()
-  return email
-}
-
 test.describe('US-63 · «No la hice» y «Reactivar» en el menú del histórico, con plazo', () => {
   test('lo que se puede deshacer tiene su menú de tres puntos, con «No la hice» o «Reactivar», y sin botón suelto', async ({
     page,
   }) => {
-    const email = await signInWithOldTasks(page)
+    const email = await signInWithTasksFrom(page, 30)
     await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
     await cancelTask(email, 'Cristales y espejos')
@@ -85,7 +63,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
   })
 
   test('una vuelta completada se puede deshacer hasta 7 días después de hacerla, no más', async ({ page }) => {
-    const email = await signInWithOldTasks(page)
+    const email = await signInWithTasksFrom(page, 30)
     const today = todayInMadrid()
     const [sevenDaysAgo, eightDaysAgo] = [addDays(today, -7), addDays(today, -8)]
     // Baño (cada 3 días), hecho hace 7 días; Cristales y espejos (cada 30), hace 8.
@@ -124,7 +102,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
   })
 
   test('la cancelación de una tarea se puede deshacer siempre, sin plazo', async ({ page }) => {
-    const email = await signInWithOldTasks(page)
+    const email = await signInWithTasksFrom(page, 30)
     await cancelTask(email, 'Baño', 20)
     await page.reload()
     await openHistory(page)
@@ -139,7 +117,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
   test('si al pulsar «No la hice» ya no se puede (deshecha en otro dispositivo), la app lo dice y el histórico se pone al día', async ({
     page,
   }) => {
-    const email = await signInWithOldTasks(page)
+    const email = await signInWithTasksFrom(page, 30)
     await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
     await openHistory(page)
@@ -157,7 +135,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
     // El reloj del navegador, controlado desde el principio, para pasar al día siguiente con la
     // pantalla abierta (la base de datos sigue con el día de verdad).
     await page.clock.install()
-    const email = await signInWithOldTasks(page)
+    const email = await signInWithTasksFrom(page, 30)
     const sevenDaysAgo = addDays(todayInMadrid(), -7)
     await addPastRound(email, 'Baño', { startsOn: sevenDaysAgo, dueBy: null, completedOn: sevenDaysAgo })
     await openHistory(page)

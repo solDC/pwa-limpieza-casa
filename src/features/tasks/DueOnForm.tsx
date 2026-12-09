@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ErrorMessage } from '../../components/ErrorMessage'
-import { errorCode, type ErrorCode } from '../../domain/errors'
 import type { LocalDate } from '../../domain/task'
-import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
-import { AlreadyDoneError, StaleTaskError } from '../../storage/tasks'
 import { FieldError } from './FieldError'
+import { FormActions } from './FormActions'
+import { useTaskSave } from './use-task-save'
 
 // La fecha de una tarea que ya existe, dentro de su tarjeta. Solo hoy o un día futuro.
 // - US-38 · En una puntual: ponerla, cambiarla o quitarla (con `remove`).
@@ -21,6 +20,7 @@ export function DueOnForm({
   onSaved,
   onClose,
   onStale,
+  today,
 }: {
   taskId: string
   /** El nombre de la tarea, en el idioma elegido: para que se sepa de cuál es el formulario. */
@@ -40,22 +40,22 @@ export function DueOnForm({
   onClose: () => void
   /** La lista no está al día (la tarea ya se hizo, o ha cambiado, en otro dispositivo): hay que volver a cargarla. */
   onStale: () => void
+  /** Hoy, el de la lista. */
+  today: LocalDate
 }) {
   const { t } = useLanguage()
   const [value, setValue] = useState(dueOn ?? '')
   const [showError, setShowError] = useState(false)
-  // Qué se está guardando: la fecha escrita o quitarla. El «Guardando…» sale en ese botón.
-  const [saving, setSaving] = useState<'save' | 'remove' | null>(null)
-  const [saveError, setSaveError] = useState<ErrorCode | null>(null)
+  // Qué se ha pulsado: «Guardar» o «Quitar fecha». Mientras se guarda, el «Guardando…» sale en
+  // ese botón; si falla, el foco vuelve a él (#148).
+  const [action, setAction] = useState<'save' | 'remove'>('save')
   const input = useRef<HTMLInputElement>(null)
   const submitButton = useRef<HTMLButtonElement>(null)
   const removeButton = useRef<HTMLButtonElement>(null)
-  // Qué se pulsó la última vez: «Guardar» o «Quitar fecha».
-  const lastAction = useRef<'save' | 'remove'>('save')
-  // #148 · Si falla el guardado, el foco vuelve al botón pulsado.
-  useFocusAfterSaveError(saving !== null, saveError, () =>
-    lastAction.current === 'remove' ? removeButton.current : submitButton.current,
-  )
+  const { saving, saveError, run } = useTaskSave({ today,
+    onStale,
+    focusTarget: () => (action === 'remove' && removeButton.current) || submitButton.current,
+  })
   const fieldId = `due-on-${taskId}`
   // El aviso sale al intentar guardar, y después se pone al día solo al corregir la fecha.
   const error = showError ? validate(value) : undefined
@@ -63,20 +63,14 @@ export function DueOnForm({
   // Al abrirlo, se empieza por la fecha (también con el teclado o VoiceOver).
   useEffect(() => input.current?.focus(), [])
 
-  async function run(target: 'save' | 'remove', newDueOn: LocalDate | null) {
-    lastAction.current = target
-    setSaving(target)
-    setSaveError(null)
-    try {
+  function saveDueOn(target: 'save' | 'remove', newDueOn: LocalDate | null) {
+    setAction(target)
+    void run(async () => {
       if (newDueOn === null) await remove?.()
       else await save(newDueOn)
       onSaved(newDueOn)
       onClose()
-    } catch (saveFailure) {
-      setSaveError(errorCode(saveFailure, 'saveFailed'))
-      setSaving(null)
-      if (saveFailure instanceof AlreadyDoneError || saveFailure instanceof StaleTaskError) onStale()
-    }
+    })
   }
 
   function handleSubmit(event: FormEvent) {
@@ -86,7 +80,7 @@ export function DueOnForm({
       input.current?.focus()
       return
     }
-    void run('save', value || null)
+    saveDueOn('save', value || null)
   }
 
   return (
@@ -101,29 +95,30 @@ export function DueOnForm({
         onChange={(event) => setValue(event.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${fieldId}-error` : undefined}
-        disabled={saving !== null}
+        disabled={saving}
       />
       <FieldError id={`${fieldId}-error`} message={error} />
       {saveError && <ErrorMessage>{t.errors[saveError]}</ErrorMessage>}
-      <div className="form-actions">
-        <button type="button" className="button-secondary" onClick={onClose} disabled={saving !== null}>
-          {t.tasks.cancel}
-        </button>
+      <FormActions
+        saving={saving}
+        onClose={onClose}
+        closeLabel={t.tasks.cancel}
+        submitLabel={t.tasks.save}
+        savingLabel={action === 'save' ? t.tasks.saving : t.tasks.save}
+        submitRef={submitButton}
+      >
         {remove && dueOn !== null && (
           <button
             ref={removeButton}
             type="button"
             className="button-secondary"
-            onClick={() => void run('remove', null)}
-            disabled={saving !== null}
+            onClick={() => saveDueOn('remove', null)}
+            disabled={saving}
           >
-            {saving === 'remove' ? t.tasks.saving : t.tasks.removeDueOn}
+            {saving && action === 'remove' ? t.tasks.saving : t.tasks.removeDueOn}
           </button>
         )}
-        <button ref={submitButton} type="submit" disabled={saving !== null}>
-          {saving === 'save' ? t.tasks.saving : t.tasks.save}
-        </button>
-      </div>
+      </FormActions>
     </form>
   )
 }

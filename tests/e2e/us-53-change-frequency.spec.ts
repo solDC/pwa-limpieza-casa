@@ -1,10 +1,16 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, dayOfWeek, formatDayMonth } from '../../src/domain/dates'
-import { describeHistoryDay } from '../../src/domain/history'
-import { openTaskActions, openTaskParts, signIn, task, taskActions, todayInMadrid } from './helpers/app'
-import { addOneOffPartCompletion, addPastRound, completeOneOffTask, setAllTasksCreatedOn } from './helpers/database'
+import { describeHistoryDay } from '../../src/domain/history-text'
+import {
+  openTaskActions,
+  openTaskParts,
+  signInWithTasksFrom,
+  task,
+  taskActions,
+  todayInMadrid,
+} from './helpers/app'
+import { addOneOffPartCompletion, addPastRound, completeOneOffTask } from './helpers/database'
 import { dueOn, dueWeekend } from './helpers/due'
-import { uniqueEmail } from './helpers/mailbox'
 
 // US-53 · Cambiar cada cuánto toca una tarea (#93)
 //
@@ -31,18 +37,6 @@ function firstWeekendFromToday() {
   const saturday = addDays(today, -((dayOfWeek(today) + 1) % 7))
   // En sábado o domingo, ese finde; entre semana, el siguiente.
   return addDays(today, -1) <= saturday ? saturday : addDays(saturday, 7)
-}
-
-/** Entra con las tareas por defecto creadas hace `days` días. */
-async function signInWithTasksFrom(page: Page, days: number) {
-  const email = uniqueEmail()
-  await signIn(page, email)
-  if (days > 0) {
-    await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -days))
-    await page.reload()
-  }
-  await expect(task(page, 'Baño')).toBeVisible()
-  return email
 }
 
 test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {

@@ -31,6 +31,10 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      # Las reglas de ESLint: las de los hooks de React y las de dependencias entre carpetas.
+      - name: Revisar el código (ESLint)
+        run: npm run lint
+
       - name: Pruebas unitarias (Vitest)
         run: npm test
 

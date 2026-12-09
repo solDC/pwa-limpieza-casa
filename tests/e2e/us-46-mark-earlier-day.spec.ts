@@ -1,6 +1,16 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, formatShortDate } from '../../src/domain/dates'
-import { openTaskActions, saveErrorNotice, signIn, signInInEnglish, task, taskActions, taskInEnglish, todayInMadrid } from './helpers/app'
+import {
+  openTaskActions,
+  saveErrorNotice,
+  signIn,
+  signInInEnglish,
+  signInWithTasksFrom,
+  task,
+  taskActions,
+  taskInEnglish,
+  todayInMadrid,
+} from './helpers/app'
 import { addPastRound, makeIntervalWithPartDoneDaysAgo, setAllTasksCreatedOn } from './helpers/database'
 import { dueOn } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
@@ -14,15 +24,6 @@ import { uniqueEmail } from './helpers/mailbox'
 
 const today = () => todayInMadrid()
 const daysAgo = (days: number) => addDays(today(), -days)
-
-/** Entra con las tareas creadas hace un mes, para que haya días anteriores que elegir. */
-async function signInWithOldTasks(page: Page) {
-  const email = uniqueEmail()
-  await signIn(page, email)
-  await setAllTasksCreatedOn(email, daysAgo(30))
-  await page.reload()
-  return email
-}
 
 /** Abre «Marcar en otro día» de esa tarea. */
 async function openMarkEarlier(page: Page, name: string) {
@@ -43,7 +44,7 @@ test.describe('US-46 · Marcar como hecha en un día anterior', () => {
   })
 
   test('desde el menú, «Marcar en otro día» con ayer elegido: la vuelta sale ayer en el histórico', async ({ page }) => {
-    await signInWithOldTasks(page)
+    await signInWithTasksFrom(page, 30)
     const form = await openMarkEarlier(page, 'Baño')
     const day = form.getByLabel('Día en que la hiciste')
     await expect(day).toHaveValue(daysAgo(1))
@@ -58,7 +59,7 @@ test.describe('US-46 · Marcar como hecha en un día anterior', () => {
   })
 
   test('la próxima vez se cuenta desde el día elegido', async ({ page }) => {
-    await signInWithOldTasks(page)
+    await signInWithTasksFrom(page, 30)
     const form = await openMarkEarlier(page, 'Baño')
     await form.getByLabel('Día en que la hiciste').fill(daysAgo(2))
     await form.getByRole('button', { name: 'Guardar' }).click()
@@ -70,7 +71,7 @@ test.describe('US-46 · Marcar como hecha en un día anterior', () => {
   })
 
   test('no puedo elegir un día futuro ni anterior a la última vez que la hice', async ({ page }) => {
-    const email = await signInWithOldTasks(page)
+    const email = await signInWithTasksFrom(page, 30)
     await addPastRound(email, 'Baño', { startsOn: daysAgo(6), dueBy: null, completedOn: daysAgo(3) })
     await page.reload()
     const form = await openMarkEarlier(page, 'Baño')
@@ -100,14 +101,14 @@ test.describe('US-46 · Marcar como hecha en un día anterior', () => {
   })
 
   test('una puntual marcada ayer desaparece de «Qué toca»', async ({ page }) => {
-    await signInWithOldTasks(page)
+    await signInWithTasksFrom(page, 30)
     const form = await openMarkEarlier(page, 'Cepillar suelo')
     await form.getByRole('button', { name: 'Guardar' }).click()
     await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
   })
 
   test('con partes, las que faltan quedan hechas ese día y la vuelta, terminada ese día', async ({ page }) => {
-    const email = await signInWithOldTasks(page)
+    const email = await signInWithTasksFrom(page, 30)
     // «Superficies», de cada 7 días, con Cocina hecha hace 3 días. Que Cocina sigue con su día
     // se comprueba en tests/integration/complete-task-on.test.ts.
     await makeIntervalWithPartDoneDaysAgo(email, 'Superficies', 'Cocina', 3)
@@ -122,7 +123,7 @@ test.describe('US-46 · Marcar como hecha en un día anterior', () => {
   })
 
   test('si falla el guardado, lo dice y la tarea sigue sin hacer', async ({ page }) => {
-    await signInWithOldTasks(page)
+    await signInWithTasksFrom(page, 30)
     await page.route('**/rest/v1/rpc/complete_task_on*', (route) => route.abort('internetdisconnected'))
     const form = await openMarkEarlier(page, 'Baño')
     await form.getByRole('button', { name: 'Guardar' }).click()

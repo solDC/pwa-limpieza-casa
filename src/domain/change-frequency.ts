@@ -4,7 +4,7 @@ import { addDays } from './dates'
 import { doneInWeekend, saturdayOnOrBefore, type Round } from './frequency'
 import type { Language } from './language'
 import { nextWeekends, validateFrequency, type FrequencyDraft, type FrequencyErrors } from './new-task'
-import { roundProgress } from './progress'
+import { roundCompletions, roundProgress } from './progress'
 import type { Frequency, LocalDate, Task } from './task'
 
 /**
@@ -29,9 +29,8 @@ const CHANGE_TEXTS = {
 } satisfies Record<Language, Record<string, string>>
 
 /** Las partes hechas en la vuelta que se muestra (si la hay, está a medias). */
-function doneInRound(task: Pick<Task, 'partCompletions'>, round: Round | null) {
-  if (round === null) return []
-  return task.partCompletions.filter((completion) => completion.startsOn === round.startsOn)
+function doneInShownRound(task: Pick<Task, 'partCompletions'>, round: Round | null) {
+  return round === null ? [] : roundCompletions(task, round)
 }
 
 /**
@@ -47,7 +46,7 @@ export function weekendCarryStart(
   round: Round | null,
   today: LocalDate,
 ): LocalDate | null {
-  const done = doneInRound(task, round)
+  const done = doneInShownRound(task, round)
   const saturday = saturdayOnOrBefore(today)
   const doneThisWeek = doneInWeekend(task.lastCompletedOn, saturday)
   const doneParts = new Set(done.map((completion) => completion.partId))

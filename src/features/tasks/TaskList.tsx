@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { LineIcon } from '../../components/LineIcon'
 import { RetryButton } from '../../components/RetryButton'
+import { SignInAgainButton } from '../../components/SignInAgainButton'
 import { ErrorMessage } from '../../components/ErrorMessage'
 import { agenda } from '../../domain/agenda'
 import type { Round } from '../../domain/frequency'
@@ -59,17 +60,22 @@ export function TaskList({
   useEffect(() => {
     if (version > 0) refresh()
     // Solo cuando cambia `version` (refresh es una función nueva en cada render).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version])
   // US-62 · «Volver a intentar» de la lista: mientras reintenta, el botón sigue (con «Cargando…»)
-  // y conserva el foco; si carga bien, el foco pasa a «Añadir tarea» (o a la primera tarea).
+  // y conserva el foco; si carga bien, el foco pasa a «Añadir tarea» (o a la primera tarea), y
+  // si la sesión ha caducado, a «Volver a entrar», que sale en su lugar.
   const [retrying, setRetrying] = useState(false)
+  const signInAgainRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (!retrying || state.status === 'loading') return
     setRetrying(false)
     if (state.status === 'loaded') {
       ;(addButtonRef.current ?? listRef.current?.querySelector<HTMLElement>('h3'))?.focus()
+    } else if (state.error === 'sessionExpiredLoad') {
+      signInAgainRef.current?.focus()
     }
-  }, [retrying, state.status])
+  }, [retrying, state])
   function handleRetry() {
     setRetrying(true)
     retry()
@@ -78,6 +84,7 @@ export function TaskList({
   useEffect(() => {
     if (retryVersion > 0 && state.status === 'error') retry()
     // Solo cuando cambia `retryVersion`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [retryVersion])
   const [adding, setAdding] = useState(false)
   // Si una tarea nueva se ha guardado pero la lista no se ha podido poner al día. El aviso se
@@ -181,8 +188,15 @@ export function TaskList({
         {state.status === 'loading' && t.tasks.loading}
       </p>
       {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}
-      {showRetry && (state.status === 'error' || (retrying && state.status === 'loading')) && (
-        <RetryButton busy={state.status === 'loading'} onRetry={handleRetry} />
+      {/* Con la sesión caducada, «Volver a entrar», no «Volver a intentar». Como este, solo si el
+          hogar se ha cargado: si no, ya sale el suyo. */}
+      {state.status === 'error' && state.error === 'sessionExpiredLoad' ? (
+        showRetry && <SignInAgainButton buttonRef={signInAgainRef} />
+      ) : (
+        showRetry &&
+        (state.status === 'error' || (retrying && state.status === 'loading')) && (
+          <RetryButton busy={state.status === 'loading'} onRetry={handleRetry} />
+        )
       )}
       {/* US-62 · Sin ninguna tarea en la lista (por ejemplo, canceladas todas): solo si se puede
           añadir una (hay hogar) y no se está añadiendo ya. */}

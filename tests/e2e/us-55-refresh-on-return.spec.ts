@@ -1,8 +1,17 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays } from '../../src/domain/dates'
-import { describeHistoryDay } from '../../src/domain/history'
-import { newTaskForm, openTaskActions, openTaskParts, signIn, task, todayInMadrid } from './helpers/app'
-import { addPastRound, completeOneOffTask, setAllTasksCreatedOn, setTaskDueOn } from './helpers/database'
+import { describeHistoryDay } from '../../src/domain/history-text'
+import {
+  newTaskForm,
+  openTaskActions,
+  openTaskParts,
+  returnToApp,
+  signIn,
+  signInWithTasksFrom,
+  task,
+  todayInMadrid,
+} from './helpers/app'
+import { addPastRound, completeOneOffTask, setTaskDueOn } from './helpers/database'
 import { dueOn } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
 
@@ -13,11 +22,6 @@ import { uniqueEmail } from './helpers/mailbox'
 // (abrirla desde la pantalla de inicio o volver a su pestaña) se simula con el evento que da
 // el navegador, como en las pruebas de «hoy» (us-28) y del aviso de versión nueva.
 
-/** Como si la app volviera a verse después de estar en segundo plano. */
-function returnToApp(page: Page) {
-  return page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
-}
-
 /** Espera a que se pinte lo que haya cambiado (dos fotogramas). */
 function nextPaint(page: Page) {
   return page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
@@ -27,16 +31,6 @@ function nextPaint(page: Page) {
 function historyReloaded(page: Page) {
   const paths = ['/tasks?', '/task_rounds?', '/history_part_completions?', '/task_frequency_periods?', '/task_parts?', '/task_part_periods?']
   return Promise.all(paths.map((path) => page.waitForResponse((response) => response.url().includes(`/rest/v1${path}`))))
-}
-
-/** Entra con las tareas por defecto creadas hace `days` días. */
-async function signInWithTasksFrom(page: Page, days: number) {
-  const email = uniqueEmail()
-  await signIn(page, email)
-  await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -days))
-  await page.reload()
-  await expect(task(page, 'Superficies')).toBeVisible()
-  return email
 }
 
 /** Cambia, como desde otro dispositivo: Baño hecho hoy, Cepillar suelo hecha y una fecha a Limpiar juntas. */

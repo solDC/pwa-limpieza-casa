@@ -9,14 +9,15 @@ import {
   type EditPartsDraft,
   type PartsChange,
 } from '../../domain/edit-parts'
-import { errorCode, type ErrorCode } from '../../domain/errors'
 import type { Round } from '../../domain/frequency'
 import { renamePart, setPartWeight } from '../../domain/new-task'
 import type { LocalDate, Task } from '../../domain/task'
-import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
-import { AlreadyDoneError, setTaskParts, StalePartsError } from '../../storage/tasks'
+import { setTaskParts } from '../../storage/tasks'
+import { FormActions } from './FormActions'
 import { PartsFields } from './PartsFields'
+import { useResetWhenChanged } from './use-reset-when-changed'
+import { useTaskSave } from './use-task-save'
 
 // US-51 · Cambiar las partes de una tarea, dentro de su tarjeta: el nombre y el peso de cada
 // una, añadir partes y quitarlas, con las mismas reglas que al crearla (US-34).
@@ -27,6 +28,7 @@ export function PartsForm({
   onSaved,
   onClose,
   onStale,
+  today,
 }: {
   task: Task
   /** El nombre de la tarea, en el idioma elegido: para que se sepa de cuál es el formulario. */
@@ -38,6 +40,8 @@ export function PartsForm({
   onClose: () => void
   /** La lista no está al día (se cambió en otro dispositivo): hay que volver a cargarla. */
   onStale: () => void
+  /** Hoy, el de la lista. */
+  today: LocalDate
 }) {
   const { language, t } = useLanguage()
   const [draft, setDraft] = useState<EditPartsDraft>(() => editPartsDraft(task, language))
@@ -49,26 +53,21 @@ export function PartsForm({
   const [showErrors, setShowErrors] = useState(false)
   const validation = validatePartsChange(task, draft, language)
   const errors = showErrors && !validation.ok ? validation.errors : null
-  const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState<ErrorCode | null>(null)
   const form = useRef<HTMLFormElement>(null)
   const submitButton = useRef<HTMLButtonElement>(null)
   // #148 · Si falla el guardado, el foco vuelve al botón pulsado.
-  useFocusAfterSaveError(saving, saveError, () => submitButton.current)
+  const { saving, saveError, setSaveError, run } = useTaskSave({ today, onStale, focusTarget: () => submitButton.current })
   // Si las partes de la tarea cambian con el formulario abierto (se han cambiado en otro
   // dispositivo y la lista se ha vuelto a cargar), el formulario se pone al día con ellas: con
   // las de antes, guardar volvería a fallar. El aviso de por qué se queda. También si cambia
   // el idioma, como en «Cambiar nombre»: los nombres se ven en el idioma elegido, y con los
   // del otro, guardar renombraría las partes que no se han tocado.
-  const partsNow = JSON.stringify([language, task.parts])
-  const [partsShown, setPartsShown] = useState(partsNow)
-  if (partsShown !== partsNow) {
-    setPartsShown(partsNow)
+  useResetWhenChanged(JSON.stringify([language, task.parts]), () => {
     const reset = editPartsDraft(task, language)
     setDraft(reset)
     setPartKeys(keysOf(reset))
     setShowErrors(false)
-  }
+  })
   const idPrefix = `parts-${task.id}`
 
   // Al abrirlo, se empieza por el primer campo (también con el teclado o VoiceOver).
@@ -86,7 +85,7 @@ export function PartsForm({
     setDraft(removeEditedPart(draft, index))
   }
 
-  async function handleSubmit(event: FormEvent) {
+  function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setSaveError(null)
     if (!validation.ok) {
@@ -100,8 +99,7 @@ export function PartsForm({
     const { change } = validation
     // Sin cambios, no hay nada que guardar.
     if (isEmptyPartsChange(task, change)) return onClose()
-    setSaving(true)
-    try {
+    void run(async () => {
       const { newPartIds, completedOn } = await setTaskParts(
         task.id,
         task.parts.map((part) => part.id),
@@ -110,11 +108,7 @@ export function PartsForm({
       )
       onSaved(change, newPartIds, completedOn)
       onClose()
-    } catch (saveFailure) {
-      setSaveError(errorCode(saveFailure, 'saveFailed'))
-      setSaving(false)
-      if (saveFailure instanceof AlreadyDoneError || saveFailure instanceof StalePartsError) onStale()
-    }
+    })
   }
 
   return (
@@ -140,14 +134,14 @@ export function PartsForm({
       {/* Sin partes, la tarea se marca entera. */}
       {draft.partNames.length === 0 && task.parts.length > 0 && <p className="muted">{t.tasks.noParts}</p>}
       {saveError && <ErrorMessage>{t.errors[saveError]}</ErrorMessage>}
-      <div className="form-actions">
-        <button type="button" className="button-secondary" onClick={onClose} disabled={saving}>
-          {t.tasks.cancel}
-        </button>
-        <button ref={submitButton} type="submit" disabled={saving}>
-          {saving ? t.tasks.saving : t.tasks.save}
-        </button>
-      </div>
+      <FormActions
+        saving={saving}
+        onClose={onClose}
+        closeLabel={t.tasks.cancel}
+        submitLabel={t.tasks.save}
+        savingLabel={t.tasks.saving}
+        submitRef={submitButton}
+      />
     </form>
   )
 }

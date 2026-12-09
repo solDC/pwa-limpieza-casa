@@ -192,6 +192,23 @@ test.describe('US-47 · Avisos de error visibles', () => {
     await expect(saveErrorNotice(page, 'Superficies · Cocina')).toContainText('No se ha guardado: acaba de cambiar el día.')
   })
 
+  test('en un formulario del menú, si acaba de cambiar el día, lo dice y la lista se pone al día', async ({ page }) => {
+    test.slow()
+    await signInYesterdayNight(page)
+    await openTaskActions(task(page, 'Cepillar suelo'))
+    await task(page, 'Cepillar suelo').getByRole('button', { name: 'Poner fecha a Cepillar suelo' }).click()
+    const form = page.getByRole('form', { name: 'Fecha de Cepillar suelo' })
+    await form.getByLabel('Fecha').fill(todayInMadrid())
+
+    await page.route('**/rest/v1/rpc/set_task_due_on*', databaseError('23514'))
+    await page.clock.setSystemTime(inMadrid(todayInMadrid(), '00:00:10'))
+    await form.getByRole('button', { name: 'Guardar' }).click()
+
+    await expect(form.getByRole('alert')).toContainText('No se ha guardado: acaba de cambiar el día.')
+    await expect(form.getByRole('alert')).not.toContainText('la fecha de este dispositivo')
+    await expect(task(page, 'Baño')).toContainText('Toca hoy')
+  })
+
   test('si no ha cambiado el día y la base de datos lo rechaza, el aviso dice que revises la fecha del dispositivo', async ({
     page,
   }) => {

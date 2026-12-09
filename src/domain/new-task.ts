@@ -4,7 +4,7 @@
 // US-54 · Sin dos tareas con el mismo nombre, al crearlas y al renombrarlas.
 // US-51 · Las partes y sus pesos, también al cambiarlas en una tarea que ya existe.
 
-import { addDays } from './dates'
+import { addDays, isLocalDate } from './dates'
 import { thisOrNextWeekend } from './frequency'
 import type { Language } from './language'
 import type { Frequency, LocalDate, Task } from './task'
@@ -199,7 +199,7 @@ export function dueOnError(
   language: Language,
 ): string | undefined {
   if (dueOn === null) return undefined
-  const valid = /^\d{4}-\d{2}-\d{2}$/.test(dueOn) && dueOn >= today
+  const valid = isLocalDate(dueOn) && dueOn >= today
   return valid ? undefined : VALIDATION_TEXTS[language].dueOnNotPast
 }
 
@@ -224,7 +224,7 @@ export function nextDueOnError(
   // Si ya se ha hecho hoy, el primer día que vale es mañana: con cualquier día anterior, o
   // sin día, se dice eso.
   if (lastCompletedOn === today) {
-    const valid = /^\d{4}-\d{2}-\d{2}$/.test(nextDueOn) && nextDueOn > today
+    const valid = isLocalDate(nextDueOn) && nextDueOn > today
     return valid ? undefined : VALIDATION_TEXTS[language].nextDueOnDoneToday
   }
   return dueOnError(nextDueOn, today, language)

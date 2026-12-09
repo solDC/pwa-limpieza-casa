@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, type FormEvent } from 'react'
 import { ErrorMessage } from '../../components/ErrorMessage'
-import { errorCode, type ErrorCode } from '../../domain/errors'
 import type { Round } from '../../domain/frequency'
-import { describeRoundDue } from '../../domain/history'
+import { describeRoundDue } from '../../domain/history-text'
 import { nextDueAfterSkip } from '../../domain/skip'
 import type { LocalDate, Task } from '../../domain/task'
-import { useFocusAfterSaveError } from '../../hooks/use-focus-after-save-error'
 import { useLanguage } from '../../i18n/language-context'
-import { AlreadyDoneError, skipRound, StaleTaskError } from '../../storage/tasks'
+import { skipRound } from '../../storage/tasks'
+import { FormActions } from './FormActions'
+import { useTaskSave } from './use-task-save'
 
 // US-49 · Saltar la vuelta de una tarea («Saltar esta vez»), dentro de su tarjeta: pide
 // confirmación y dice cuándo vuelve a tocar. Al saltarla, la tarea pasa a la vuelta siguiente,
@@ -35,44 +35,33 @@ export function SkipRoundForm({
   onStale: () => void
 }) {
   const { language, t } = useLanguage()
-  const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState<ErrorCode | null>(null)
   // Al abrirlo, el foco va a «No», como al cancelar una tarea.
   const keepButton = useRef<HTMLButtonElement>(null)
   const submitButton = useRef<HTMLButtonElement>(null)
   // #148 · Si falla el guardado, el foco vuelve al botón pulsado.
-  useFocusAfterSaveError(saving, saveError, () => submitButton.current)
+  const { saving, saveError, run } = useTaskSave({ today, onStale, focusTarget: () => submitButton.current })
   useEffect(() => keepButton.current?.focus(), [])
 
-  async function handleSubmit(event: FormEvent) {
+  function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    setSaving(true)
-    setSaveError(null)
-    try {
-      onSkipped(await skipRound(task, round))
-    } catch (skipError) {
-      setSaveError(errorCode(skipError, 'saveFailed'))
-      setSaving(false)
-      if (skipError instanceof StaleTaskError || skipError instanceof AlreadyDoneError) onStale()
-    }
+    void run(async () => onSkipped(await skipRound(task, round)))
   }
 
-  // Después de los dos puntos, en minúscula en castellano: «Volverá a tocar: finde del 5-6 dic».
-  const due = describeRoundDue(nextDueAfterSkip(task, today), language)
-  const next = language === 'es' ? due.charAt(0).toLowerCase() + due.slice(1) : due
+  const next = describeRoundDue(nextDueAfterSkip(task, today), language)
 
   return (
     <form className="stack" aria-label={t.tasks.skipForm(taskName)} onSubmit={handleSubmit}>
       <p>{t.tasks.skipQuestion(taskName, next)}</p>
       {saveError && <ErrorMessage>{t.errors[saveError]}</ErrorMessage>}
-      <div className="form-actions">
-        <button ref={keepButton} type="button" className="button-secondary" onClick={onClose} disabled={saving}>
-          {t.tasks.keepTask}
-        </button>
-        <button ref={submitButton} type="submit" disabled={saving}>
-          {saving ? t.tasks.skipping : t.tasks.skipConfirm}
-        </button>
-      </div>
+      <FormActions
+        saving={saving}
+        onClose={onClose}
+        closeLabel={t.tasks.keepTask}
+        submitLabel={t.tasks.skipConfirm}
+        savingLabel={t.tasks.skipping}
+        closeRef={keepButton}
+        submitRef={submitButton}
+      />
     </form>
   )
 }

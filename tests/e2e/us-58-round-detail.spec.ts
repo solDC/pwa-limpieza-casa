@@ -1,18 +1,17 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
-import { addDays, dayOfWeek, formatShortDate } from '../../src/domain/dates'
-import { describeHistoryDay, describeWeekendDays } from '../../src/domain/history'
-import { openTaskActions, signIn, task, todayInMadrid } from './helpers/app'
+import { expect, test, type Locator } from '@playwright/test'
+import { addDays, formatShortDate } from '../../src/domain/dates'
+import { describeWeekendDays } from '../../src/domain/history-text'
+import { openTaskActions, signInWithTasksFrom, task, todayInMadrid } from './helpers/app'
 import {
   addPart,
   addPastPartCompletions,
   addPastRound,
   archivePart,
   movePartWeight,
-  setAllTasksCreatedOn,
   setTaskDueOn,
   setTaskNextDueOn,
 } from './helpers/database'
-import { uniqueEmail } from './helpers/mailbox'
+import { historyEntry, openHistory, previousWeekend } from './helpers/history'
 
 // US-58 · Detalle de cada vuelta en el histórico (#115)
 //
@@ -21,26 +20,6 @@ import { uniqueEmail } from './helpers/mailbox'
 // de la vuelta, varios cambios, partes añadidas o quitadas…), se prueba en
 // tests/unit/domain/history.test.ts; lo que guarda la base de datos, en
 // tests/integration/round-detail.test.ts.
-
-/** El sábado de la vuelta de fin de semana anterior a la de hoy, y el viernes en que acabó. */
-function previousWeekend() {
-  const today = todayInMadrid()
-  const saturday = addDays(today, -((dayOfWeek(today) + 1) % 7) - 7)
-  return { saturday, friday: addDays(saturday, 6) }
-}
-
-/** Una vuelta del histórico, en el día en que sale, por el nombre de la tarea. */
-function historyEntry(page: Page, day: string, taskName: string) {
-  return page
-    .getByRole('region', { name: describeHistoryDay(day, todayInMadrid(), 'es'), exact: true })
-    .getByRole('listitem')
-    .filter({ has: page.getByText(taskName, { exact: true }) })
-}
-
-async function openHistory(page: Page) {
-  await page.getByRole('button', { name: 'Histórico' }).click()
-  await expect(page.getByRole('heading', { level: 2, name: 'Histórico' })).toBeVisible()
-}
 
 /** Abre el detalle de una vuelta y comprueba que estaba plegado. */
 async function openDetail(entry: Locator, name: string | RegExp) {
@@ -54,16 +33,6 @@ async function openDetail(entry: Locator, name: string | RegExp) {
 /** Las partes del detalle de una vuelta, en su orden. */
 function detailParts(entry: Locator) {
   return entry.getByRole('list', { name: 'Partes' }).getByRole('listitem')
-}
-
-/** Entra con las tareas por defecto creadas hace `days` días: así ya tienen vueltas pasadas. */
-async function signInWithTasksFrom(page: Page, days: number) {
-  const email = uniqueEmail()
-  await signIn(page, email)
-  await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -days))
-  await page.reload()
-  await expect(task(page, 'Superficies')).toBeVisible()
-  return email
 }
 
 test.describe('US-58 · Detalle de cada vuelta en el histórico', () => {

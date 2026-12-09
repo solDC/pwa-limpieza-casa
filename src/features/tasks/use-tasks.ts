@@ -77,6 +77,7 @@ export function useTasks() {
       mounted.current = false
     }
     // Solo al abrir la lista. `load` solo usa refs y setState, que no cambian.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // US-55 · Al volver a la app (desde la pantalla de inicio o a su pestaña), la lista se pone
@@ -89,6 +90,7 @@ export function useTasks() {
     document.addEventListener('visibilitychange', onReturn)
     return () => document.removeEventListener('visibilitychange', onReturn)
     // Igual que arriba: `load` no cambia.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   function changeTask(taskId: string, change: (task: Task) => Task) {

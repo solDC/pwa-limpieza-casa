@@ -105,6 +105,7 @@ export function useHistory(today: LocalDate) {
       mounted.current = false
     }
     // Solo al abrirlo (load usa openedOn, que no cambia).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openedOn])
 
   // US-55 · Al volver a la app, se pone al día en silencio (con las mismas semanas), por si

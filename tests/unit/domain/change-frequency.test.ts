@@ -169,6 +169,33 @@ describe('a qué vuelta de fin de semana pasan las partes hechas de la vuelta a 
   })
 })
 
+describe('fechas límite: cambio de hora y años bisiestos', () => {
+  const since = { createdOn: '2026-01-01', frequencySince: '2026-01-01' }
+
+  it('las partes de este finde pasan a su vuelta también con el cambio de hora (domingo 29 de marzo y 25 de octubre)', () => {
+    for (const [saturday, days] of [
+      ['2026-03-28', ['2026-03-28', '2026-03-29', '2026-03-30', '2026-04-03']],
+      ['2026-10-24', ['2026-10-24', '2026-10-25', '2026-10-26', '2026-10-30']],
+    ] as const) {
+      const halfDone = task(weekly, { ...since, ...halfDoneParts(saturday, saturday) })
+      for (const day of days) expect(weekendCarryStart(halfDone, currentRound(halfDone, day), day)).toBe(saturday)
+    }
+  })
+
+  it('los findes que se ofrecen, después del cambio de hora y con el 29 de febrero', () => {
+    const afterDst = task(every3, since)
+    expect(changeFrequencyWeekends(afterDst, currentRound(afterDst, '2026-10-26')!, '2026-10-26')).toEqual([
+      '2026-10-31',
+      '2026-11-07',
+    ])
+    const leap = task(every3, { createdOn: '2028-01-01', frequencySince: '2028-01-01' })
+    expect(changeFrequencyWeekends(leap, currentRound(leap, '2028-02-28')!, '2028-02-28')).toEqual([
+      '2028-03-04',
+      '2028-03-11',
+    ])
+  })
+})
+
 describe('los findes que se ofrecen para empezar una de cada 15 días', () => {
   it('los dos próximos, como al crearla', () => {
     const round = currentRound(task(every3), today)!
