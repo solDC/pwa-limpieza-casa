@@ -100,7 +100,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-69 | Colores del menú de tres puntos | Backlog | Pendiente | [#151](https://github.com/solDC/pwa-limpieza-casa/issues/151) |
 | US-70 | Cuántas tareas van con retraso, tocan hoy y más adelante | Backlog | Hecha | [#152](https://github.com/solDC/pwa-limpieza-casa/issues/152) |
 | US-71 | Cancelar varias tareas a la vez | Backlog | Pendiente | [#153](https://github.com/solDC/pwa-limpieza-casa/issues/153) |
-| US-72 | «Añadir tarea» como botón redondo con «+» | Backlog | Pendiente | [#157](https://github.com/solDC/pwa-limpieza-casa/issues/157) |
+| US-72 | «Añadir tarea» como botón redondo con «+» | Backlog | Hecha | [#157](https://github.com/solDC/pwa-limpieza-casa/issues/157) |
 
 ## Conceptos
 
@@ -685,7 +685,7 @@ para que no ocupe tanto en la lista y se vea enseguida dónde se añade.
 - Al pulsarlo pasa lo mismo que hoy: se abre el formulario «Nueva tarea», y al cerrarlo el foco vuelve al botón.
 - Con la lista vacía (US-62), el aviso sigue invitando a añadir una tarea, con este botón.
 
-*Sale de la US-71, que se dividió a petición de Sol: el botón «+» se puede hacer solo, y la US-71 pone a su lado el «−».*
+*Sale de la US-71, que se dividió a petición de Sol: el botón «+» se puede hacer solo, y la US-71 pone a su lado el «−». Al implementarla, como en el prototipo de Sol: el círculo se ve de 36 px, verde suave con el «+» en verde, y al pasar el ratón por encima dice «Añadir tarea».*
 
 ## Visión
 

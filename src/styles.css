@@ -620,13 +620,38 @@ body:has(.notice-dialog[open]) {
   height: 0;
 }
 
+/* US-72 · Un círculo verde suave de 36 px con el «+», como en el prototipo de Sol, dentro de un
+   área para pulsar de 44 × 44 px. */
 .add-task {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.4rem;
+  position: relative;
+  display: grid;
+  place-items: center;
   align-self: flex-end;
-  background: var(--color-surface);
+  width: 2.75rem;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-accent);
+}
+
+.add-task::before {
+  content: '';
+  position: absolute;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+}
+
+.add-task:hover::before {
+  background: color-mix(in srgb, var(--color-accent-soft) 85%, var(--color-accent));
+}
+
+.add-task svg {
+  position: relative;
 }
 
 .task-card {
