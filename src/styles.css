@@ -548,6 +548,38 @@ body:has(.notice-dialog[open]) {
   color: var(--color-error);
 }
 
+/* US-70 · Repartido a lo ancho, como en el prototipo de Sol: retrasadas a la izquierda, hoy en
+   el centro y futuras a la derecha, un poco metido hacia dentro. */
+.due-summary {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  padding-inline: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.due-summary > :last-child {
+  justify-self: end;
+}
+
+.due-summary-number {
+  font-weight: 700;
+}
+
+.due-summary-overdue {
+  color: var(--color-overdue);
+}
+
+.due-summary-today {
+  color: var(--color-accent);
+}
+
+.due-summary-later {
+  color: var(--color-text-muted);
+}
+
 .home-tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1074,7 +1106,7 @@ body:has(.notice-dialog[open]) {
 
 /* Lo que recibe el foco no se queda debajo de la cabecera fija (también los títulos del histórico). */
 .app-home > :not(.home-navigation) :is(input, select, button, h2, h3) {
-  scroll-margin-top: calc(7rem + env(safe-area-inset-top));
+  scroll-margin-top: calc(8.5rem + env(safe-area-inset-top));
 }
 
 @media (max-height: 450px) {

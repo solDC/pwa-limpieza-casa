@@ -51,6 +51,8 @@ test.describe('US-56 · Volver con el botón atrás', () => {
   test('al volver con atrás, «Qué toca» conserva lo que se escribía y la posición de la lista', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 645 })
     await signInAndOpen(page)
+    // Con la lista ya cargada: al cargar, el resumen de arriba (US-70) mueve las pestañas.
+    await expect(task(page, 'Baño')).toBeVisible()
     await page.getByRole('button', { name: 'Añadir tarea' }).click()
     const form = newTaskForm(page)
     await form.getByLabel('Puntual').check()

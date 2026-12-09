@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agenda } from '../../../src/domain/agenda'
+import { agenda, agendaSummary } from '../../../src/domain/agenda'
 import { dueStatus, type Round } from '../../../src/domain/frequency'
 import type { Frequency, LocalDate } from '../../../src/domain/task'
 
@@ -205,5 +205,50 @@ describe('agenda: el orden de «Qué toca»', () => {
         due: { status: 'overdue', days: 3 },
       },
     ])
+  })
+})
+
+// US-70 · Cuántas tareas van con retraso, tocan hoy y más adelante (#152).
+describe('agendaSummary: el resumen de «Qué toca»', () => {
+  const task = (frequency: Frequency, lastCompletedOn: LocalDate | null = null) => ({
+    frequency,
+    createdOn: '2026-10-01',
+    frequencySince: '2026-10-01',
+    lastCompletedOn,
+  })
+  const summary = (tasks: ReturnType<typeof task>[], today: LocalDate) => agendaSummary(agenda(tasks, today))
+
+  it('cuenta las retrasadas, las de hoy y las futuras', () => {
+    // Miércoles 28 oct: la de fin de semana va con retraso; Baño, hecho el 25, toca hoy;
+    // Cristales, hecho el 27, más adelante.
+    expect(
+      summary(
+        [
+          task(weekly),
+          task({ kind: 'interval', days: 3, nextDueOn: null }, '2026-10-25'),
+          task({ kind: 'interval', days: 30, nextDueOn: null }, '2026-10-27'),
+        ],
+        '2026-10-28',
+      ),
+    ).toEqual({ overdue: 1, today: 1, later: 1 })
+  })
+
+  it('las de fin de semana cuentan como hoy el sábado y el domingo', () => {
+    expect(summary([task(weekly), task(biweekly)], '2026-12-05')).toEqual({ overdue: 0, today: 2, later: 0 })
+    expect(summary([task(weekly), task(biweekly)], '2026-12-06')).toEqual({ overdue: 0, today: 2, later: 0 })
+  })
+
+  it('las puntuales sin fecha y las ya hechas, por su vuelta siguiente, cuentan como futuras', () => {
+    // Domingo 25 oct: la de fin de semana ya está hecha, así que toca el finde siguiente.
+    expect(summary([task(oneOff), task(weekly, '2026-10-24')], '2026-10-25')).toEqual({
+      overdue: 0,
+      today: 0,
+      later: 2,
+    })
+  })
+
+  it('las puntuales ya hechas no cuentan, y sin tareas, todo a cero', () => {
+    expect(summary([task(oneOff, '2026-10-20')], '2026-10-28')).toEqual({ overdue: 0, today: 0, later: 0 })
+    expect(summary([], '2026-10-28')).toEqual({ overdue: 0, today: 0, later: 0 })
   })
 })

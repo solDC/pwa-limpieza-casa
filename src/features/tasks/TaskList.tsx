@@ -3,7 +3,7 @@ import { LineIcon } from '../../components/LineIcon'
 import { RetryButton } from '../../components/RetryButton'
 import { SignInAgainButton } from '../../components/SignInAgainButton'
 import { ErrorMessage } from '../../components/ErrorMessage'
-import { agenda } from '../../domain/agenda'
+import { agenda, agendaSummary, type AgendaSummary } from '../../domain/agenda'
 import type { Round } from '../../domain/frequency'
 import type { LocalDate } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
@@ -23,6 +23,7 @@ export function TaskList({
   version,
   showRetry = true,
   retryVersion = 0,
+  onSummary,
 }: {
   householdId?: string
   active: boolean
@@ -35,6 +36,11 @@ export function TaskList({
   showRetry?: boolean
   /** US-62 · Cambia al pulsar el «Volver a intentar» del hogar: si la lista falló, se reintenta. */
   retryVersion?: number
+  /**
+   * US-70 · Cada vez que cambia el resumen de la lista (al marcar, deshacer, añadir, cancelar o
+   * cambiar una tarea, o al cambiar de día); `null` mientras no está cargada.
+   */
+  onSummary?: (summary: AgendaSummary | null) => void
 }) {
   const { t } = useLanguage()
   const {
@@ -119,6 +125,17 @@ export function TaskList({
   // «Añadir tarea» si no queda ninguna. Si la tarjeta sigue, el foco lo pone ella.
   const focusIfGone = useRef<{ taskId: string; neighbour: string | null } | null>(null)
   const shown = state.status === 'loaded' ? agenda(state.tasks, today) : []
+  // US-70 · El resumen de lo que se ve, para la pantalla de inicio: solo cuando cambia.
+  const summary = state.status === 'loaded' ? agendaSummary(shown) : null
+  const loaded = summary !== null
+  const overdue = summary?.overdue ?? 0
+  const dueToday = summary?.today ?? 0
+  const later = summary?.later ?? 0
+  useEffect(() => {
+    onSummary?.(loaded ? { overdue, today: dueToday, later } : null)
+  }, [onSummary, loaded, overdue, dueToday, later])
+  // Si la lista deja de estar en la pantalla, el resumen tampoco sale.
+  useEffect(() => () => onSummary?.(null), [onSummary])
   function rememberNeighbour(taskId: string) {
     const index = shown.findIndex(({ task }) => task.id === taskId)
     const neighbour = shown[index + 1] ?? shown[index - 1]

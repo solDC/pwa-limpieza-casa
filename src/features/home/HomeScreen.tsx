@@ -5,6 +5,7 @@ import { LineIcon } from '../../components/LineIcon'
 import { RetryButton } from '../../components/RetryButton'
 import { SignInAgainButton } from '../../components/SignInAgainButton'
 import { Screen } from '../../components/Screen'
+import type { AgendaSummary } from '../../domain/agenda'
 import { errorCode, type ErrorCode } from '../../domain/errors'
 import { useBackToClose } from '../../hooks/use-back-to-close'
 import { useDismissable } from '../../hooks/use-dismissable'
@@ -13,6 +14,7 @@ import { signOut, type Session } from '../../storage/auth'
 import { getMyHousehold, type Household } from '../../storage/households'
 import { HistoryScreen } from '../history/HistoryScreen'
 import { TaskList } from '../tasks/TaskList'
+import { DueSummary } from './DueSummary'
 
 type HouseholdState =
   | { status: 'loading' }
@@ -105,6 +107,8 @@ export function HomeScreen({ session }: { session: Session }) {
   // pasa a «Añadir tarea» (o a la pestaña «Qué toca»).
   const [tasksRetry, setTasksRetry] = useState(0)
   const [householdRetrying, setHouseholdRetrying] = useState(false)
+  // US-70 · El resumen de «Qué toca», que da la lista, para verlo también en el histórico.
+  const [summary, setSummary] = useState<AgendaSummary | null>(null)
   const signInAgainRef = useRef<HTMLButtonElement>(null)
   function retryHousehold() {
     setHouseholdRetrying(true)
@@ -162,6 +166,7 @@ export function HomeScreen({ session }: { session: Session }) {
             {signOutError && <ErrorMessage>{t.errors[signOutError]}</ErrorMessage>}
           </section>
         </div>
+        {summary && <DueSummary summary={summary} />}
         <nav className="home-tabs" aria-label={t.home.sections}>
           <button ref={dueTab} type="button" aria-current={!showHistory ? 'page' : undefined} onClick={() => changeView(false)}>
             {t.home.due}
@@ -195,6 +200,7 @@ export function HomeScreen({ session }: { session: Session }) {
           // tiene el suyo.
           showRetry={state.status === 'loaded'}
           retryVersion={tasksRetry}
+          onSummary={setSummary}
         />
       </div>
     </Screen>

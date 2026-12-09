@@ -4,6 +4,7 @@
 >
 > - **El círculo de marcar** (US-65): vacío, con el borde verde suave #7F9784; hecho, verde #5E7F64 con «✓». Sustituye a los botones «Marcar» y «Deshacer».
 > - **La etiqueta de cuándo toca** (US-64): amarillo claro #FAF0CD con texto #6E5400 si va con retraso; verde suave si toca hoy o este finde; gris #EEEBE5, con el texto secundario, más adelante o sin fecha.
+> - **El resumen de cuándo tocan** (US-70): una línea discreta, sin tarjeta, entre la cabecera y las pestañas, repartida a lo ancho (retrasadas a la izquierda, hoy en el centro y futuras a la derecha, sin separadores), con los números en negrita: retrasadas en #6E5400, hoy en el verde de la app (#49684F) y futuras en el gris del texto secundario.
 > - **Los menús de tres puntos** también en las tarjetas del histórico (US-63), y el detalle plegado de cada vuelta (US-58), con el mismo botón que las partes.
 >
 > El logo está en `src/assets/logo.svg`.

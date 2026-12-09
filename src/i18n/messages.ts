@@ -46,6 +46,10 @@ const es = {
     loadingHousehold: 'Cargando tu hogar…',
     signOut: 'Cerrar sesión',
     signingOut: 'Cerrando sesión…',
+    // US-70 · El resumen de «Qué toca»: la palabra que va detrás de cada número.
+    summaryOverdue: (count: number): string => (count === 1 ? 'retrasada' : 'retrasadas'),
+    summaryToday: (): string => 'hoy',
+    summaryLater: (count: number): string => (count === 1 ? 'futura' : 'futuras'),
   },
 
   history: {
@@ -267,6 +271,9 @@ const en: Messages = {
     loadingHousehold: 'Loading your home…',
     signOut: 'Sign out',
     signingOut: 'Signing out…',
+    summaryOverdue: () => 'overdue',
+    summaryToday: () => 'today',
+    summaryLater: () => 'upcoming',
   },
 
   history: {

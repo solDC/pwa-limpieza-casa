@@ -14,7 +14,7 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 
 - **Cuenta de usuario:** se entra por email, sin contraseña, con el enlace o con el código que llega en el email, y se cierra sesión desde Ajustes, que muestra también el email con el que se ha entrado.
 - **Mis tareas por defecto:** Superficies (cocina, salón y dormitorio), Baño, Aspirar cosas de Cati, Cristales y espejos, Cepillar suelo y Limpiar juntas.
-- **Qué toca:** lo que toca hoy y lo retrasado, con su progreso. Cada tarea lleva una etiqueta de color: amarilla con los días de retraso (y, al lado, cuándo tocaba), verde si toca hoy o este finde y gris con el día y cuánto falta. Al volver a la app, se pone al día sola, también con lo hecho en otro dispositivo. Si no queda ninguna tarea, lo dice; si no se ha podido cargar, tiene «Volver a intentar».
+- **Qué toca:** lo que toca hoy y lo retrasado, con su progreso. Arriba, en las dos pestañas, cuántas tareas van con retraso, tocan hoy y más adelante («2 retrasadas», «1 hoy», «5 futuras», repartido a lo ancho). Cada tarea lleva una etiqueta de color: amarilla con los días de retraso (y, al lado, cuándo tocaba), verde si toca hoy o este finde y gris con el día y cuánto falta. Al volver a la app, se pone al día sola, también con lo hecho en otro dispositivo. Si no queda ninguna tarea, lo dice; si no se ha podido cargar, tiene «Volver a intentar».
 - **Marcar como hecha** una tarea entera o una parte, también en un día anterior (las partes, cada una el suyo, que se ve junto a cada parte hecha), o **saltarse una vuelta** a propósito (por ejemplo, un finde que no estás), que sale como «Saltada» en el histórico. Lo marcado por error se deshace: una parte, en la lista, y una tarea entera, desde el histórico («No la hice», o «No la salté» en una vuelta saltada, en su menú de tres puntos, hasta 7 días después). Si no se puede marcar, lo dice un aviso en el centro de la pantalla, con la tarea y el motivo (sin conexión, ya hecha en otro dispositivo, acaba de cambiar el día o la sesión ha caducado).
 - **Cambiar cuándo toca:** poner fecha a una puntual, cambiar la próxima vez de una de cada N días, mover una de fin de semana a otro finde o cambiar cada cuánto toca.
 - **Añadir** tareas nuevas, con sus partes y el peso de cada una, eligiendo desde qué día tocan las de cada N días.
@@ -81,7 +81,7 @@ La lógica de tareas, frecuencias y progreso va en `src/domain/`. Esa carpeta no
 │   ├── storage/            Acceso a Supabase
 │   ├── features/
 │   │   ├── auth/           Entrar con el código o el enlace del email, y la sesión
-│   │   ├── home/           Arriba, el nombre y Ajustes (email, idioma, cerrar sesión); las pestañas «Qué toca» e «Histórico»
+│   │   ├── home/           Arriba, el nombre y Ajustes (email, idioma, cerrar sesión); cuántas van con retraso, tocan hoy y más adelante; las pestañas «Qué toca» e «Histórico»
 │   │   ├── tasks/          «Qué toca»: la lista, cada tarea, sus formularios (marcar en otro día, fecha, mover de finde, frecuencia, nombre, partes, saltar, cancelar) y el de tarea nueva
 │   │   ├── history/        «Histórico»: cómo acabó cada vuelta, por días, y su detalle
 │   │   └── app-update/     El aviso de que hay una versión nueva de la app

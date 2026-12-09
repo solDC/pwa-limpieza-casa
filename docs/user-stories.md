@@ -98,7 +98,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-67 | Categorías de tareas | Backlog | Pendiente | [#144](https://github.com/solDC/pwa-limpieza-casa/issues/144) |
 | US-68 | Marcar una parte como hecha a medias | Backlog | Descartada | [#150](https://github.com/solDC/pwa-limpieza-casa/issues/150) |
 | US-69 | Colores del menú de tres puntos | Backlog | Pendiente | [#151](https://github.com/solDC/pwa-limpieza-casa/issues/151) |
-| US-70 | Cuántas tareas van con retraso, tocan hoy y más adelante | Backlog | Pendiente | [#152](https://github.com/solDC/pwa-limpieza-casa/issues/152) |
+| US-70 | Cuántas tareas van con retraso, tocan hoy y más adelante | Backlog | Hecha | [#152](https://github.com/solDC/pwa-limpieza-casa/issues/152) |
 | US-71 | Cancelar varias tareas a la vez | Backlog | Pendiente | [#153](https://github.com/solDC/pwa-limpieza-casa/issues/153) |
 | US-72 | «Añadir tarea» como botón redondo con «+» | Backlog | Pendiente | [#157](https://github.com/solDC/pwa-limpieza-casa/issues/157) |
 
@@ -657,12 +657,12 @@ para leerlo con facilidad y que vaya con el estilo de la app.
 Como usuario,
 quiero ver de un vistazo cuántas tareas van con retraso, cuántas tocan hoy y cuántas más adelante,
 para saber cómo va la casa sin recorrer la lista.
-- Entre la cabecera y las pestañas sale una línea discreta, sin tarjeta, fondo ni borde: «2 retrasadas · 1 hoy · 5 futuras», con el número de retrasadas en ámbar, el de hoy en verde y el de futuras en gris, y los textos en gris. El texto concuerda con el número («1 retrasada», «1 futura»), en castellano y en inglés.
+- Entre la cabecera y las pestañas sale una línea discreta, sin tarjeta, fondo ni borde, repartida a lo ancho: «2 retrasadas» a la izquierda, «1 hoy» en el centro y «5 futuras» a la derecha, con el número de retrasadas en ámbar, el de hoy en verde y el de futuras en gris, y los textos en gris. El texto concuerda con el número («1 retrasada», «1 futura»), en castellano y en inglés.
 - Se ve en las dos pestañas, «Qué toca» y «Histórico».
 - Cuenta las tareas, no sus partes, con la misma situación que su etiqueta de color (US-64): retrasadas, las que van con retraso; hoy, las que tocan hoy y las de fin de semana que tocan este finde, el sábado y el domingo; futuras, las demás, también las puntuales sin fecha y las ya hechas, por su vuelta siguiente. Las canceladas no cuentan.
 - Se pone al día sola al marcar o deshacer una tarea, al añadirla, cancelarla o cambiarla, y al cambiar de día con la app abierta.
 
-*Sale de unas indicaciones de Sol, con un prototipo, y de la idea del resumen de «Visión»; las estadísticas por tarea siguen en «Visión», sin diseñar. Propuesto por Claude y pendiente de confirmar con Sol al implementarla: que las de fin de semana cuenten como «hoy» todo el finde, que las puntuales sin fecha y las ya hechas cuenten como «futuras», y que el texto concuerde con el número. Del prototipo no entran el icono de ajustes de la cabecera, el texto «Cada 30 días desde la última vez», la etiqueta «Hoy» (sigue «Toca hoy») ni la flecha para bajar.*
+*Sale de unas indicaciones de Sol, con un prototipo, y de la idea del resumen de «Visión»; las estadísticas por tarea siguen en «Visión», sin diseñar. Confirmado con Sol al implementarla: que las de fin de semana cuenten como «hoy» todo el finde, que las puntuales sin fecha y las ya hechas cuenten como «futuras» (una puntual hecha sale de la lista y no cuenta), que el texto concuerde con el número, que salgan siempre los tres números, también con 0, y que la línea no salga mientras carga la lista ni si no se ha podido cargar. Del prototipo no entran el icono de ajustes de la cabecera, el texto «Cada 30 días desde la última vez», la etiqueta «Hoy» (sigue «Toca hoy») ni la flecha para bajar.*
 
 ### US-71 · Cancelar varias tareas a la vez · [#153](https://github.com/solDC/pwa-limpieza-casa/issues/153)
 Como usuario,
