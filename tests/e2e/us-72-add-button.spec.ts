@@ -37,7 +37,9 @@ test.describe('US-72 · «Añadir tarea» como botón redondo con «+»', () => 
       return { background: style.backgroundColor, width: style.width, height: style.height, radius: style.borderRadius }
     })
     expect(circle.background).toBe(SOFT_GREEN)
-    expect(circle.width).toBe(circle.height)
+    expect(circle.width).toBe('36px')
+    expect(circle.height).toBe('36px')
+    expect(parseFloat(circle.width)).toBeLessThan(box.width)
     expect(circle.radius).toBe('50%')
 
     // Debajo de las pestañas y a la derecha.

@@ -646,8 +646,20 @@ body:has(.notice-dialog[open]) {
   background: var(--color-accent-soft);
 }
 
-.add-task:hover::before {
-  background: color-mix(in srgb, var(--color-accent-soft) 85%, var(--color-accent));
+@media (hover: hover) {
+  .add-task:hover::before {
+    background: color-mix(in srgb, var(--color-accent-soft) 85%, var(--color-accent));
+  }
+}
+
+/* El anillo del foco rodea el círculo que se ve, como en los círculos de marcar. */
+.add-task:focus-visible {
+  outline: none;
+}
+
+.add-task:focus-visible::before {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
 }
 
 .add-task svg {
