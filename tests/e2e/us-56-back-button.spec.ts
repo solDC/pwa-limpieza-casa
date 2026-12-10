@@ -171,7 +171,7 @@ test.describe('US-56 · Volver con el botón atrás', () => {
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
     await openHistory(page)
     await historyAction(page, 'Baño').click()
-    await expect(page.getByRole('form').getByRole('button', { name: 'Sí', exact: true })).toBeVisible()
+    await expect(page.getByRole('form').getByRole('button', { name: 'Deshacer', exact: true })).toBeVisible()
 
     // La confirmación no es una capa (como los formularios de «Qué toca»): atrás sale del histórico.
     await back(page)

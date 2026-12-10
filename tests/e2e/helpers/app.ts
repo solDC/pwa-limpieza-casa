@@ -108,8 +108,8 @@ export function languageButton(page: Page, name: 'Español' | 'English') {
 /**
  * US-63 y US-73 · Deshace algo desde el histórico: pulsa el icono de la tarjeta de esa tarea,
  * «No la hice», «Reactivar» o, en una vuelta saltada (US-49), «No la salté» (en inglés, «Not
- * done», «Reactivate» o «Not skipped»), y, en «No la hice» y «No la salté», confirma con «Sí»
- * («Yes»).
+ * done», «Reactivate» o «Not skipped»), y, en «No la hice» y «No la salté», confirma con «Deshacer»
+ * («Undo»).
  */
 export async function undoFromHistory(
   page: Page,
@@ -124,7 +124,7 @@ export async function undoFromHistory(
   const entry = history.getByRole('listitem').filter({ has: button })
   await entry
     .getByRole('form')
-    .getByRole('button', { name: /^(Sí|Yes)$/ })
+    .getByRole('button', { name: /^(Deshacer|Undo)$/ })
     .click()
 }
 

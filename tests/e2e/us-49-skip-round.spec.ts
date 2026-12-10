@@ -180,9 +180,9 @@ test.describe('US-49 · Saltarse una vuelta', () => {
       await expect(page.getByRole('button', { name: 'Not skipped: Bathroom' })).toHaveAttribute('title', 'Not skipped')
       // US-73 · Pide confirmación.
       await page.getByRole('button', { name: 'Not skipped: Bathroom' }).click()
-      const confirmation = page.getByRole('form').filter({ hasText: 'Didn’t you skip it?' })
-      await expect(confirmation.getByRole('button', { name: 'No', exact: true })).toBeFocused()
-      await expect(confirmation.getByRole('button', { name: 'Yes', exact: true })).toBeVisible()
+      const confirmation = page.getByRole('form').filter({ hasText: 'Undo the skip?' })
+      await expect(confirmation.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused()
+      await expect(confirmation.getByRole('button', { name: 'Undo', exact: true })).toBeVisible()
     })
   })
 })

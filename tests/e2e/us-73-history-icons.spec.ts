@@ -96,22 +96,28 @@ test.describe('US-73 · «No la hice» y «Reactivar» con un icono en la tarjet
     )
   })
 
-  test('«No la hice» pide confirmación en la tarjeta, con el foco en «No»: «No» no cambia nada y «Sí» la deshace', async ({
+  test('«No la hice» pide confirmación en la tarjeta, con el foco en «Cancelar»: «Cancelar» no cambia nada y «Deshacer» (verde, no rojo) la deshace', async ({
     page,
   }) => {
     const { done } = await doneAndCancelled(page)
     const notDone = done.getByRole('button', { name: 'No la hice: Baño', exact: true })
 
     await notDone.click()
-    await expect(confirmation(done)).toContainText('¿No la hiciste?')
-    await expect(confirmation(done).getByRole('button', { name: 'No', exact: true })).toBeFocused()
-    await confirmation(done).getByRole('button', { name: 'No', exact: true }).click()
+    await expect(confirmation(done)).toContainText('¿Quieres deshacer esta tarea?')
+    await expect(confirmation(done)).toContainText('Volverá a salir como pendiente en "Qué toca".')
+    await expect(confirmation(done).getByRole('button', { name: 'Cancelar', exact: true })).toBeFocused()
+    // «Deshacer» es el botón principal, verde: deshacer se puede revertir, no es una acción peligrosa.
+    await expect(confirmation(done).getByRole('button', { name: 'Deshacer', exact: true })).toHaveCSS(
+      'background-color',
+      'rgb(73, 104, 79)',
+    )
+    await confirmation(done).getByRole('button', { name: 'Cancelar', exact: true }).click()
     await expect(confirmation(done)).toHaveCount(0)
     await expect(done).toContainText('Completada')
     await expect(notDone).toBeFocused()
 
     await notDone.click()
-    await confirmation(done).getByRole('button', { name: 'Sí', exact: true }).click()
+    await confirmation(done).getByRole('button', { name: 'Deshacer', exact: true }).click()
     await expect(historyEntry(page, todayInMadrid(), 'Baño')).toHaveCount(0)
     await page.getByRole('button', { name: 'Qué toca' }).click()
     await expect(task(page, 'Baño')).toContainText('de retraso')
@@ -167,7 +173,7 @@ test.describe('US-73 · «No la hice» y «Reactivar» con un icono en la tarjet
     await expect(page.getByRole('heading', { level: 2, name: 'Histórico' })).toBeFocused()
   })
 
-  test('«No la salté» también pide confirmación: «¿No la saltaste?»', async ({ page }) => {
+  test('«No la salté» también pide confirmación: «¿Quieres deshacer el salto?»', async ({ page }) => {
     await signInWithTasksFrom(page, 30)
     await openTaskActions(task(page, 'Baño'))
     await page.getByRole('button', { name: 'Saltar esta vez: Baño' }).click()
@@ -177,9 +183,9 @@ test.describe('US-73 · «No la hice» y «Reactivar» con un icono en la tarjet
 
     const skipped = historyEntry(page, todayInMadrid(), 'Baño')
     await skipped.getByRole('button', { name: 'No la salté: Baño', exact: true }).click()
-    await expect(confirmation(skipped)).toContainText('¿No la saltaste?')
-    await expect(confirmation(skipped).getByRole('button', { name: 'No', exact: true })).toBeFocused()
-    await confirmation(skipped).getByRole('button', { name: 'Sí', exact: true }).click()
+    await expect(confirmation(skipped)).toContainText('¿Quieres deshacer el salto?')
+    await expect(confirmation(skipped).getByRole('button', { name: 'Cancelar', exact: true })).toBeFocused()
+    await confirmation(skipped).getByRole('button', { name: 'Deshacer', exact: true }).click()
     await expect(historyEntry(page, todayInMadrid(), 'Baño')).toHaveCount(0)
   })
 
@@ -196,7 +202,7 @@ test.describe('US-73 · «No la hice» y «Reactivar» con un icono en la tarjet
     await page.route('**/rest/v1/rpc/undo_round*', (route) => route.abort('internetdisconnected'))
     const notDone = done.getByRole('button', { name: 'No la hice: Baño', exact: true })
     await notDone.click()
-    await confirmation(done).getByRole('button', { name: 'Sí', exact: true }).click()
+    await confirmation(done).getByRole('button', { name: 'Deshacer', exact: true }).click()
 
     await expect(done.getByRole('alert')).toHaveText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
     await expect(done).toContainText('Completada')
@@ -206,7 +212,7 @@ test.describe('US-73 · «No la hice» y «Reactivar» con un icono en la tarjet
   test.describe('en inglés', () => {
     test.use({ locale: 'en-US' })
 
-    test('«Not done» y «Reactivate», con la pregunta «Didn’t you do it?»', async ({ page }) => {
+    test('«Not done» y «Reactivate», con la pregunta «Undo this task?»', async ({ page }) => {
       const email = uniqueEmail()
       await signInInEnglish(page, email)
       await taskInEnglish(page, 'Bathroom').getByRole('button', { name: 'Mark as done' }).click()
@@ -225,9 +231,10 @@ test.describe('US-73 · «No la hice» y «Reactivar» con un icono en la tarjet
       const entry = history(page)
         .getByRole('listitem')
         .filter({ has: page.getByRole('button', { name: 'Not done: Bathroom', exact: true }) })
-      await expect(confirmation(entry)).toContainText('Didn’t you do it?')
-      await expect(confirmation(entry).getByRole('button', { name: 'No', exact: true })).toBeFocused()
-      await expect(confirmation(entry).getByRole('button', { name: 'Yes', exact: true })).toBeVisible()
+      await expect(confirmation(entry)).toContainText('Undo this task?')
+      await expect(confirmation(entry)).toContainText('It will show as pending again in "What’s due".')
+      await expect(confirmation(entry).getByRole('button', { name: 'Cancel', exact: true })).toBeFocused()
+      await expect(confirmation(entry).getByRole('button', { name: 'Undo', exact: true })).toBeVisible()
     })
   })
 })
