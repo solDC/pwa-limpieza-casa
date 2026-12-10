@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { historyMenu, newTaskForm, openTaskActions, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskNames, undoFromHistory } from './helpers/app'
+import { historyAction, newTaskForm, openTaskActions, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskNames, undoFromHistory } from './helpers/app'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-32 · Cancelar una tarea (#41)
@@ -95,13 +95,13 @@ test.describe('US-32 · Cancelar una tarea', () => {
 
     await page.getByRole('button', { name: 'Histórico' }).click()
     await undoFromHistory(page, 'Baño', 'Reactivar')
-    // US-63 · El aviso, en la tarjeta de la cancelación, que sigue ahí; el foco, en sus tres puntos.
+    // US-63 · El aviso, en la tarjeta de la cancelación, que sigue ahí; el foco, en su icono (US-73).
     const cancelled = page.getByRole('listitem').filter({ hasText: 'Cancelada' })
     await expect(cancelled.getByRole('alert')).toHaveText(
       'Ya hay otra tarea llamada «Baño» en Qué toca. Cámbiale el nombre para reactivar esta.',
     )
     await expect(page.getByRole('alert')).toHaveCount(1)
-    await expect(historyMenu(page, 'Baño')).toBeFocused()
+    await expect(historyAction(page, 'Baño')).toBeFocused()
   })
 
   test('si falla el guardado, la app lo dice y la tarea sigue', async ({ page }) => {

@@ -106,9 +106,10 @@ export function languageButton(page: Page, name: 'Español' | 'English') {
 }
 
 /**
- * US-63 · Deshace algo desde el histórico: abre el menú de tres puntos de esa tarea y pulsa
+ * US-63 y US-73 · Deshace algo desde el histórico: pulsa el icono de la tarjeta de esa tarea,
  * «No la hice», «Reactivar» o, en una vuelta saltada (US-49), «No la salté» (en inglés, «Not
- * done», «Reactivate» o «Not skipped»).
+ * done», «Reactivate» o «Not skipped»), y, en «No la hice» y «No la salté», confirma con «Deshacer»
+ * («Undo»).
  */
 export async function undoFromHistory(
   page: Page,
@@ -116,15 +117,27 @@ export async function undoFromHistory(
   option: 'No la hice' | 'Reactivar' | 'No la salté' | 'Not done' | 'Reactivate' | 'Not skipped',
 ) {
   const history = page.getByRole('region', { name: /^(Histórico|History)$/ })
-  await history.getByRole('button', { name: new RegExp(`^(Acciones de|Actions for) ${taskName}$`) }).click()
   await history.getByRole('button', { name: `${option}: ${taskName}`, exact: true }).click()
+  if (option === 'Reactivar' || option === 'Reactivate') return
+  // `has`, desde la página: dentro de la tarjeta no está la región del histórico.
+  const button = page.getByRole('button', { name: `${option}: ${taskName}`, exact: true })
+  const entry = history.getByRole('listitem').filter({ has: button })
+  await entry
+    .getByRole('form')
+    .getByRole('button', { name: /^(Deshacer|Undo)$/ })
+    .click()
 }
 
-/** US-63 · El menú de tres puntos de esa tarea en el histórico (solo lo tiene lo que se puede deshacer). */
-export function historyMenu(page: Page, taskName: string) {
+/**
+ * US-73 · El icono de esa tarea en el histórico, para deshacer («No la hice», «No la salté» o
+ * «Reactivar»): solo lo tiene lo que se puede deshacer (US-63).
+ */
+export function historyAction(page: Page, taskName: string) {
   return page
     .getByRole('region', { name: /^(Histórico|History)$/ })
-    .getByRole('button', { name: new RegExp(`^(Acciones de|Actions for) ${taskName}$`) })
+    .getByRole('button', {
+      name: new RegExp(`^(No la hice|No la salté|Reactivar|Not done|Not skipped|Reactivate): ${taskName}$`),
+    })
 }
 
 /**

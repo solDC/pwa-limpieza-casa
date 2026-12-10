@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { useBackToClose } from '../hooks/use-back-to-close'
-import { useDismissable } from '../hooks/use-dismissable'
-import { LineIcon } from './LineIcon'
+import { useBackToClose } from '../../hooks/use-back-to-close'
+import { useDismissable } from '../../hooks/use-dismissable'
+import { LineIcon } from '../../components/LineIcon'
 
 /**
- * Un menú de tres puntos: el de cada tarea de «Qué toca» (`TaskMenu`) y, desde la US-63, el de
- * las entradas del histórico que se pueden deshacer. Sus opciones (`children`) son botones con
- * un icono y un texto; al pulsar una, el menú se cierra. Flota sobre la lista, se abre hacia
- * arriba si no cabe por debajo, y se cierra con Escape, al tocar fuera, al salir con Tab, con el
+ * Un menú de tres puntos: el de cada tarea de «Qué toca» (`TaskMenu`). De la US-63 a la US-73
+ * lo usaba también el histórico, que ahora tiene un icono en cada tarjeta. Sus opciones
+ * (`children`) son botones con un icono y un texto; al pulsar una, el menú se cierra. Flota
+ * sobre la lista, se abre hacia arriba si no cabe por debajo, y se cierra con Escape, al tocar fuera, al salir con Tab, con el
  * botón atrás (US-56) y al dejar de verse su pantalla (`active`).
  */
 export function ActionMenu({

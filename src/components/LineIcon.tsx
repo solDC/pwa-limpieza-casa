@@ -17,7 +17,9 @@ const paths = {
   plus: 'M12 5v14M5 12h14',
   // US-71 · Cancelar varias tareas a la vez.
   minus: 'M5 12h14',
-  // US-63 · Deshacer («No la hice» y «Reactivar», en el histórico).
+  // US-73 · «Reactivar», en el histórico: una flecha en círculo.
+  reactivate: 'M20 12a8 8 0 1 1-2.34-5.66M20 4v4h-4',
+  // US-63 · Deshacer («No la hice» y «No la salté», en el histórico).
   undo: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
   // US-49 · Saltar una vuelta: una flecha que salta por encima, con la punta hacia abajo.
   skip: 'M10 15l5 5 5-5M15 20V9.5a5.5 5.5 0 0 0-11 0V13',

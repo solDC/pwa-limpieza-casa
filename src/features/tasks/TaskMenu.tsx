@@ -1,5 +1,5 @@
 import type { RefObject } from 'react'
-import { ActionMenu } from '../../components/ActionMenu'
+import { ActionMenu } from './ActionMenu'
 import { LineIcon } from '../../components/LineIcon'
 import { isWeekend } from '../../domain/frequency'
 import type { Task } from '../../domain/task'

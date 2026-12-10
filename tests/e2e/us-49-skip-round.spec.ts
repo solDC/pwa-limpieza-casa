@@ -2,7 +2,6 @@ import { expect, test, type Page } from '@playwright/test'
 import { addDays, dayOfWeek } from '../../src/domain/dates'
 import { describeHistoryDay, describeWeekendDays } from '../../src/domain/history-text'
 import {
-  historyMenu,
   openTaskActions,
   signInInEnglish,
   signInWithTasksFrom,
@@ -178,8 +177,12 @@ test.describe('US-49 · Saltarse una vuelta', () => {
 
       await page.getByRole('button', { name: 'History' }).click()
       await expect(page.getByRole('listitem').filter({ hasText: 'Bathroom' })).toContainText('Skipped')
-      await historyMenu(page, 'Bathroom').click()
-      await expect(page.getByRole('button', { name: 'Not skipped: Bathroom' })).toHaveText('Not skipped')
+      await expect(page.getByRole('button', { name: 'Not skipped: Bathroom' })).toHaveAttribute('title', 'Not skipped')
+      // US-73 · Pide confirmación.
+      await page.getByRole('button', { name: 'Not skipped: Bathroom' }).click()
+      const confirmation = page.getByRole('form').filter({ hasText: 'Undo the skip?' })
+      await expect(confirmation.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused()
+      await expect(confirmation.getByRole('button', { name: 'Undo', exact: true })).toBeVisible()
     })
   })
 })
