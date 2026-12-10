@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { ActionMenu } from '../../components/ActionMenu'
 import { LineIcon } from '../../components/LineIcon'
 import { ErrorMessage } from '../../components/ErrorMessage'
 import { SignInAgainButton } from '../../components/SignInAgainButton'
@@ -14,6 +13,7 @@ import { useLanguage } from '../../i18n/language-context'
 import { restoreTask, StaleTaskError, undoRound } from '../../storage/tasks'
 import { useToday } from '../../hooks/use-today'
 import { RoundDetailPanel } from './RoundDetailPanel'
+import { UndoConfirmation } from './UndoConfirmation'
 import { useHistory } from './use-history'
 
 /**
@@ -34,8 +34,9 @@ const STATUS_ICONS: Record<RoundOutcome['status'], 'check' | 'partial' | 'cross'
 // US-31 · «Histórico»: cómo acabó cada vuelta de las tareas, agrupado por día, de lo más
 // reciente a lo más antiguo, de 4 en 4 semanas («Ver más»). US-43 · La última vuelta
 // completada de cada tarea se puede deshacer. US-32 · El día en que se cancela una tarea sale
-// «Cancelada», y se puede deshacer. US-63 · Las dos cosas, desde el menú de tres puntos de la
-// entrada: «No la hice» (hasta 7 días después de hacerla) y «Reactivar». Al deshacer, el
+// «Cancelada», y se puede deshacer. US-63 · Las dos cosas: «No la hice» (hasta 7 días después
+// de hacerla) y «Reactivar». US-73 · Con un icono en la tarjeta, donde estaba el menú de tres
+// puntos; «No la hice» (y «No la salté») pide confirmación en la tarjeta. Al deshacer, el
 // histórico y «Qué toca» se ponen al día (`onTasksChanged`). US-58 · Cada vuelta tiene su
 // detalle, plegado.
 export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }) {
@@ -44,10 +45,12 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
   const { state, openedOn, loadMore, reload } = useHistory(today)
   // Qué tarea se está deshaciendo (una vuelta, US-43, o su cancelación, US-32) y, si ha
   // fallado, por qué y qué se deshacía. US-63 · Si la entrada sigue en el histórico, el aviso
-  // sale en su tarjeta y el foco va a sus tres puntos; si ha desaparecido al volver a cargar
+  // sale en su tarjeta y el foco va a su icono (US-73); si ha desaparecido al volver a cargar
   // (ya se había deshecho en otro dispositivo, o pasó el plazo), bajo el título, con el foco.
   const [undoing, setUndoing] = useState<string | null>(null)
   const [undoError, setUndoError] = useState<UndoError | null>(null)
+  // US-73 · La tarjeta con la confirmación de «No la hice» (o «No la salté») abierta.
+  const [confirming, setConfirming] = useState<string | null>(null)
   // Si «Ver más» falla porque la sesión ha caducado, «Volver a entrar» sale en su lugar, con el
   // foco (#148).
   const moreError = state.status === 'loaded' ? state.moreError : undefined
@@ -90,16 +93,25 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
       ),
     )
 
-  // Después de un fallo, con el histórico ya al día, el foco va a los tres puntos de su tarjeta
-  // o, si ya no está, al título (con el aviso debajo). Una vez.
+  // Después de un fallo, con el histórico ya al día, el foco va al icono de su tarjeta o, si ya
+  // no está, al título (con el aviso debajo). Una vez.
   useEffect(() => {
     if (!undoError?.focus || undoing !== null) return
-    const menu = errorInCard
-      ? document.querySelector<HTMLButtonElement>(`[data-undo-task="${undoError.taskId}"] .action-menu-area > button`)
-      : null
-    ;(menu ?? headingRef.current)?.focus({ preventScroll: true })
+    const action = errorInCard ? actionButton(undoError.taskId) : null
+    ;(action ?? headingRef.current)?.focus({ preventScroll: true })
     setUndoError({ ...undoError, focus: false })
   }, [undoError, undoing, errorInCard])
+
+  /** US-73 · El icono de la tarjeta de esa tarea. */
+  function actionButton(taskId: string) {
+    return document.querySelector<HTMLButtonElement>(`[data-undo-task="${taskId}"] .history-action`)
+  }
+
+  /** US-73 · Cierra la confirmación sin deshacer: el foco vuelve al icono. */
+  function keepRound(taskId: string) {
+    setConfirming(null)
+    actionButton(taskId)?.focus()
+  }
 
   /** El texto del aviso: si el nombre está ocupado al reactivar, con el nombre y qué hacer. */
   function undoErrorText(error: UndoError, name: string): string {
@@ -159,33 +171,37 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                     >
                       <div className="history-entry-head">
                         <span className="history-task">{name}</span>
-                        {/* US-63 · Lo que se puede deshacer, en su menú de tres puntos. */}
-                        {(undo || restore) && (
-                          <ActionMenu label={t.tasks.actions(name)} disabled={undoing !== null}>
-                            {undo && (
-                              <button
-                                type="button"
-                                // US-49 · En una vuelta saltada, «No la salté».
-                                aria-label={
-                                  outcome.status === 'skipped' ? t.history.notSkippedLabel(name) : t.history.notDoneLabel(name)
-                                }
-                                onClick={() => handleUndo(task.id, 'undo', () => undoRound(task.id, undo.startsOn))}
-                              >
-                                <LineIcon name="undo" />
-                                {outcome.status === 'skipped' ? t.history.notSkipped : t.history.notDone}
-                              </button>
-                            )}
-                            {restore && (
-                              <button
-                                type="button"
-                                aria-label={t.history.reactivateLabel(name)}
-                                onClick={() => handleUndo(task.id, 'restore', () => restoreTask(task.id))}
-                              >
-                                <LineIcon name="undo" />
-                                {t.history.reactivate}
-                              </button>
-                            )}
-                          </ActionMenu>
+                        {/* US-73 · Lo que se puede deshacer (US-63), con un icono. */}
+                        {undo && (
+                          <button
+                            type="button"
+                            className="icon-button history-action"
+                            // US-49 · En una vuelta saltada, «No la salté».
+                            aria-label={
+                              outcome.status === 'skipped' ? t.history.notSkippedLabel(name) : t.history.notDoneLabel(name)
+                            }
+                            title={outcome.status === 'skipped' ? t.history.notSkipped : t.history.notDone}
+                            aria-expanded={confirming === task.id}
+                            disabled={undoing !== null}
+                            onClick={() => setConfirming(confirming === task.id ? null : task.id)}
+                          >
+                            <LineIcon name="undo" />
+                          </button>
+                        )}
+                        {restore && (
+                          <button
+                            type="button"
+                            className="icon-button history-action"
+                            aria-label={t.history.reactivateLabel(name)}
+                            title={t.history.reactivate}
+                            disabled={undoing !== null}
+                            onClick={() => {
+                              setConfirming(null)
+                              void handleUndo(task.id, 'restore', () => restoreTask(task.id))
+                            }}
+                          >
+                            <LineIcon name="reactivate" />
+                          </button>
                         )}
                       </div>
                       <span className={`history-status history-${outcome.status}`}>
@@ -207,6 +223,17 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                         </div>
                       )}
                       {detail && <RoundDetailPanel detail={detail} taskName={name} />}
+                      {/* US-73 · Al final de la tarjeta, para que no mueva la flecha del detalle. */}
+                      {undo && confirming === task.id && (
+                        <UndoConfirmation
+                          question={outcome.status === 'skipped' ? t.history.notSkippedQuestion : t.history.notDoneQuestion}
+                          onKeep={() => keepRound(task.id)}
+                          onConfirm={() => {
+                            setConfirming(null)
+                            void handleUndo(task.id, 'undo', () => undoRound(task.id, undo.startsOn))
+                          }}
+                        />
+                      )}
                     </li>
                   )
                 })}

@@ -101,7 +101,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-70 | Cuántas tareas van con retraso, tocan hoy y más adelante | Backlog | Hecha | [#152](https://github.com/solDC/pwa-limpieza-casa/issues/152) |
 | US-71 | Cancelar varias tareas a la vez | Backlog | Hecha | [#153](https://github.com/solDC/pwa-limpieza-casa/issues/153) |
 | US-72 | «Añadir tarea» como botón redondo con «+» | Backlog | Hecha | [#157](https://github.com/solDC/pwa-limpieza-casa/issues/157) |
-| US-73 | «No la hice» y «Reactivar» con un icono en la tarjeta del histórico | Backlog | Pendiente | [#164](https://github.com/solDC/pwa-limpieza-casa/issues/164) |
+| US-73 | «No la hice» y «Reactivar» con un icono en la tarjeta del histórico | Backlog | Hecha | [#164](https://github.com/solDC/pwa-limpieza-casa/issues/164) |
 
 ## Conceptos
 
@@ -587,7 +587,7 @@ para que el histórico quede limpio y no me ofrezca deshacer cosas antiguas que 
 - Si al pulsar «No la hice» o «Reactivar» ya no se puede (ha pasado el plazo con la pantalla abierta, o ha cambiado en otro dispositivo), la app lo dice y el histórico se pone al día.
 - Sale en el idioma elegido: «Not done» y «Reactivate» en inglés.
 
-*Depende de la US-43 y la US-32. Cambia el primer criterio de la US-43: antes, la última vuelta completada de cada tarea tenía «Deshacer» sin plazo. Se decidió al escribirla: el plazo es de 7 días desde el día en que se hizo, igual para todas las frecuencias, porque un error al marcar se nota pronto (en las puntuales con el mismo nombre salían varios «Deshacer» que fallaban); las cancelaciones siguen sin plazo (US-32), porque cancelar no es un error al marcar. Texto e icono en cada opción: las dos llevan la misma flecha de deshacer, y el texto dice qué deshace cada una. «Reactivar» es lo que la US-45 llamaba recuperar una tarea cancelada como estaba; lo que le quedaría a la US-45 es la lista de canceladas y recuperarlas como recién creadas. Desde la US-49 (Saltarse una vuelta), el mismo menú tiene «No la salté» en una vuelta saltada, con las mismas reglas. Se decidió al implementarla: el plazo se cuenta con el día de hoy, también si pasa la medianoche con el histórico abierto (entonces «No la hice» desaparece), y la base de datos (`undo_round`) también rechaza una vuelta de más de 7 días, con el mismo aviso que si hubiera cambiado en otro dispositivo; el menú es el mismo componente que el de «Qué toca»; «Reactivar» sigue saliendo aunque otra tarea tenga su nombre: al pulsarlo, la app lo dice en la tarjeta («Ya hay otra tarea llamada «Cepillar suelo» en Qué toca. Cámbiale el nombre para reactivar esta.»). Al probarla, Sol pidió que los avisos de deshacer salgan en la tarjeta que falla, con el foco en sus tres puntos; bajo el título, solo si la entrada desaparece. La US-73 cambiará el primer criterio: en lugar del menú, un icono en la tarjeta, y «No la hice» con confirmación.*
+*Depende de la US-43 y la US-32. Cambia el primer criterio de la US-43: antes, la última vuelta completada de cada tarea tenía «Deshacer» sin plazo. Se decidió al escribirla: el plazo es de 7 días desde el día en que se hizo, igual para todas las frecuencias, porque un error al marcar se nota pronto (en las puntuales con el mismo nombre salían varios «Deshacer» que fallaban); las cancelaciones siguen sin plazo (US-32), porque cancelar no es un error al marcar. Texto e icono en cada opción: las dos llevan la misma flecha de deshacer, y el texto dice qué deshace cada una. «Reactivar» es lo que la US-45 llamaba recuperar una tarea cancelada como estaba; lo que le quedaría a la US-45 es la lista de canceladas y recuperarlas como recién creadas. Desde la US-49 (Saltarse una vuelta), el mismo menú tiene «No la salté» en una vuelta saltada, con las mismas reglas. Se decidió al implementarla: el plazo se cuenta con el día de hoy, también si pasa la medianoche con el histórico abierto (entonces «No la hice» desaparece), y la base de datos (`undo_round`) también rechaza una vuelta de más de 7 días, con el mismo aviso que si hubiera cambiado en otro dispositivo; el menú es el mismo componente que el de «Qué toca»; «Reactivar» sigue saliendo aunque otra tarea tenga su nombre: al pulsarlo, la app lo dice en la tarjeta («Ya hay otra tarea llamada «Cepillar suelo» en Qué toca. Cámbiale el nombre para reactivar esta.»). Al probarla, Sol pidió que los avisos de deshacer salgan en la tarjeta que falla, con el foco en sus tres puntos; bajo el título, solo si la entrada desaparece. Desde la US-73, en lugar del menú, un icono en la tarjeta, y «No la hice» con confirmación.*
 
 ### US-64 · La situación de cada tarea, de un vistazo · [#141](https://github.com/solDC/pwa-limpieza-casa/issues/141)
 Como usuario,
@@ -652,7 +652,7 @@ para leerlo con facilidad y que vaya con el estilo de la app.
 - «Cancelar tarea» sigue en rojo, el icono y el texto, como ahora.
 - El fondo sigue blanco, como ahora.
 
-*Sale de unas indicaciones de Sol. Falta decidir si el texto va en negrita: se prueban las dos versiones en el despliegue de prueba y Sol elige. El menú es el mismo en «Qué toca» y en el histórico (`ActionMenu`), así que cambia en los dos; con la US-73, el histórico dejará de tener menú (un icono en la tarjeta).*
+*Sale de unas indicaciones de Sol. Falta decidir si el texto va en negrita: se prueban las dos versiones en el despliegue de prueba y Sol elige. El menú es el mismo en «Qué toca» y en el histórico (`ActionMenu`), así que cambia en los dos; desde la US-73, el histórico ya no tiene menú, sino un icono en la tarjeta.*
 
 ### US-70 · Cuántas tareas van con retraso, tocan hoy y más adelante · [#152](https://github.com/solDC/pwa-limpieza-casa/issues/152)
 Como usuario,
@@ -696,9 +696,9 @@ para no tener que abrir un menú de tres puntos que solo tiene una opción.
 - El lector de pantalla llama a cada icono como ahora («No la hice: Baño», «No la salté: Baño», «Reactivar: Baño»). En el ordenador, ese mismo texto sale al pasar el ratón.
 - «No la hice» pide confirmación en la tarjeta: «¿No la hiciste?», con «Sí» y «No» y el foco en «No»; «No la salté» hace lo mismo con «¿No la saltaste?». Con «Sí», se deshace como ahora; con «No», no cambia nada y el foco vuelve al icono. «Reactivar» se hace al pulsar, sin confirmación, porque no borra nada.
 - Si falla, el aviso sale en la tarjeta, como ahora, con el foco en su icono.
-- En inglés: «Not done», «Not skipped» y «Reactivate», con las preguntas «Didn't you do it?» y «Didn't you skip it?».
+- En inglés: «Not done», «Not skipped» y «Reactivate», con las preguntas «Didn’t you do it?» y «Didn’t you skip it?».
 
-*Depende de la US-63. Cambia su primer criterio: desaparece el menú de tres puntos del histórico y «No la hice» pasa a pedir confirmación, porque ahora queda a un toque. Si algún día hay una segunda acción en una entrada del histórico, vuelve el menú. Sale de un prototipo de Sol.*
+*Depende de la US-63. Cambia su primer criterio: desaparece el menú de tres puntos del histórico y «No la hice» pasa a pedir confirmación, porque ahora queda a un toque. Si algún día hay una segunda acción en una entrada del histórico, vuelve el menú. Sale de un prototipo de Sol. Se decidió al implementarla: la confirmación sale al final de la tarjeta, debajo de la flecha del detalle, para no moverla, con «Sí» en rojo, como «Cancelar tarea»; el icono se queda mientras tanto, y pulsarlo otra vez la cierra. Como los formularios de «Qué toca», no se cierra con el botón atrás: atrás sale del histórico (US-56).*
 
 ## Visión
 

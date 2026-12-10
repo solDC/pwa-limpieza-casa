@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { addDays } from '../../src/domain/dates'
 import {
-  historyMenu,
+  historyAction,
   newTaskForm,
   openTaskParts,
   signIn,
@@ -36,9 +36,9 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     await openHistory(page)
     const today = historyEntry(page, todayInMadrid(), 'Baño')
     await expect(today).toContainText('Completada')
-    // Solo la de hoy tiene su menú, con «No la hice» (US-63).
-    await expect(today.getByRole('button', { name: 'Acciones de Baño' })).toBeVisible()
-    await expect(historyMenu(page, 'Baño')).toHaveCount(1)
+    // Solo la de hoy tiene «No la hice» (US-63; desde la US-73, un icono en la tarjeta).
+    await expect(today.getByRole('button', { name: 'No la hice: Baño' })).toBeVisible()
+    await expect(historyAction(page, 'Baño')).toHaveCount(1)
   })
 
   test('al deshacer, la vuelta sale del histórico y en «Qué toca» la tarea vuelve a como estaba', async ({ page }) => {
@@ -125,7 +125,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
 
     await openHistory(page)
     await expect(historyEntry(page, todayInMadrid(), 'Cepillar suelo')).toContainText('Completada')
-    await expect(historyMenu(page, 'Cepillar suelo')).toHaveCount(0)
+    await expect(historyAction(page, 'Cepillar suelo')).toHaveCount(0)
   })
 
   test('si falla el guardado, la app lo dice y la vuelta sigue completada', async ({ page }) => {
@@ -141,7 +141,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     await expect(entry).toContainText('Completada')
     await expect(entry.getByRole('alert')).toHaveText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
     await expect(page.getByRole('alert')).toHaveCount(1)
-    await expect(historyMenu(page, 'Baño')).toBeFocused()
+    await expect(historyAction(page, 'Baño')).toBeFocused()
   })
 
   test.describe('en inglés', () => {
@@ -152,8 +152,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
       await taskInEnglish(page, 'Bathroom').getByRole('button', { name: 'Mark as done' }).click()
       await expect(taskInEnglish(page, 'Bathroom')).toContainText('· In 3 days')
       await page.getByRole('button', { name: 'History' }).click()
-      await historyMenu(page, 'Bathroom').click()
-      await expect(page.getByRole('button', { name: 'Not done: Bathroom' })).toHaveText('Not done')
+      await expect(page.getByRole('button', { name: 'Not done: Bathroom' })).toHaveAttribute('title', 'Not done')
     })
   })
 })

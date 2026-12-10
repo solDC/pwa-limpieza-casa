@@ -61,7 +61,7 @@ const es = {
     emptyMore: 'Nada en las 4 semanas anteriores.',
     more: 'Ver más',
     loadingMore: 'Cargando…',
-    // US-63 · En el menú de tres puntos de la entrada.
+    // US-63 · Lo que se puede deshacer de la entrada (desde la US-73, un icono en la tarjeta).
     notDone: 'No la hice',
     notDoneLabel: (name: string) => `No la hice: ${name}`,
     reactivate: 'Reactivar',
@@ -72,6 +72,11 @@ const es = {
     reactivateNameTaken: (name: string) =>
       `Ya hay otra tarea llamada «${name}» en Qué toca. Cámbiale el nombre para reactivar esta.`,
     undoing: 'Deshaciendo…',
+    // US-73 · La confirmación de «No la hice» y «No la salté», en la tarjeta.
+    notDoneQuestion: '¿No la hiciste?',
+    notSkippedQuestion: '¿No la saltaste?',
+    confirmUndo: 'Sí',
+    keepRound: 'No',
     // US-58 · El detalle de cada vuelta.
     detailLabel: (name: string) => `Detalle de ${name}`,
     dueFor: 'Era para',
@@ -307,6 +312,10 @@ const en: Messages = {
     reactivateNameTaken: (name: string) =>
       `There is already a task called “${name}” in What’s due. Rename it to reactivate this one.`,
     undoing: 'Undoing…',
+    notDoneQuestion: 'Didn’t you do it?',
+    notSkippedQuestion: 'Didn’t you skip it?',
+    confirmUndo: 'Yes',
+    keepRound: 'No',
     detailLabel: (name: string) => `Details of ${name}`,
     dueFor: 'Due',
     doneOn: 'Done on',

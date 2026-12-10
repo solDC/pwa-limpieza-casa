@@ -7,7 +7,7 @@
 > - **El resumen de cuándo tocan** (US-70): una línea discreta, sin tarjeta, entre la cabecera y las pestañas, repartida a lo ancho (retrasadas a la izquierda, hoy en el centro y futuras a la derecha, sin separadores), con los números en negrita: retrasadas en #6E5400, hoy en el verde de la app (#49684F) y futuras en el gris del texto secundario.
 > - **El botón de añadir tarea** (US-72): un círculo verde suave (#E5EADF) de 36 px con el «+» en verde, sin texto, debajo de las pestañas y a la derecha, con un área para pulsar de 44 × 44 px; al pasar el ratón, el círculo se oscurece un poco.
 > - **El modo de selección** (US-71): el «−», igual que el «+», a su derecha; arriba, cuántas hay elegidas y «Seleccionar todas»; tarjetas compactas con un círculo a la izquierda (vacío con el borde #7F9784; elegida, verde #49684F con «✓», con la tarjeta en verde suave #E5EADF y el borde verde); abajo, fijos, «Volver» (secundario) y «Cancelar tareas (N)», en el rojo de la app (#A63D32), los dos redondeados.
-> - **Los menús de tres puntos** también en las tarjetas del histórico (US-63), y el detalle plegado de cada vuelta (US-58), con el mismo botón que las partes.
+> - **En el histórico**, en lugar del menú de tres puntos (US-63), un icono verde donde estaba (US-73): la flecha de deshacer para «No la hice» y «No la salté», y una flecha en círculo para «Reactivar». Y el detalle plegado de cada vuelta (US-58), con el mismo botón que las partes.
 >
 > El logo está en `src/assets/logo.svg`.
 

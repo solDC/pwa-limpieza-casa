@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { addDays } from '../../src/domain/dates'
 import {
-  historyMenu,
+  historyAction,
   newTaskForm,
   signIn,
   signInInEnglish,
@@ -24,7 +24,7 @@ import { historyEntry, openHistory } from './helpers/history'
 // us-43-undo-round.spec.ts y us-32-cancel-task.spec.ts.
 
 test.describe('US-63 · «No la hice» y «Reactivar» en el menú del histórico, con plazo', () => {
-  test('lo que se puede deshacer tiene su menú de tres puntos, con «No la hice» o «Reactivar», y sin botón suelto', async ({
+  test('lo que se puede deshacer tiene «No la hice» o «Reactivar» (desde la US-73, un icono en la tarjeta)', async ({
     page,
   }) => {
     const email = await signInWithTasksFrom(page, 30)
@@ -39,20 +39,16 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
     // Ya no hay botón «Deshacer» en la tarjeta.
     await expect(page.getByRole('region', { name: 'Histórico' }).getByRole('button', { name: /^Deshacer/ })).toHaveCount(0)
 
-    await done.getByRole('button', { name: 'Acciones de Baño' }).click()
-    await expect(done.getByRole('button', { name: 'No la hice: Baño' })).toHaveText('No la hice')
+    await expect(done.getByRole('button', { name: 'No la hice: Baño' })).toBeVisible()
     await expect(done.getByRole('button', { name: 'Reactivar: Baño' })).toHaveCount(0)
-    await page.keyboard.press('Escape')
-    await cancelled.getByRole('button', { name: 'Acciones de Cristales y espejos' }).click()
-    await expect(cancelled.getByRole('button', { name: 'Reactivar: Cristales y espejos' })).toHaveText('Reactivar')
-    await page.keyboard.press('Escape')
+    await expect(cancelled.getByRole('button', { name: 'Reactivar: Cristales y espejos' })).toBeVisible()
 
-    // Lo que no se puede deshacer (una vuelta no completada) no tiene menú.
+    // Lo que no se puede deshacer (una vuelta no completada) no tiene nada.
     const notCompleted = page.getByRole('listitem').filter({ hasText: 'No completada' }).first()
     await expect(notCompleted).toBeVisible()
-    await expect(notCompleted.getByRole('button', { name: /^Acciones de/ })).toHaveCount(0)
+    await expect(notCompleted.getByRole('button', { name: /^(No la hice|No la salté|Reactivar)/ })).toHaveCount(0)
 
-    // Al pulsar, se deshace sin confirmación.
+    // «No la hice» (con su confirmación, US-73) y «Reactivar».
     await undoFromHistory(page, 'Baño', 'No la hice')
     await expect(historyEntry(page, today, 'Baño')).toHaveCount(0)
     await undoFromHistory(page, 'Cristales y espejos', 'Reactivar')
@@ -72,9 +68,9 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
     await openHistory(page)
 
     await expect(historyEntry(page, sevenDaysAgo, 'Baño')).toContainText('Completada')
-    await expect(historyMenu(page, 'Baño')).toBeVisible()
+    await expect(historyAction(page, 'Baño')).toBeVisible()
     await expect(historyEntry(page, eightDaysAgo, 'Cristales y espejos')).toContainText('Completada')
-    await expect(historyMenu(page, 'Cristales y espejos')).toHaveCount(0)
+    await expect(historyAction(page, 'Cristales y espejos')).toHaveCount(0)
 
     await undoFromHistory(page, 'Baño', 'No la hice')
     await expect(historyEntry(page, sevenDaysAgo, 'Baño')).toHaveCount(0)
@@ -85,7 +81,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
     await task(page, 'Cepillar suelo').getByRole('button', { name: 'Marcar como hecha' }).click()
     await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
     await openHistory(page)
-    await expect(historyMenu(page, 'Cepillar suelo')).toBeVisible()
+    await expect(historyAction(page, 'Cepillar suelo')).toBeVisible()
 
     // Otra «Cepillar suelo», nueva.
     await page.getByRole('button', { name: 'Qué toca' }).click()
@@ -98,7 +94,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
 
     await openHistory(page)
     await expect(historyEntry(page, todayInMadrid(), 'Cepillar suelo')).toContainText('Completada')
-    await expect(historyMenu(page, 'Cepillar suelo')).toHaveCount(0)
+    await expect(historyAction(page, 'Cepillar suelo')).toHaveCount(0)
   })
 
   test('la cancelación de una tarea se puede deshacer siempre, sin plazo', async ({ page }) => {
@@ -121,7 +117,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
     await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
     await openHistory(page)
-    await expect(historyMenu(page, 'Baño')).toBeVisible()
+    await expect(historyAction(page, 'Baño')).toBeVisible()
 
     await deleteRounds(email, 'Baño')
     await undoFromHistory(page, 'Baño', 'No la hice')
@@ -139,10 +135,10 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
     const sevenDaysAgo = addDays(todayInMadrid(), -7)
     await addPastRound(email, 'Baño', { startsOn: sevenDaysAgo, dueBy: null, completedOn: sevenDaysAgo })
     await openHistory(page)
-    await expect(historyMenu(page, 'Baño')).toBeVisible()
+    await expect(historyAction(page, 'Baño')).toBeVisible()
 
     await page.clock.fastForward('24:00:00')
-    await expect(historyMenu(page, 'Baño')).toHaveCount(0)
+    await expect(historyAction(page, 'Baño')).toHaveCount(0)
   })
 
   test.describe('en inglés', () => {
@@ -156,12 +152,9 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
       await cancelTask(email, 'Cristales y espejos')
       await page.reload()
       await page.getByRole('button', { name: 'History' }).click()
-      await historyMenu(page, 'Bathroom').click()
-      await expect(page.getByRole('button', { name: 'Not done: Bathroom' })).toHaveText('Not done')
+      await expect(page.getByRole('button', { name: 'Not done: Bathroom' })).toHaveAttribute('title', 'Not done')
       await expect(page.getByRole('button', { name: 'Reactivate: Bathroom' })).toHaveCount(0)
-      await page.keyboard.press('Escape')
-      await historyMenu(page, 'Windows and mirrors').click()
-      await expect(page.getByRole('button', { name: 'Reactivate: Windows and mirrors' })).toHaveText('Reactivate')
+      await expect(page.getByRole('button', { name: 'Reactivate: Windows and mirrors' })).toHaveAttribute('title', 'Reactivate')
     })
   })
 })

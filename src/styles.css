@@ -1177,9 +1177,15 @@ body:has(.notice-dialog[open]) {
   flex: 1 1 auto;
 }
 
-/* US-63 · El menú de tres puntos, a la derecha del nombre, sin hacer más alta la tarjeta. */
-.history-entry-head .action-menu-area {
+/* US-73 · El icono para deshacer (donde estaba el menú de tres puntos de la US-63), a la
+   derecha del nombre, sin hacer más alta la tarjeta. */
+.history-entry-head .history-action {
   margin: -0.6rem -0.6rem -0.6rem 0;
+}
+
+/* US-73 · La confirmación de «No la hice», en la tarjeta. */
+.history-confirm {
+  flex: 1 1 100%;
 }
 
 .history-entry-error {

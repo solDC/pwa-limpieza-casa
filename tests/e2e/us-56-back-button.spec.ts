@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { historyMenu, newTaskForm, openTaskActions, signIn, task, taskActions } from './helpers/app'
+import { historyAction, newTaskForm, openTaskActions, signIn, task, taskActions } from './helpers/app'
 import { uniqueEmail } from './helpers/mailbox'
 import { openHistory } from './helpers/history'
 
@@ -162,21 +162,21 @@ test.describe('US-56 · Volver con el botón atrás', () => {
     await expect.poll(() => stillOnPage(page).catch(() => false)).toBe(false)
   })
 
-  test('con el menú de tres puntos abierto en el histórico, atrás lo cierra y el siguiente vuelve a «Qué toca»', async ({ page }) => {
+  test('con la confirmación de «No la hice» abierta en el histórico (US-73), atrás vuelve a «Qué toca» sin deshacer nada', async ({
+    page,
+  }) => {
     await signInAndOpen(page)
     await markPage(page)
     await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
     await openHistory(page)
-    await historyMenu(page, 'Baño').click()
-    await expect(historyMenu(page, 'Baño')).toHaveAttribute('aria-expanded', 'true')
+    await historyAction(page, 'Baño').click()
+    await expect(page.getByRole('form').getByRole('button', { name: 'Sí', exact: true })).toBeVisible()
 
-    await back(page)
-
-    await expect(historyMenu(page, 'Baño')).toHaveAttribute('aria-expanded', 'false')
-    await expect(historyTab(page)).toHaveAttribute('aria-current', 'page')
+    // La confirmación no es una capa (como los formularios de «Qué toca»): atrás sale del histórico.
     await back(page)
     await expect(dueTab(page)).toHaveAttribute('aria-current', 'page')
+    await expect(task(page, 'Baño')).toContainText('· En 3 días')
     expect(await stillOnPage(page)).toBe(true)
   })
 

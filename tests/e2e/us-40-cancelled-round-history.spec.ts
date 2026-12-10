@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { addDays, dayOfWeek, daysBetween } from '../../src/domain/dates'
 import { describeWeekendDays } from '../../src/domain/history-text'
 import {
-  historyMenu,
+  historyAction,
   openTaskActions,
   openTaskParts,
   signInWithTasksFrom,
@@ -86,6 +86,6 @@ test.describe('US-40 · Ver en el histórico las tareas canceladas', () => {
 
     const entry = cancelledEntry(page, todayInMadrid(), 'Baño')
     await expect(entry).toContainText('Cancelada')
-    await expect(historyMenu(page, 'Baño')).toBeVisible()
+    await expect(historyAction(page, 'Baño')).toBeVisible()
   })
 })
