@@ -652,7 +652,7 @@ para leerlo con facilidad y que vaya con el estilo de la app.
 - «Cancelar tarea» sigue en rojo, el icono y el texto, como ahora.
 - El fondo sigue blanco, como ahora.
 
-*Sale de unas indicaciones de Sol. Falta decidir si el texto va en negrita: se prueban las dos versiones en el despliegue de prueba y Sol elige. El menú es el mismo en «Qué toca» y en el histórico (`ActionMenu`), así que cambia en los dos; desde la US-73, el histórico ya no tiene menú, sino un icono en la tarjeta.*
+*Sale de unas indicaciones de Sol. Falta decidir si el texto va en negrita: se prueban las dos versiones en el despliegue de prueba y Sol elige. El menú era el mismo en «Qué toca» y en el histórico (`ActionMenu`); desde la US-73, el histórico ya no tiene menú, sino un icono en la tarjeta, así que solo queda el de «Qué toca».*
 
 ### US-70 · Cuántas tareas van con retraso, tocan hoy y más adelante · [#152](https://github.com/solDC/pwa-limpieza-casa/issues/152)
 Como usuario,

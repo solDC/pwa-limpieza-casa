@@ -178,6 +178,11 @@ test.describe('US-49 · Saltarse una vuelta', () => {
       await page.getByRole('button', { name: 'History' }).click()
       await expect(page.getByRole('listitem').filter({ hasText: 'Bathroom' })).toContainText('Skipped')
       await expect(page.getByRole('button', { name: 'Not skipped: Bathroom' })).toHaveAttribute('title', 'Not skipped')
+      // US-73 · Pide confirmación.
+      await page.getByRole('button', { name: 'Not skipped: Bathroom' }).click()
+      const confirmation = page.getByRole('form').filter({ hasText: 'Didn’t you skip it?' })
+      await expect(confirmation.getByRole('button', { name: 'No', exact: true })).toBeFocused()
+      await expect(confirmation.getByRole('button', { name: 'Yes', exact: true })).toBeVisible()
     })
   })
 })
