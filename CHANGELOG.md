@@ -7,6 +7,11 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 ## [Unreleased]
 
 ### Added
+- **US-72 · «Añadir tarea» como botón redondo con «+»** (#157). En «Qué toca», debajo de las pestañas y a la derecha, el botón «+ Añadir tarea» pasa a ser un círculo verde suave con el «+» en verde y sin texto, como en el prototipo de Sol, para que ocupe menos y se vea enseguida dónde se añade una tarea.
+  - El círculo se ve de 36 px, pero el área para pulsar mide 44 × 44 px.
+  - Para el lector de pantalla se sigue llamando «Añadir tarea» («Add task»), y al pasar el ratón por encima lo dice.
+  - Al pulsarlo pasa lo mismo que antes: se abre «Nueva tarea» y, al cerrarlo, el foco vuelve al botón. Con la lista vacía, el aviso sigue invitando a añadir una tarea con él.
+  - Se hizo sola, separada de la US-71, que pondrá a su lado el «−» para cancelar varias tareas a la vez.
 - **US-70 · Cuántas tareas van con retraso, tocan hoy y más adelante** (#152). Entre la cabecera y las pestañas, en «Qué toca» y en el histórico, una línea discreta, sin tarjeta, dice cuántas tareas van con retraso, cuántas tocan hoy y cuántas más adelante, repartido a lo ancho como en el prototipo de Sol: «2 retrasadas» a la izquierda, «1 hoy» en el centro y «5 futuras» a la derecha («2 overdue», «1 today», «5 upcoming»), sin separadores, con el número de retrasadas en ámbar, el de hoy en verde y el de futuras en gris. El lector de pantalla lo lee con una pausa entre los tres. Así se ve cómo va la casa sin recorrer la lista. Lo pidió Sol, con un prototipo.
   - Cuenta las tareas, no sus partes, con la misma situación que su etiqueta de color (US-64): las de fin de semana cuentan como «hoy» el sábado y el domingo de su finde; las puntuales sin fecha y las ya hechas (por su vuelta siguiente), como futuras. Una puntual hecha sale de la lista y no cuenta, como tampoco las canceladas.
   - El texto concuerda con el número («1 retrasada», «1 futura»), y salen siempre los tres números, también con 0, para que la línea no cambie de forma.

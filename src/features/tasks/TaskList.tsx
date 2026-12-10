@@ -184,14 +184,16 @@ export function TaskList({
           <button
             ref={addButtonRef}
             type="button"
-            className="button-secondary add-task"
+            className="add-task"
+            // US-72 · Solo el «+»: el nombre lo dicen el lector de pantalla y la ayuda del ratón.
+            aria-label={t.tasks.add}
+            title={t.tasks.add}
             onClick={() => {
               setAddedName(null)
               setAdding(true)
             }}
           >
             <LineIcon name="plus" />
-            {t.tasks.add}
           </button>
         ))}
       {/* Siempre en la página: los lectores de pantalla solo leen lo que cambia dentro. */}

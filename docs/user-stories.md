@@ -100,7 +100,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-69 | Colores del menú de tres puntos | Backlog | Pendiente | [#151](https://github.com/solDC/pwa-limpieza-casa/issues/151) |
 | US-70 | Cuántas tareas van con retraso, tocan hoy y más adelante | Backlog | Hecha | [#152](https://github.com/solDC/pwa-limpieza-casa/issues/152) |
 | US-71 | Cancelar varias tareas a la vez | Backlog | Pendiente | [#153](https://github.com/solDC/pwa-limpieza-casa/issues/153) |
-| US-72 | «Añadir tarea» como botón redondo con «+» | Backlog | Pendiente | [#157](https://github.com/solDC/pwa-limpieza-casa/issues/157) |
+| US-72 | «Añadir tarea» como botón redondo con «+» | Backlog | Hecha | [#157](https://github.com/solDC/pwa-limpieza-casa/issues/157) |
 
 ## Conceptos
 
@@ -573,7 +573,7 @@ para no quedarme ante una pantalla vacía.
 - Si no se puede cargar el hogar o la lista, la app lo dice y tiene un botón «Volver a intentar» que vuelve a cargarlos.
 - Si no se puede cargar el hogar, no sale «Añadir tarea» (no se podría guardar).
 
-*Sale de la revisión del código. Recupera, con otro motivo, la US-19 descartada: la lista puede quedarse vacía al cancelar todas las tareas. Se decidió al implementarla, con Sol: la lista vacía dice «No tienes tareas en «Qué toca». Añade una para empezar.», con «Añadir tarea» encima; si fallan el hogar y la lista a la vez, sale un solo «Volver a intentar», el del hogar, que vuelve a cargar los dos; mientras reintenta, sale «Cargando…»; y, como la lista (US-55), el hogar que no se pudo cargar se reintenta solo al volver a la app. En la revisión general (después del #148): si no se ha podido cargar porque la sesión ha caducado, sale «Volver a entrar» en lugar de «Volver a intentar», que nunca funcionaría.*
+*Sale de la revisión del código. Recupera, con otro motivo, la US-19 descartada: la lista puede quedarse vacía al cancelar todas las tareas. Se decidió al implementarla, con Sol: la lista vacía dice «No tienes tareas en «Qué toca». Añade una para empezar.», con el botón «Añadir tarea» encima (desde la US-72, el «+»); si fallan el hogar y la lista a la vez, sale un solo «Volver a intentar», el del hogar, que vuelve a cargar los dos; mientras reintenta, sale «Cargando…»; y, como la lista (US-55), el hogar que no se pudo cargar se reintenta solo al volver a la app. En la revisión general (después del #148): si no se ha podido cargar porque la sesión ha caducado, sale «Volver a entrar» en lugar de «Volver a intentar», que nunca funcionaría.*
 
 ### US-63 · «No la hice» y «Reactivar» en el menú del histórico, con plazo · [#126](https://github.com/solDC/pwa-limpieza-casa/issues/126)
 Como usuario,
@@ -685,7 +685,7 @@ para que no ocupe tanto en la lista y se vea enseguida dónde se añade.
 - Al pulsarlo pasa lo mismo que hoy: se abre el formulario «Nueva tarea», y al cerrarlo el foco vuelve al botón.
 - Con la lista vacía (US-62), el aviso sigue invitando a añadir una tarea, con este botón.
 
-*Sale de la US-71, que se dividió a petición de Sol: el botón «+» se puede hacer solo, y la US-71 pone a su lado el «−».*
+*Sale de la US-71, que se dividió a petición de Sol: el botón «+» se puede hacer solo, y la US-71 pone a su lado el «−». Al implementarla, como en el prototipo de Sol: el círculo se ve de 36 px, verde suave con el «+» en verde, y al pasar el ratón por encima dice «Añadir tarea».*
 
 ## Visión
 
