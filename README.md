@@ -20,7 +20,7 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 - **Añadir** tareas nuevas, con el botón «+» de «Qué toca», con sus partes y el peso de cada una, eligiendo desde qué día tocan las de cada N días.
 - **Cambiar** el nombre y las partes (con su peso) de cualquier tarea, también las de por defecto, o **cancelarla**, también varias a la vez con el botón «−» (sus vueltas pasadas siguen en el histórico, y la cancelación se deshace desde allí, con «Reactivar»).
 - **Histórico:** cómo acabó cada vuelta (completada, parcial, no completada o saltada), también las que no se hicieron, por días. Cada vuelta se despliega para ver para cuándo era, el día en que se hizo y sus partes, con el nombre y el peso que tenían entonces y si se hicieron, con el día en que se hizo cada una. Al cancelar una tarea, su vuelta en curso sale como «Cancelada», con lo que se llevaba hecho.
-- **Moverse con el botón atrás** de Android o del navegador: vuelve del histórico a «Qué toca» y cierra Ajustes y el menú de tres puntos de una tarea.
+- **Moverse con el botón atrás** de Android o del navegador: vuelve del histórico a «Qué toca» y cierra Ajustes y el menú de tres puntos de una tarea, y sale del modo de selección para cancelar varias.
 - **En castellano y en inglés:** la app, las fechas, las tareas por defecto y el email para entrar; el idioma se cambia en Ajustes.
 - **Instalable** como una PWA. Necesita conexión a internet.
 
