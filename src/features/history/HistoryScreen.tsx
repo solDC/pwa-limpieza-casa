@@ -151,6 +151,10 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
     else if (!hasMore) headingRef.current?.focus()
   }, [loadedMore, hasMore])
 
+  // Si lo que se ve no está al día (se ha deshecho algo, pero no se ha podido volver a cargar),
+  // los iconos se desactivan: deshacer otra vez lo ya deshecho diría que cambió en otro dispositivo.
+  const actionsDisabled = undoing !== null || (state.status === 'loaded' && state.outdated === true)
+
   return (
     <section className="stack history" aria-labelledby="history-heading">
       <h2 id="history-heading" ref={headingRef} tabIndex={-1}>
@@ -198,7 +202,7 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                             }
                             title={outcome.status === 'skipped' ? t.history.notSkipped : t.history.notDone}
                             aria-expanded={confirming === task.id}
-                            disabled={undoing !== null}
+                            disabled={actionsDisabled}
                             onClick={() => setConfirming(confirming === task.id ? null : task.id)}
                           >
                             <LineIcon name="undo" />
@@ -210,7 +214,7 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                             className="icon-button history-action"
                             aria-label={t.history.reactivateLabel(name)}
                             title={t.history.reactivate}
-                            disabled={undoing !== null}
+                            disabled={actionsDisabled}
                             onClick={() => {
                               setConfirming(null)
                               void handleUndo(task.id, 'restore', () => restoreTask(task.id))

@@ -149,6 +149,8 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     ).toBeVisible()
     await expect(page.getByText('No se ha podido cargar el histórico.')).toHaveCount(0)
     await expect(historyEntry(page, todayInMadrid(), 'Baño')).toBeVisible()
+    // Lo que se ve no está al día: los iconos se desactivan, para no deshacer otra vez lo deshecho.
+    await expect(historyAction(page, 'Baño')).toBeDisabled()
 
     // Al volver la conexión, se pone al día al volver a la app (US-55), y el aviso se va.
     await page.unrouteAll()
