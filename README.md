@@ -307,29 +307,50 @@ Después:
 
 Cuando un pull request añade archivos en `supabase/migrations/`, se aplican **desde la rama de ese pull request**: primero en pruebas y, cuando ya está probado, en producción.
 
-1. Cámbiate a la rama del pull request (por ejemplo, `feature/us-01-sign-in`) e instala las dependencias por si han cambiado:
+1. Comprueba que no tienes cambios sin guardar (debe decir «nothing to commit»):
 
    ```
-   git fetch
-   git switch feature/us-01-sign-in
+   git status
+   ```
+
+2. Trae la rama del pull request (por ejemplo, `feature/us-01-sign-in`) y cámbiate a ella, en su última versión, e instala las dependencias por si han cambiado:
+
+   ```
+   git fetch origin feature/us-01-sign-in
+   git switch -C feature/us-01-sign-in origin/feature/us-01-sign-in
    npm install
    ```
 
-   Si VS Code pide reconstruir el dev container, acepta: la rama ha cambiado su configuración.
+   `git switch -C` sirve tanto si ya tenías la rama como si no, y la deja igual que la de GitHub aunque se haya rehecho sobre `main` (ahí `git pull` daría un error). En estas ramas no se hacen commits en el ordenador, así que no se pierde nada; por eso, antes, `git status`.
 
-2. **Al abrir el pull request,** en pruebas, para que su despliegue de prueba funcione:
+   Comprueba que estás en el último commit del pull request (el que dice su descripción):
+
+   ```
+   git log -1 --oneline
+   ```
+
+   Si VS Code pide reconstruir el dev container, acepta: la rama ha cambiado su configuración. Después, vuelve a entrar en Supabase con `npx supabase login`.
+
+3. **Al abrir el pull request,** en pruebas, para que su despliegue de prueba funcione:
 
    ```
    npm run db:push:pruebas
    ```
 
-3. **Justo antes de fusionarlo,** cuando ya lo has probado, en producción:
+4. **Justo antes de fusionarlo,** cuando ya lo has probado, repite el paso 2 (por si la rama ha cambiado) y aplícalas en producción:
 
    ```
    npm run db:push:produccion
    ```
 
    Las migraciones tienen que ser compatibles con la versión de `main` (el pull request lo avisa si no): así producción sigue funcionando entre el `db:push` y la fusión.
+
+5. **Después de fusionarlo,** vuelve a `main` y tráete lo fusionado:
+
+   ```
+   git switch main
+   git pull
+   ```
 
 Cada comando enlaza primero la CLI con su proyecto y después aplica las migraciones, así que no hay que acordarse de en cuál está enlazada. `db:push:produccion` pide antes escribir `produccion`, para no aplicarlo en producción por error; y los dos se niegan a seguir si en `supabase/projects.json` los dos ids son iguales. Pide la contraseña de la base de datos de ese proyecto (Project Settings → Database) y, antes de aplicar, lista las migraciones y pide confirmación (responde `Y`). Para ver qué se aplicaría sin aplicarlo: `npm run db:push:pruebas -- --dry-run` (es la única opción extra que admiten).
 
