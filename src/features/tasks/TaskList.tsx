@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { LineIcon } from '../../components/LineIcon'
 import { RetryButton } from '../../components/RetryButton'
 import { SignInAgainButton } from '../../components/SignInAgainButton'
@@ -7,10 +7,12 @@ import { agenda, agendaSummary, type AgendaSummary } from '../../domain/agenda'
 import type { Round } from '../../domain/frequency'
 import type { LocalDate } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
+import { CancelSeveralTasks } from './CancelSeveralTasks'
 import { NewTaskForm } from './NewTaskForm'
 import { SaveErrorNotice, type SaveError } from './SaveErrorNotice'
 import { TaskItem } from './TaskItem'
 import { useTasks } from './use-tasks'
+import { useBackToClose } from '../../hooks/use-back-to-close'
 import { useToday } from '../../hooks/use-today'
 
 // La lista de «Qué toca» («Tus tareas» para los lectores de pantalla): las tareas del hogar
@@ -117,6 +119,44 @@ export function TaskList({
     setAdding(false)
   }
 
+  // US-71 · El modo de selección para cancelar varias tareas a la vez. Al salir, el foco vuelve
+  // al «−» (o, si ya no está porque no queda ninguna tarea, al «+»). Se sale también con el
+  // botón atrás (US-56) y al ir al histórico.
+  const [selecting, setSelecting] = useState(false)
+  const minusButtonRef = useRef<HTMLButtonElement>(null)
+  const focusMinusButton = useRef(false)
+  const leaveSelection = useCallback(() => {
+    focusMinusButton.current = true
+    setSelecting(false)
+  }, [])
+  // Mientras se cancelan, atrás no sale del modo: si fallara, el fallo no se vería. El paso de
+  // atrás ya se ha gastado, así que se vuelve a poner cuando acaba el guardado (si falla).
+  const savingSeveral = useRef(false)
+  const [backWhileSaving, setBackWhileSaving] = useState(false)
+  const leaveSelectionByBack = useCallback(() => {
+    if (savingSeveral.current) setBackWhileSaving(true)
+    else leaveSelection()
+  }, [leaveSelection])
+  const handleSavingSeveral = useCallback((saving: boolean) => {
+    savingSeveral.current = saving
+    if (!saving) setBackWhileSaving(false)
+  }, [])
+  // Con `active` en la condición, la capa se quita en el mismo cambio que abre el histórico:
+  // si se quitara después, cerraría también la del histórico, que ya estaría encima.
+  useBackToClose(active && selecting && !backWhileSaving, leaveSelectionByBack)
+  useEffect(() => {
+    if (!active) setSelecting(false)
+  }, [active])
+  useEffect(() => {
+    if (!selecting) handleSavingSeveral(false)
+  }, [selecting, handleSavingSeveral])
+  useEffect(() => {
+    if (!selecting && focusMinusButton.current) {
+      focusMinusButton.current = false
+      ;(minusButtonRef.current ?? addButtonRef.current)?.focus()
+    }
+  }, [selecting])
+
   const listRef = useRef<HTMLUListElement>(null)
   // US-47 · El último fallo al marcar una tarea o sus partes, en su aviso hasta «Cerrar».
   const [saveError, setSaveError] = useState<SaveError | null>(null)
@@ -145,6 +185,10 @@ export function TaskList({
     rememberNeighbour(taskId)
     removeTask(taskId)
   }
+  function handleCancelledSeveral(taskIds: string[]) {
+    for (const taskId of taskIds) removeTask(taskId)
+    leaveSelection()
+  }
   function handleCompleted(taskId: string, completedOn: LocalDate) {
     rememberNeighbour(taskId)
     markCompleted(taskId, completedOn)
@@ -164,7 +208,18 @@ export function TaskList({
 
   return (
     <section className="stack tasks" aria-label={t.home.due}>
+      {selecting && state.status === 'loaded' && (
+        <CancelSeveralTasks
+          items={shown}
+          today={today}
+          onCancelled={handleCancelledSeveral}
+          onClose={leaveSelection}
+          onSavingChange={handleSavingSeveral}
+          onStale={refresh}
+        />
+      )}
       {householdId &&
+        !selecting &&
         (adding ? (
           <NewTaskForm
             householdId={householdId}
@@ -181,20 +236,38 @@ export function TaskList({
             onCancel={closeForm}
           />
         ) : (
-          <button
-            ref={addButtonRef}
-            type="button"
-            className="add-task"
-            // US-72 · Solo el «+»: el nombre lo dicen el lector de pantalla y la ayuda del ratón.
-            aria-label={t.tasks.add}
-            title={t.tasks.add}
-            onClick={() => {
-              setAddedName(null)
-              setAdding(true)
-            }}
-          >
-            <LineIcon name="plus" />
-          </button>
+          <div className="task-buttons">
+            <button
+              ref={addButtonRef}
+              type="button"
+              className="round-button add-task"
+              // US-72 · Solo el «+»: el nombre lo dicen el lector de pantalla y la ayuda del ratón.
+              aria-label={t.tasks.add}
+              title={t.tasks.add}
+              onClick={() => {
+                setAddedName(null)
+                setAdding(true)
+              }}
+            >
+              <LineIcon name="plus" />
+            </button>
+            {/* US-71 · Solo si hay alguna tarea que cancelar. */}
+            {state.status === 'loaded' && shown.length > 0 && (
+              <button
+                ref={minusButtonRef}
+                type="button"
+                className="round-button"
+                aria-label={t.tasks.cancelSeveral}
+                title={t.tasks.cancelSeveral}
+                onClick={() => {
+                  setAddedName(null)
+                  setSelecting(true)
+                }}
+              >
+                <LineIcon name="minus" />
+              </button>
+            )}
+          </div>
         ))}
       {/* Siempre en la página: los lectores de pantalla solo leen lo que cambia dentro. */}
       <p role="status" className="muted">
@@ -222,7 +295,7 @@ export function TaskList({
       {state.status === 'loaded' && shown.length === 0 && householdId && !adding && !reloadFailed && (
         <p className="muted">{t.tasks.empty}</p>
       )}
-      {state.status === 'loaded' && shown.length > 0 && (
+      {state.status === 'loaded' && shown.length > 0 && !selecting && (
         <ul ref={listRef} role="list" className="task-list" aria-label={t.tasks.title}>
           {shown.map(({ task, round }) => (
             <TaskItem

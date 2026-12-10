@@ -62,7 +62,7 @@ tests/
 | Tabla | Qué guarda | Cómo la escribe la app | Desde |
 |---|---|---|---|
 | `households`, `household_members` | El hogar y quién es miembro | No la escribe: la base de datos crea el hogar (y sus tareas por defecto) al darse de alta | `…_households.sql` (US-02) |
-| `tasks` | Cada tarea: frecuencia, fechas, `cancelled_on` | Solo con funciones: `create_task`, `rename_task`, `cancel_task`, `restore_task`, `set_task_due_on`, `set_task_next_due_on`, `change_task_frequency`, `move_weekend_task` | `…_tasks.sql` (US-27) |
+| `tasks` | Cada tarea: frecuencia, fechas, `cancelled_on` | Solo con funciones: `create_task`, `rename_task`, `cancel_task`, `cancel_tasks`, `restore_task`, `set_task_due_on`, `set_task_next_due_on`, `change_task_frequency`, `move_weekend_task` | `…_tasks.sql` (US-27) |
 | `task_parts` | Las partes, con su peso; las quitadas, con `archived_on` | Solo con funciones: `create_task`, `set_task_parts`, `rename_task` | `…_tasks.sql` (US-27) |
 | `task_rounds` | Las vueltas terminadas o saltadas | Al marcar, la inserta; también `complete_task_on`, `skip_round` y `set_task_parts`, y un trigger al hacer todas las partes; la borra `undo_round` | `…_task_rounds.sql` (US-30) |
 | `task_part_completions` | Las partes hechas de cada vuelta, con su día y su peso | Al marcar una parte, la inserta; también `complete_parts_on`, `complete_task_on`, `set_task_parts` y `change_task_frequency`; las borran `undo_part_completion` y `undo_round` | `…_task_part_completions.sql` (US-39) |

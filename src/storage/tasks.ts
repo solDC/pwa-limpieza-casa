@@ -211,6 +211,15 @@ export async function cancelTask(taskId: string): Promise<void> {
 }
 
 /**
+ * US-71 · Cancela varias tareas a la vez, todas o ninguna, igual que `cancelTask`. Las que ya
+ * estaban canceladas (en otro dispositivo) se quedan como estaban.
+ */
+export async function cancelTasks(taskIds: string[]): Promise<void> {
+  const { error } = await getSupabase().rpc('cancel_tasks', { target_task_ids: taskIds })
+  throwOnError(error, {}, 'saveFailed')
+}
+
+/**
  * US-32 · Deshace la cancelación de una tarea: vuelve a salir en «Qué toca», como estaba.
  * 22023: ya no estaba cancelada (en otro dispositivo); 23505: ya hay otra tarea con su nombre.
  */
