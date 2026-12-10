@@ -18,7 +18,7 @@ Una app para mi casa, con las tareas que uso de verdad ya creadas al entrar.
 - **Marcar como hecha** una tarea entera o una parte, también en un día anterior (las partes, cada una el suyo, que se ve junto a cada parte hecha), o **saltarse una vuelta** a propósito (por ejemplo, un finde que no estás), que sale como «Saltada» en el histórico. Lo marcado por error se deshace: una parte, en la lista, y una tarea entera, desde el histórico («No la hice», o «No la salté» en una vuelta saltada, en su menú de tres puntos, hasta 7 días después). Si no se puede marcar, lo dice un aviso en el centro de la pantalla, con la tarea y el motivo (sin conexión, ya hecha en otro dispositivo, acaba de cambiar el día o la sesión ha caducado).
 - **Cambiar cuándo toca:** poner fecha a una puntual, cambiar la próxima vez de una de cada N días, mover una de fin de semana a otro finde o cambiar cada cuánto toca.
 - **Añadir** tareas nuevas, con el botón «+» de «Qué toca», con sus partes y el peso de cada una, eligiendo desde qué día tocan las de cada N días.
-- **Cambiar** el nombre y las partes (con su peso) de cualquier tarea, también las de por defecto, o **cancelarla** (sus vueltas pasadas siguen en el histórico, y la cancelación se deshace desde allí, con «Reactivar»).
+- **Cambiar** el nombre y las partes (con su peso) de cualquier tarea, también las de por defecto, o **cancelarla**, también varias a la vez con el botón «−» (sus vueltas pasadas siguen en el histórico, y la cancelación se deshace desde allí, con «Reactivar»).
 - **Histórico:** cómo acabó cada vuelta (completada, parcial, no completada o saltada), también las que no se hicieron, por días. Cada vuelta se despliega para ver para cuándo era, el día en que se hizo y sus partes, con el nombre y el peso que tenían entonces y si se hicieron, con el día en que se hizo cada una. Al cancelar una tarea, su vuelta en curso sale como «Cancelada», con lo que se llevaba hecho.
 - **Moverse con el botón atrás** de Android o del navegador: vuelve del histórico a «Qué toca» y cierra Ajustes y el menú de tres puntos de una tarea.
 - **En castellano y en inglés:** la app, las fechas, las tareas por defecto y el email para entrar; el idioma se cambia en Ajustes.
@@ -82,7 +82,7 @@ La lógica de tareas, frecuencias y progreso va en `src/domain/`. Esa carpeta no
 │   ├── features/
 │   │   ├── auth/           Entrar con el código o el enlace del email, y la sesión
 │   │   ├── home/           Arriba, el nombre y Ajustes (email, idioma, cerrar sesión); cuántas van con retraso, tocan hoy y más adelante; las pestañas «Qué toca» e «Histórico»
-│   │   ├── tasks/          «Qué toca»: la lista, cada tarea, sus formularios (marcar en otro día, fecha, mover de finde, frecuencia, nombre, partes, saltar, cancelar) y el de tarea nueva
+│   │   ├── tasks/          «Qué toca»: la lista, cada tarea, sus formularios (marcar en otro día, fecha, mover de finde, frecuencia, nombre, partes, saltar, cancelar), el modo de selección para cancelar varias a la vez y el de tarea nueva
 │   │   ├── history/        «Histórico»: cómo acabó cada vuelta, por días, y su detalle
 │   │   └── app-update/     El aviso de que hay una versión nueva de la app
 │   ├── components/         Componentes visuales comunes a varias pantallas

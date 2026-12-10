@@ -7,6 +7,13 @@ Los tipos de [Conventional Commits](https://www.conventionalcommits.org/) corres
 ## [Unreleased]
 
 ### Added
+- **US-71 · Cancelar varias tareas a la vez** (#153). En «Qué toca», al lado del «+», un botón «−» igual («Cancelar varias tareas» para el lector de pantalla) abre un modo de selección para quitar de la lista varias tareas que ya no se hacen, sin ir una por una. Es el diseño del prototipo de Sol:
+  - Arriba, cuántas hay elegidas («2 tareas seleccionadas») y «Seleccionar todas» («Deseleccionar todas» si ya lo están). Al entrar no hay ninguna elegida.
+  - Las tarjetas salen compactas (nombre, frecuencia y cuándo toca), sin partes, círculos de marcar ni menú, con un círculo a la izquierda. Se eligen pulsando el círculo o la tarjeta: la elegida tiene el círculo verde con «✓», el fondo verde suave y el borde verde.
+  - Abajo, fijos al bajar por la lista y sin tapar la última tarjeta, «Volver», que sale sin cambiar nada, y «Cancelar tareas (N)», en rojo, desactivado si no hay ninguna elegida.
+  - «Cancelar tareas (N)» pide confirmación en una ventana («¿Cancelar las 2 tareas seleccionadas?», con que dejarán de salir en «Qué toca» y lo hecho sigue en el histórico), con el foco en «No». Con «Sí», se cancelan todas o ninguna, igual que «Cancelar tarea» del menú (US-32): salen de la lista, el resumen se pone al día, en el histórico sale «Cancelada» para cada una y se reactivan una a una. Si falla, lo dice la ventana y se sigue eligiendo con las mismas tareas.
+  - Se sale también con el botón atrás de Android (US-56) y al ir al histórico. El «−» solo sale si hay alguna tarea en la lista.
+  - **Base de datos:** la función nueva `cancel_tasks` (migración `…_cancel_tasks.sql`) hace lo mismo que `cancel_task` con varias tareas, en una sola transacción. Si alguna es de otro hogar, no cancela ninguna; si alguna ya estaba cancelada (en otro dispositivo), la deja como estaba y cancela las demás, porque lo que se pedía ya está hecho. No borra nada.
 - **US-72 · «Añadir tarea» como botón redondo con «+»** (#157). En «Qué toca», debajo de las pestañas y a la derecha, el botón «+ Añadir tarea» pasa a ser un círculo verde suave con el «+» en verde y sin texto, como en el prototipo de Sol, para que ocupe menos y se vea enseguida dónde se añade una tarea.
   - El círculo se ve de 36 px, pero el área para pulsar mide 44 × 44 px.
   - Para el lector de pantalla se sigue llamando «Añadir tarea» («Add task»), y al pasar el ratón por encima lo dice.

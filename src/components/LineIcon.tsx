@@ -15,6 +15,8 @@ const paths = {
   pencil: 'm4 16 12-12a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1 1-5ZM14 6l4 4',
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1',
   plus: 'M12 5v14M5 12h14',
+  // US-71 · Cancelar varias tareas a la vez.
+  minus: 'M5 12h14',
   // US-63 · Deshacer («No la hice» y «Reactivar», en el histórico).
   undo: 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
   // US-49 · Saltar una vuelta: una flecha que salta por encima, con la punta hacia abajo.

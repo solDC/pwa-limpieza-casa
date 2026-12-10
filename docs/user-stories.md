@@ -99,7 +99,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-68 | Marcar una parte como hecha a medias | Backlog | Descartada | [#150](https://github.com/solDC/pwa-limpieza-casa/issues/150) |
 | US-69 | Colores del menú de tres puntos | Backlog | Pendiente | [#151](https://github.com/solDC/pwa-limpieza-casa/issues/151) |
 | US-70 | Cuántas tareas van con retraso, tocan hoy y más adelante | Backlog | Hecha | [#152](https://github.com/solDC/pwa-limpieza-casa/issues/152) |
-| US-71 | Cancelar varias tareas a la vez | Backlog | Pendiente | [#153](https://github.com/solDC/pwa-limpieza-casa/issues/153) |
+| US-71 | Cancelar varias tareas a la vez | Backlog | Hecha | [#153](https://github.com/solDC/pwa-limpieza-casa/issues/153) |
 | US-72 | «Añadir tarea» como botón redondo con «+» | Backlog | Hecha | [#157](https://github.com/solDC/pwa-limpieza-casa/issues/157) |
 
 ## Conceptos
@@ -674,7 +674,7 @@ para quitar de la lista las que ya no hago sin ir una por una.
 - «Cancelar tareas (N)» pide confirmación: «¿Cancelar las N tareas seleccionadas?», con que dejarán de salir en «Qué toca» y su histórico se conserva, y «Sí» y «No», con el foco en «No». Al confirmar, se cancelan todas o ninguna, igual que «Cancelar tarea» del menú (US-32): salen de la lista, su histórico se conserva, en el histórico sale «Cancelada» para cada una y se pueden reactivar (US-63). Después se vuelve a la lista de siempre.
 - Si falla el guardado, no se cancela ninguna, lo dice y se sigue en el modo de selección con las mismas tareas elegidas.
 
-*Depende de la US-32 y de la US-72 (el botón «+», que se separó de esta historia a petición de Sol). Sale de unas indicaciones de Sol, con un prototipo. Propuesto por Claude y pendiente de confirmar con Sol al implementarla: que se cancelen todas o ninguna, con una función de la base de datos que haga lo mismo que `cancel_task` con varias tareas, y que la confirmación sea un diálogo en lugar de abrirse en la tarjeta. Si la US-70 ya está hecha, el resumen se pone al día al cancelarlas.*
+*Depende de la US-32 y de la US-72 (el botón «+», que se separó de esta historia a petición de Sol). Sale de unas indicaciones de Sol, con un prototipo. Confirmado con Sol al implementarla: que se cancelen todas o ninguna, con una función de la base de datos (`cancel_tasks`) que hace lo mismo que `cancel_task` con varias tareas; que una de las elegidas que ya estaba cancelada en otro dispositivo no sea un fallo (se queda como estaba y se cancelan las demás); que la confirmación sea una ventana en el centro de la pantalla, con el foco en «No», en lugar de abrirse en la tarjeta; y que el botón atrás (US-56) salga del modo de selección, como «Volver», igual que al ir al histórico. El «−» solo sale si hay alguna tarea en la lista. El resumen (US-70) se pone al día al cancelarlas.*
 
 ### US-72 · «Añadir tarea» como botón redondo con «+» · [#157](https://github.com/solDC/pwa-limpieza-casa/issues/157)
 Como usuario,

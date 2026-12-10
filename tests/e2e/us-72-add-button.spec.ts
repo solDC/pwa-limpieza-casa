@@ -29,6 +29,7 @@ test.describe('US-72 · «Añadir tarea» como botón redondo con «+»', () => 
     await expect(button).toHaveCSS('color', GREEN)
 
     // Lo que se ve es un círculo verde suave más pequeño que el área que se pulsa.
+    await expect(page.getByRole('list', { name: 'Tus tareas' })).toBeVisible()
     const box = (await button.boundingBox())!
     expect(box.width).toBeGreaterThanOrEqual(44)
     expect(box.height).toBeGreaterThanOrEqual(44)
@@ -42,10 +43,13 @@ test.describe('US-72 · «Añadir tarea» como botón redondo con «+»', () => 
     expect(parseFloat(circle.width)).toBeLessThan(box.width)
     expect(circle.radius).toBe('50%')
 
-    // Debajo de las pestañas y a la derecha.
+    // Debajo de las pestañas y a la derecha: con tareas en la lista, justo antes del «−» de la
+    // US-71, que va al borde.
     const tabs = (await page.locator('.home-tabs').boundingBox())!
+    const minus = (await page.getByRole('button', { name: 'Cancelar varias tareas', exact: true }).boundingBox())!
     expect(box.y).toBeGreaterThanOrEqual(tabs.y + tabs.height)
-    expect(Math.abs(box.x + box.width - (tabs.x + tabs.width))).toBeLessThan(2)
+    expect(minus.x - (box.x + box.width)).toBeLessThan(8)
+    expect(Math.abs(minus.x + minus.width - (tabs.x + tabs.width))).toBeLessThan(2)
   })
 
   test('para el lector de pantalla se sigue llamando «Añadir tarea», y al pasar el ratón lo dice', async ({ page }) => {
