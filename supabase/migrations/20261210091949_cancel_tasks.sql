@@ -40,15 +40,16 @@ begin
     perform pg_advisory_xact_lock(hashtextextended(target_id::text, 0));
   end loop;
 
-  perform 1
-  from public.tasks
-  where id = any(ids)
-  for update;
-
+  -- Se bloquean solo las del hogar del usuario (como cancel_task): las de otro hogar ni se
+  -- tocan. Si falta alguna, no se cancela ninguna.
   if (
     select count(*)
-    from public.tasks
-    where id = any(ids) and public.is_household_member(household_id)
+    from (
+      select id
+      from public.tasks
+      where id = any(ids) and public.is_household_member(household_id)
+      for update
+    ) as own_tasks
   ) <> cardinality(ids) then
     raise exception using errcode = '42501', message = 'Alguna de esas tareas no existe en tu hogar.';
   end if;

@@ -129,12 +129,27 @@ export function TaskList({
     focusMinusButton.current = true
     setSelecting(false)
   }, [])
+  // Mientras se cancelan, atrás no sale del modo: si fallara, el fallo no se vería. El paso de
+  // atrás ya se ha gastado, así que se vuelve a poner cuando acaba el guardado (si falla).
+  const savingSeveral = useRef(false)
+  const [backWhileSaving, setBackWhileSaving] = useState(false)
+  const leaveSelectionByBack = useCallback(() => {
+    if (savingSeveral.current) setBackWhileSaving(true)
+    else leaveSelection()
+  }, [leaveSelection])
+  const handleSavingSeveral = useCallback((saving: boolean) => {
+    savingSeveral.current = saving
+    if (!saving) setBackWhileSaving(false)
+  }, [])
   // Con `active` en la condición, la capa se quita en el mismo cambio que abre el histórico:
   // si se quitara después, cerraría también la del histórico, que ya estaría encima.
-  useBackToClose(active && selecting, leaveSelection)
+  useBackToClose(active && selecting && !backWhileSaving, leaveSelectionByBack)
   useEffect(() => {
     if (!active) setSelecting(false)
   }, [active])
+  useEffect(() => {
+    if (!selecting) handleSavingSeveral(false)
+  }, [selecting, handleSavingSeveral])
   useEffect(() => {
     if (!selecting && focusMinusButton.current) {
       focusMinusButton.current = false
@@ -199,6 +214,7 @@ export function TaskList({
           today={today}
           onCancelled={handleCancelledSeveral}
           onClose={leaveSelection}
+          onSavingChange={handleSavingSeveral}
           onStale={refresh}
         />
       )}

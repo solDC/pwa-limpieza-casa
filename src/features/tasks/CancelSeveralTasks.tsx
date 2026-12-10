@@ -27,6 +27,7 @@ export function CancelSeveralTasks({
   today,
   onCancelled,
   onClose,
+  onSavingChange,
   onStale,
 }: {
   /** Las tareas de «Qué toca», en su orden. */
@@ -36,6 +37,8 @@ export function CancelSeveralTasks({
   onCancelled: (taskIds: string[]) => void
   /** «Volver»: se sale sin cambiar nada. */
   onClose: () => void
+  /** Empieza o acaba el guardado (mientras, atrás no sale del modo). */
+  onSavingChange: (saving: boolean) => void
   /** La lista no está al día (ha cambiado en otro dispositivo, o ha cambiado el día). */
   onStale: () => void
 }) {
@@ -57,6 +60,17 @@ export function CancelSeveralTasks({
   const chosen = ids.filter((taskId) => selected.has(taskId))
   const count = chosen.length
   const all = count > 0 && count === ids.length
+
+  useEffect(() => {
+    onSavingChange(saving)
+  }, [saving, onSavingChange])
+
+  // Si la lista se queda vacía mientras se elige (al ponerse al día, US-55, porque se han
+  // cancelado o hecho en otro dispositivo), no hay nada que elegir: se sale del modo.
+  const empty = items.length === 0
+  useEffect(() => {
+    if (empty && !saving) onClose()
+  }, [empty, saving, onClose])
 
   // Al entrar en el modo, el foco va a «Seleccionar todas»: el «−» que se pulsó ya no está.
   const toggleButton = useRef<HTMLButtonElement>(null)
@@ -195,7 +209,14 @@ function SelectCard({
   return (
     <li data-task={task.id}>
       <label className={checked ? 'card select-card select-card-checked' : 'card select-card'}>
-        <input type="checkbox" className="select-input" checked={checked} onChange={onToggle} aria-labelledby={nameId} />
+        <input
+          type="checkbox"
+          className="select-input"
+          checked={checked}
+          onChange={onToggle}
+          aria-labelledby={nameId}
+          aria-describedby={`${nameId}-frequency ${nameId}-due`}
+        />
         <span className="select-circle" aria-hidden="true">
           {checked && <LineIcon name="check" />}
         </span>
@@ -203,8 +224,10 @@ function SelectCard({
           <span id={nameId} className="select-card-name">
             {taskDisplayName(task, language)}
           </span>
-          <span className="muted task-frequency">{describeFrequency(task.frequency, language)}</span>
-          <span className="due">
+          <span id={`${nameId}-frequency`} className="muted task-frequency">
+            {describeFrequency(task.frequency, language)}
+          </span>
+          <span id={`${nameId}-due`} className="due">
             <span className={`due-badge due-${badge.tone}`}>{badge.label}</span>
           </span>
         </span>

@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { signIn, signInInEnglish, task, taskNames, undoFromHistory } from './helpers/app'
+import { returnToApp, signIn, signInInEnglish, task, taskNames, undoFromHistory } from './helpers/app'
+import { cancelTask } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-71 · Cancelar varias tareas a la vez (#153)
@@ -229,6 +230,54 @@ test.describe('US-71 · Cancelar varias tareas a la vez', () => {
     await page.unroute('**/rest/v1/rpc/cancel_tasks')
     await page.reload()
     await expect(taskNames(page)).toHaveCount(DEFAULT_TASKS.length)
+  })
+
+  test('mientras se cancelan, atrás no sale del modo: si falla, se ve el fallo, y después atrás vuelve a salir', async ({ page }) => {
+    await signIn(page, uniqueEmail())
+    await chooseAndCancel(page, ['Baño'])
+    let release = () => {}
+    const answered = new Promise<void>((resolve) => (release = resolve))
+    await page.route('**/rest/v1/rpc/cancel_tasks', async (route) => {
+      await answered
+      await route.abort()
+    })
+    await confirmation(page).getByRole('button', { name: 'Sí' }).click()
+    await expect(confirmation(page).getByRole('button', { name: 'Cancelando…' })).toBeVisible()
+
+    await page.goBack({ waitUntil: 'commit' })
+    await expect(selection(page)).toBeVisible()
+    release()
+    await expect(confirmation(page)).toContainText('No se ha podido guardar')
+    await confirmation(page).getByRole('button', { name: 'No' }).click()
+    await expect(choice(page, 'Baño')).toBeChecked()
+
+    // El paso de atrás ha vuelto: atrás sale del modo, sin salir de la app.
+    await page.goBack({ waitUntil: 'commit' })
+    await expect(selection(page)).toHaveCount(0)
+    await expect(minusButton(page)).toBeVisible()
+  })
+
+  test('si la lista se queda vacía al ponerse al día (canceladas en otro dispositivo), se sale del modo', async ({ page }) => {
+    const email = uniqueEmail()
+    await signIn(page, email)
+    await openSelection(page)
+    for (const name of DEFAULT_TASKS) await cancelTask(email, name)
+    await returnToApp(page)
+    await expect(selection(page)).toHaveCount(0)
+    await expect(backButton(page)).toHaveCount(0)
+    await expect(minusButton(page)).toHaveCount(0)
+    await expect(addButton(page)).toBeFocused()
+  })
+
+  test('el lector de pantalla dice de cada casilla el nombre, la frecuencia y cuándo toca, como se ve', async ({ page }) => {
+    await signIn(page, uniqueEmail())
+    await openSelection(page)
+    const card = choiceCard(page, 'Baño')
+    const frequency = (await card.locator('.task-frequency').innerText()).trim()
+    const due = (await card.locator('.due').innerText()).trim()
+    expect(frequency).not.toBe('')
+    expect(due).not.toBe('')
+    await expect(choice(page, 'Baño')).toHaveAccessibleDescription(`${frequency} ${due}`)
   })
 
   test('con el botón atrás, o al ir al histórico, se sale del modo sin cancelar nada', async ({ page }) => {
