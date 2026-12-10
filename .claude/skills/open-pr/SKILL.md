@@ -61,7 +61,10 @@ description: Prepara y abre un pull request a main en este proyecto con las comp
    git diff --name-only origin/main...HEAD -- supabase/migrations/
    ```
 
-   Si hay alguna, la descripción lleva el aviso de aplicarla (paso 2).
+   Si hay alguna, la descripción lleva el aviso de aplicarla (paso 2), con el paso a paso **entero** de la plantilla («⚠️ Antes de fusionar: migración nueva»): se copia completo, nunca se resume ni se deja solo en los `db:push`, y con todo ya puesto (la rama, el archivo de la migración, el último commit con `git log -1 --oneline` y dónde comprobarlo), para que Sol pueda copiar cada comando tal cual. En el PR, cada comando en su propio bloque `bash`.
+
+   - **`git switch -C`:** deja la rama de Sol igual que la de GitHub, aunque la rama se haya rehecho sobre `main` (con `git pull` daría un error). Sol no hace commits en esas ramas; por eso el primer paso es `git status`.
+   - **Si la rama cambia después de abrir el PR** (otro commit, o rehecha sobre `main`), se pone al día el último commit del paso 2 en la descripción.
 
 ## 2. Descripción
 
@@ -86,22 +89,30 @@ Lo que no se pudo ejecutar, dicho claramente.
 Qué hace la migración (`<archivo>`), en una frase, y si es compatible con la versión de main.
 
 Paso a paso, en la terminal del dev container:
-1. Cámbiate a esta rama e instala las dependencias:
-       git fetch
-       git switch <rama>
+1. Comprueba que no tienes cambios sin guardar (debe decir «nothing to commit»):
+       git status
+2. Trae la rama del PR y cámbiate a ella, en su última versión (sirve tanto si ya la tenías como si no):
+       git fetch origin <rama>
+       git switch -C <rama> origin/<rama>
        npm install
+   Comprueba que estás en el último commit del PR (debe salir `<hash> <mensaje>`):
+       git log -1 --oneline
    Si VS Code pide reconstruir el dev container, acepta, y después vuelve a entrar en Supabase:
        npx supabase login
-2. Ahora, para probar el PR, en el proyecto de pruebas:
+3. Ahora, para probar el PR, en el proyecto de pruebas:
        npm run db:push:pruebas
    Pide la contraseña de la base de datos de pruebas (Supabase → Project Settings → Database), lista
    las migraciones que va a aplicar (debe salir `<archivo>`) y pide confirmación: responde `Y`.
-   Si dice «Remote database is up to date» sin listar nada, no estás en esta rama.
-3. Comprueba que ha funcionado: <dónde mirarlo en el panel de Supabase y qué debe verse>.
-4. Justo antes de fusionar, cuando ya lo has probado, en producción, desde la misma rama:
+   Si dice «Remote database is up to date» sin listar nada, no estás en esta rama: vuelve al paso 2.
+4. Comprueba que ha funcionado: <dónde mirarlo en el panel de Supabase y qué debe verse>.
+5. Justo antes de fusionar, cuando ya lo has probado, en producción: repite el paso 2 (por si la
+   rama ha cambiado) y
        npm run db:push:produccion
    Pide escribir `produccion`, la contraseña de producción y la misma confirmación. Comprueba lo mismo
-   que en el paso 3, en el proyecto de producción.
+   que en el paso 4, en el proyecto de producción.
+6. Después de fusionar, vuelve a main y tráete lo fusionado:
+       git switch main
+       git pull
 Si no es compatible con la versión de main, explicar qué se rompe y en qué orden hacerlo.
 (También aquí: variables nuevas que haya que añadir en Vercel, o cualquier configuración manual.)
 
@@ -185,5 +196,5 @@ gh api repos/solDC/pwa-limpieza-casa/pulls -X POST -f title='<título>' -f head=
 - [ ] `npm run lint`, `npm test`, `npm run test:integration`, `npm run build` y `npm run test:e2e` pasan, o el PR es borrador y dice por qué.
 - [ ] `code-reviewer` y `docs-reviewer` sin bloqueantes ni importantes pendientes.
 - [ ] CHANGELOG actualizado; sin secretos en el diff.
-- [ ] Descripción con `Closes #…`, pruebas, la migración (si hay) con su paso a paso entero (rama, `db:push` en pruebas y en producción, contraseña, confirmación y cómo comprobarlo) y «Cómo probarlo a mano», con la dirección del despliegue de prueba.
+- [ ] Descripción con `Closes #…`, pruebas, la migración (si hay) con su paso a paso entero, copiado de la plantilla sin resumir (`git status`, `git fetch origin <rama>`, `git switch -C`, `npm install`, `git log -1` con el último commit, `db:push` en pruebas y en producción, contraseña, confirmación, cómo comprobarlo y volver a `main`) y «Cómo probarlo a mano», con la dirección del despliegue de prueba.
 - [ ] El PR no se ha fusionado.

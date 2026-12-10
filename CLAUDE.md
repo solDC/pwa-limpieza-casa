@@ -91,7 +91,7 @@ tests/
 - **Una migración ya fusionada en `main` no se edita:** se corrige con otra nueva.
 - Cada migración que crea tablas incluye su RLS, sus políticas y los permisos de cada rol (`anon`, `authenticated`) en el mismo archivo, con comentarios en español.
 - Las funciones `security definer` llevan `set search_path = ''` y nombres de tabla con esquema (`public.households`).
-- En local: `npx supabase db reset` aplica todas las migraciones desde cero. En la nube hay dos proyectos de Supabase, **producción** y **pruebas** (el de los despliegues de prueba de Vercel), y las aplica Sol desde la rama del PR: `npm run db:push:pruebas` al abrirlo y `npm run db:push:produccion` justo antes de fusionar (ver README, «Puesta en producción»). Avísale en el pull request cuando haya una migración nueva. Para preparar datos de una prueba a mano, `docs/test-data.md`.
+- En local: `npx supabase db reset` aplica todas las migraciones desde cero. En la nube hay dos proyectos de Supabase, **producción** y **pruebas** (el de los despliegues de prueba de Vercel), y las aplica Sol desde la rama del PR: `npm run db:push:pruebas` al abrirlo y `npm run db:push:produccion` justo antes de fusionar (ver README, «Puesta en producción»). Avísale en el pull request cuando haya una migración nueva, con el paso a paso entero de la plantilla de `open-pr` (traer la rama con `git fetch origin <rama>` y `git switch -C`, el `db:push` y cómo comprobarlo), sin resumirlo. Para preparar datos de una prueba a mano, `docs/test-data.md`.
 
 ## Cómo trabajar con Sol
 
