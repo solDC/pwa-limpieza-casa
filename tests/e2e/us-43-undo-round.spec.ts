@@ -20,7 +20,7 @@ import { historyEntry, openHistory } from './helpers/history'
 // US-43 · Deshacer una tarea marcada como hecha (#62)
 //
 // Necesitan Supabase en local (npx supabase start): usan su buzón de pruebas.
-// Desde la US-63, se deshace con «No la hice», en el menú de tres puntos de la entrada, y solo
+// Desde la US-63, se deshace con «No la hice» (desde la US-73, el icono de la entrada), y solo
 // hasta 7 días después de hacerla: eso se prueba en tests/e2e/us-63-history-undo-menu.spec.ts.
 
 test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
@@ -136,7 +136,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
 
     await openHistory(page)
     await undoFromHistory(page, 'Baño', 'No la hice')
-    // US-63 · El aviso, en la tarjeta, que sigue completada; el foco, en sus tres puntos.
+    // US-63 · El aviso, en la tarjeta, que sigue completada; el foco, en su icono (US-73).
     const entry = historyEntry(page, todayInMadrid(), 'Baño')
     await expect(entry).toContainText('Completada')
     await expect(entry.getByRole('alert')).toHaveText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')

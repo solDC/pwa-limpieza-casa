@@ -93,6 +93,21 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
       ),
     )
 
+  // US-73 · Si la tarjeta con la confirmación abierta ya no se puede deshacer al ponerse al día
+  // el histórico (deshecha en otro dispositivo, o ha pasado el plazo), la confirmación se cierra,
+  // para que no vuelva a abrirse sola si la entrada vuelve; si el foco estaba en ella, al título.
+  const confirmingUndoable =
+    confirming !== null &&
+    state.status === 'loaded' &&
+    state.days.some(({ day, entries }) =>
+      entries.some((entry) => entry.task.id === confirming && entry.undo && withinUndoDays(day, today)),
+    )
+  useEffect(() => {
+    if (confirming === null || confirmingUndoable) return
+    setConfirming(null)
+    if (document.activeElement === document.body) headingRef.current?.focus({ preventScroll: true })
+  }, [confirming, confirmingUndoable])
+
   // Después de un fallo, con el histórico ya al día, el foco va al icono de su tarjeta o, si ya
   // no está, al título (con el aviso debajo). Una vez.
   useEffect(() => {

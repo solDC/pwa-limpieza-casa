@@ -95,7 +95,7 @@ test.describe('US-32 · Cancelar una tarea', () => {
 
     await page.getByRole('button', { name: 'Histórico' }).click()
     await undoFromHistory(page, 'Baño', 'Reactivar')
-    // US-63 · El aviso, en la tarjeta de la cancelación, que sigue ahí; el foco, en sus tres puntos.
+    // US-63 · El aviso, en la tarjeta de la cancelación, que sigue ahí; el foco, en su icono (US-73).
     const cancelled = page.getByRole('listitem').filter({ hasText: 'Cancelada' })
     await expect(cancelled.getByRole('alert')).toHaveText(
       'Ya hay otra tarea llamada «Baño» en Qué toca. Cámbiale el nombre para reactivar esta.',

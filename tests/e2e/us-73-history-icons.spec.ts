@@ -1,13 +1,14 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import {
   openTaskActions,
+  returnToApp,
   signInInEnglish,
   signInWithTasksFrom,
   task,
   taskInEnglish,
   todayInMadrid,
 } from './helpers/app'
-import { cancelTask } from './helpers/database'
+import { cancelTask, deleteRounds } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 import { historyEntry, openHistory } from './helpers/history'
 
@@ -114,6 +115,56 @@ test.describe('US-73 · «No la hice» y «Reactivar» con un icono en la tarjet
     await expect(historyEntry(page, todayInMadrid(), 'Baño')).toHaveCount(0)
     await page.getByRole('button', { name: 'Qué toca' }).click()
     await expect(task(page, 'Baño')).toContainText('de retraso')
+  })
+
+  test('el icono dice si la confirmación está abierta: pulsarlo otra vez la cierra, y abrir otra cierra la primera', async ({
+    page,
+  }) => {
+    await signInWithTasksFrom(page, 30)
+    for (const name of ['Baño', 'Cepillar suelo']) await task(page, name).getByRole('button', { name: 'Marcar como hecha' }).click()
+    await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
+    await expect(task(page, 'Baño')).toContainText('· En 3 días')
+    await openHistory(page)
+    const today = todayInMadrid()
+    const bathroom = historyEntry(page, today, 'Baño')
+    const floor = historyEntry(page, today, 'Cepillar suelo')
+    const bathroomIcon = bathroom.getByRole('button', { name: 'No la hice: Baño', exact: true })
+    const floorIcon = floor.getByRole('button', { name: 'No la hice: Cepillar suelo', exact: true })
+
+    await expect(bathroomIcon).toHaveAttribute('aria-expanded', 'false')
+    await bathroomIcon.click()
+    await expect(bathroomIcon).toHaveAttribute('aria-expanded', 'true')
+    await expect(confirmation(bathroom)).toBeVisible()
+    await bathroomIcon.click()
+    await expect(confirmation(bathroom)).toHaveCount(0)
+    await expect(bathroomIcon).toHaveAttribute('aria-expanded', 'false')
+
+    await bathroomIcon.click()
+    await floorIcon.click()
+    await expect(confirmation(bathroom)).toHaveCount(0)
+    await expect(bathroomIcon).toHaveAttribute('aria-expanded', 'false')
+    await expect(confirmation(floor)).toBeVisible()
+    await expect(floorIcon).toHaveAttribute('aria-expanded', 'true')
+    // Nada deshecho.
+    await expect(bathroom).toContainText('Completada')
+  })
+
+  test('si la entrada ya no se puede deshacer al ponerse al día (deshecha en otro dispositivo), la confirmación se cierra y el foco va al título', async ({
+    page,
+  }) => {
+    const email = await signInWithTasksFrom(page, 30)
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await expect(task(page, 'Baño')).toContainText('· En 3 días')
+    await openHistory(page)
+    const entry = historyEntry(page, todayInMadrid(), 'Baño')
+    await entry.getByRole('button', { name: 'No la hice: Baño', exact: true }).click()
+    await expect(confirmation(entry)).toBeVisible()
+
+    await deleteRounds(email, 'Baño')
+    await returnToApp(page)
+    await expect(historyEntry(page, todayInMadrid(), 'Baño')).toHaveCount(0)
+    await expect(page.getByRole('form')).toHaveCount(0)
+    await expect(page.getByRole('heading', { level: 2, name: 'Histórico' })).toBeFocused()
   })
 
   test('«No la salté» también pide confirmación: «¿No la saltaste?»', async ({ page }) => {
