@@ -67,14 +67,14 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
       onTasksChanged()
       // Los botones siguen desactivados hasta que llega el histórico nuevo, para no pulsar dos
       // veces lo que ya se ha deshecho.
-      await reload()
+      await reload(true)
       // El foco, al título: lo deshecho sale del histórico.
       headingRef.current?.focus({ preventScroll: true })
     } catch (error) {
       setUndoError({ taskId, kind, code: errorCode(error, 'saveFailed'), focus: true })
       if (error instanceof StaleTaskError) {
         onTasksChanged()
-        await reload()
+        await reload(false)
       }
     } finally {
       setUndoing(null)
@@ -158,6 +158,7 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
       </h2>
       <p className="muted history-range">{t.history.range(state.status === 'loaded' ? state.weeks : 4)}</p>
       {undoError && !errorInCard && <ErrorMessage>{t.errors[undoError.code]}</ErrorMessage>}
+      {state.status === 'loaded' && state.outdated && <ErrorMessage>{t.history.savedButNotReloaded}</ErrorMessage>}
 
       {state.status === 'loading' && <p className="muted">{t.history.loading}</p>}
       {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}

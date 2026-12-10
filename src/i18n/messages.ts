@@ -72,6 +72,7 @@ const es = {
     reactivateNameTaken: (name: string) =>
       `Ya hay otra tarea llamada «${name}» en Qué toca. Cámbiale el nombre para reactivar esta.`,
     undoing: 'Deshaciendo…',
+    savedButNotReloaded: 'Se ha guardado, pero no se ha podido poner al día el histórico. Vuelve a cargar la página para verlo.',
     // US-73 · La confirmación de «No la hice» y «No la salté», en la tarjeta.
     notDoneQuestion: '¿Quieres deshacer esta tarea?',
     notSkippedQuestion: '¿Quieres deshacer el salto?',
@@ -313,6 +314,7 @@ const en: Messages = {
     reactivateNameTaken: (name: string) =>
       `There is already a task called “${name}” in What’s due. Rename it to reactivate this one.`,
     undoing: 'Undoing…',
+    savedButNotReloaded: 'It has been saved, but the history could not be updated. Reload the page to see it.',
     notDoneQuestion: 'Undo this task?',
     notSkippedQuestion: 'Undo the skip?',
     undoHint: 'It will show as pending again in "What’s due".',

@@ -4,6 +4,7 @@ import {
   historyAction,
   newTaskForm,
   openTaskParts,
+  returnToApp,
   signIn,
   signInInEnglish,
   signInWithTasksFrom,
@@ -126,6 +127,34 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     await openHistory(page)
     await expect(historyEntry(page, todayInMadrid(), 'Cepillar suelo')).toContainText('Completada')
     await expect(historyAction(page, 'Cepillar suelo')).toHaveCount(0)
+  })
+
+  test('si se guarda pero no se puede poner al día el histórico, se queda lo que había y lo dice', async ({ page }) => {
+    await signIn(page, uniqueEmail())
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await expect(task(page, 'Baño')).toContainText('· En 3 días')
+    await openHistory(page)
+    await expect(historyEntry(page, todayInMadrid(), 'Baño')).toContainText('Completada')
+    // «No la hice» se guarda, pero en cuanto responde la recarga falla (un fallo del servidor:
+    // si fuera de la red, supabase-js reintentaría las lecturas durante unos segundos).
+    await page.route('**/rest/v1/rpc/undo_round*', async (route) => {
+      const response = await route.fetch()
+      await page.route('**/rest/v1/tasks*', (reload) => reload.fulfill({ status: 500, json: { message: 'error' } }))
+      await route.fulfill({ response })
+    })
+    await undoFromHistory(page, 'Baño', 'No la hice')
+
+    await expect(
+      page.getByText('Se ha guardado, pero no se ha podido poner al día el histórico. Vuelve a cargar la página para verlo.'),
+    ).toBeVisible()
+    await expect(page.getByText('No se ha podido cargar el histórico.')).toHaveCount(0)
+    await expect(historyEntry(page, todayInMadrid(), 'Baño')).toBeVisible()
+
+    // Al volver la conexión, se pone al día al volver a la app (US-55), y el aviso se va.
+    await page.unrouteAll()
+    await returnToApp(page)
+    await expect(historyEntry(page, todayInMadrid(), 'Baño')).toHaveCount(0)
+    await expect(page.getByText('Se ha guardado, pero no se ha podido poner al día el histórico.', { exact: false })).toHaveCount(0)
   })
 
   test('si falla el guardado, la app lo dice y la vuelta sigue completada', async ({ page }) => {

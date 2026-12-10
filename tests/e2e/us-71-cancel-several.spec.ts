@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { returnToApp, signIn, signInInEnglish, task, taskNames, undoFromHistory } from './helpers/app'
-import { cancelTask } from './helpers/database'
+import { openTaskActions, returnToApp, signIn, signInInEnglish, task, taskNames, todayInMadrid, undoFromHistory } from './helpers/app'
+import { addDays } from '../../src/domain/dates'
+import { cancelTask, setAllTasksCreatedOn } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
 // US-71 · Cancelar varias tareas a la vez (#153)
@@ -166,9 +167,15 @@ test.describe('US-71 · Cancelar varias tareas a la vez', () => {
   test('pide confirmación; con «No» se sigue eligiendo; con «Sí» se cancelan (y solo esas), salen como «Canceladas» en el histórico y se pueden reactivar', async ({
     page,
   }) => {
-    await signIn(page, uniqueEmail())
-    await expect(page.locator('.due-summary')).toBeVisible()
-    const summaryBefore = await page.locator('.due-summary').textContent()
+    // Como en la US-70: creadas hace 30 días y sin las dos de fin de semana (canceladas ayer,
+    // para que no salgan en «Hoy» del histórico), para que el resumen no dependa del día.
+    const email = uniqueEmail()
+    await signIn(page, email)
+    await setAllTasksCreatedOn(email, addDays(todayInMadrid(), -30))
+    await cancelTask(email, 'Superficies', 1)
+    await cancelTask(email, 'Aspirar cosas de Cati', 1)
+    await page.reload()
+    await expect(page.locator('.due-summary')).toHaveText('2 retrasadas, 0 hoy, 2 futuras')
     await chooseAndCancel(page, ['Baño', 'Cristales y espejos'])
 
     await expect(confirmation(page)).toContainText('¿Cancelar las 2 tareas seleccionadas?')
@@ -188,11 +195,11 @@ test.describe('US-71 · Cancelar varias tareas a la vez', () => {
     await expect(selection(page)).toHaveCount(0)
     await expect(task(page, 'Baño')).toHaveCount(0)
     await expect(task(page, 'Cristales y espejos')).toHaveCount(0)
-    await expect(taskNames(page)).toHaveCount(DEFAULT_TASKS.length - 2)
+    await expect(taskNames(page)).toHaveCount(DEFAULT_TASKS.length - 4)
     await expect(addButton(page)).toBeVisible()
-    await expect(page.locator('.due-summary')).not.toHaveText(summaryBefore!)
+    await expect(page.locator('.due-summary')).toHaveText('0 retrasadas, 0 hoy, 2 futuras')
     await page.reload()
-    await expect(taskNames(page)).toHaveCount(DEFAULT_TASKS.length - 2)
+    await expect(taskNames(page)).toHaveCount(DEFAULT_TASKS.length - 4)
     await expect(task(page, 'Baño')).toHaveCount(0)
 
     // En el histórico, «Cancelada» para cada una, y se reactivan una a una.
@@ -212,6 +219,37 @@ test.describe('US-71 · Cancelar varias tareas a la vez', () => {
     await chooseAndCancel(page, ['Baño'])
     await expect(confirmation(page)).toContainText('¿Cancelar la tarea seleccionada?')
     await expect(confirmation(page)).toContainText('Dejará de salir en «Qué toca».')
+  })
+
+  test('un formulario abierto en una tarjeta sigue igual, con lo escrito, al entrar y salir del modo de selección', async ({
+    page,
+  }) => {
+    await signIn(page, uniqueEmail())
+    await openTaskActions(task(page, 'Baño'))
+    await task(page, 'Baño').getByRole('button', { name: 'Cambiar nombre de Baño' }).click()
+    const form = page.getByRole('form', { name: 'Nombre de Baño' })
+    await form.getByLabel('Nombre de la tarea').fill('Baño grande')
+
+    await openSelection(page)
+    await expect(form).toBeHidden()
+    await backButton(page).click()
+    await expect(form.getByLabel('Nombre de la tarea')).toHaveValue('Baño grande')
+  })
+
+  test('si las tareas elegidas desaparecen con la confirmación abierta, se cierra, y el foco va a «Seleccionar todas»', async ({
+    page,
+  }) => {
+    const email = uniqueEmail()
+    await signIn(page, email)
+    await chooseAndCancel(page, ['Baño'])
+    // Cancelada en otro dispositivo: al volver a la app, la lista se pone al día (US-55).
+    await cancelTask(email, 'Baño')
+    await returnToApp(page)
+
+    await expect(confirmation(page)).toBeHidden()
+    await expect(choice(page, 'Baño')).toHaveCount(0)
+    await expect(page.getByText('0 tareas seleccionadas')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Seleccionar todas' })).toBeFocused()
   })
 
   test('si falla el guardado, no se cancela ninguna, lo dice y se sigue eligiendo con las mismas tareas', async ({ page }) => {
