@@ -129,7 +129,9 @@ export function TaskList({
     focusMinusButton.current = true
     setSelecting(false)
   }, [])
-  useBackToClose(selecting, leaveSelection)
+  // Con `active` en la condición, la capa se quita en el mismo cambio que abre el histórico:
+  // si se quitara después, cerraría también la del histórico, que ya estaría encima.
+  useBackToClose(active && selecting, leaveSelection)
   useEffect(() => {
     if (!active) setSelecting(false)
   }, [active])

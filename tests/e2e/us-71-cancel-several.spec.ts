@@ -37,6 +37,8 @@ const confirmation = (page: Page) => page.getByRole('dialog')
 async function openSelection(page: Page) {
   await minusButton(page).click()
   await expect(selection(page)).toBeVisible()
+  // El foco entra en el modo: el «−» ya no está.
+  await expect(page.getByRole('button', { name: 'Seleccionar todas' })).toBeFocused()
 }
 
 /** Elige esas tareas y pulsa «Cancelar tareas (N)». */
@@ -241,6 +243,9 @@ test.describe('US-71 · Cancelar varias tareas a la vez', () => {
 
     await openSelection(page)
     await page.getByRole('button', { name: 'Histórico' }).click()
+    // El histórico se queda abierto: salir del modo no lo cierra.
+    await expect(page.getByRole('heading', { level: 2, name: 'Histórico' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Histórico' })).toHaveAttribute('aria-current', 'page')
     await page.getByRole('button', { name: 'Qué toca' }).click()
     await expect(selection(page)).toHaveCount(0)
     await expect(taskNames(page)).toHaveCount(DEFAULT_TASKS.length)

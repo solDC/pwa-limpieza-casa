@@ -58,6 +58,12 @@ export function CancelSeveralTasks({
   const count = chosen.length
   const all = count > 0 && count === ids.length
 
+  // Al entrar en el modo, el foco va a «Seleccionar todas»: el «−» que se pulsó ya no está.
+  const toggleButton = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    toggleButton.current?.focus()
+  }, [])
+
   // Al abrir la ventana, el foco va a «No»: cancelar sin querer cuesta más que no hacerlo.
   useEffect(() => {
     if (confirming) keepButton.current?.focus()
@@ -93,6 +99,7 @@ export function CancelSeveralTasks({
           {t.tasks.selectedCount(count)}
         </p>
         <button
+          ref={toggleButton}
           type="button"
           className="selection-toggle"
           onClick={() => setSelected(all ? new Set() : new Set(ids))}
@@ -137,6 +144,9 @@ export function CancelSeveralTasks({
           closeConfirmation()
         }}
         onClosedByBrowser={closeConfirmation}
+        // Si el navegador la cierra mientras se guarda (el segundo Escape o el gesto atrás),
+        // se queda abierta por dentro y vuelve a salir con el fallo, si lo hay.
+        reopenKey={saveError}
         returnFocus={() => cancelButton.current}
       >
         {confirming && (
