@@ -620,13 +620,132 @@ body:has(.notice-dialog[open]) {
   height: 0;
 }
 
-/* US-72 · Un círculo verde suave de 36 px con el «+», como en el prototipo de Sol, dentro de un
-   área para pulsar de 44 × 44 px. */
-.add-task {
+/* US-71 · El modo de selección para cancelar varias tareas a la vez. */
+.selection {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.selection-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.selection-count {
+  margin: 0;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.selection-toggle {
+  padding-inline: 0.25rem;
+  border: none;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 0.875rem;
+}
+
+/* La tarjeta compacta: una casilla, con el círculo a la izquierda. Se elige pulsándola entera. */
+.select-card {
+  position: relative;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.65rem 0.85rem;
+  cursor: pointer;
+}
+
+/* La casilla, invisible, cubre la tarjeta entera: se pulsa en cualquier sitio de ella. */
+.select-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.select-card-checked {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.select-card:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.select-circle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--color-check-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: #fff;
+}
+
+.select-card-checked .select-circle {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.select-circle svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.select-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.select-card-name {
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+
+.select-card .task-frequency, .select-card .due {
+  margin: 0;
+}
+
+/* «Volver» y «Cancelar tareas (N)», fijos abajo al bajar por la lista; al llegar al final, van
+   después de la última tarjeta, sin taparla. */
+.selection-actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 0.5rem;
+  padding-block: 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+  background: var(--color-background);
+}
+
+.selection-actions button {
+  border-radius: 999px;
+}
+
+/* US-72 y US-71 · El «+» y el «−», a la derecha, debajo de las pestañas. */
+.task-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+/* US-72 · Un círculo verde suave de 36 px con el signo, como en el prototipo de Sol, dentro de
+   un área para pulsar de 44 × 44 px. */
+.round-button {
   position: relative;
   display: grid;
   place-items: center;
-  align-self: flex-end;
   width: 2.75rem;
   height: 2.75rem;
   min-height: 2.75rem;
@@ -637,7 +756,7 @@ body:has(.notice-dialog[open]) {
   color: var(--color-accent);
 }
 
-.add-task::before {
+.round-button::before {
   content: '';
   position: absolute;
   width: 2.25rem;
@@ -647,22 +766,22 @@ body:has(.notice-dialog[open]) {
 }
 
 @media (hover: hover) {
-  .add-task:hover::before {
+  .round-button:hover::before {
     background: color-mix(in srgb, var(--color-accent-soft) 85%, var(--color-accent));
   }
 }
 
 /* El anillo del foco rodea el círculo que se ve, como en los círculos de marcar. */
-.add-task:focus-visible {
+.round-button:focus-visible {
   outline: none;
 }
 
-.add-task:focus-visible::before {
+.round-button:focus-visible::before {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
 
-.add-task svg {
+.round-button svg {
   position: relative;
 }
 

@@ -109,6 +109,19 @@ const es = {
     cancelTaskQuestion: (name: string) => `¿Cancelar «${name}»? Dejará de salir en «Qué toca». Lo que ya hiciste sigue en el histórico.`,
     keepTask: 'No',
     cancelling: 'Cancelando…',
+    // US-71 · Cancelar varias tareas a la vez.
+    cancelSeveral: 'Cancelar varias tareas',
+    selectionList: 'Elige las tareas que quieres cancelar',
+    selectedCount: (count: number): string => (count === 1 ? '1 tarea seleccionada' : `${count} tareas seleccionadas`),
+    selectAll: 'Seleccionar todas',
+    deselectAll: 'Deseleccionar todas',
+    leaveSelection: 'Volver',
+    cancelSelected: (count: number) => `Cancelar tareas (${count})`,
+    cancelSelectedQuestion: (count: number): string =>
+      count === 1 ? '¿Cancelar la tarea seleccionada?' : `¿Cancelar las ${count} tareas seleccionadas?`,
+    cancelSelectedText: (count: number): string =>
+      `${count === 1 ? 'Dejará' : 'Dejarán'} de salir en «Qué toca». Lo que ya hiciste sigue en el histórico.`,
+    confirmYes: 'Sí',
     // US-49 · Saltar la vuelta.
     skip: 'Saltar esta vez',
     skipLabel: (name: string) => `Saltar esta vez: ${name}`,
@@ -326,6 +339,17 @@ const en: Messages = {
     cancelTaskQuestion: (name: string) => `Cancel “${name}”? It will no longer show in What’s due. What you already did stays in the history.`,
     keepTask: 'No',
     cancelling: 'Cancelling…',
+    cancelSeveral: 'Cancel several tasks',
+    selectionList: 'Choose the tasks to cancel',
+    selectedCount: (count: number) => (count === 1 ? '1 task selected' : `${count} tasks selected`),
+    selectAll: 'Select all',
+    deselectAll: 'Deselect all',
+    leaveSelection: 'Back',
+    cancelSelected: (count: number) => `Cancel tasks (${count})`,
+    cancelSelectedQuestion: (count: number) => (count === 1 ? 'Cancel the selected task?' : `Cancel the ${count} selected tasks?`),
+    cancelSelectedText: (count: number) =>
+      `${count === 1 ? 'It' : 'They'} will no longer show in What’s due. What you already did stays in the history.`,
+    confirmYes: 'Yes',
     skip: 'Skip this time',
     skipLabel: (name: string) => `Skip this time: ${name}`,
     skipForm: (name: string) => `Skip ${name}`,

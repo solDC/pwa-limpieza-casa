@@ -429,7 +429,7 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
       const form = page.getByRole('form', { name: 'Parts of Surfaces' })
       await expect(form.getByLabel('Part 1', { exact: true })).toHaveValue('Kitchen')
       await expect(form).toContainText('Total: 100 %')
-      await page.getByRole('button', { name: 'Cancel' }).click()
+      await page.getByRole('button', { name: 'Cancel', exact: true }).click()
       const bathroom = taskInEnglish(page, 'Bathroom')
       await openTaskActions(bathroom)
       await expect(bathroom.getByRole('button', { name: 'Add parts to Bathroom' })).toHaveText('Add parts')
