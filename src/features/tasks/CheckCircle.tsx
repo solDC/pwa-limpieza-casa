@@ -4,7 +4,8 @@ import { LineIcon } from '../../components/LineIcon'
  * US-65 · El círculo para marcar una tarea sin partes o una parte, y para deshacer una parte
  * hecha: vacío, con el borde verde (por hacer), o verde con «✓» (hecha). Mientras se guarda,
  * gira un arco (con «menos movimiento», solo se atenúa). No tiene texto que se vea: lo que hace
- * lo dice `label` («Marcar Inodoro como hecha», «Deshacer Inodoro»), y lo que está guardando,
+ * lo dice `label`, con la tarea (US-61: «Marcar Baño como hecha», «Marcar Cocina de Superficies
+ * como hecha», «Deshacer Cocina de Superficies»), y lo que está guardando,
  * el aviso de la tarjeta («Marcando…», «Deshaciendo…»). El área que se pulsa mide 44 × 44 px.
  */
 export function CheckCircle({
