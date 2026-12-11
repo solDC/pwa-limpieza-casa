@@ -11,8 +11,13 @@ import { CheckCircle } from './CheckCircle'
  * al pulsarla, cada parte con su peso y, a la derecha, su círculo (US-65): vacío, para marcarla,
  * o verde con «✓», para deshacerla (US-44), con el nombre atenuado y debajo el día en que se hizo
  * (US-59); y «Marcar todo como hecho», un texto verde con un doble «✓». Salen plegadas.
+ *
+ * US-61 · Cada botón dice de qué tarea es («Partes de Superficies · 50 %», «Marcar Cocina de
+ * Superficies como hecha»), para que no haya dos iguales en «Qué toca». Lo que cambia al marcar
+ * lo dice el aviso de la tarjeta (`TaskItem`), no este panel.
  */
 export function TaskPartsPanel({
+  taskName,
   progress,
   canMark,
   saving,
@@ -20,6 +25,8 @@ export function TaskPartsPanel({
   onMark,
   onUndo,
 }: {
+  /** El nombre de la tarea, como se ve, para los nombres de los botones. */
+  taskName: string
   progress: RoundProgress
   /** Si se puede marcar la vuelta que se muestra (las de fin de semana, solo durante su finde). */
   canMark: boolean
@@ -43,9 +50,9 @@ export function TaskPartsPanel({
         className="progress-toggle"
         aria-expanded={open}
         aria-controls={panelId}
-        // El nombre lleva el % que se ve, para que también se pueda pulsar por voz («50 %»). Al
-        // cambiar, lo dice el aviso de abajo («Llevas 75 %»), sin repetirlo en el botón.
-        aria-label={`${t.tasks.parts} · ${progress.percent} %`}
+        // El nombre lleva la tarea y el % que se ve, para que también se pueda pulsar por voz
+        // («50 %»). Al marcar, lo nuevo lo dice el aviso de la tarjeta («Llevas 75 %»).
+        aria-label={t.tasks.partsToggleLabel(taskName, progress.percent)}
         onClick={() => setOpen(!open)}
       >
         <progress aria-hidden="true" max={100} value={progress.percent} />
@@ -54,9 +61,6 @@ export function TaskPartsPanel({
         </span>
         <LineIcon name="chevron" />
       </button>
-      <span id={`${panelId}-progress`} className="visually-hidden" aria-live="polite">
-        {canMark && t.tasks.progress(progress.percent)}
-      </span>
       <div id={panelId} className="task-parts-panel" hidden={!open}>
         {/* `role="list"`: sin viñetas, VoiceOver deja de tratarla como una lista. */}
         <ul role="list" className="parts" aria-label={t.tasks.parts}>
@@ -76,7 +80,7 @@ export function TaskPartsPanel({
                 {done ? (
                   <CheckCircle
                     done
-                    label={t.tasks.undoPartLabel(partName)}
+                    label={t.tasks.undoPartLabel(partName, taskName)}
                     busy={savingTarget === `undo-${part.id}`}
                     disabled={saving}
                     onClick={() => onUndo(part.id)}
@@ -85,7 +89,7 @@ export function TaskPartsPanel({
                   canMark && (
                     <CheckCircle
                       done={false}
-                      label={t.tasks.markPartLabel(partName)}
+                      label={t.tasks.markPartLabel(partName, taskName)}
                       busy={savingTarget === part.id}
                       disabled={saving}
                       onClick={() => onMark(part.id, [part.id])}
@@ -103,6 +107,8 @@ export function TaskPartsPanel({
             className="mark-all"
             onClick={() => onMark('all', progress.remaining.map((part) => part.id))}
             disabled={saving}
+            // Mientras se guarda, se lee lo que se ve («Guardando…»).
+            aria-label={savingTarget === 'all' ? undefined : t.tasks.markAllLabel(taskName)}
           >
             <LineIcon name="checks" />
             {savingTarget === 'all' ? t.tasks.saving : t.tasks.markAll}

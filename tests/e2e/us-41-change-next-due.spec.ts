@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays } from '../../src/domain/dates'
-import { newTaskForm, openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskNames, todayInMadrid } from './helpers/app'
+import { newTaskForm, openTaskActions, openTaskParts, partsToggle, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskNames, todayInMadrid } from './helpers/app'
 import { setTaskCreatedOn } from './helpers/database'
 import { dueOn } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
@@ -117,7 +117,7 @@ test.describe('US-41 · Cambiar cuándo toca la próxima vez', () => {
 
   test('si ya la he hecho hoy, solo puedo elegir desde mañana', async ({ page }) => {
     await signInAs(page)
-    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText(dueText(3))
 
     await openTaskActions(task(page, 'Baño'))
@@ -141,7 +141,7 @@ test.describe('US-41 · Cambiar cuándo toca la próxima vez', () => {
     await expect(task(page, 'Baño')).toContainText(dueText(5))
 
     // Se hace hoy, antes del día elegido: la próxima, 3 días después de hoy.
-    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText(dueText(3))
     await page.reload()
     await expect(task(page, 'Baño')).toContainText(dueText(3))
@@ -174,13 +174,13 @@ test.describe('US-41 · Cambiar cuándo toca la próxima vez', () => {
     const card = task(page, 'Cocina a fondo')
     await openTaskParts(card)
     await card.getByRole('button', { name: 'Marcar Horno como hecha' }).click()
-    await expect(card).toContainText('Llevas 50 %')
+    await expect(partsToggle(card)).toHaveAccessibleName(/ · 50 %$/)
 
     await changeNextDue(page, 'Cocina a fondo', day(5))
     await expect(card).toContainText(dueText(5))
     await page.reload()
     await expect(card).toContainText(dueText(5))
-    await expect(card).toContainText('Llevas 50 %')
+    await expect(partsToggle(card)).toHaveAccessibleName(/ · 50 %$/)
   })
 
   test('las tareas de fin de semana no tienen el botón', async ({ page }) => {

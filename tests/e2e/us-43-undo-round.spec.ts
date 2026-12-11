@@ -4,6 +4,7 @@ import {
   historyAction,
   newTaskForm,
   openTaskParts,
+  partsToggle,
   returnToApp,
   signIn,
   signInInEnglish,
@@ -31,7 +32,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     const tenDaysAgo = addDays(todayInMadrid(), -10)
     await addPastRound(email, 'Baño', { startsOn: tenDaysAgo, dueBy: null, completedOn: tenDaysAgo })
     await page.reload()
-    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
 
     await openHistory(page)
@@ -49,7 +50,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     await page.reload()
     // Antes de marcarla: hecha hace 10 días, cada 3 días, va con retraso.
     await expect(task(page, 'Baño')).toContainText('de retraso')
-    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText(dueOn(addDays(todayInMadrid(), 3)))
 
     await openHistory(page)
@@ -64,7 +65,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
 
   test('una puntual deshecha vuelve a aparecer en «Qué toca»', async ({ page }) => {
     await signIn(page, uniqueEmail())
-    await task(page, 'Cepillar suelo').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Cepillar suelo').getByRole('button', { name: 'Marcar Cepillar suelo como hecha' }).click()
     await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
 
     await openHistory(page)
@@ -85,9 +86,9 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     await undoFromHistory(page, 'Superficies', 'No la hice')
     await expect(historyEntry(page, todayInMadrid(), 'Superficies')).toHaveCount(0)
     await page.getByRole('button', { name: 'Qué toca' }).click()
-    await expect(surfaces).toContainText('Llevas 0 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 0 %$/)
     await openTaskParts(surfaces)
-    await expect(surfaces.getByRole('button', { name: 'Marcar Cocina como hecha' })).toBeVisible()
+    await expect(surfaces.getByRole('button', { name: 'Marcar Cocina de Superficies como hecha' })).toBeVisible()
   })
 
   test('las partes marcadas en días anteriores siguen hechas', async ({ page }) => {
@@ -96,7 +97,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     await makeIntervalWithPartDoneDaysAgo(email, 'Superficies', 'Cocina', 2)
     await page.reload()
     const surfaces = task(page, 'Superficies')
-    await expect(surfaces).toContainText('Llevas 50 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 50 %$/)
     await openTaskParts(surfaces)
     await surfaces.getByRole('button', { name: 'Marcar todo como hecho' }).click()
     await expect(surfaces).toContainText(dueOn(addDays(todayInMadrid(), 7)))
@@ -105,17 +106,17 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     await undoFromHistory(page, 'Superficies', 'No la hice')
     await expect(historyEntry(page, todayInMadrid(), 'Superficies')).toHaveCount(0)
     await page.getByRole('button', { name: 'Qué toca' }).click()
-    await expect(surfaces).toContainText('Llevas 50 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 50 %$/)
     await openTaskParts(surfaces)
-    await expect(surfaces.getByRole('button', { name: 'Marcar Cocina como hecha' })).toHaveCount(0)
-    await expect(surfaces.getByRole('button', { name: 'Marcar Salón como hecha' })).toBeVisible()
+    await expect(surfaces.getByRole('button', { name: 'Marcar Cocina de Superficies como hecha' })).toHaveCount(0)
+    await expect(surfaces.getByRole('button', { name: 'Marcar Salón de Superficies como hecha' })).toBeVisible()
   })
 
   test('una puntual no se puede deshacer si ya hay otra tarea con su nombre (US-63: no tiene «No la hice»)', async ({
     page,
   }) => {
     await signIn(page, uniqueEmail())
-    await task(page, 'Cepillar suelo').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Cepillar suelo').getByRole('button', { name: 'Marcar Cepillar suelo como hecha' }).click()
     await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
     await page.getByRole('button', { name: 'Añadir tarea' }).click()
     const form = newTaskForm(page)
@@ -131,7 +132,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
 
   test('si se guarda pero no se puede poner al día el histórico, se queda lo que había y lo dice', async ({ page }) => {
     await signIn(page, uniqueEmail())
-    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
     await openHistory(page)
     await expect(historyEntry(page, todayInMadrid(), 'Baño')).toContainText('Completada')
@@ -161,7 +162,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
 
   test('si falla el guardado, la app lo dice y la vuelta sigue completada', async ({ page }) => {
     await signIn(page, uniqueEmail())
-    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
     await page.route('**/rest/v1/rpc/undo_round*', (route) => route.abort('internetdisconnected'))
 
@@ -180,7 +181,7 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
 
     test('«No la hice» sale en inglés: «Not done»', async ({ page }) => {
       await signInInEnglish(page, uniqueEmail())
-      await taskInEnglish(page, 'Bathroom').getByRole('button', { name: 'Mark as done' }).click()
+      await taskInEnglish(page, 'Bathroom').getByRole('button', { name: 'Mark Bathroom as done' }).click()
       await expect(taskInEnglish(page, 'Bathroom')).toContainText('· In 3 days')
       await page.getByRole('button', { name: 'History' }).click()
       await expect(page.getByRole('button', { name: 'Not done: Bathroom' })).toHaveAttribute('title', 'Not done')

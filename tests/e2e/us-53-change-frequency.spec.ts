@@ -4,6 +4,7 @@ import { describeHistoryDay } from '../../src/domain/history-text'
 import {
   openTaskActions,
   openTaskParts,
+  partsToggle,
   signInWithTasksFrom,
   task,
   taskActions,
@@ -119,9 +120,9 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
     await signInWithTasksFrom(page, 30)
     const surfaces = task(page, 'Superficies')
     await openTaskParts(surfaces)
-    await surfaces.getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
-    await surfaces.getByRole('button', { name: 'Marcar Salón como hecha' }).click()
-    await expect(surfaces).toContainText('Llevas 75 %')
+    await surfaces.getByRole('button', { name: 'Marcar Cocina de Superficies como hecha' }).click()
+    await surfaces.getByRole('button', { name: 'Marcar Salón de Superficies como hecha' }).click()
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 75 %$/)
 
     const form = await openFrequencyForm(page, 'Superficies')
     await expect(form).toContainText('Si la vuelta de ahora está a medias, sigue con sus partes hechas.')
@@ -131,12 +132,12 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
 
     await expect(surfaces).toContainText('Cada 7 días desde la última vez')
     await expect(surfaces).toContainText('Toca hoy')
-    await expect(surfaces).toContainText('Llevas 75 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 75 %$/)
     await page.reload()
-    await expect(task(page, 'Superficies')).toContainText('Llevas 75 %')
+    await expect(partsToggle(task(page, 'Superficies'))).toHaveAccessibleName(/ · 75 %$/)
     // Al hacer la que falta, la vuelta se termina.
     await openTaskParts(task(page, 'Superficies'))
-    await task(page, 'Superficies').getByRole('button', { name: 'Marcar Dormitorio como hecha' }).click()
+    await task(page, 'Superficies').getByRole('button', { name: 'Marcar Dormitorio de Superficies como hecha' }).click()
     await expect(task(page, 'Superficies')).toContainText(dueOn(addDays(todayInMadrid(), 7)))
   })
 
@@ -154,8 +155,8 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
     })
     await page.reload()
     await openTaskParts(task(page, 'Superficies'))
-    await task(page, 'Superficies').getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
-    await expect(task(page, 'Superficies')).toContainText('Llevas 50 %')
+    await task(page, 'Superficies').getByRole('button', { name: 'Marcar Cocina de Superficies como hecha' }).click()
+    await expect(partsToggle(task(page, 'Superficies'))).toHaveAccessibleName(/ · 50 %$/)
 
     const form = await openFrequencyForm(page, 'Superficies')
     await form.getByLabel('Fin de semana cada 15 días').check()
@@ -163,14 +164,14 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
     await form.getByRole('button', { name: 'Guardar' }).click()
 
     await expect(task(page, 'Superficies')).toContainText('Fin de semana cada 15 días')
-    await expect(task(page, 'Superficies')).toContainText('Llevas 50 %')
+    await expect(partsToggle(task(page, 'Superficies'))).toHaveAccessibleName(/ · 50 %$/)
     await page.reload()
-    await expect(task(page, 'Superficies')).toContainText('Llevas 50 %')
+    await expect(partsToggle(task(page, 'Superficies'))).toHaveAccessibleName(/ · 50 %$/)
   })
 
   test('una tarea hecha hoy y pasada a puntual sigue en la lista', async ({ page }) => {
     await signInWithTasksFrom(page, 0)
-    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
 
     const form = await openFrequencyForm(page, 'Baño')
@@ -206,7 +207,7 @@ test.describe('US-53 · Cambiar cada cuánto toca una tarea', () => {
   }) => {
     // Superficies (semanal), creada hace 30 días: sus findes pasados, sin hacer.
     await signInWithTasksFrom(page, 30)
-    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
 
     for (const name of ['Baño', 'Superficies']) {

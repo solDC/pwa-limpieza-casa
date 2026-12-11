@@ -17,7 +17,7 @@ import { uniqueEmail } from './helpers/mailbox'
 // (US-39, tests/e2e/us-39-mark-part-done.spec.ts).
 function markDone(page: Page, name: string) {
   return task(page, name).getByRole('button', {
-    name: name === 'Superficies' ? 'Marcar todo como hecho' : 'Marcar como hecha',
+    name: name === 'Superficies' ? 'Marcar todo como hecho: Superficies' : `Marcar ${name} como hecha`,
   })
 }
 

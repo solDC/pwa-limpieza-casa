@@ -85,6 +85,10 @@ export function TaskItem({
   // «Marcar todo como hecho», el botón dice «Guardando…». Mientras, no se puede pulsar nada más.
   const [savingTarget, setSavingTarget] = useState<string | null>(null)
   const saving = savingTarget !== null
+  // US-61 · Después de marcar o deshacer en esta tarjeta, su aviso dice lo que ha cambiado (cuándo
+  // vuelve a tocar, o cuánto se lleva). Solo con el idioma y el día de entonces: si cambian, las
+  // etiquetas de todas las tarjetas cambian a la vez, y el lector no lee ninguna.
+  const [announced, setAnnounced] = useState<{ language: string; today: LocalDate } | null>(null)
 
   // US-47 · Un fallo al marcar o deshacer: sale en el aviso de la lista, con la tarea y la
   // parte, si es solo una. El foco vuelve después a `origin` (el botón pulsado) o, si ya no
@@ -115,8 +119,10 @@ export function TaskItem({
   async function save(target: string, partIds: string[], action: () => Promise<void>) {
     const origin = document.activeElement
     setSavingTarget(target)
+    setAnnounced(null)
     try {
       await action()
+      setAnnounced({ language, today })
     } catch (saveError) {
       failed(saveError, partIds, origin)
     } finally {
@@ -202,6 +208,13 @@ export function TaskItem({
   const { frequency } = task
 
   const badge = dueBadge(frequency, round, today, language)
+  const progress = hasParts ? roundProgress(task, round) : null
+  const announcement =
+    announced?.language === language && announced.today === today
+      ? progress && canMark
+        ? t.tasks.progress(progress.percent)
+        : badge.label
+      : ''
 
   return (
     <li className="card task-card" ref={card} data-task={task.id}>
@@ -221,31 +234,35 @@ export function TaskItem({
       <div className="task-summary">
         <div>
           <p className="muted task-frequency">{describeFrequency(frequency, language)}</p>
-          <p className="due" aria-live="polite">
+          <p className="due">
             <DueLabel badge={badge} withNote />
           </p>
         </div>
         {!hasParts && canMark && (
           <CheckCircle
             done={false}
-            label={t.tasks.markDone}
+            label={t.tasks.markDoneLabel(name)}
             busy={savingTarget === 'task'}
             disabled={saving}
             onClick={handleComplete}
           />
         )}
       </div>
-      {/* US-65 · Lo que está guardando un círculo, para el lector de pantalla. */}
+      {/* US-65 · Lo que está guardando un círculo, para el lector de pantalla; US-61 · después,
+          lo que ha cambiado. */}
       <span className="visually-hidden" role="status">
         {savingTarget === 'task' || (savingTarget !== null && task.parts.some((part) => part.id === savingTarget))
           ? t.tasks.marking
           : savingTarget?.startsWith('undo-')
             ? t.tasks.undoingPart
-            : ''}
+            : savingTarget === null
+              ? announcement
+              : ''}
       </span>
-      {hasParts && (
+      {progress && (
         <TaskPartsPanel
-          progress={roundProgress(task, round)}
+          taskName={name}
+          progress={progress}
           canMark={canMark}
           saving={saving}
           savingTarget={savingTarget}

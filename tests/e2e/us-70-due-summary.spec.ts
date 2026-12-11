@@ -141,7 +141,7 @@ test.describe('US-70 · Cuántas tareas van con retraso, tocan hoy y más adelan
     await signInToday(page)
 
     // Una hecha cuenta como futura, por su vuelta siguiente.
-    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
     await expect(summary(page)).toHaveText('1 retrasada, 0 hoy, 3 futuras')
     await page.getByRole('button', { name: 'Histórico' }).click()
     await undoFromHistory(page, 'Baño', 'No la hice')

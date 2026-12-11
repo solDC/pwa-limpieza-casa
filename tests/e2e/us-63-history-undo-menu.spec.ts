@@ -28,7 +28,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
     page,
   }) => {
     const email = await signInWithTasksFrom(page, 30)
-    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
     await cancelTask(email, 'Cristales y espejos')
     await openHistory(page)
@@ -78,7 +78,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
 
   test('una puntual no tiene «No la hice» si ya hay en «Qué toca» otra tarea con su nombre', async ({ page }) => {
     await signIn(page, uniqueEmail())
-    await task(page, 'Cepillar suelo').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Cepillar suelo').getByRole('button', { name: 'Marcar Cepillar suelo como hecha' }).click()
     await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
     await openHistory(page)
     await expect(historyAction(page, 'Cepillar suelo')).toBeVisible()
@@ -114,7 +114,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
     page,
   }) => {
     const email = await signInWithTasksFrom(page, 30)
-    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
     await openHistory(page)
     await expect(historyAction(page, 'Baño')).toBeVisible()
@@ -147,7 +147,7 @@ test.describe('US-63 · «No la hice» y «Reactivar» en el menú del históric
     test('«Not done» y «Reactivate»', async ({ page }) => {
       const email = uniqueEmail()
       await signInInEnglish(page, email)
-      await taskInEnglish(page, 'Bathroom').getByRole('button', { name: 'Mark as done' }).click()
+      await taskInEnglish(page, 'Bathroom').getByRole('button', { name: 'Mark Bathroom as done' }).click()
       await expect(taskInEnglish(page, 'Bathroom')).toContainText('· In 3 days')
       await cancelTask(email, 'Cristales y espejos')
       await page.reload()

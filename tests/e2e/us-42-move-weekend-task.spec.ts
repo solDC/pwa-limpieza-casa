@@ -186,7 +186,7 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
     await signInWithTasksFrom(page, 28)
     const card = task(page, 'Superficies')
     await openTaskParts(card)
-    await card.getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
+    await card.getByRole('button', { name: 'Marcar Cocina de Superficies como hecha' }).click()
     await expect(card).toContainText('Llevas')
 
     await moveTo(page, 'Superficies', addDays(currentSaturday, 7))

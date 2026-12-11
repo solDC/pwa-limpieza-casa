@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays } from '../../src/domain/dates'
-import { languageButton, newTaskForm, openSettings, openTaskActions, openTaskParts, signIn, task, taskActions, taskInEnglish, taskNames, taskParts, todayInMadrid } from './helpers/app'
+import { languageButton, newTaskForm, openSettings, openTaskActions, openTaskParts, partsToggle, signIn, task, taskActions, taskInEnglish, taskNames, taskParts, todayInMadrid } from './helpers/app'
 import { archivePart, movePartWeight, setAllTasksCreatedOn } from './helpers/database'
 import { uniqueEmail } from './helpers/mailbox'
 
@@ -188,18 +188,18 @@ test.describe('US-54 · Cambiar el nombre de una tarea y de sus partes', () => {
     await page.reload()
     const card = task(page, 'Superficies')
     await openTaskParts(card)
-    await card.getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
-    await expect(card).toContainText('Llevas 50 %')
+    await card.getByRole('button', { name: 'Marcar Cocina de Superficies como hecha' }).click()
+    await expect(partsToggle(card)).toHaveAccessibleName(/ · 50 %$/)
 
     await openTaskActions(task(page, 'Superficies'))
     await renameButton(page, 'Superficies').click()
     await renameForm(page, 'Superficies').getByLabel('Parte 1').fill('Cocina y despensa')
     await renameForm(page, 'Superficies').getByRole('button', { name: 'Guardar' }).click()
 
-    await expect(card).toContainText('Llevas 50 %')
+    await expect(partsToggle(card)).toHaveAccessibleName(/ · 50 %$/)
     await expect(taskParts(card).first()).toHaveText(/^Cocina y despensa 50 %\s*Hecha/)
     await page.reload()
-    await expect(card).toContainText('Llevas 50 %')
+    await expect(partsToggle(card)).toHaveAccessibleName(/ · 50 %$/)
     await openTaskParts(card)
     await expect(taskParts(card).first()).toHaveText(/^Cocina y despensa 50 %\s*Hecha/)
   })

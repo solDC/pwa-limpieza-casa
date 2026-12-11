@@ -27,7 +27,7 @@ test.describe('US-28 · Frecuencias', () => {
     await signIn(page, uniqueEmail())
     await expect(task(page, 'Baño')).toContainText('Toca hoy')
 
-    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
 
     const inThreeDays = addDays(todayInMadrid(), 3)
     await expect(task(page, 'Baño')).toContainText(dueOn(inThreeDays))

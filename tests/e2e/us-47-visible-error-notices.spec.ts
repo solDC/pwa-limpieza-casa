@@ -22,7 +22,7 @@ import { uniqueEmail } from './helpers/mailbox'
 const SAVE_FAILED = 'No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.'
 
 function markDone(page: Page, taskName: string) {
-  return task(page, taskName).getByRole('button', { name: 'Marcar como hecha' })
+  return task(page, taskName).getByRole('button', { name: `Marcar ${taskName} como hecha` })
 }
 
 /** Una respuesta de error de la base de datos, con su código. */
@@ -89,7 +89,7 @@ test.describe('US-47 · Avisos de error visibles', () => {
     const surfaces = task(page, 'Superficies')
     await openTaskParts(surfaces)
 
-    await surfaces.getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
+    await surfaces.getByRole('button', { name: 'Marcar Cocina de Superficies como hecha' }).click()
     await expect(saveErrorNotice(page, 'Superficies · Cocina')).toContainText(SAVE_FAILED)
     await saveErrorNotice(page, 'Superficies · Cocina').getByRole('button', { name: 'Cerrar' }).click()
 
@@ -183,11 +183,11 @@ test.describe('US-47 · Avisos de error visibles', () => {
     await page.reload()
     const surfaces = task(page, 'Superficies')
     await openTaskParts(surfaces)
-    await expect(surfaces.getByRole('button', { name: 'Marcar Cocina como hecha' })).toBeVisible()
+    await expect(surfaces.getByRole('button', { name: 'Marcar Cocina de Superficies como hecha' })).toBeVisible()
 
     await page.route('**/rest/v1/task_part_completions*', databaseError('23514'))
     await page.clock.setSystemTime(inMadrid(todayInMadrid(), '00:00:10'))
-    await surfaces.getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
+    await surfaces.getByRole('button', { name: 'Marcar Cocina de Superficies como hecha' }).click()
 
     await expect(saveErrorNotice(page, 'Superficies · Cocina')).toContainText('No se ha guardado: acaba de cambiar el día.')
   })
@@ -241,7 +241,7 @@ test.describe('US-47 · Avisos de error visibles', () => {
     test('el aviso, «Close» y «Sign in again»', async ({ page }) => {
       await signInInEnglish(page, uniqueEmail())
       await page.route('**/rest/v1/task_rounds*', databaseError('PGRST303', 401))
-      await taskInEnglish(page, 'Bathroom').getByRole('button', { name: 'Mark as done' }).click()
+      await taskInEnglish(page, 'Bathroom').getByRole('button', { name: 'Mark Bathroom as done' }).click()
 
       const notice = page.getByRole('dialog', { name: 'Bathroom', exact: true })
       await expect(notice).toContainText('It wasn’t saved: your session has expired. Sign in again.')

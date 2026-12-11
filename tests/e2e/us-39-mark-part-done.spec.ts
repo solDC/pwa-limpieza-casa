@@ -4,6 +4,7 @@ import {
   markPart,
   newTaskForm,
   openTaskParts,
+  partsToggle,
   saveErrorNotice,
   signIn,
   signInInEnglish,
@@ -68,12 +69,12 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
   }) => {
     await signInWithSurfaces(page)
     const surfaces = task(page, 'Superficies')
-    await expect(surfaces).toContainText('Llevas 0 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 0 %$/)
 
     await openTaskParts(task(page, 'Superficies'))
     await markPart(page, 'Superficies', 'Cocina').click()
 
-    await expect(surfaces).toContainText('Llevas 50 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 50 %$/)
     await expect(taskParts(surfaces)).toContainText(['Cocina 50 %', 'Salón 25 %', 'Dormitorio 25 %'])
     // La parte hecha lo dice, el círculo verde con «✓» y el día (US-65), y ya no se puede marcar;
     // las otras, sí, con su círculo vacío.
@@ -83,12 +84,12 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
     await expect(doneMark(page, 'Superficies', 'Salón')).toHaveCount(0)
 
     await page.reload()
-    await expect(surfaces).toContainText('Llevas 50 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 50 %$/)
     await openTaskParts(task(page, 'Superficies'))
     await expect(doneMark(page, 'Superficies', 'Cocina')).toBeVisible()
 
     await markPart(page, 'Superficies', 'Dormitorio').click()
-    await expect(surfaces).toContainText('Llevas 75 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 75 %$/)
   })
 
   test('al marcar todas las partes, la vuelta queda completada', async ({ page }) => {
@@ -97,9 +98,9 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
     await openTaskParts(task(page, 'Superficies'))
     await markPart(page, 'Superficies', 'Cocina').click()
-    await expect(surfaces).toContainText('Llevas 50 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 50 %$/)
     await markPart(page, 'Superficies', 'Salón').click()
-    await expect(surfaces).toContainText('Llevas 75 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 75 %$/)
     await markPart(page, 'Superficies', 'Dormitorio').click()
 
     // Como al marcar una tarea entera (US-30): pasa al finde siguiente, que aún no se puede marcar.
@@ -108,9 +109,9 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
     await expect(surfaces.getByRole('button', { name: /^(Marcar|Hecha)/ })).toHaveCount(0)
     await expect(surfaces).not.toContainText('Llevas')
     // No dice que esté hecha: la tarjeta ya es la del finde siguiente, con sus partes sin hacer.
-    // Los lectores de pantalla dicen cuándo vuelve a tocar.
+    // Los lectores de pantalla dicen cuándo vuelve a tocar, en el aviso de la tarjeta (US-61).
     await expect(surfaces).not.toContainText('Tarea hecha')
-    await expect(surfaces.locator('.due')).toHaveAttribute('aria-live', 'polite')
+    await expect(surfaces.getByRole('status')).toHaveText(new RegExp(nextWeekend()))
     await expect(taskParts(surfaces)).toHaveText(['Cocina 50 %', 'Salón 25 %', 'Dormitorio 25 %'])
 
     await page.reload()
@@ -126,7 +127,7 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
     const surfaces = task(page, 'Superficies')
     await openTaskParts(task(page, 'Superficies'))
     await markPart(page, 'Superficies', 'Cocina').click()
-    await expect(surfaces).toContainText('Llevas 50 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 50 %$/)
 
     await markAll(page, 'Superficies').click()
 
@@ -161,7 +162,7 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
     await markPart(page, 'Superficies', 'Cocina').click()
     await markPart(page, 'Superficies', 'Salón').click()
 
-    await expect(task(page, 'Superficies')).toContainText('Llevas 75 %')
+    await expect(partsToggle(task(page, 'Superficies'))).toHaveAccessibleName(/ · 75 %$/)
     await expect(markAll(page, 'Superficies')).toHaveCount(0)
     await expect(markPart(page, 'Superficies', 'Dormitorio')).toBeVisible()
   })
@@ -175,7 +176,7 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
     await openTaskParts(task(page, 'Cocina a fondo'))
     await markPart(page, 'Cocina a fondo', 'Horno').click()
-    await expect(kitchen).toContainText('Llevas 60 %')
+    await expect(partsToggle(kitchen)).toHaveAccessibleName(/ · 60 %$/)
     await expect(kitchen).toContainText('Toca hoy')
     await markPart(page, 'Cocina a fondo', 'Nevera').click()
 
@@ -194,9 +195,9 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
     await openTaskParts(task(page, 'Cocina a fondo'))
     await markPart(page, 'Cocina a fondo', 'Nevera').click()
-    await expect(task(page, 'Cocina a fondo')).toContainText('Llevas 40 %')
+    await expect(partsToggle(task(page, 'Cocina a fondo'))).toHaveAccessibleName(/ · 40 %$/)
     await page.reload()
-    await expect(task(page, 'Cocina a fondo')).toContainText('Llevas 40 %')
+    await expect(partsToggle(task(page, 'Cocina a fondo'))).toHaveAccessibleName(/ · 40 %$/)
     await openTaskParts(task(page, 'Cocina a fondo'))
     await markPart(page, 'Cocina a fondo', 'Horno').click()
 
@@ -230,13 +231,13 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
     await expect(saveErrorNotice(page, 'Superficies · Cocina')).toContainText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
     await saveErrorNotice(page, 'Superficies · Cocina').getByRole('button', { name: 'Cerrar' }).click()
-    await expect(surfaces).toContainText('Llevas 0 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 0 %$/)
     await expect(doneMark(page, 'Superficies', 'Cocina')).toHaveCount(0)
     await expect(markPart(page, 'Superficies', 'Cocina')).toBeEnabled()
 
     await page.unroute('**/rest/v1/task_part_completions*')
     await page.reload()
-    await expect(surfaces).toContainText('Llevas 0 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 0 %$/)
     await openTaskParts(task(page, 'Superficies'))
     await expect(markPart(page, 'Superficies', 'Cocina')).toBeVisible()
   })
@@ -259,7 +260,7 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
     await expect(saveErrorNotice(page, 'Superficies')).toContainText('No se ha podido guardar. Revisa la conexión e inténtalo de nuevo.')
     await saveErrorNotice(page, 'Superficies').getByRole('button', { name: 'Cerrar' }).click()
-    await expect(surfaces).toContainText('Llevas 0 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 0 %$/)
     await expect(markAll(page, 'Superficies')).toBeEnabled()
   })
 
@@ -276,12 +277,12 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
     await openTaskParts(task(page, 'Superficies'))
     await markPart(page, 'Superficies', 'Cocina').click()
-    await expect(task(page, 'Superficies')).toContainText('Llevas 50 %')
+    await expect(partsToggle(task(page, 'Superficies'))).toHaveAccessibleName(/ · 50 %$/)
 
     await markPart(other, 'Superficies', 'Cocina').click()
     await expect(saveErrorNotice(other, 'Superficies · Cocina')).toContainText('Ya estaba marcada como hecha.')
     await saveErrorNotice(other, 'Superficies · Cocina').getByRole('button', { name: 'Cerrar' }).click()
-    await expect(task(other, 'Superficies')).toContainText('Llevas 50 %')
+    await expect(partsToggle(task(other, 'Superficies'))).toHaveAccessibleName(/ · 50 %$/)
     await expect(markPart(other, 'Superficies', 'Cocina')).toHaveCount(0)
   })
 
@@ -300,7 +301,7 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
 
     await expect(saveErrorNotice(page, 'Superficies · Cocina')).toContainText('No se ha podido guardar: la fecha de este dispositivo no es la de hoy. Revisa la fecha y la hora.')
     await saveErrorNotice(page, 'Superficies · Cocina').getByRole('button', { name: 'Cerrar' }).click()
-    await expect(surfaces).toContainText('Llevas 0 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 0 %$/)
   })
 
   // Regresión posible: la app lee solo las últimas partes hechas de cada tarea. Con muchas
@@ -315,16 +316,16 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
     await addPastPartCompletions(email, 'Superficies', ['Cocina', 'Salón'], 11)
     await page.reload()
     const surfaces = task(page, 'Superficies')
-    await expect(surfaces).toContainText('Llevas 0 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 0 %$/)
 
     await openTaskParts(task(page, 'Superficies'))
     await markPart(page, 'Superficies', 'Dormitorio').click()
-    await expect(surfaces).toContainText('Llevas 25 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 25 %$/)
     await markPart(page, 'Superficies', 'Cocina').click()
-    await expect(surfaces).toContainText('Llevas 75 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 75 %$/)
 
     await page.reload()
-    await expect(surfaces).toContainText('Llevas 75 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 75 %$/)
     await openTaskParts(task(page, 'Superficies'))
     await expect(doneMark(page, 'Superficies', 'Cocina')).toBeVisible()
     await expect(doneMark(page, 'Superficies', 'Dormitorio')).toBeVisible()
@@ -342,15 +343,15 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
       await page.reload()
       const surfaces = taskInEnglish(page, 'Surfaces')
 
-      await expect(surfaces).toContainText('0 % done')
+      await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 0 %$/)
       await openTaskParts(surfaces)
-      await surfaces.getByRole('button', { name: 'Mark Kitchen as done' }).click()
+      await surfaces.getByRole('button', { name: 'Mark Kitchen in Surfaces as done' }).click()
 
-      await expect(surfaces).toContainText('50 % done')
+      await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 50 %$/)
       await expect(taskParts(surfaces)).toContainText(['Kitchen 50 %', 'Living room 25 %', 'Bedroom 25 %'])
       await expect(taskParts(surfaces).first().getByText(`Done on ${formatShortDate(todayInMadrid(), 'en')}`, { exact: true })).toBeVisible()
       await expect(surfaces.getByRole('button', { name: 'Undo Kitchen' })).toBeVisible()
-      await expect(surfaces.getByRole('button', { name: 'Mark Living room as done' })).toBeVisible()
+      await expect(surfaces.getByRole('button', { name: 'Mark Living room in Surfaces as done' })).toBeVisible()
       await expect(surfaces.getByRole('button', { name: 'Mark all as done' })).toBeVisible()
     })
   })
