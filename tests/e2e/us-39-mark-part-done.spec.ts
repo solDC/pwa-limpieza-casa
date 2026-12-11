@@ -343,11 +343,11 @@ test.describe('US-39 · Marcar una parte como hecha', () => {
       await page.reload()
       const surfaces = taskInEnglish(page, 'Surfaces')
 
-      await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 0 %$/)
+      await expect(partsToggle(surfaces)).toHaveAccessibleName(/^Parts of Surfaces · 0 %$/)
       await openTaskParts(surfaces)
       await surfaces.getByRole('button', { name: 'Mark Kitchen in Surfaces as done' }).click()
 
-      await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 50 %$/)
+      await expect(partsToggle(surfaces)).toHaveAccessibleName(/^Parts of Surfaces · 50 %$/)
       await expect(taskParts(surfaces)).toContainText(['Kitchen 50 %', 'Living room 25 %', 'Bedroom 25 %'])
       await expect(taskParts(surfaces).first().getByText(`Done on ${formatShortDate(todayInMadrid(), 'en')}`, { exact: true })).toBeVisible()
       await expect(surfaces.getByRole('button', { name: 'Undo Kitchen' })).toBeVisible()

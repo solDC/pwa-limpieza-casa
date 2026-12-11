@@ -4,7 +4,9 @@ import {
   languageButton,
   markPart,
   openSettings,
+  openTaskActions,
   openTaskParts,
+  returnToApp,
   signInInEnglish,
   signInWithSurfaces,
   signInWithTasksFrom,
@@ -53,6 +55,26 @@ test.describe('US-61 · La app se entiende con lector de pantalla', () => {
     await languageButton(page, 'English').click()
     await expect(taskInEnglish(page, 'Bathroom')).toContainText('In 3 days')
     expect((await cardAnnouncements(page)).every((text) => text === '')).toBe(true)
+    // Y al volver al de antes, tampoco: lo de antes no se vuelve a leer.
+    await languageButton(page, 'Español').click()
+    await expect(task(page, 'Baño')).toContainText('En 3 días')
+    expect((await cardAnnouncements(page)).every((text) => text === '')).toBe(true)
+  })
+
+  test('lo que cambia con un formulario o al ponerse al día la lista no se anuncia', async ({ page }) => {
+    await signInWithSurfaces(page)
+    await markPart(page, 'Superficies', 'Cocina').click()
+    const status = task(page, 'Superficies').getByRole('status')
+    await expect(status).toHaveText('Llevas 50 %')
+
+    // Al volver a la app, la lista se pone al día (US-55): el aviso no cambia ni se repite.
+    await returnToApp(page)
+    await expect(status).toHaveText('Llevas 50 %')
+
+    // Al abrir un formulario, el aviso se vacía: lo que cambie al guardarlo no se lee.
+    await openTaskActions(task(page, 'Superficies'))
+    await task(page, 'Superficies').getByRole('button', { name: 'Cambiar nombre de Superficies' }).click()
+    await expect(status).toHaveText('')
   })
 
   test('al cambiar de día con la app abierta, no se lee nada de las tarjetas', async ({ page }) => {

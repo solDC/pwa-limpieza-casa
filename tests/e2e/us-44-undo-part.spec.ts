@@ -104,7 +104,7 @@ test.describe('US-44 · Deshacer una parte marcada como hecha', () => {
       await surfaces.getByRole('button', { name: 'Mark Kitchen in Surfaces as done' }).click()
       await expect(surfaces.getByRole('button', { name: 'Undo Kitchen' })).toBeVisible()
       await surfaces.getByRole('button', { name: 'Undo Kitchen' }).click()
-      await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 0 %$/)
+      await expect(partsToggle(surfaces)).toHaveAccessibleName(/^Parts of Surfaces · 0 %$/)
     })
   })
 })

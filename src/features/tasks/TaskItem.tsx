@@ -86,9 +86,12 @@ export function TaskItem({
   const [savingTarget, setSavingTarget] = useState<string | null>(null)
   const saving = savingTarget !== null
   // US-61 · Después de marcar o deshacer en esta tarjeta, su aviso dice lo que ha cambiado (cuándo
-  // vuelve a tocar, o cuánto se lleva). Solo con el idioma y el día de entonces: si cambian, las
-  // etiquetas de todas las tarjetas cambian a la vez, y el lector no lee ninguna.
-  const [announced, setAnnounced] = useState<{ language: string; today: LocalDate } | null>(null)
+  // vuelve a tocar, o cuánto se lleva): el texto de ese momento, que no cambia con lo que pase
+  // después (un formulario, la lista que se pone al día). Al cambiar el idioma o el día, o al abrir
+  // un formulario, se vacía: las etiquetas de todas las tarjetas cambian a la vez, y el lector no
+  // lee ninguna.
+  const [announcement, setAnnouncement] = useState('')
+  const announceAfterSave = useRef(false)
 
   // US-47 · Un fallo al marcar o deshacer: sale en el aviso de la lista, con la tarea y la
   // parte, si es solo una. El foco vuelve después a `origin` (el botón pulsado) o, si ya no
@@ -119,10 +122,10 @@ export function TaskItem({
   async function save(target: string, partIds: string[], action: () => Promise<void>) {
     const origin = document.activeElement
     setSavingTarget(target)
-    setAnnounced(null)
+    setAnnouncement('')
     try {
       await action()
-      setAnnounced({ language, today })
+      announceAfterSave.current = true
     } catch (saveError) {
       failed(saveError, partIds, origin)
     } finally {
@@ -209,12 +212,15 @@ export function TaskItem({
 
   const badge = dueBadge(frequency, round, today, language)
   const progress = hasParts ? roundProgress(task, round) : null
-  const announcement =
-    announced?.language === language && announced.today === today
-      ? progress && canMark
-        ? t.tasks.progress(progress.percent)
-        : badge.label
-      : ''
+  const changed = progress && canMark ? t.tasks.progress(progress.percent) : badge.label
+  useEffect(() => {
+    if (saving || !announceAfterSave.current) return
+    announceAfterSave.current = false
+    setAnnouncement(changed)
+  }, [saving, changed])
+  useEffect(() => {
+    setAnnouncement('')
+  }, [language, today])
 
   return (
     <li className="card task-card" ref={card} data-task={task.id}>
@@ -228,7 +234,10 @@ export function TaskItem({
           canMarkEarlier={canMarkEarlier(task, round, today)}
           canSkip={canSkip(task, round, today)}
           buttonRef={menuButton}
-          onOpen={setEditing}
+          onOpen={(form) => {
+            setAnnouncement('')
+            setEditing(form)
+          }}
         />
       </div>
       <div className="task-summary">

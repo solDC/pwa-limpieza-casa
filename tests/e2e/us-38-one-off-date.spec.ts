@@ -192,7 +192,7 @@ test.describe('US-38 · Poner fecha a una tarea puntual', () => {
     await form.getByRole('button', { name: 'Guardar tarea' }).click()
     const card = task(page, 'Cocina a fondo')
     await openTaskParts(card)
-    await card.getByRole('button', { name: 'Marcar Horno como hecha' }).click()
+    await card.getByRole('button', { name: 'Marcar Horno de Cocina a fondo como hecha' }).click()
     await expect(partsToggle(card)).toHaveAccessibleName(/ · 50 %$/)
 
     await openTaskActions(task(page, 'Cocina a fondo'))

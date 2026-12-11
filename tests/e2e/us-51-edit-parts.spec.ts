@@ -308,7 +308,8 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
 
     // Ya no se puede marcar nada: la tarjeta es la de la vuelta siguiente.
     await expect(card.getByRole('button', { name: /^Marcar/ })).toHaveCount(0)
-    await expect(card).not.toContainText('Llevas')
+    // El aviso de la tarjeta no lo dice: no viene de marcar (US-61).
+    await expect(card.getByRole('status')).toHaveText('')
     await page.reload()
     // Con las partes desplegadas (si no, sus botones no se ven y la comprobación no valdría).
     await openTaskParts(card)

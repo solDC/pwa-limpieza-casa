@@ -173,7 +173,7 @@ test.describe('US-41 · Cambiar cuándo toca la próxima vez', () => {
     await form.getByRole('button', { name: 'Guardar tarea' }).click()
     const card = task(page, 'Cocina a fondo')
     await openTaskParts(card)
-    await card.getByRole('button', { name: 'Marcar Horno como hecha' }).click()
+    await card.getByRole('button', { name: 'Marcar Horno de Cocina a fondo como hecha' }).click()
     await expect(partsToggle(card)).toHaveAccessibleName(/ · 50 %$/)
 
     await changeNextDue(page, 'Cocina a fondo', day(5))

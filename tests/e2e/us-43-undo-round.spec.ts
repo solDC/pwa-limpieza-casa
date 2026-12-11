@@ -80,7 +80,8 @@ test.describe('US-43 · Deshacer una tarea marcada como hecha', () => {
     const surfaces = task(page, 'Superficies')
     await openTaskParts(surfaces)
     await surfaces.getByRole('button', { name: 'Marcar todo como hecho' }).click()
-    await expect(surfaces).not.toContainText('Llevas')
+    // La vuelta se cierra: el aviso dice cuándo vuelve a tocar, no lo que se lleva (US-61).
+    await expect(surfaces.getByRole('status')).toHaveText(/^(?!Llevas).+/)
 
     await openHistory(page)
     await undoFromHistory(page, 'Superficies', 'No la hice')
