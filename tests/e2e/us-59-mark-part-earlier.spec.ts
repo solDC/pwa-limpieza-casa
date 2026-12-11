@@ -49,7 +49,7 @@ async function markPartsOn(page: Page, partNames: string[], doneOn: string) {
 }
 
 const progress = (page: Page, percent: number) =>
-  task(page, 'Superficies').getByRole('button', { name: new RegExp(`^Partes · ${percent} %$`) })
+  task(page, 'Superficies').getByRole('button', { name: new RegExp(`^Partes de Superficies · ${percent} %$`) })
 
 test.describe('US-59 · Marcar una parte en un día anterior', () => {
   test('en «Marcar en otro día» salen las partes que faltan, todas elegidas', async ({ page }) => {
@@ -90,7 +90,7 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
 
     // La otra, hoy, como siempre.
     await progress(page, 50).click()
-    await task(page, 'Superficies').getByRole('button', { name: 'Marcar Salón como hecha' }).click()
+    await task(page, 'Superficies').getByRole('button', { name: 'Marcar Salón de Superficies como hecha' }).click()
     await expect(progress(page, 75)).toBeVisible()
 
     await page.reload()
@@ -104,7 +104,7 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
   test('con una parte hecha hoy, «Marcar en otro día» sigue saliendo para las demás', async ({ page }) => {
     await signInWithWeeklySurfaces(page)
     await progress(page, 0).click()
-    await task(page, 'Superficies').getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
+    await task(page, 'Superficies').getByRole('button', { name: 'Marcar Cocina de Superficies como hecha' }).click()
     await expect(progress(page, 50)).toBeVisible()
 
     await markPartsOn(page, ['Salón'], daysAgo(2))
@@ -176,7 +176,7 @@ test.describe('US-59 · Marcar una parte en un día anterior', () => {
     await signInWithWeeklySurfaces(page)
     await markPartsOn(page, ['Cocina'], daysAgo(2))
     await openTaskParts(task(page, 'Superficies'))
-    await task(page, 'Superficies').getByRole('button', { name: 'Marcar Salón como hecha' }).click()
+    await task(page, 'Superficies').getByRole('button', { name: 'Marcar Salón de Superficies como hecha' }).click()
 
     // Se ve «Sáb 5 dic» debajo del nombre (US-65), y el lector de pantalla lee «Hecha el Sáb 5 dic».
     const parts = taskParts(task(page, 'Superficies'))

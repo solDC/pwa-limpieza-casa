@@ -207,7 +207,7 @@ test.describe('US-52 · En inglés, todos los textos salen en inglés', () => {
     await expect(englishTask(page, 'Scrub the floor')).toContainText('No date')
     await expect(englishTask(page, 'Vacuum Cati’s things')).toContainText('Every other weekend')
 
-    await englishTask(page, 'Scrub the floor').getByRole('button', { name: 'Mark as done' }).click()
+    await englishTask(page, 'Scrub the floor').getByRole('button', { name: 'Mark Scrub the floor as done' }).click()
     await expect(englishTask(page, 'Scrub the floor')).toHaveCount(0)
     await openSettings(page)
     await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()

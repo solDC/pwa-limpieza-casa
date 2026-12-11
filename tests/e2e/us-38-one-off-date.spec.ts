@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addDays, formatShortDate } from '../../src/domain/dates'
-import { newTaskForm, openTaskActions, openTaskParts, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskNames, todayInMadrid } from './helpers/app'
+import { newTaskForm, openTaskActions, openTaskParts, partsToggle, signIn, signInInEnglish, task, taskActions, taskInEnglish, taskNames, todayInMadrid } from './helpers/app'
 import { cancelTask, completeOneOffTask, setTaskDueOn } from './helpers/database'
 import { dueOn } from './helpers/due'
 import { uniqueEmail } from './helpers/mailbox'
@@ -192,8 +192,8 @@ test.describe('US-38 · Poner fecha a una tarea puntual', () => {
     await form.getByRole('button', { name: 'Guardar tarea' }).click()
     const card = task(page, 'Cocina a fondo')
     await openTaskParts(card)
-    await card.getByRole('button', { name: 'Marcar Horno como hecha' }).click()
-    await expect(card).toContainText('Llevas 50 %')
+    await card.getByRole('button', { name: 'Marcar Horno de Cocina a fondo como hecha' }).click()
+    await expect(partsToggle(card)).toHaveAccessibleName(/ · 50 %$/)
 
     await openTaskActions(task(page, 'Cocina a fondo'))
     await dueOnButton(page, 'Cocina a fondo').click()
@@ -203,7 +203,7 @@ test.describe('US-38 · Poner fecha a una tarea puntual', () => {
 
     await page.reload()
     await expect(card).toContainText(dueText(5))
-    await expect(card).toContainText('Llevas 50 %')
+    await expect(partsToggle(card)).toHaveAccessibleName(/ · 50 %$/)
   })
 
   // El aviso se va con la tarjeta: los formularios del menú dicen el fallo dentro del

@@ -167,7 +167,7 @@ test.describe('US-56 · Volver con el botón atrás', () => {
   }) => {
     await signInAndOpen(page)
     await markPage(page)
-    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
     await openHistory(page)
     await historyAction(page, 'Baño').click()

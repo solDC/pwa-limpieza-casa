@@ -5,6 +5,7 @@ import {
   historyAction,
   openTaskActions,
   openTaskParts,
+  partsToggle,
   signInWithTasksFrom,
   task,
   todayInMadrid,
@@ -36,8 +37,8 @@ test.describe('US-40 · Ver en el histórico las tareas canceladas', () => {
     // La vuelta de ahora de Superficies, con la cocina hecha; después, se cancela.
     const surfaces = task(page, 'Superficies')
     await openTaskParts(surfaces)
-    await surfaces.getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
-    await expect(surfaces).toContainText('Llevas 50 %')
+    await surfaces.getByRole('button', { name: 'Marcar Cocina de Superficies como hecha' }).click()
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 50 %$/)
     await openTaskActions(surfaces)
     await page.getByRole('button', { name: 'Cancelar tarea: Superficies' }).click()
     await page.getByRole('form', { name: 'Cancelar Superficies' }).getByRole('button', { name: 'Cancelar tarea' }).click()

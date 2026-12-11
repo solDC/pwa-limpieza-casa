@@ -6,6 +6,7 @@ import {
   openSettings,
   openTaskActions,
   openTaskParts,
+  partsToggle,
   signIn,
   signInInEnglish,
   signInWithSurfaces,
@@ -192,7 +193,7 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
     await page.reload()
     // Sin partes no hay nada que desplegar, y se marca entera.
     await expect(card.getByRole('button', { name: 'Partes' })).toHaveCount(0)
-    await expect(card.getByRole('button', { name: 'Marcar como hecha' })).toBeVisible()
+    await expect(card.getByRole('button', { name: 'Marcar Superficies como hecha' })).toBeVisible()
   })
 
   test('no se puede guardar si los pesos no suman 100 %, ni con un peso o un nombre que no valen', async ({
@@ -249,7 +250,7 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
     const card = task(page, 'Superficies')
     await openTaskParts(task(page, 'Superficies'))
     await markPart(page, 'Superficies', 'Cocina').click()
-    await expect(card).toContainText('Llevas 50 %')
+    await expect(partsToggle(card)).toHaveAccessibleName(/ · 50 %$/)
 
     // Cocina pasa a pesar 60 y se quita Salón (sin hacer).
     await openTaskActions(task(page, 'Superficies'))
@@ -260,11 +261,11 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
     await form.getByLabel('Peso de la parte 2').fill('40')
     await save(page, 'Superficies')
 
-    await expect(card).toContainText('Llevas 60 %')
+    await expect(partsToggle(card)).toHaveAccessibleName(/ · 60 %$/)
     await expect(taskParts(card)).toHaveText([/^Cocina 60 %\s*Hecha/, /^Dormitorio 40 %$/])
-    await expect(card.getByRole('button', { name: 'Marcar Dormitorio como hecha' })).toBeVisible()
+    await expect(card.getByRole('button', { name: 'Marcar Dormitorio de Superficies como hecha' })).toBeVisible()
     await page.reload()
-    await expect(card).toContainText('Llevas 60 %')
+    await expect(partsToggle(card)).toHaveAccessibleName(/ · 60 %$/)
   })
 
   test('quitar una parte ya hecha: deja de salir y de contar', async ({ page }) => {
@@ -272,7 +273,7 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
     const card = task(page, 'Superficies')
     await openTaskParts(task(page, 'Superficies'))
     await markPart(page, 'Superficies', 'Cocina').click()
-    await expect(card).toContainText('Llevas 50 %')
+    await expect(partsToggle(card)).toHaveAccessibleName(/ · 50 %$/)
 
     await openTaskActions(task(page, 'Superficies'))
     await partsButton(page, 'Superficies').click()
@@ -283,7 +284,7 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
     await save(page, 'Superficies')
 
     await expect(taskParts(card)).toHaveText([/^Salón 50 %/, /^Dormitorio 50 %/])
-    await expect(card).toContainText('Llevas 0 %')
+    await expect(partsToggle(card)).toHaveAccessibleName(/ · 0 %$/)
     await page.reload()
     await openTaskParts(card)
     await expect(taskParts(card)).toHaveText([/^Salón 50 %/, /^Dormitorio 50 %/])
@@ -295,7 +296,7 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
     await openTaskParts(task(page, 'Superficies'))
     await markPart(page, 'Superficies', 'Cocina').click()
     await markPart(page, 'Superficies', 'Salón').click()
-    await expect(card).toContainText('Llevas 75 %')
+    await expect(partsToggle(card)).toHaveAccessibleName(/ · 75 %$/)
 
     await openTaskActions(task(page, 'Superficies'))
     await partsButton(page, 'Superficies').click()
@@ -307,7 +308,8 @@ test.describe('US-51 · Cambiar las partes de una tarea', () => {
 
     // Ya no se puede marcar nada: la tarjeta es la de la vuelta siguiente.
     await expect(card.getByRole('button', { name: /^Marcar/ })).toHaveCount(0)
-    await expect(card).not.toContainText('Llevas')
+    // El aviso de la tarjeta no lo dice: no viene de marcar (US-61).
+    await expect(card.getByRole('status')).toHaveText('')
     await page.reload()
     // Con las partes desplegadas (si no, sus botones no se ven y la comprobación no valdría).
     await openTaskParts(card)

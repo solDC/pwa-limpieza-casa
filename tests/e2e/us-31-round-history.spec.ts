@@ -49,12 +49,12 @@ test.describe('US-31 · Histórico de cada vuelta', () => {
     page,
   }) => {
     await signInWithTasksFrom(page, 30)
-    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
     await openTaskParts(task(page, 'Superficies'))
     await task(page, 'Superficies').getByRole('button', { name: 'Marcar todo como hecho' }).click()
     await expect(task(page, 'Superficies').getByRole('button', { name: 'Marcar todo como hecho' })).toBeHidden()
-    await task(page, 'Cepillar suelo').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Cepillar suelo').getByRole('button', { name: 'Marcar Cepillar suelo como hecha' }).click()
     await expect(task(page, 'Cepillar suelo')).toBeHidden()
 
     await openHistory(page)

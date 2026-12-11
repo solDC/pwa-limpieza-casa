@@ -5,6 +5,7 @@ import {
   newTaskForm,
   openTaskActions,
   openTaskParts,
+  partsToggle,
   returnToApp,
   signIn,
   signInWithTasksFrom,
@@ -129,13 +130,13 @@ test.describe('US-55 · La lista se pone al día al volver a la app', () => {
     await other.goto('/')
     const otherSurfaces = task(other, 'Superficies')
     await openTaskParts(otherSurfaces)
-    await otherSurfaces.getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
-    await expect(otherSurfaces).toContainText('Llevas 50 %')
+    await otherSurfaces.getByRole('button', { name: 'Marcar Cocina de Superficies como hecha' }).click()
+    await expect(partsToggle(otherSurfaces)).toHaveAccessibleName(/ · 50 %$/)
     await other.close()
 
-    await expect(task(page, 'Superficies').getByRole('button', { name: /^Partes · 0 %$/ })).toBeVisible()
+    await expect(task(page, 'Superficies').getByRole('button', { name: /^Partes de Superficies · 0 %$/ })).toBeVisible()
     await returnToApp(page)
-    await expect(task(page, 'Superficies').getByRole('button', { name: /^Partes · 50 %$/ })).toBeVisible()
+    await expect(task(page, 'Superficies').getByRole('button', { name: /^Partes de Superficies · 50 %$/ })).toBeVisible()
   })
 
   test('si la primera carga no llega y al volver falla, dice que no se ha podido cargar (no se queda cargando); al volver con conexión, sale la lista', async ({

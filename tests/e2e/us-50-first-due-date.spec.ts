@@ -114,7 +114,7 @@ test.describe('US-50 · Elegir desde qué día toca una tarea de cada N días', 
     await expect(task(page, 'Regar las plantas')).toContainText(dueText(5))
 
     // Se hace hoy, antes del día elegido: la próxima, 7 días después de hoy.
-    await task(page, 'Regar las plantas').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Regar las plantas').getByRole('button', { name: 'Marcar Regar las plantas como hecha' }).click()
     await expect(task(page, 'Regar las plantas')).toContainText(dueText(7))
     await page.reload()
     await expect(task(page, 'Regar las plantas')).toContainText(dueText(7))

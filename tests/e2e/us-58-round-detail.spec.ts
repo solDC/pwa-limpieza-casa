@@ -71,8 +71,8 @@ test.describe('US-58 · Detalle de cada vuelta en el histórico', () => {
     await setTaskDueOn(email, 'Cepillar suelo', addDays(today, -2))
     await page.reload()
     for (const name of ['Baño', 'Cepillar suelo', 'Limpiar juntas']) {
-      await task(page, name).getByRole('button', { name: 'Marcar como hecha' }).click()
-      await expect(task(page, name).getByRole('button', { name: 'Marcar como hecha' })).toBeHidden()
+      await task(page, name).getByRole('button', { name: `Marcar ${name} como hecha` }).click()
+      await expect(task(page, name).getByRole('button', { name: `Marcar ${name} como hecha` })).toBeHidden()
     }
     await openHistory(page)
 

@@ -75,8 +75,16 @@ export async function openTaskActions(card: Locator) {
   if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click()
 }
 
+/**
+ * US-39 y US-61 · El botón de las partes de una tarjeta, que dice de qué tarea son y cuánto se
+ * lleva («Partes de Superficies · 50 %»): para comprobar el %, `toHaveAccessibleName(/ · 50 %$/)`.
+ */
+export function partsToggle(card: Locator) {
+  return card.getByRole('button', { name: /^(Partes de|Parts of) .+ · \d+ %$/ })
+}
+
 export async function openTaskParts(card: Locator) {
-  const toggle = card.getByRole('button', { name: /^(Partes|Parts) · \d+ %$/ })
+  const toggle = partsToggle(card)
   if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click()
 }
 
@@ -173,12 +181,12 @@ export async function signInWithSurfaces(page: Page) {
 
 /** US-65 · El círculo que marca una parte de esa tarea como hecha. */
 export function markPart(page: Page, taskName: string, part: string) {
-  return task(page, taskName).getByRole('button', { name: `Marcar ${part} como hecha` })
+  return task(page, taskName).getByRole('button', { name: `Marcar ${part} de ${taskName} como hecha`, exact: true })
 }
 
 /** US-44 y US-65 · El círculo verde que deshace una parte hecha de esa tarea. */
 export function undoPart(page: Page, taskName: string, part: string) {
-  return task(page, taskName).getByRole('button', { name: `Deshacer ${part}` })
+  return task(page, taskName).getByRole('button', { name: `Deshacer ${part} de ${taskName}`, exact: true })
 }
 
 /** US-55 · Como volver a la app (desde otra app o desde la pantalla de inicio). */

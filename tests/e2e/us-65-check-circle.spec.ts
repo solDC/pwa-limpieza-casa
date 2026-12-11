@@ -3,6 +3,7 @@ import { addDays, formatShortDate } from '../../src/domain/dates'
 import {
   markPart,
   openTaskParts,
+  partsToggle,
   signIn,
   signInInEnglish,
   signInWithSurfaces,
@@ -72,7 +73,7 @@ test.describe('US-65 · Marcar y deshacer con un círculo', () => {
     await signIn(page, uniqueEmail())
     const card = task(page, 'Cristales y espejos')
     await expect(card).toContainText('Toca hoy')
-    const circle = card.getByRole('button', { name: 'Marcar como hecha' })
+    const circle = card.getByRole('button', { name: 'Marcar Cristales y espejos como hecha' })
     await expectEmptyCircle(circle)
     await expect(card.getByRole('button', { name: 'Marcar', exact: true })).toHaveCount(0)
 
@@ -178,11 +179,11 @@ test.describe('US-65 · Marcar y deshacer con un círculo', () => {
     await signInWithSurfaces(page)
     const surfaces = task(page, 'Superficies')
     await markPart(page, 'Superficies', 'Cocina').click()
-    await expect(surfaces).toContainText('Llevas 50 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 50 %$/)
 
     await undoPart(page, 'Superficies', 'Cocina').click()
 
-    await expect(surfaces).toContainText('Llevas 0 %')
+    await expect(partsToggle(surfaces)).toHaveAccessibleName(/ · 0 %$/)
     await expectEmptyCircle(markPart(page, 'Superficies', 'Cocina'))
     // El foco no se pierde: se queda en su círculo, ahora vacío.
     await expect(markPart(page, 'Superficies', 'Cocina')).toBeFocused()
@@ -208,7 +209,8 @@ test.describe('US-65 · Marcar y deshacer con un círculo', () => {
     release()
     await expect(undoPart(page, 'Superficies', 'Cocina')).toBeVisible()
     await expect(undoPart(page, 'Superficies', 'Cocina')).not.toHaveAttribute('aria-busy', 'true')
-    await expect(status).toHaveText('')
+    // Después, lo que ha cambiado (US-61).
+    await expect(status).toHaveText('Llevas 50 %')
     await page.unrouteAll({ behavior: 'wait' })
 
     release = await holdRequests(page, '**/rest/v1/rpc/undo_part_completion*')
@@ -218,15 +220,15 @@ test.describe('US-65 · Marcar y deshacer con un círculo', () => {
     await expect(status).toHaveText('Deshaciendo…')
     release()
     await expect(markPart(page, 'Superficies', 'Cocina')).toBeVisible()
-    await expect(status).toHaveText('')
+    await expect(status).toHaveText('Llevas 0 %')
   })
 
   test('mientras se guarda una tarea sin partes, su círculo también muestra la animación y dice «Marcando…»', async ({ page }) => {
     await signIn(page, uniqueEmail())
     const card = task(page, 'Cristales y espejos')
     const release = await holdRequests(page, '**/rest/v1/task_rounds*')
-    await card.getByRole('button', { name: 'Marcar como hecha' }).click()
-    await expect(card.getByRole('button', { name: 'Marcar como hecha' })).toHaveAttribute('aria-busy', 'true')
+    await card.getByRole('button', { name: 'Marcar Cristales y espejos como hecha' }).click()
+    await expect(card.getByRole('button', { name: 'Marcar Cristales y espejos como hecha' })).toHaveAttribute('aria-busy', 'true')
     await expect(card.locator('.check-circle-spinner')).toBeVisible()
     await expect(card.getByRole('status')).toHaveText('Marcando…')
     await expect(card).not.toContainText('Guardando…')
@@ -268,7 +270,7 @@ test.describe('US-65 · Marcar y deshacer con un círculo', () => {
       await openTaskParts(surfaces)
 
       let release = await holdRequests(page, '**/rest/v1/task_part_completions*')
-      await surfaces.getByRole('button', { name: 'Mark Kitchen as done' }).click()
+      await surfaces.getByRole('button', { name: 'Mark Kitchen in Surfaces as done' }).click()
       await expect(surfaces.getByRole('status')).toHaveText('Marking…')
       release()
       const undo = surfaces.getByRole('button', { name: 'Undo Kitchen' })
@@ -280,7 +282,7 @@ test.describe('US-65 · Marcar y deshacer con un círculo', () => {
       await undo.click()
       await expect(surfaces.getByRole('status')).toHaveText('Undoing…')
       release()
-      await expect(surfaces.getByRole('button', { name: 'Mark Kitchen as done' })).toBeVisible()
+      await expect(surfaces.getByRole('button', { name: 'Mark Kitchen in Surfaces as done' })).toBeVisible()
     })
   })
 })

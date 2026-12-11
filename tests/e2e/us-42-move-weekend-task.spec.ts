@@ -3,6 +3,7 @@ import { addDays, dayOfWeek, formatDayMonth } from '../../src/domain/dates'
 import {
   openTaskActions,
   openTaskParts,
+  partsToggle,
   signIn,
   signInInEnglish,
   signInWithTasksFrom,
@@ -186,13 +187,15 @@ test.describe('US-42 · Mover una tarea de fin de semana a otro finde', () => {
     await signInWithTasksFrom(page, 28)
     const card = task(page, 'Superficies')
     await openTaskParts(card)
-    await card.getByRole('button', { name: 'Marcar Cocina como hecha' }).click()
+    await card.getByRole('button', { name: 'Marcar Cocina de Superficies como hecha' }).click()
     await expect(card).toContainText('Llevas')
 
     await moveTo(page, 'Superficies', addDays(currentSaturday, 7))
     await expect(card).toContainText(dueWeekend(addDays(currentSaturday, 7)))
-    // La vuelta movida aún no ha empezado: sin progreso y sin partes hechas.
-    await expect(card).not.toContainText('Llevas')
+    // La vuelta movida aún no ha empezado: sin progreso y sin partes hechas. El aviso de la
+    // tarjeta no lo dice: no viene de marcar (US-61).
+    await expect(partsToggle(card)).toHaveAccessibleName(/ · 0 %$/)
+    await expect(card.getByRole('status')).toHaveText('')
     await expect(card.getByRole('button', { name: 'Deshacer Cocina' })).toHaveCount(0)
     await page.reload()
     await openTaskParts(card)

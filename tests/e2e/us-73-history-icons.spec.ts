@@ -30,7 +30,7 @@ const confirmation = (entry: Locator) => entry.getByRole('form')
 /** Marca Baño como hecha hoy y cancela Cristales y espejos (desde otro dispositivo). */
 async function doneAndCancelled(page: Page) {
   const email = await signInWithTasksFrom(page, 30)
-  await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+  await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
   await expect(task(page, 'Baño')).toContainText('· En 3 días')
   await cancelTask(email, 'Cristales y espejos')
   await openHistory(page)
@@ -127,7 +127,7 @@ test.describe('US-73 · «No la hice» y «Reactivar» con un icono en la tarjet
     page,
   }) => {
     await signInWithTasksFrom(page, 30)
-    for (const name of ['Baño', 'Cepillar suelo']) await task(page, name).getByRole('button', { name: 'Marcar como hecha' }).click()
+    for (const name of ['Baño', 'Cepillar suelo']) await task(page, name).getByRole('button', { name: `Marcar ${name} como hecha` }).click()
     await expect(task(page, 'Cepillar suelo')).toHaveCount(0)
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
     await openHistory(page)
@@ -159,7 +159,7 @@ test.describe('US-73 · «No la hice» y «Reactivar» con un icono en la tarjet
     page,
   }) => {
     const email = await signInWithTasksFrom(page, 30)
-    await task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' }).click()
+    await task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' }).click()
     await expect(task(page, 'Baño')).toContainText('· En 3 días')
     await openHistory(page)
     const entry = historyEntry(page, todayInMadrid(), 'Baño')
@@ -215,7 +215,7 @@ test.describe('US-73 · «No la hice» y «Reactivar» con un icono en la tarjet
     test('«Not done» y «Reactivate», con la pregunta «Undo this task?»', async ({ page }) => {
       const email = uniqueEmail()
       await signInInEnglish(page, email)
-      await taskInEnglish(page, 'Bathroom').getByRole('button', { name: 'Mark as done' }).click()
+      await taskInEnglish(page, 'Bathroom').getByRole('button', { name: 'Mark Bathroom as done' }).click()
       await expect(taskInEnglish(page, 'Bathroom')).toContainText('· In 3 days')
       await cancelTask(email, 'Cristales y espejos')
       await page.reload()

@@ -35,7 +35,7 @@ async function openMarkEarlier(page: Page, name: string) {
 test.describe('US-46 · Marcar como hecha en un día anterior', () => {
   test('el círculo de la tarjeta sigue marcándola hoy', async ({ page }) => {
     await signIn(page, uniqueEmail())
-    const button = task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' })
+    const button = task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' })
     // US-65 · Es un círculo, sin texto.
     await expect(button).toHaveText('')
 
@@ -133,7 +133,7 @@ test.describe('US-46 · Marcar como hecha en un día anterior', () => {
     await expect(form.getByRole('button', { name: 'Guardar' })).toBeEnabled()
     await form.getByRole('button', { name: 'Cancelar' }).click()
     await expect(taskActions(task(page, 'Baño'))).toBeFocused()
-    await expect(task(page, 'Baño').getByRole('button', { name: 'Marcar como hecha' })).toBeVisible()
+    await expect(task(page, 'Baño').getByRole('button', { name: 'Marcar Baño como hecha' })).toBeVisible()
   })
 
   test.describe('en inglés', () => {
