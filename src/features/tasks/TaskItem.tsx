@@ -12,6 +12,7 @@ import { checkToday, todayNow } from '../../hooks/use-today'
 import { useLanguage } from '../../i18n/language-context'
 import { AlreadyDoneError, completeParts, completeTask, StalePartsError, StaleTaskError, undoPartCompletion } from '../../storage/tasks'
 import { CheckCircle } from './CheckCircle'
+import { DueLabel } from './DueLabel'
 import type { SaveError } from './SaveErrorNotice'
 import { TaskFormSlot } from './TaskFormSlot'
 import { TaskMenu, type TaskForm } from './TaskMenu'
@@ -221,13 +222,7 @@ export function TaskItem({
         <div>
           <p className="muted task-frequency">{describeFrequency(frequency, language)}</p>
           <p className="due" aria-live="polite">
-            <span className={`due-badge due-${badge.tone}`}>{badge.label}</span>
-            {badge.note && (
-              <>
-                {' '}
-                <span className="due-note">{badge.note}</span>
-              </>
-            )}
+            <DueLabel badge={badge} withNote />
           </p>
         </div>
         {!hasParts && canMark && (

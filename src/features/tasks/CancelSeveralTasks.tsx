@@ -8,6 +8,7 @@ import type { Language } from '../../domain/language'
 import { describeFrequency, taskDisplayName, type LocalDate, type Task } from '../../domain/task'
 import { useLanguage } from '../../i18n/language-context'
 import { cancelTasks } from '../../storage/tasks'
+import { DueLabel } from './DueLabel'
 import { useTaskSave } from './use-task-save'
 
 /**
@@ -74,6 +75,16 @@ export function CancelSeveralTasks({
 
   // Al entrar en el modo, el foco va a «Seleccionar todas»: el «−» que se pulsó ya no está.
   const toggleButton = useRef<HTMLButtonElement>(null)
+
+  // Si las elegidas salen de la lista con la ventana abierta (al ponerse al día, US-55), no hay
+  // nada que cancelar: se cierra, y el foco va a «Seleccionar todas» («Cancelar tareas (0)» está
+  // desactivado).
+  useEffect(() => {
+    if (count === 0 && !saving) {
+      setConfirming(false)
+      setSaveError(null)
+    }
+  }, [count, saving, setSaveError])
   useEffect(() => {
     toggleButton.current?.focus()
   }, [])
@@ -161,7 +172,7 @@ export function CancelSeveralTasks({
         // Si el navegador la cierra mientras se guarda (el segundo Escape o el gesto atrás),
         // se queda abierta por dentro y vuelve a salir con el fallo, si lo hay.
         reopenKey={saveError}
-        returnFocus={() => cancelButton.current}
+        returnFocus={() => (count > 0 ? cancelButton.current : toggleButton.current)}
       >
         {confirming && (
           <>
@@ -228,7 +239,7 @@ function SelectCard({
             {describeFrequency(task.frequency, language)}
           </span>
           <span id={`${nameId}-due`} className="due">
-            <span className={`due-badge due-${badge.tone}`}>{badge.label}</span>
+            <DueLabel badge={badge} />
           </span>
         </span>
       </label>

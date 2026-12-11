@@ -32,6 +32,11 @@ export type HistoryState =
        * no había nada; `undefined` si aún no se ha pulsado.
        */
       loadedMore?: { firstDay: LocalDate | null }
+      /**
+       * Se ha deshecho algo, pero el histórico no se ha podido volver a cargar: se ve el de
+       * antes, con un aviso, hasta que se cargue bien.
+       */
+      outdated?: boolean
     }
 
 /**
@@ -61,8 +66,13 @@ export function useHistory(today: LocalDate) {
 
   // Carga las últimas 4 semanas o, con `keepPages`, las mismas semanas que ya se ven (con «Ver
   // más»). Se cumple cuando ha llegado (o ha fallado). Con `keepOnError` (al volver a la app,
-  // US-55), si falla se queda lo que había, sin aviso.
-  async function load({ keepOnError = false, keepPages = false }: { keepOnError?: boolean; keepPages?: boolean } = {}): Promise<void> {
+  // US-55, y al deshacer algo), si falla se queda lo que había; con `outdatedOnError` (después
+  // de deshacer algo que sí se ha guardado), además, con un aviso (`outdated`).
+  async function load({
+    keepOnError = false,
+    keepPages = false,
+    outdatedOnError = false,
+  }: { keepOnError?: boolean; keepPages?: boolean; outdatedOnError?: boolean } = {}): Promise<void> {
     const current = ++generation.current
     const isCurrent = () => mounted.current && current === generation.current
     const pageCount = keepPages ? Math.max(pages.current, 1) : 1
@@ -93,7 +103,9 @@ export function useHistory(today: LocalDate) {
       const failed: HistoryState = { status: 'error', error: errorCode(error, 'historyLoad') }
       // Se queda lo que había, pero sin un «Ver más» a medias: esta carga lo ha dejado sin efecto.
       setState((previous) =>
-        keepOnError && previous.status === 'loaded' ? { ...previous, loadingMore: false } : failed,
+        keepOnError && previous.status === 'loaded'
+          ? { ...previous, loadingMore: false, outdated: previous.outdated || outdatedOnError }
+          : failed,
       )
     }
   }
@@ -153,7 +165,13 @@ export function useHistory(today: LocalDate) {
       })
   }
 
-  // `reload`: al deshacer algo (US-32 y US-43), se vuelve a cargar desde las últimas 4 semanas.
-  // Al deshacer algo, también con las mismas semanas que se ven.
-  return { state, openedOn, loadMore, reload: () => load({ keepPages: true }) }
+  // `reload`: al deshacer algo (US-32 y US-43), se vuelve a cargar, con las mismas semanas que se
+  // ven. Si falla, se queda lo que había: con `saved` (lo deshecho se ha guardado), con el aviso
+  // de que no está al día; si no, el fallo al guardar ya lo dice.
+  return {
+    state,
+    openedOn,
+    loadMore,
+    reload: (saved: boolean) => load({ keepPages: true, keepOnError: true, outdatedOnError: saved }),
+  }
 }

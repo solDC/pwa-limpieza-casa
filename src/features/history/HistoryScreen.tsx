@@ -67,14 +67,14 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
       onTasksChanged()
       // Los botones siguen desactivados hasta que llega el histórico nuevo, para no pulsar dos
       // veces lo que ya se ha deshecho.
-      await reload()
+      await reload(true)
       // El foco, al título: lo deshecho sale del histórico.
       headingRef.current?.focus({ preventScroll: true })
     } catch (error) {
       setUndoError({ taskId, kind, code: errorCode(error, 'saveFailed'), focus: true })
       if (error instanceof StaleTaskError) {
         onTasksChanged()
-        await reload()
+        await reload(false)
       }
     } finally {
       setUndoing(null)
@@ -151,6 +151,10 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
     else if (!hasMore) headingRef.current?.focus()
   }, [loadedMore, hasMore])
 
+  // Si lo que se ve no está al día (se ha deshecho algo, pero no se ha podido volver a cargar),
+  // los iconos se desactivan: deshacer otra vez lo ya deshecho diría que cambió en otro dispositivo.
+  const actionsDisabled = undoing !== null || (state.status === 'loaded' && state.outdated === true)
+
   return (
     <section className="stack history" aria-labelledby="history-heading">
       <h2 id="history-heading" ref={headingRef} tabIndex={-1}>
@@ -158,6 +162,7 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
       </h2>
       <p className="muted history-range">{t.history.range(state.status === 'loaded' ? state.weeks : 4)}</p>
       {undoError && !errorInCard && <ErrorMessage>{t.errors[undoError.code]}</ErrorMessage>}
+      {state.status === 'loaded' && state.outdated && <ErrorMessage>{t.history.savedButNotReloaded}</ErrorMessage>}
 
       {state.status === 'loading' && <p className="muted">{t.history.loading}</p>}
       {state.status === 'error' && <ErrorMessage>{t.errors[state.error]}</ErrorMessage>}
@@ -197,7 +202,7 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                             }
                             title={outcome.status === 'skipped' ? t.history.notSkipped : t.history.notDone}
                             aria-expanded={confirming === task.id}
-                            disabled={undoing !== null}
+                            disabled={actionsDisabled}
                             onClick={() => setConfirming(confirming === task.id ? null : task.id)}
                           >
                             <LineIcon name="undo" />
@@ -209,7 +214,7 @@ export function HistoryScreen({ onTasksChanged }: { onTasksChanged: () => void }
                             className="icon-button history-action"
                             aria-label={t.history.reactivateLabel(name)}
                             title={t.history.reactivate}
-                            disabled={undoing !== null}
+                            disabled={actionsDisabled}
                             onClick={() => {
                               setConfirming(null)
                               void handleUndo(task.id, 'restore', () => restoreTask(task.id))

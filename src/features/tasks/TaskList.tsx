@@ -295,8 +295,10 @@ export function TaskList({
       {state.status === 'loaded' && shown.length === 0 && householdId && !adding && !reloadFailed && (
         <p className="muted">{t.tasks.empty}</p>
       )}
-      {state.status === 'loaded' && shown.length > 0 && !selecting && (
-        <ul ref={listRef} role="list" className="task-list" aria-label={t.tasks.title}>
+      {/* En el modo de selección, la lista se oculta pero no se quita: un formulario abierto en
+          una tarjeta sigue ahí, con lo escrito, al volver. */}
+      {state.status === 'loaded' && shown.length > 0 && (
+        <ul ref={listRef} role="list" className="task-list" aria-label={t.tasks.title} hidden={selecting}>
           {shown.map(({ task, round }) => (
             <TaskItem
               key={task.id}
