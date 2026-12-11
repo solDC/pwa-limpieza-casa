@@ -102,6 +102,7 @@ Sin milestone todavía: se decide qué entra en cada versión. Están descritas 
 | US-71 | Cancelar varias tareas a la vez | Backlog | Hecha | [#153](https://github.com/solDC/pwa-limpieza-casa/issues/153) |
 | US-72 | «Añadir tarea» como botón redondo con «+» | Backlog | Hecha | [#157](https://github.com/solDC/pwa-limpieza-casa/issues/157) |
 | US-73 | «No la hice» y «Reactivar» con un icono en la tarjeta del histórico | Backlog | Hecha | [#164](https://github.com/solDC/pwa-limpieza-casa/issues/164) |
+| US-74 | Las partes de una tarea no se repiten | Backlog | Pendiente | [#167](https://github.com/solDC/pwa-limpieza-casa/issues/167) |
 
 ## Conceptos
 
@@ -237,7 +238,7 @@ para que la app incluya otras cosas que tengo que mantener.
 - No se puede guardar una tarea sin nombre o sin frecuencia (una de las cuatro de «Conceptos»).
 - Las partes son opcionales.
 - Si tiene partes, todas cuentan lo mismo: los pesos se reparten a partes iguales (elegirlos es la US-34).
-- No puede llamarse como otra de mis tareas (sin distinguir mayúsculas ni espacios al principio y al final); las partes sí pueden repetirse. *Añadido con la US-54.*
+- No puede llamarse como otra de mis tareas (sin distinguir mayúsculas ni espacios al principio y al final); las partes sí pueden repetirse. *Añadido con la US-54; desde la US-74, las partes de una misma tarea no se repiten.*
 
 ### US-34 · Elegir el peso de las partes (Must have)
 Como usuario,
@@ -344,7 +345,7 @@ Como usuario,
 quiero cambiar el nombre de una tarea que ya existe y el de sus partes,
 para que se llamen como yo las llamo.
 - En «Qué toca», el menú de cada tarea (los tres puntos) tiene «Cambiar nombre», con el nombre de la tarea y el de cada parte.
-- Las reglas son las mismas que al crearla (US-33): ningún nombre vacío ni de más de 80 caracteres, y la tarea no puede llamarse como otra de mis tareas; las partes sí pueden repetirse.
+- Las reglas son las mismas que al crearla (US-33): ningún nombre vacío ni de más de 80 caracteres, y la tarea no puede llamarse como otra de mis tareas; las partes sí pueden repetirse (desde la US-74, no dentro de una misma tarea).
 - Al guardar, la tarea y sus partes muestran los nombres nuevos; con «Cancelar», se quedan como estaban.
 - Una tarea o una parte de las que vienen por defecto que renombro deja de traducirse: se ve como la escribí, en castellano y en inglés. Las que no renombro se siguen traduciendo.
 - El progreso de la vuelta en curso y las vueltas pasadas no cambian.
@@ -564,7 +565,7 @@ para usarla sin perderme.
 - Los botones «Marcar» y «Partes» de cada tarea dicen de qué tarea son (por ejemplo, «Marcar Baño como hecha»), empezando por el texto que se ve.
 - En la lista de botones del lector, no hay dos con el mismo nombre en «Qué toca».
 
-*Sale de la revisión del código: el foco y los nombres del menú ya se arreglaron entonces. Se decidió al implementarla, con Sol: los botones se llaman «Marcar Baño como hecha», «Partes de Superficies · 50 %» (empieza por lo que hace y lleva el % que se ve, para pulsarlo por voz), «Marcar Cocina de Superficies como hecha», «Deshacer Cocina de Superficies» y «Marcar todo como hecho: Superficies» («Mark Bathroom as done», «Parts of Surfaces · 50 %», «Mark Kitchen in Surfaces as done», «Undo Kitchen in Surfaces» y «Mark all as done: Surfaces» en inglés). Lo que cambia al marcar o deshacer lo dice un aviso de la tarjeta: cuánto se lleva («Llevas 75 %») o, si ya no queda nada que marcar, cuándo vuelve a tocar, con el texto de ese momento; con otro idioma u otro día, o al abrir un formulario, el aviso se vacía. Los botones de los formularios («Guardar», «Cancelar») solo se repiten con dos abiertos a la vez, y cada formulario dice de qué tarea es; lo que cambia al guardar un formulario (por ejemplo, la fecha) no se anuncia.*
+*Sale de la revisión del código: el foco y los nombres del menú ya se arreglaron entonces. Se decidió al implementarla, con Sol: los botones se llaman «Marcar Baño como hecha», «Partes de Superficies · 50 %» (empieza por lo que hace y lleva el % que se ve, para pulsarlo por voz), «Marcar Cocina de Superficies como hecha», «Deshacer Cocina de Superficies» y «Marcar todo como hecho: Superficies» («Mark Bathroom as done», «Parts of Surfaces · 50 %», «Mark Kitchen in Surfaces as done», «Undo Kitchen in Surfaces» y «Mark all as done: Surfaces» en inglés). Lo que cambia al marcar o deshacer lo dice un aviso de la tarjeta: cuánto se lleva («Llevas 75 %») o, si ya no queda nada que marcar, cuándo vuelve a tocar, con el texto de ese momento; con otro idioma u otro día, o al abrir un formulario, el aviso se vacía. Los botones de los formularios («Guardar», «Cancelar») solo se repiten con dos abiertos a la vez, y cada formulario dice de qué tarea es; lo que cambia al guardar un formulario (por ejemplo, la fecha) no se anuncia. Dos partes de una misma tarea que se llaman igual (se puede desde la US-33) tendrían botones con el mismo nombre: se evita en la US-74, que no deja repetirlas.*
 
 ### US-62 · Lista vacía y volver a intentar · [#122](https://github.com/solDC/pwa-limpieza-casa/issues/122)
 Como usuario,
@@ -699,6 +700,18 @@ para no tener que abrir un menú de tres puntos que solo tiene una opción.
 - En inglés: «Not done», «Not skipped» y «Reactivate», con las preguntas «Undo this task?» y «Undo the skip?», «It will show as pending again in "What’s due".» y «Cancel» y «Undo».
 
 *Depende de la US-63. Cambia su primer criterio: desaparece el menú de tres puntos del histórico y «No la hice» pasa a pedir confirmación, porque ahora queda a un toque. Si algún día hay una segunda acción en una entrada del histórico, vuelve el menú. Sale de un prototipo de Sol. Se decidió al implementarla: la confirmación sale al final de la tarjeta, debajo de la flecha del detalle, para no moverla, con «Cancelar» como botón secundario y «Deshacer» como principal, verde y no rojo, porque deshacer se puede revertir (se vuelve a marcar); el icono se queda mientras tanto, y pulsarlo otra vez la cierra (abrirla en otra tarjeta cierra la primera); si al ponerse al día el histórico (US-55) la entrada ya no se puede deshacer, la confirmación se cierra. Como los formularios de «Qué toca», no se cierra con el botón atrás: atrás sale del histórico (US-56).*
+
+### US-74 · Las partes de una tarea no se repiten · [#167](https://github.com/solDC/pwa-limpieza-casa/issues/167)
+Como usuario,
+quiero que dos partes de una misma tarea no puedan llamarse igual,
+para distinguirlas siempre, también con el lector de pantalla.
+- Al añadir una tarea, al cambiar sus partes o al cambiar su nombre, no se puede guardar si dos partes de esa tarea se llaman igual (sin distinguir mayúsculas ni espacios al principio y al final). El aviso sale en el campo de la parte repetida, «Esta tarea ya tiene una parte con ese nombre.» («This task already has a part with that name.»), y el foco va a ese campo.
+- Las partes quitadas no cuentan: se puede añadir una parte con el nombre de una que se quitó.
+- Dos partes de tareas distintas sí pueden llamarse igual.
+- Si la app no detecta la repetición y lo rechaza la base de datos, sale el mismo aviso.
+- Una tarea que ya tiene partes repetidas se queda como está; para guardar un cambio en sus partes o en su nombre, hay que cambiar el nombre de una de ellas.
+
+*Depende de la US-33, la US-51 y la US-54, y cambia su regla «las partes sí pueden repetirse». Sale de la US-61: con dos partes iguales, sus botones se llamarían igual para el lector de pantalla. Se compara el nombre guardado: una parte por defecto que se ve traducida («Kitchen») y otra escrita igual que esa traducción no se detectan, como ya pasa con los nombres de las tareas.*
 
 ## Visión
 
